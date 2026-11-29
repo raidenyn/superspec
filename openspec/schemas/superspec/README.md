@@ -18,8 +18,8 @@ A custom schema addresses them through OpenSpec's own extension point: the CLI v
 
 ```text
 brainstorm ──→ proposal ──→ specs ──→ tasks ──→ plan ──→ apply ──→ verify ──→ finalize
-     │
-     └──→ design
+     │                                  ▲
+     └──→ design ───────────────────────┘
 ```
 
 Each node generates one artifact in the change folder (`specs` one file per capability). `apply` is both a node (the `apply.md` receipt) and the top-level `apply:` block (the implementation instruction). `finalize` is the ship flow, from a verified change to a merged pull request.
@@ -51,7 +51,6 @@ The repository supplies the decision policy, `openspec/decision-policy.md`, whic
 | Implement | `openspec-apply-change` |
 | Verify | `openspec-verify-change` |
 
-- `openspec-ff-change` creates only what the apply phase depends on, which does not include `design`. Create `design` with `openspec-continue-change` if brainstorming did not already write `design.md`.
 - `finalize` archives the change itself, so there is no separate archive step. After the archive the change no longer resolves by name; to resume, follow the `finalize` instruction in [schema.yaml](./schema.yaml).
 - To use OpenSpec's own workflow for one change, start it with the `spec-driven` schema.
 
@@ -63,7 +62,7 @@ Forked from [danielhanold/superspec](https://github.com/danielhanold/superspec) 
 - **Question boundary**: every step after brainstorm decides by the repository's policy file, `openspec/decision-policy.md`, records the calls under "Decided without you", and goes on to the next step without asking.
 - **RFC approval**: a task file from an accepted feature RFC counts as brainstorming's design approval.
 - **Skill overrides**: each step that runs a skill overrides its conflicting stops and handoffs (no design doc under `docs/superpowers/`, no plan review or execution choice, worktree consent, path and branch fixed, no branch finishing after apply, no archiving after verify, fixed archive answers).
-- **Design**: `design.md` is always written, though `tasks` still does not require it.
+- **Design**: `tasks` requires `design` as well as `specs`, and `design.md` is always written.
 - **Verify**: fixed rules map the report to PASS, PASS_WITH_WARNINGS or FAIL; the receipts and `tasks.md` are committed after `verify.md` and exempt from the clean-worktree check; pushed commits are no longer checked; unchecked tasks block finalize.
 - **Hidden instructions**: `apply` and `verify` point to the schema file for the `apply:` block, which the CLI stops showing once every task is ticked.
 - **Session checkout**: the checkout the session started in replaces the assumed main checkout; `apply.md` records it, and a session already in its own worktree creates no second one.

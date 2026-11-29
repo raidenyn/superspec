@@ -27,10 +27,10 @@ OpenSpec governs the artifacts (what to build). Superpowers supplies the executi
 
 ```text
 brainstorm   ◄── superpowers:brainstorming
- ├──► design
- └──► proposal
-        └──► specs
-               └──► tasks
+ ├──► design ─────────────┐
+ └──► proposal            │
+        └──► specs        │
+               └──► tasks ◄┘
                       └──► plan     ◄── superpowers:writing-plans
                              └──► apply      ◄── openspec-apply-change
                                     │            superpowers:using-git-worktrees
@@ -42,7 +42,7 @@ brainstorm   ◄── superpowers:brainstorming
                                                                 superpowers:finishing-a-development-branch)
 ```
 
-- `design` is a leaf: no other artifact requires it.
+- `tasks` requires `specs` and `design`, so the artifacts the apply phase depends on include `design`.
 - `apply` is a node so that `verify` can require it; its instruction body is the top-level `apply:` block, which tracks `tasks.md`.
 - The DAG checks only that files exist. Verify outcomes, the apply and verify loop and the ship flow are rules in the instructions.
 

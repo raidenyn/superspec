@@ -3,8 +3,8 @@ version: 6
 description: >
   Spec-driven workflow integrated with Superpowers skills.
   brainstorm → proposal → specs → tasks → plan → apply → verify → finalize;
-  design follows brainstorm and is always written, though tasks does not
-  require it. apply is both a DAG artifact (the apply.md receipt) and a
+  design follows brainstorm, tasks requires it as well as specs, and it is
+  always written. apply is both a DAG artifact (the apply.md receipt) and a
   top-level apply: block (the implementation instruction). finalize is the
   ship flow. Fork of upstream danielhanold/superspec.
 
@@ -181,6 +181,7 @@ artifacts:
       build it.
     requires:
       - specs
+      - design
 
   - id: plan
     generates: plan.md
