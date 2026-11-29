@@ -1,34 +1,12 @@
 name: SuperSpec
-version: 4
+version: 6
 description: >
   Spec-driven workflow integrated with Superpowers skills.
-  brainstorm → proposal → specs → tasks → plan → apply → verify → finalize.
-  design is optional (produced from brainstorm but not required by tasks).
-  Apply is both a DAG artifact (generates apply.md, a minimal receipt)
-  and a top-level apply: phase block (canonical /opsx:apply instruction
-  body). Verify requires apply, so /opsx:verify cannot run before
-  /opsx:apply has executed. Finalize requires verify and is reached via
-  /opsx:continue after verify reports PASS; its instruction executes
-  the git-side closeout directly (merge worktree branch back into the
-  feature branch, push the branch — which updates an existing spec
-  pre-review PR if one was opened between plan and apply, or creates
-  a remote tracking branch otherwise — and post a code-reviewer
-  onboarding comment on the PR if one exists) and records the outcome
-  in finalize.md.
-  Apply uses git worktrees + subagent-driven-development (brings TDD and
-  code-review transitively). executing-plans is documented only as a
-  fallback for platforms without subagent support. v3 (historical):
-  finalize was promoted from a manual post-verify step to a real DAG
-  artifact, with its instruction invoking
-  superpowers:finishing-a-development-branch. v4 (current): finalize's
-  instruction is rewritten to execute the git-side closeout directly;
-  the skill is retained as a manual escape hatch for non-canonical flows
-  (solo merge-to-main, brand-new PR via the skill, keep-as-is,
-  discard — note that "no pre-review PR" is handled by the
-  canonical closeout, not the escape hatch). Apply step 0
-  wording is also updated to recommend a user-created feature branch
-  as the canonical starting state (previously the schema recommended
-  starting on the integration branch).
+  brainstorm → proposal → specs → tasks → plan → apply → verify → finalize;
+  design follows brainstorm and is always written, though tasks does not
+  require it. apply is both a DAG artifact (the apply.md receipt) and a
+  top-level apply: block (the implementation instruction). finalize is the
+  ship flow. Fork of upstream danielhanold/superspec.
 
 artifacts:
   - id: brainstorm
@@ -39,7 +17,7 @@ artifacts:
       Use the Skill tool to invoke **superpowers:brainstorming**.
 
       IMPORTANT output redirection:
-      - Do NOT write to `docs/superpowers/specs/`. Instead, write the
+      - Write no design doc under `docs/superpowers/`. Instead, write the
         brainstorming design output directly to this change's `brainstorm.md`.
       - If brainstorming produces a design document, also write it to
         this change's `design.md` (this will pre-fill the design artifact).
@@ -53,6 +31,15 @@ artifacts:
       3. Propose 2-3 approaches with trade-offs
       4. Present design sections for approval
       5. Output the validated design
+
+      When the change implements a task file from an accepted feature RFC,
+      that task file is brainstorming's design approval: ask nothing it
+      settles and do not wait for approval. Decide what it leaves open by the
+      repository's decision policy, `openspec/decision-policy.md`; only the
+      cases where the policy says to ask reach the owner, in the task thread.
+
+      When brainstorm.md is written, go on to the proposal artifact, not to
+      superpowers:writing-plans.
     requires: []
 
   - id: proposal
@@ -60,6 +47,15 @@ artifacts:
     description: Initial proposal document outlining the change
     template: proposal.md
     instruction: |
+      Question boundary: the owner's questions belong in brainstorm. From here
+      on, decide only what the repository's decision policy,
+      `openspec/decision-policy.md`, lets you decide, and ask or stop where it
+      says so. This also answers the questions and pauses of every skill you run
+      in this step. Note each call the policy says to list under "Decided without
+      you" in the change's `brainstorm.md`; finalize copies them into the pull
+      request. When this step is done, go on to the next one: do not offer it or
+      ask whether to.
+
       Create the proposal document based on the brainstorming output.
 
       Read brainstorm.md for the validated design. Extract:
@@ -85,7 +81,19 @@ artifacts:
     description: Technical design document with implementation details
     template: design.md
     instruction: |
+      Question boundary: the owner's questions belong in brainstorm. From here
+      on, decide only what the repository's decision policy,
+      `openspec/decision-policy.md`, lets you decide, and ask or stop where it
+      says so. This also answers the questions and pauses of every skill you run
+      in this step. Note each call the policy says to list under "Decided without
+      you" in the change's `brainstorm.md`; finalize copies them into the pull
+      request. When this step is done, go on to the next one: do not offer it or
+      ask whether to.
+
       Create the design document explaining HOW to implement the change.
+
+      Always write design.md. If there is no technical decision to explain,
+      say why in it.
 
       Check if brainstorming already produced a design.md file.
       If design.md already exists with content from brainstorming,
@@ -112,6 +120,15 @@ artifacts:
     description: Detailed specifications for the change
     template: spec.md
     instruction: |
+      Question boundary: the owner's questions belong in brainstorm. From here
+      on, decide only what the repository's decision policy,
+      `openspec/decision-policy.md`, lets you decide, and ask or stop where it
+      says so. This also answers the questions and pauses of every skill you run
+      in this step. Note each call the policy says to list under "Decided without
+      you" in the change's `brainstorm.md`; finalize copies them into the pull
+      request. When this step is done, go on to the next one: do not offer it or
+      ask whether to.
+
       Create specification files that define WHAT the system should do.
 
       Create one spec file per capability listed in the proposal's Capabilities section.
@@ -140,6 +157,15 @@ artifacts:
     description: Implementation checklist with trackable tasks
     template: tasks.md
     instruction: |
+      Question boundary: the owner's questions belong in brainstorm. From here
+      on, decide only what the repository's decision policy,
+      `openspec/decision-policy.md`, lets you decide, and ask or stop where it
+      says so. This also answers the questions and pauses of every skill you run
+      in this step. Note each call the policy says to list under "Decided without
+      you" in the change's `brainstorm.md`; finalize copies them into the pull
+      request. When this step is done, go on to the next one: do not offer it or
+      ask whether to.
+
       Create the task list that breaks down the implementation work.
 
       **IMPORTANT: Follow the template below exactly.** The apply phase parses
@@ -151,10 +177,8 @@ artifacts:
       - Tasks should be small enough to complete in one session
       - Order tasks by dependency (what must be done first?)
 
-      Reference specs for what needs to be built. If design.md exists,
-      reference it for how to build it — but design is optional (see
-      openspec-conventions: design.md is only for changes that need to
-      explain non-trivial technical decisions).
+      Reference specs for what needs to be built and design.md for how to
+      build it.
     requires:
       - specs
 
@@ -163,6 +187,15 @@ artifacts:
     description: Micro-task implementation plan using Superpowers writing-plans
     template: plan.md
     instruction: |
+      Question boundary: the owner's questions belong in brainstorm. From here
+      on, decide only what the repository's decision policy,
+      `openspec/decision-policy.md`, lets you decide, and ask or stop where it
+      says so. This also answers the questions and pauses of every skill you run
+      in this step. Note each call the policy says to list under "Decided without
+      you" in the change's `brainstorm.md`; finalize copies them into the pull
+      request. When this step is done, go on to the next one: do not offer it or
+      ask whether to.
+
       Use the Skill tool to invoke **superpowers:writing-plans**.
 
       IMPORTANT output redirection:
@@ -178,6 +211,10 @@ artifacts:
       Pass the tasks.md content to the skill as the input for
       decomposition. The plan should reference the specs and
       design artifacts in this change directory.
+
+      Do not ask for a plan review or an execution choice: the apply phase
+      names the executor. Then go on to apply; in a conductor-started run,
+      follow `task-run`'s phase report.
     requires:
       - tasks
 
@@ -186,10 +223,22 @@ artifacts:
     description: Implementation receipt confirming the apply phase completed
     template: apply.md
     instruction: |
-      This artifact is generated by `/opsx:apply`, not `/opsx:continue`.
-      If you reached this via `/opsx:continue`, exit and run `/opsx:apply`
-      instead. The canonical implementation instructions live in the
-      top-level `apply:` phase block below.
+      Question boundary: the owner's questions belong in brainstorm. From here
+      on, decide only what the repository's decision policy,
+      `openspec/decision-policy.md`, lets you decide, and ask or stop where it
+      says so. This also answers the questions and pauses of every skill you run
+      in this step. Note each call the policy says to list under "Decided without
+      you" in the change's `brainstorm.md`; finalize copies them into the pull
+      request. When this step is done, go on to the next one: do not offer it or
+      ask whether to.
+
+      This artifact is generated by `openspec-apply-change`, not
+      `openspec-continue-change`. If you reached this via
+      `openspec-continue-change`, switch to `openspec-apply-change`. The
+      canonical implementation instructions live in the top-level `apply:`
+      phase block below. `openspec instructions apply` stops showing them
+      once every task is ticked: read the `apply:` block in
+      `openspec/schemas/superspec/schema.yaml` then.
 
       apply.md is a minimal receipt — its template lives at
       `templates/apply.md`; its production is documented in the apply:
@@ -203,14 +252,31 @@ artifacts:
     description: Post-implementation verification against specs, design, and tasks
     template: verify.md
     instruction: |
-      Use the Skill tool to invoke **openspec-verify-change** (the
-      `/opsx:verify` slash command is its user-facing equivalent).
+      Question boundary: the owner's questions belong in brainstorm. From here
+      on, decide only what the repository's decision policy,
+      `openspec/decision-policy.md`, lets you decide, and ask or stop where it
+      says so. This also answers the questions and pauses of every skill you run
+      in this step. Note each call the policy says to list under "Decided without
+      you" in the change's `brainstorm.md`; finalize copies them into the pull
+      request. When this step is done, go on to the next one: do not offer it or
+      ask whether to.
+
+      Use the Skill tool to invoke **openspec-verify-change**. Where its
+      report says "Ready for archive", go on to `finalize` instead; do not
+      archive here. Map its report to the Overall Decision:
+      - Any CRITICAL issue → FAIL.
+      - No CRITICAL issue, but warnings or checks reported as not verified
+        → PASS_WITH_WARNINGS; record them in verify.md.
+      - Otherwise → PASS.
 
       apply.md MUST exist before this artifact runs — the DAG enforces
-      this. If apply.md is missing, run `/opsx:apply` first. After every
-      apply iteration (whether the first or a re-run), verify should be
-      invoked so the convergence loop can decide whether more apply
-      iterations are needed.
+      this. If apply.md is missing, run `openspec-apply-change` first.
+      After every apply iteration (whether the first or a re-run), verify
+      should be invoked so the convergence loop can decide whether more apply
+      iterations are needed. The loop is also in the `apply:` block of
+      `openspec/schemas/superspec/schema.yaml`; read it there, because
+      `openspec instructions apply` stops showing it once every task is
+      ticked.
 
       verify.md is overwritten each run. Copy the `Iteration:` value
       from apply.md so verify and apply stay in lockstep.
@@ -225,8 +291,8 @@ artifacts:
 
       2. **Task completion**: Confirm every checkbox in tasks.md is
          `- [x]`. For any `- [ ]` remaining, document the reason
-         (e.g. manual / out-of-scope / blocked) and whether it blocks
-         archive.
+         (e.g. manual / out-of-scope / blocked). Unchecked tasks block
+         finalize.
 
       3. **Delta spec sync state**: For each directory under
          `openspec/changes/<name>/specs/`, compare against the
@@ -244,22 +310,17 @@ artifacts:
          committed (no unstaged files in the worktree). Cite the
          commit range if known.
 
+      After writing verify.md, commit `verify.md`, `apply.md` and
+      `tasks.md` in the worktree.
+
       Recommended convergence loop:
-      - PASS → /opsx:continue advances to the finalize artifact, which
-        executes the git-side closeout directly (merge worktree →
-        feature branch, push the branch, update the PR if one exists,
-        post code-reviewer comment if a PR is present). The skill
-        superpowers:finishing-a-development-branch is retained as a
-        manual escape hatch for non-canonical flows. /opsx:archive
-        runs once finalize.md exists.
+      - PASS → go on to the `finalize` artifact.
       - PASS_WITH_WARNINGS → same path as PASS; warnings are recorded
         but do not block.
       - FAIL with code-fixable items → return to apply, re-run, re-verify.
       - FAIL with artifact-level items (e.g. spec drift) → fix the
         offending artifact, then re-enter apply.
-      - Iteration > 5 → stop looping; report to the user.
-
-      See docs/workflow-details.md for the full convergence pattern.
+      - Iteration > 5 → stop and report to the user.
 
       If `openspec-verify-change` skill is unavailable, fall back to
       running the 5 checks manually and recording results in verify.md.
@@ -639,22 +700,46 @@ apply:
   requires: [plan]
   tracks: tasks.md
   instruction: |
+    Question boundary: the owner's questions belong in brainstorm. From here
+    on, decide only what the repository's decision policy,
+    `openspec/decision-policy.md`, lets you decide, and ask or stop where it
+    says so. This also answers the questions and pauses of every skill you run
+    in this step. Note each call the policy says to list under "Decided without
+    you" in the change's `brainstorm.md`; finalize copies them into the pull
+    request. When this step is done, go on to the next one: do not offer it or
+    ask whether to.
+
+    You run this phase through openspec-apply-change. Its pauses for an
+    unclear task, added scope or a blocker go to the decision policy. Do not
+    end with its advice to review before archiving: step 4 says what comes
+    next.
+
     Before implementing, set up an isolated workspace and executor:
 
-    0. **Pre-flight — commit change artifacts to feature branch**:
+    0. **Pre-flight — session checkout and change artifacts**:
 
-       Superspec's canonical starting state is a user-created feature
-       branch (e.g., `spec/<change-name>`, `feat/<change-name>`). The
-       artifact phases (brainstorm through plan) should have committed
-       their files to this branch. Step 0 ensures the change directory
-       is committed before the worktree is created.
+       The session checkout is the checkout the session started in and
+       committed the planning files on. Superspec's canonical starting
+       state is a user-created feature branch there (e.g.,
+       `spec/<change-name>`, `feat/<change-name>`).
 
-       Steps:
-       a. Run `git status --porcelain openspec/changes/<name>/` to
+       a. Before creating any worktree, note the session checkout's path
+          and branch for the receipt (`Session checkout`,
+          `Session branch`). Take the first case that applies:
+          - `apply.md` already holds both fields: keep them and carry them
+            into the new receipt.
+          - None is recorded and the current checkout is under
+            `.worktrees/` on branch `<change-name>`: record the first entry
+            of `git worktree list --porcelain` and its branch, not the
+            current checkout.
+          - Otherwise: record the current checkout and its branch.
+
+       b. Run `git status --porcelain openspec/changes/<name>/` to
           inspect state.
-       b. If the output contains untracked entries (lines starting
-          with `??`), stage and commit ONLY this change's directory
-          (do NOT use `git add -A`):
+
+       c. If it lists anything, untracked or modified, stage and commit
+          all of it, and ONLY this change's directory (do NOT use
+          `git add -A`):
 
           ```
           git add openspec/changes/<name>/
@@ -665,32 +750,25 @@ apply:
           with the change directory already tracked."
           ```
 
-       c. If the output is empty (everything committed) or contains
-          only modifications (`M`) without untracked entries, skip
-          the commit — the change directory is already tracked.
-
-       d. **Branch-state checks** (v4):
+       d. **Branch checks** on the session checkout:
           - **Recommended**: a feature branch (any branch that is not
             the project's integration branch — typically `main` or
-            `master`). This is the canonical starting state for the
-            git-side closeout. Finalize's git-side closeout will merge
-            the worktree back into this branch and push to update the
-            existing PR.
-          - **Tolerated with warning**: on the integration branch.
-            Proceed, but warn the user that (1) artifact commits will
-            land on the integration branch and (2) finalize's git-side
-            closeout will not produce a usable PR because there is no
-            separate feature branch to merge into; the user will need
-            to fall back to the manual escape hatch in finalize.
-          - **Detached HEAD**: warn the user that finalize's git-side
-            closeout will be skipped (no branch to merge into), and
-            the user will need to use the escape hatch. Proceed with
+            `master`).
+          - **On the integration branch**: proceed, and say that
+            finalize will create `change/<change-name>`.
+          - **Detached HEAD**: warn the user that finalize will use its
+            escape hatch (there is no branch to merge into). Proceed with
             apply on the detached HEAD; the worktree will still be
             created.
 
     1. **Workspace**: Use the Skill tool to invoke
        **superpowers:using-git-worktrees** to create an isolated
-       git worktree for this change.
+       git worktree for this change. Overrides:
+       - Consent to create it is given.
+       - Create it at `.worktrees/<change-name>/` on branch
+         `<change-name>`. A session already running in its own worktree
+         stays there and creates no second one.
+       - A failing test baseline goes to the decision policy.
 
     2. **Executor** — on Claude Code, Cursor, or OpenCode, you should
        **always use 2a**. 2b exists only as a fallback for platforms
@@ -705,7 +783,11 @@ apply:
        Tell the executor:
        - Read plan.md in this change directory for micro-tasks
        - Update tasks.md checkboxes as coarse tasks complete
-       - Work within the created worktree
+       - Work within the worktree from step 1
+
+       Override: when the executor finishes, do not run
+       **superpowers:finishing-a-development-branch**; write the receipt
+       (step 3).
 
        IMPORTANT — transitive skill activation:
        subagent-driven-development internally enforces the
@@ -724,10 +806,10 @@ apply:
        support is unavailable):
 
        The superpowers:executing-plans SKILL.md itself states:
-       "If subagents are available, use superpowers:subagent-
-       driven-development instead of this skill." executing-plans
-       exists for platforms or sessions without Task-tool /
-       subagent support. On Claude Code, subagents ARE available,
+       "If subagents are available, use
+       superpowers:subagent-driven-development instead of this skill."
+       executing-plans exists for platforms or sessions without
+       Task-tool / subagent support. On Claude Code, subagents ARE available,
        so this path should not be used under normal circumstances.
 
        If you must use 2b (e.g. running in a constrained runtime
@@ -740,12 +822,17 @@ apply:
        - Invoking **superpowers:requesting-code-review** yourself
          after completing the plan, before proceeding to step 3
 
+       Override: when the executor finishes, do not run
+       **superpowers:finishing-a-development-branch**; write the receipt
+       (step 3).
+
     3. **Receipt**: Write `apply.md` per `templates/apply.md`. If a
        previous `apply.md` exists in the change directory, read its
        `Iteration:` field and increment by one; otherwise set
        iteration to `1`. Overwrite the file with current state:
-       worktree path, branch, commit range, tasks completed X of Y,
-       remaining tasks, executor identity, and an ISO timestamp.
+       worktree path, branch, `Session checkout` and `Session branch`
+       (step 0), commit range, tasks completed X of Y, remaining tasks,
+       executor identity, and an ISO timestamp.
        The receipt is the artifact that satisfies the DAG so
        `verify` becomes reachable.
 
@@ -755,14 +842,7 @@ apply:
        blocks `verify` until apply.md exists.
 
        Convergence loop — react to the verify outcome:
-       - PASS or PASS_WITH_WARNINGS → proceed via /opsx:continue to the
-         finalize artifact, which executes the git-side closeout
-         directly (merge worktree → feature branch, push the branch,
-         update the PR if one exists, post code-reviewer comment if a
-         PR is present) and writes finalize.md. The skill
-         superpowers:finishing-a-development-branch is retained as a
-         manual escape hatch for non-canonical flows. /opsx:archive
-         runs once finalize.md exists.
+       - PASS or PASS_WITH_WARNINGS → go on to the `finalize` artifact.
        - FAIL with code-fixable items → return to step 2 (Executor),
          re-run with the same iteration mechanics (apply.md is
          overwritten, iteration counter increments), then re-run verify.
