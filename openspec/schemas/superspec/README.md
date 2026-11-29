@@ -50,6 +50,7 @@ The repository supplies the decision policy, `openspec/decision-policy.md`, whic
 | Create the planning artifacts up to `plan` in one go | `openspec-ff-change` |
 | Implement | `openspec-apply-change` |
 | Verify the first time (writes `verify.md`) | `openspec-continue-change` |
+| Verify again (overwrites `verify.md`) | none: follow `openspec instructions verify --change <name>` |
 
 - `finalize` archives the change itself, so there is no separate archive step. Once `finalize.md` exists, resume by following the `finalize` instruction in [schema.yaml](./schema.yaml).
 - To use OpenSpec's own workflow for one change, start it with the `spec-driven` schema.
@@ -64,7 +65,9 @@ Forked from [danielhanold/superspec](https://github.com/danielhanold/superspec) 
 - **Skill overrides**: each step that runs a skill overrides its conflicting stops and handoffs (no design doc under `docs/superpowers/`, no plan review or execution choice, worktree consent, path and branch fixed, no branch finishing after apply, no archiving after verify, fixed archive answers); `plan` hands off to `task-run`'s phase report in conductor-started runs.
 - **Design**: `tasks` requires `design` as well as `specs`, and `design.md` is always written.
 - **Verify**: fixed rules map the report to PASS, PASS_WITH_WARNINGS or FAIL; the receipts and `tasks.md` are committed after `verify.md` and exempt from the clean-worktree check; pushed commits are no longer checked; unchecked tasks block finalize.
-- **Hidden instructions**: `apply` and `verify` point to the schema file for the `apply:` block, which the CLI stops showing once every task is ticked.
+- **Hidden instructions**: the CLI stops showing the `apply:` block once every task is ticked, so the closing line of `tasks.md` and the `verify` instruction point to it in the schema file.
+- **Executors**: the apply notes follow Superpowers 7.0.2. Every plan task is told to use test-driven development, and the executors' own reviews are the only ones.
+- **Verify failures**: the findings are fixed directly or as new tasks, without re-running the whole plan.
 - **Session checkout**: the checkout the session started in replaces the assumed main checkout; `apply.md` records it, and a session already in its own worktree creates no second one.
 - **No cleanup**: no worktree or branch is removed, and the local integration branch is left alone except for a local merge the owner asks for.
 - **Ship flow**: replaces upstream's merge-back, push and pull request offer.

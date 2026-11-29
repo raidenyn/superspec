@@ -87,6 +87,6 @@ Scenarios in `specs/*.md`:
 
 > **Convergence loop reminder**:
 > - PASS / PASS_WITH_WARNINGS → the finalize artifact (`openspec-continue-change`).
-> - FAIL, code-fixable → `openspec-apply-change`, then verify again.
-> - FAIL, artifact-level → fix the artifact, then `openspec-apply-change`.
+> - FAIL, code-fixable → fix the findings (directly, or as new tasks), then the receipt (next iteration) and verify again.
+> - FAIL, artifact-level → fix the artifact, then what that leaves to do in the code, then the receipt (next iteration) and verify again.
 > - Iteration > 5 → stop and report to the user.

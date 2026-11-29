@@ -179,6 +179,10 @@ artifacts:
 
       Reference specs for what needs to be built and design.md for how to
       build it.
+
+      Keep the template's closing line, which is not a checkbox, at the end
+      of tasks.md, including after adding tasks:
+      "After the last task: write the receipt and verify as the `apply:` block of `openspec/schemas/superspec/schema.yaml` says."
     requires:
       - specs
       - design
@@ -237,9 +241,7 @@ artifacts:
       `openspec-continue-change`. If you reached this via
       `openspec-continue-change`, switch to `openspec-apply-change`. The
       canonical implementation instructions live in the top-level `apply:`
-      phase block below. `openspec instructions apply` stops showing them
-      once every task is ticked: read the `apply:` block in
-      `openspec/schemas/superspec/schema.yaml` then.
+      phase block below.
 
       apply.md is a minimal receipt — its template lives at
       `templates/apply.md`; its production is documented in the apply:
@@ -322,9 +324,12 @@ artifacts:
       - PASS → go on to the `finalize` artifact.
       - PASS_WITH_WARNINGS → same path as PASS; warnings are recorded
         but do not block.
-      - FAIL with code-fixable items → return to apply, re-run, re-verify.
+      - FAIL with code-fixable items → fix the findings (directly, or as
+        new tasks), commit, write the receipt (next iteration), verify
+        again. Do not re-run the whole plan.
       - FAIL with artifact-level items (e.g. spec drift) → fix the
-        offending artifact, then re-enter apply.
+        offending artifact, then fix what that leaves to do in the code,
+        write the receipt and verify again the same way.
       - Iteration > 5 → stop and report to the user.
 
       If `openspec-verify-change` skill is unavailable, fall back to
@@ -439,7 +444,8 @@ artifacts:
          - Final state, PR URL and Archive: `pending`
          - Worktree: the apply worktree; Orientation: `PR body`
          - Tests baseline status at finish: the last test result on this
-           head; if this context has none, run the tests now
+           head; if this context has none, run the tests now. At this step
+           a failing run is a failed step
          - Next step: the template's line for the Outcome
          Commit: `git add openspec/changes/<change-name>/finalize.md` (and
          `retrospective.md` if written), then
@@ -690,45 +696,23 @@ apply:
        - Read plan.md in this change directory for micro-tasks
        - Update tasks.md checkboxes as coarse tasks complete
        - Work within the worktree from step 1
+       - Every plan task follows
+         **superpowers:test-driven-development**: say so in each task
+         handed to an implementer, because implementers follow it only
+         when the task says to
 
-       Override: when the executor finishes, do not run
-       **superpowers:finishing-a-development-branch**; write the receipt
-       (step 3).
-
-       IMPORTANT — transitive skill activation:
-       subagent-driven-development internally enforces the
-       following skills, so you do NOT need to invoke them
-       manually:
-       - **superpowers:test-driven-development** — every task
-         follows RED-GREEN-REFACTOR. Implementation code written
-         before a failing test is deleted.
-       - **superpowers:requesting-code-review** — after each
-         task, a code-reviewer subagent is dispatched to catch
-         spec compliance and code quality issues. A final review
-         runs for the entire implementation before apply
-         concludes.
+       The skill reviews each task and then the whole branch itself, so
+       request no extra review.
 
        **2b. Fallback — executing-plans** (use ONLY when subagent
-       support is unavailable):
+       support is unavailable; on Claude Code subagents are available):
 
-       The superpowers:executing-plans SKILL.md itself states:
-       "If subagents are available, use
-       superpowers:subagent-driven-development instead of this skill."
-       executing-plans exists for platforms or sessions without
-       Task-tool / subagent support. On Claude Code, subagents ARE available,
-       so this path should not be used under normal circumstances.
+       Use the Skill tool to invoke
+       **superpowers:executing-plans**, with the first three points above.
+       It loads **superpowers:test-driven-development** for every task and
+       ends with a whole-branch review itself.
 
-       If you must use 2b (e.g. running in a constrained runtime
-       without subagent support), use the Skill tool to invoke
-       **superpowers:executing-plans** and note that 2b does NOT
-       transitively activate TDD or code-review. You are
-       responsible for:
-       - Following TDD discipline manually (the executor will
-         not enforce it)
-       - Invoking **superpowers:requesting-code-review** yourself
-         after completing the plan, before proceeding to step 3
-
-       Override: when the executor finishes, do not run
+       Override for 2a and 2b: when the executor finishes, do not run
        **superpowers:finishing-a-development-branch**; write the receipt
        (step 3).
 
@@ -750,12 +734,14 @@ apply:
 
        Convergence loop — react to the verify outcome:
        - PASS or PASS_WITH_WARNINGS → go on to the `finalize` artifact.
-       - FAIL with code-fixable items → return to step 2 (Executor),
-         re-run with the same iteration mechanics (apply.md is
-         overwritten, iteration counter increments), then re-run verify.
+       - FAIL with code-fixable items → fix the verify findings in the
+         apply worktree (directly, or as new tasks in tasks.md), commit,
+         write the receipt (step 3, iteration N+1), then re-run verify.
+         Do not re-run step 2 on the whole plan.
        - FAIL with artifact-level items (e.g. spec drift) → fix the
-         offending artifact (specs / design / tasks / plan), then
-         re-enter step 2 with iteration N+1.
+         offending artifact (specs / design / tasks / plan), then fix
+         what that leaves to do in the code, write the receipt and re-run
+         verify the same way.
        - Iteration > 5 → stop the loop and report to the user instead
          of continuing automatically.
 

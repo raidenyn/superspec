@@ -13,8 +13,8 @@ OpenSpec governs the artifacts (what to build). Superpowers supplies the executi
 | `superpowers:using-git-worktrees` | apply step 1 | invoked |
 | `superpowers:subagent-driven-development` | apply step 2a | invoked |
 | `superpowers:executing-plans` | apply step 2b | invoked only without subagent support; it loads test-driven development itself and ends with a whole-branch review |
-| `superpowers:test-driven-development` | inside apply | indirect: loaded by `executing-plans`; under 2a, implementers follow TDD when the task says to |
-| `superpowers:requesting-code-review` | inside apply; apply step 2b | indirect: both executors use its reviewer template for the whole-branch review (2a also reviews each task with its own prompt); step 2b also invokes it |
+| `superpowers:test-driven-development` | inside apply | indirect: every plan task follows it; `executing-plans` loads it, and under 2a implementers follow it only when the task says to, so apply tells the executor to say so |
+| `superpowers:requesting-code-review` | inside apply | indirect: both executors use its reviewer template for the whole-branch review (2a also reviews each task with its own prompt) |
 | `superpowers:finishing-a-development-branch` | finalize escape hatch | invoked only there; apply tells the executors not to run it |
 
 | OpenSpec skill | Where |
