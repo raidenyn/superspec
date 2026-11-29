@@ -411,9 +411,10 @@ artifacts:
          `git switch -c change/<change-name>`. A detached HEAD takes the
          escape hatch. Never take the feature branch from `apply.md`. Once
          `finalize.md` exists, the feature branch is its `Branch` (Receipt
-         above): no switch and no pull; not on it is a failed step. When
-         `git ls-remote --exit-code --heads origin refs/heads/<feature branch>` finds
-         the feature branch on the remote,
+         above): no switch and no pull; not on it is a failed step. Before
+         then, when
+         `git ls-remote --exit-code --heads origin refs/heads/<feature branch>`
+         finds the feature branch on the remote,
          `git pull --ff-only origin <feature branch>`; a refusal is a failed
          step. Never pull any other upstream the branch may track.
          Done when: the session checkout is on the feature branch.

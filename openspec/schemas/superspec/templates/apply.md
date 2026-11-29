@@ -15,6 +15,8 @@
 
 - **Worktree**: `.worktrees/<change-name>/`
 - **Branch**: `<branch-name>`
+- **Session checkout**: `<path>`
+- **Session branch**: `<branch-name or detached HEAD>`
 
 ---
 
@@ -34,4 +36,4 @@
 
 ## Next step
 
-`<e.g., "Run /opsx:verify" or "Re-run apply to address <issue>">`
+`<e.g., "Run openspec-verify-change" or "Re-run apply to address <issue>">`
