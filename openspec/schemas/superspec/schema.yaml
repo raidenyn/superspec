@@ -263,9 +263,11 @@ artifacts:
 
       Use the Skill tool to invoke **openspec-verify-change**. Where its
       report says "Ready for archive", go on to `finalize` instead; do not
-      archive here. Map its report to the Overall Decision:
-      - Any CRITICAL issue → FAIL.
-      - No CRITICAL issue, but warnings or checks reported as not verified
+      archive here. Decide the Overall Decision from its report and the
+      checks below:
+      - Any CRITICAL issue, a failed `openspec validate` (check 1) or
+        uncommitted code (check 5) → FAIL.
+      - Otherwise, any warnings or checks reported as not verified
         → PASS_WITH_WARNINGS; record them in verify.md.
       - Otherwise → PASS.
 
@@ -307,8 +309,10 @@ artifacts:
          in specs/. Record any drift as a warning (non-blocking).
 
       5. **Implementation signal**: Confirm all code changes are
-         committed (no unstaged files in the worktree). Cite the
-         commit range if known.
+         committed (no unstaged files in the worktree). This change's
+         `apply.md`, `verify.md` and `tasks.md` are exempt: they are
+         committed after verify.md is written. Cite the commit range if
+         known.
 
       After writing verify.md, commit `verify.md`, `apply.md` and
       `tasks.md` in the worktree.
@@ -758,16 +762,16 @@ apply:
             finalize will create `change/<change-name>`.
           - **Detached HEAD**: warn the user that finalize will use its
             escape hatch (there is no branch to merge into). Proceed with
-            apply on the detached HEAD; the worktree will still be
-            created.
+            apply on the detached HEAD; step 1 applies as usual.
 
     1. **Workspace**: Use the Skill tool to invoke
        **superpowers:using-git-worktrees** to create an isolated
        git worktree for this change. Overrides:
        - Consent to create it is given.
        - Create it at `.worktrees/<change-name>/` on branch
-         `<change-name>`. A session already running in its own worktree
-         stays there and creates no second one.
+         `<change-name>` with `git worktree add`, not a native worktree
+         tool, so path and branch match. A session already running in its
+         own worktree stays there and creates no second one.
        - A failing test baseline goes to the decision policy.
 
     2. **Executor** — on Claude Code, Cursor, or OpenCode, you should
@@ -837,9 +841,10 @@ apply:
        `verify` becomes reachable.
 
     4. **Verification**: Once the receipt exists, produce the
-       `verify` artifact by invoking **openspec-verify-change**
-       to check completeness, correctness, and coherence. The DAG
-       blocks `verify` until apply.md exists.
+       `verify` artifact by following
+       `openspec instructions verify --change <name>`, which runs
+       **openspec-verify-change**. The DAG blocks `verify` until
+       apply.md exists.
 
        Convergence loop — react to the verify outcome:
        - PASS or PASS_WITH_WARNINGS → go on to the `finalize` artifact.
