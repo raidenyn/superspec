@@ -49,9 +49,9 @@ The repository supplies the decision policy, `openspec/decision-policy.md`, whic
 | Create the next artifact, including `verify` and `finalize` | `openspec-continue-change` |
 | Create the planning artifacts up to `plan` in one go | `openspec-ff-change` |
 | Implement | `openspec-apply-change` |
-| Verify | `openspec-verify-change` |
+| Verify the first time (writes `verify.md`) | `openspec-continue-change` |
 
-- `finalize` archives the change itself, so there is no separate archive step. After the archive the change no longer resolves by name; to resume, follow the `finalize` instruction in [schema.yaml](./schema.yaml).
+- `finalize` archives the change itself, so there is no separate archive step. Once `finalize.md` exists, resume by following the `finalize` instruction in [schema.yaml](./schema.yaml).
 - To use OpenSpec's own workflow for one change, start it with the `spec-driven` schema.
 
 ## Fork
@@ -61,15 +61,15 @@ Forked from [danielhanold/superspec](https://github.com/danielhanold/superspec) 
 - **Skill names**: instructions and templates name skills instead of slash commands.
 - **Question boundary**: every step after brainstorm decides by the repository's policy file, `openspec/decision-policy.md`, records the calls under "Decided without you", and goes on to the next step without asking.
 - **RFC approval**: a task file from an accepted feature RFC counts as brainstorming's design approval.
-- **Skill overrides**: each step that runs a skill overrides its conflicting stops and handoffs (no design doc under `docs/superpowers/`, no plan review or execution choice, worktree consent, path and branch fixed, no branch finishing after apply, no archiving after verify, fixed archive answers).
+- **Skill overrides**: each step that runs a skill overrides its conflicting stops and handoffs (no design doc under `docs/superpowers/`, no plan review or execution choice, worktree consent, path and branch fixed, no branch finishing after apply, no archiving after verify, fixed archive answers); `plan` hands off to `task-run`'s phase report in conductor-started runs.
 - **Design**: `tasks` requires `design` as well as `specs`, and `design.md` is always written.
 - **Verify**: fixed rules map the report to PASS, PASS_WITH_WARNINGS or FAIL; the receipts and `tasks.md` are committed after `verify.md` and exempt from the clean-worktree check; pushed commits are no longer checked; unchecked tasks block finalize.
 - **Hidden instructions**: `apply` and `verify` point to the schema file for the `apply:` block, which the CLI stops showing once every task is ticked.
 - **Session checkout**: the checkout the session started in replaces the assumed main checkout; `apply.md` records it, and a session already in its own worktree creates no second one.
 - **No cleanup**: no worktree or branch is removed, and the local integration branch is left alone except for a local merge the owner asks for.
-- **Ship flow**: replaces merging back, pushing and offering a pull request. It resumes where it stopped, archives the change, and carries a draft pull request through checks, review and auto-merge to merge. The reviewer orientation lives in the pull request body.
+- **Ship flow**: replaces upstream's merge-back, push and pull request offer.
 - **No onboarding comment**: the comment subroutine and its marker are gone.
-- **Branch and worktree fallbacks**: on the integration branch, finalize moves to `change/<change-name>` instead of the escape hatch; a missing worktree or detached HEAD takes the escape hatch, whose options and re-entry are defined. The feature branch is pulled only fast-forward, from `origin`.
+- **Branch and worktree fallbacks**: finalize has its own handling for the integration branch, a missing worktree and a detached HEAD.
 - **Apply step 0**: records the session checkout and branch, and commits modified as well as untracked change files.
 - **Templates**: `brainstorm.md` gains "Decided without you"; `apply.md` records the session checkout and branch; `verify.md` and `finalize.md` follow the rules above, with the cleanup and comment fields replaced.
 - **Version**: 6 (upstream 4).

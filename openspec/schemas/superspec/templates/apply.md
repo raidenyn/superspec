@@ -36,4 +36,4 @@
 
 ## Next step
 
-`<e.g., "Run openspec-verify-change" or "Re-run apply to address <issue>">`
+`<e.g., "Produce verify.md per openspec instructions verify --change <change-name>" or "Re-run apply to address <issue>">`
