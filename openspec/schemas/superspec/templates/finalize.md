@@ -14,9 +14,9 @@
 
 - **Branch**: `<branch-name>`
 - **Base branch**: `<main / master / etc.>`
-- **Final state**: `pending` | `merged` | `pr-open` | `pr-updated` | `kept-open` | `deleted`
+- **Final state**: `pending` | `merged` | `pr-open` | `pr-updated` | `kept-open` | `discarded`
 - **PR URL**: `<https://github.com/.../pull/N>` | `pending` | `N/A` (non-PR outcomes)
-- **Archive**: `pending` | `<openspec/changes/archive/YYYY-MM-DD-change-name/>, specs synced: <yes / no>`
+- **Archive**: `pending` | `<openspec/changes/archive/YYYY-MM-DD-change-name/>, specs synced: <yes / no>` | `N/A` (`kept-as-is`, `discarded`); `merge-locally` stays `pending`
 
 ---
 

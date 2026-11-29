@@ -13,7 +13,7 @@
 
 ## Workspace
 
-- **Worktree**: `.worktrees/<change-name>/`
+- **Worktree**: `<apply worktree path: .worktrees/<change-name>/, or the session checkout when it is its own worktree>`
 - **Branch**: `<branch-name>`
 - **Session checkout**: `<path>`
 - **Session branch**: `<branch-name or detached HEAD>`
