@@ -1,10 +1,8 @@
 # Superspec Workflow
 
-A Superspec change moves through six phases. OpenSpec governs the artifacts and lifecycle; Superpowers supplies the execution discipline for brainstorming, planning, TDD, review, and branch cleanup.
+A Superspec change moves through six phases. OpenSpec governs the artifacts and lifecycle; Superpowers supplies the execution discipline for brainstorming, planning, implementation and review.
 
-Use this page as the quick mental model. For the full ten-step rationale, see [workflow details](workflow-details.md).
-
-![Superspec 6-phase pipeline](assets/superspec-phases-flowchart.svg)
+This page is the quick mental model. See [workflow details](workflow-details.md) for each step and the [flowchart](workflow-mermaid.md) for the picture. The rules are in [`schema.yaml`](../openspec/schemas/superspec/schema.yaml); where a page and the schema differ, the schema wins.
 
 ## At a Glance
 
@@ -12,56 +10,59 @@ Use this page as the quick mental model. For the full ten-step rationale, see [w
 |---|---:|---|---|---|
 | **1. Brainstorm** | 1 | `brainstorm` | Avoid building the wrong thing. | Superpowers |
 | **2. Artifact Creation** | 2 | `proposal` | Define the change boundary. | OpenSpec |
-| | 3 | `design` *(optional)* | Explain the chosen solution. | Hybrid |
+| | 3 | `design` | Explain the chosen solution. | Hybrid |
 | | 4 | `specs` | Create the testable contract. | OpenSpec |
 | | 5 | `tasks` | Scope the work. | OpenSpec |
 | | 6 | `plan` | Make the work executable. | Superpowers |
 | **3. Code Implementation** | 7 | `apply` | Change the system. | Superpowers |
 | **4. Spec Validation** | 8 | `verify` | Prove it matches intent. | OpenSpec |
-| **5. Finalization** | 9 | `finalize` | Close out the git side cleanly before archive. | Superpowers |
-| **6. Archival** | 10 | `archive` boundary | Sync deltas and freeze the change. | OpenSpec |
+| **5. Finalization** | 9 | `finalize` | Ship the change to a merged pull request. | Schema |
+| **6. Archival** | 10 | archive (run by `finalize`) | Sync deltas and freeze the change. | OpenSpec |
 
 ## Phase Summary
 
 ### 1. Brainstorm
 
-`/opsx:new` starts with Superpowers brainstorming. The goal is to clarify the idea, constraints, alternatives, and trade-offs before OpenSpec artifacts turn the change into a contract.
+Superpowers brainstorming clarifies the idea, constraints, alternatives and trade-offs with you before OpenSpec artifacts turn the change into a contract. This is where your questions belong. A task file from an accepted feature RFC counts as the design approval.
 
 Primary output: `brainstorm.md`.
 
 ### 2. Artifact Creation
 
-OpenSpec turns the brainstorm into governed artifacts: `proposal.md`, optional `design.md`, capability delta specs, and `tasks.md`. Superspec then invokes Superpowers planning to turn the coarse checklist into executable TDD micro-steps in `plan.md`.
+OpenSpec turns the brainstorm into governed artifacts, then Superpowers planning turns the coarse checklist into micro-steps.
 
 Primary outputs: `proposal.md`, `design.md`, `specs/*/spec.md`, `tasks.md`, `plan.md`.
 
 ### 3. Code Implementation
 
-Implementation runs through the Superpowers execution loop: isolated worktree, subagent-driven development, TDD, code review, and task checkbox updates. At the end of the phase, an `apply.md` receipt is written so the DAG can gate `verify` on apply having completed.
+The Superpowers execution loop runs in an isolated worktree: subagent-driven development with test-driven development and code review. A receipt records that implementation ran.
 
-Primary outputs: code, tests, commits, completed `tasks.md` checkboxes, and `apply.md` (the minimal completion receipt).
+Primary outputs: code, tests, commits, ticked `tasks.md`, `apply.md`.
 
 ### 4. Spec Validation
 
-OpenSpec verifies the completed implementation against the proposal, specs, design, tasks, and working tree state. This catches drift between the intended behavior and what actually shipped.
+OpenSpec verification checks the implementation against specs, design and tasks. A failure goes back to implementation, up to an iteration limit.
 
 Primary output: `verify.md`.
 
 ### 5. Finalization
 
-The `finalize` artifact is reached via `/opsx:continue` after verify reports PASS. As of schema v4, its instruction executes **the git-side closeout** directly — merging the implementation worktree branch back into the user's feature branch, pushing the feature branch (which updates the existing PR if one was opened manually for spec pre-review, or creates a remote tracking branch if not). If no PR exists at this point, finalize prompts the user to open one (with a suggested conventional-commit title), so the decision happens at the natural SDLC moment. Finalize then writes `finalize.md` and posts a single code-reviewer onboarding comment on the PR. `superpowers:finishing-a-development-branch` is retained only as a manual escape hatch for workflows that don't match the git-side closeout (solo / no-PR, brand-new PR, keep-as-is, discard). The recommended retrospective lives here as well, before archive.
+The ship flow merges the work back into the feature branch, writes the receipt, archives the change, and opens a draft pull request. It fixes failing checks, conflicts and comments from people with write access, then marks the pull request ready, requests review, arms auto-merge and watches until the pull request is merged or closed.
 
-Primary outputs: `finalize.md` (the closeout receipt) + (if a PR exists) an updated PR with a code-reviewer onboarding comment; optional `retrospective.md`.
+Primary outputs: `finalize.md`, the pull request, optional `retrospective.md`.
 
 ### 6. Archival
 
-`/opsx:archive` syncs the change's delta specs into the living `openspec/specs/` tree and moves the change directory into the archive. It does not merge git branches; in the canonical PR-review golden path, `/opsx:archive` runs on the feature branch BEFORE the PR merges, so the archive commits land in the PR for a unified review.
+The change's delta specs are synced into the living `openspec/specs/` tree and the change moves to the archive. The ship flow does this before it opens the pull request, so the merge lands code, specs and history together.
 
 Primary outputs: updated living specs and an archived change directory.
 
+## Questions after brainstorm
+
+The repository's decision policy, `openspec/decision-policy.md`, says what the agent decides, what it lists in the pull request under "Decided without you", and when it asks.
+
 ## See Also
 
-- [Workflow details](workflow-details.md) — full phase-by-phase guide with per-step rationale
+- [Workflow details](workflow-details.md)
+- [Flowchart](workflow-mermaid.md)
 - [README](../README.md) — install and quick start
-- [`openspec/schemas/superspec/INTEGRATION.md`](../openspec/schemas/superspec/INTEGRATION.md) — CLI cheat sheet, lifecycle, and design-choice rationale
-- [`openspec/schemas/superspec/schema.yaml`](../openspec/schemas/superspec/schema.yaml) — machine-readable workflow definition

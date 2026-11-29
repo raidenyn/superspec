@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  MIT licensed · Schema version 4 · Requires OpenSpec + Superpowers
+  MIT licensed · Schema version 6 · OpenSpec 2.2.0 + Superpowers 7.0.2
 </p>
 
 ---
@@ -24,190 +24,123 @@ The two overlap (both produce design and task artifacts) but focus on different 
 
 OpenSpec supports custom schemas, and Superspec is exactly that — a drop-in schema that picks the best of both frameworks and wires them together for a fully integrated workflow combining spec-driven and test-driven development. No fork of OpenSpec, no modification to Superpowers skills.
 
+This repository is a fork of [danielhanold/superspec](https://github.com/danielhanold/superspec). The [schema README](openspec/schemas/superspec/README.md#fork) lists every difference.
+
 ---
 
 ## Concepts
 
-> **Looking for the workflow map?** See **[docs/workflow.md](docs/workflow.md)** for the visual overview, or **[docs/workflow-details.md](docs/workflow-details.md)** for the full ten-step breakdown.
+> **Looking for the workflow map?** See **[docs/workflow.md](docs/workflow.md)** for the overview, or **[docs/workflow-details.md](docs/workflow-details.md)** for each step.
 
 ### The six phases of a Superspec change
 
 Every change moves through the same six phases, in order:
 
 1. **Brainstorm** — nail down the idea for the change through a guided conversation.
-2. **Artifact creation** — produce the proposal, optional design, [delta specs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md#delta-specs), tasks, and the micro-task plan.
-3. **Code implementation** — write the code in an isolated worktree using subagent-driven TDD.
-4. **Spec validation** — verify the implementation matches the delta specs and tasks.
-5. **Finalization** — the git-side closeout (schema-executed): merge the worktree branch back into your feature branch, push the branch (which updates the existing PR if you opened one for spec pre-review, or creates a remote tracking branch if not), offer to open a code-review PR if none exists yet, record the outcome in `finalize.md`, and post a code-reviewer onboarding comment on whichever PR exists.
-6. **Archival** — merge the change's delta specs into the project's living specs and archive the change directory.
+2. **Artifact creation** — produce the proposal, design, [delta specs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md#delta-specs), tasks, and the micro-task plan.
+3. **Code implementation** — write the code in an isolated worktree using subagent-driven development and TDD.
+4. **Spec validation** — verify the implementation against the specs, design and tasks, repeating phases 3 and 4 until it passes.
+5. **Finalization** — the ship flow: merge the work back, archive the change, open a draft pull request, keep it green and answered, mark it ready with auto-merge, and watch it until it merges.
+6. **Archival** — merge the change's delta specs into the project's living specs and archive the change directory. Finalization runs this for you.
 
-Each phase produces concrete artifacts in the change directory and (where applicable) hands off to a Superpowers skill.
+### Who gets asked what
+
+Your questions belong in brainstorm. After it, the agent decides what your repository's decision policy, `openspec/decision-policy.md`, lets it decide, asks where the policy says so, and lists the calls the policy wants listed in the pull request under "Decided without you".
 
 ---
 
 ## Installation
 
-**Prerequisites**
-- [Homebrew](https://brew.sh/) strongly preferred.
+Run the repository steps from the root of your git repository.
 
-### Install OpenSpec and SuperPowers
+> The planned `superspec-setup` skill is meant to install and update this schema. Until it is available, copy the schema by hand as below.
 
-#### Install OpenSpec
-```bash
-brew install openspec
-```
+### 1. Install the tools
 
-If Homebrew is unavailable, [install OpenSpec via a different package manager](https://github.com/Fission-AI/OpenSpec/blob/main/docs/installation.md).
+- [OpenSpec](https://github.com/Fission-AI/OpenSpec/blob/main/docs/installation.md) 2.2.0.
+- [Superpowers](https://github.com/obra/superpowers#installation) 7.0.2, installed for your agent harness.
+- [GitHub CLI](https://cli.github.com/) (`gh`), signed in. The ship flow works on GitHub pull requests.
 
-#### Install Superpowers
-Install globally for your agent harness. Follow the [instructions in the Superpowers docs](https://github.com/obra/superpowers#installation).
+Other versions are not checked.
 
-### Configure OpenSpec
-
-#### OpenSpec Global configuration (one-time only)
-
-Requires [jq](https://github.com/jqlang/jq) to be installed for full automation.
-Copy commands below and run.
+### 2. Enable the OpenSpec workflows (once per machine)
 
 ```bash
-# Backup and remove any existing global OpenSpec configurations.
-OPENSPEC_CONFIG_PATH="$(openspec config path)"
-OPENSPEC_CONFIG_PATH_BACKUP="${OPENSPEC_CONFIG_PATH}.$(date +%s).bkp"
-if [[ -f "${OPENSPEC_CONFIG_PATH}" ]]; then
-  printf "Found existing OpenSpec config: %s\n" "${OPENSPEC_CONFIG_PATH}"
-  printf "Will back up existing config (%s), then delete.\n" "${OPENSPEC_CONFIG_PATH_BACKUP}"
-  cp "${OPENSPEC_CONFIG_PATH}" "${OPENSPEC_CONFIG_PATH_BACKUP}"
-  rm "${OPENSPEC_CONFIG_PATH}"
-fi
-
-# Uncomment to disable telemtry
-# OPENSPEC_TELEMETRY=0
-
-# Create global OpenSpec config with core profile.
-openspec config profile core
-
-# Set correct profile and delivery (commands and skills)
 openspec config set profile custom
-openspec config set delivery both
-
-# Enable all required workflows.
-# Requires jq to be installed, otherwise enable all workflows by running this interactive mode: `openspec config profile`
-if command -v jq >/dev/null 2>&1; then
-  OPENSPEC_CONFIG_PATH="$(openspec config path)"
-  OPENSPEC_TMP_FILE="$(mktemp)"
-  jq '.workflows = ["propose", "explore", "new", "continue", "apply", "ff", "sync", "archive", "bulk-archive", "verify"]' "$OPENSPEC_CONFIG_PATH" > "$OPENSPEC_TMP_FILE" && mv "$OPENSPEC_TMP_FILE" "$OPENSPEC_CONFIG_PATH"
-  printf "\nSuccess\!\n\nOpenSpec is correctly configured for SuperSpec and has the following workflows enabled: \n%s\n\n" "$(openspec config get workflows)"
-else
-  printf "\nWarning: jq was not found on your system.\n\nRun the following command manually:\nopenspec config profile\n\n"
-  printf "During interactive process:\n  Select: Change \"Workflows Only\"\n  Enable all workflows\n\n"
-  printf "Once completed, run this command to confirm all workflows are available:\nopenspec config get workflows\n"
-fi
-
+openspec config set workflows '["explore","new","continue","apply","ff","verify","sync","archive"]'
 ```
 
-#### OpenSpec Repository Setup
+This replaces your current workflow selection. To add to it instead, run `openspec config profile`.
 
-Execute steps below from the root of your local git repository.
-
-##### 1. Initialize OpenSpec for your harness
-
-The example below initializes for **Cursor**. For other harnesses (Claude Code, Copilot, Codex, Gemini), run `openspec init --help` to see the supported `--tools` values and follow the guided prompts.
+### 3. Initialize OpenSpec
 
 ```bash
-openspec init --tools cursor --profile custom
+openspec init --tools claude,opencode --profile custom
 ```
 
-##### 2. Copy the SuperSpec schema into `openspec/schemas`
+Name your own harness in `--tools` (`openspec init --help` lists them). Skills are installed for every project on the machine; add `--scope project` to put them in the repository.
+
+### 4. Copy the schema
+
+Skip this if `openspec/schemas/superspec/` already exists: copying over it would discard your edits.
 
 ```bash
-git clone --depth 1 --filter=blob:none --sparse \
-  https://github.com/danielhanold/superspec.git /tmp/superspec-tmp && \
-  cd /tmp/superspec-tmp && \
-  git sparse-checkout set openspec/schemas/superspec && \
-  cd - && \
-  mkdir -p openspec/schemas/superspec && \
-  cp -r /tmp/superspec-tmp/openspec/schemas/superspec/. openspec/schemas/superspec/ && \
-  rm -rf /tmp/superspec-tmp
+tmp="$(mktemp -d)" &&
+  git clone --depth 1 https://github.com/raidenyn/superspec.git "$tmp" &&
+  mkdir -p openspec/schemas &&
+  cp -r "$tmp/openspec/schemas/superspec" openspec/schemas/
 ```
 
-##### 3. Set SuperSpec as the default schema
+### 5. Configure the repository
+
+1. In `openspec/config.yaml`, set `schema: superspec` and keep the other keys.
+2. Write `openspec/decision-policy.md`: which choices the agent makes itself, which it lists in the pull request, and which it asks you about. Without this file the agent has no permission to decide anything after brainstorm.
+3. On GitHub, allow auto-merge if you want pull requests to merge on their own.
+
+Before relying on auto-merge, note that once a pull request passes the ready gate with nothing left to wait for, arming auto-merge merges it at once. Require an approval on the base branch if a person must review first.
+
+### 6. Verify and commit
 
 ```bash
-echo "schema: superspec" > openspec/config.yaml
+openspec schemas          # superspec is listed
+openspec validate --all   # no errors
 ```
 
-##### 4. Verify the install
-
-```bash
-openspec schemas      # superspec should appear in the list
-openspec validate     # should pass with no errors
-```
+Commit `openspec/`, plus the skill folders if you used `--scope project`.
 
 ---
 
 ## Quick start
 
-These commands are run **inside your agent harness** (e.g., Cursor's agent mode, Claude Code, Copilot, Codex, or Gemini) — not in a plain shell. The `/opsx:` slash commands are registered by your harness's OpenSpec integration, so type them directly into the agent prompt.
+Ask your agent harness to run these OpenSpec skills (in Claude Code, for example, `/openspec-ff-change my-feature`). They are not shell commands.
 
-OpenSpec installs both slash commands as well as agent skills for your harness. Agent harness often auto-complete
-slash commands and skills. Use the slash commands (starting with `/opsx:...`) instead of the skills.
+1. Start a change with `openspec-ff-change` and a name or a description of what you want. It begins with brainstorming.
+2. Answer the brainstorm questions and approve the design.
+3. The agent carries on without offering each next step: planning, implementation, verification and the ship flow. It asks or stops where your decision policy or the schema says so.
 
-Example: Archiving a change.
-```
-/opsx-archive             ==> slash commands (use this)
-/openspec-archive-change  ==> skill name (do not use this - slash command will use this implicitly)
-```
+If a run stops, resume it with the matching skill:
 
-Once installed, you have two flows.
+| To | Skill |
+|---|---|
+| Start a change without planning it yet | `openspec-new-change` |
+| Create the next artifact, including `verify` and `finalize` | `openspec-continue-change` |
+| Implement | `openspec-apply-change` |
 
-### Step-by-step flow (recommended)
+The ship flow archives the change itself, so there is no separate archive step. Once `finalize.md` exists, resume by telling the agent to follow the `finalize` instruction in [`schema.yaml`](openspec/schemas/superspec/schema.yaml).
 
-Stop at each artifact, review it, give feedback, and only continue when you're satisfied. This is the default flow for any non-trivial change — human-in-the-loop at every checkpoint.
-
-```bash
-/opsx:new my-feature   # → starts a new change (use change name or description of what you want to build)
-/opsx:continue         # → brainstorm (interactive conversation)
-/opsx:continue         # → proposal
-/opsx:continue         # → design (optional, only when technical decisions need explanation)
-/opsx:continue         # → specs (creates delta specs: ADDED / MODIFIED / REMOVED / RENAMED)
-/opsx:continue         # → tasks
-/opsx:continue         # → plan
-/opsx:apply            # Worktree + Superpowers TDD loop — produces the actual code and writes apply.md (the v2 receipt)
-/opsx:verify           # Validate implementation matches the delta specs and tasks (requires apply.md to exist)
-/opsx:continue         # → finalize (the git-side closeout: merges worktree → feature branch, pushes branch, offers to open PR if none exists, writes finalize.md, posts code-reviewer comment; v4)
-/opsx:archive          # Sync the change's delta specs into project specs, then archive
-```
-
-### Quick flow (fast-forward)
-
-For small, well-understood changes where you trust the agent to produce every artifact without per-step review. `/opsx:ff` runs the full artifact-creation pipeline end-to-end with no checkpoints.
-
-```bash
-/opsx:ff my-feature    # End-to-end: brainstorm + proposal + design + specs + tasks + plan
-/opsx:apply            # Worktree + Superpowers TDD loop — produces the actual code and writes apply.md (the v2 receipt)
-/opsx:verify           # Validate implementation matches the delta specs and tasks (requires apply.md to exist)
-/opsx:continue         # → finalize (the git-side closeout: merges worktree → feature branch, pushes branch, offers to open PR if none exists, writes finalize.md, posts code-reviewer comment; v4)
-/opsx:archive          # Sync the change's delta specs into project specs, then archive
-```
-
-The `/opsx:` slash commands ship with your harness's OpenSpec integration, not with this schema. If your harness uses different command names, check its OpenSpec docs.
-
-To skip Superspec for a single change and use the upstream schema instead:
-
-```bash
-/opsx:new my-simple-fix --schema spec-driven
-```
+To use OpenSpec's own workflow for one change, start it with the `spec-driven` schema.
 
 ---
 
 ## Further reading
 
-- [`docs/workflow.md`](docs/workflow.md) — visual overview and quick mental model for the six-phase workflow
-- [`docs/workflow-details.md`](docs/workflow-details.md) — full ten-step walkthrough with per-step rationale, owner, and fallback notes
-- [`docs/project-layout.md`](docs/project-layout.md) — files and directories Superspec adds under `openspec/` after install
-- [`openspec/schemas/superspec/README.md`](openspec/schemas/superspec/README.md) — design motivation and rationale
-- [`openspec/schemas/superspec/INTEGRATION.md`](openspec/schemas/superspec/INTEGRATION.md) — full lifecycle, CLI cheat sheet, and design choices
-- [`openspec/schemas/superspec/schema.yaml`](openspec/schemas/superspec/schema.yaml) — machine-readable schema
+- [`docs/workflow.md`](docs/workflow.md) — the six phases at a glance
+- [`docs/workflow-details.md`](docs/workflow-details.md) — each step, what it produces and why
+- [`docs/workflow-mermaid.md`](docs/workflow-mermaid.md) — flowchart
+- [`docs/project-layout.md`](docs/project-layout.md) — files Superspec adds under `openspec/`
+- [`openspec/schemas/superspec/README.md`](openspec/schemas/superspec/README.md) — purpose, usage and differences from upstream
+- [`openspec/schemas/superspec/INTEGRATION.md`](openspec/schemas/superspec/INTEGRATION.md) — where Superpowers hooks in
+- [`openspec/schemas/superspec/schema.yaml`](openspec/schemas/superspec/schema.yaml) — the rules
 - [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec) — upstream OpenSpec
 - [obra/superpowers](https://github.com/obra/superpowers) — Superpowers skills
 
