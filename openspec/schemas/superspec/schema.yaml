@@ -349,8 +349,8 @@ artifacts:
       request. After the archive (step 6) this change no longer resolves:
       reread `finalize` in `openspec/schemas/superspec/schema.yaml`. On every
       entry, locate the change files, then resume at the first step that is
-      not done; each step says when it is done. An escape-hatch receipt
-      resumes by its Outcome instead, as the escape hatch below says.
+      not done; each step says when it is done. A `merge-locally` receipt
+      resumes as the escape hatch below says.
 
       **Locate the change files.** Look through the checkouts listed by
       `git worktree list --porcelain`, take the first row that applies, and
@@ -379,6 +379,9 @@ artifacts:
         counted only when `state` is `OPEN`.
       - Tests: the project's test command (from `plan.md` or the repository);
         with none, record `N/A (no test runner)`.
+      - Receipt: once `finalize.md` exists, here or archived, from the
+        normal flow or the escape hatch, the checkout holding it is the
+        session checkout and its `Branch` is the feature branch.
       - Ended: when `finalize.md` has Outcome `kept-as-is` or `discarded`,
         or `merge-locally` and step 6 is done, or records a PR URL whose `state`
         is `MERGED` or `CLOSED`, the flow is over: report and stop.
@@ -390,7 +393,8 @@ artifacts:
          PASS_WITH_WARNINGS, every task in `tasks.md` is `- [x]`, and, while
          no `finalize.md` exists here or archived,
          `git -C <apply worktree> status --porcelain` prints nothing (when
-         the apply worktree exists). From step 5 on, the flow's own
+         the apply worktree exists) except an uncommitted
+         `openspec/changes/<change-name>/retrospective.md`. From step 5 on, the flow's own
          uncommitted files (a receipt, a moved archive, a monitoring fix)
          may be present and are not checked. Otherwise this is a failed
          step.
@@ -405,8 +409,10 @@ artifacts:
          is not the integration branch. On the integration branch,
          `git switch change/<change-name>` if that branch exists, else
          `git switch -c change/<change-name>`. A detached HEAD takes the
-         escape hatch. Never take the feature branch from `apply.md`. When
-         `git ls-remote --exit-code --heads origin <feature branch>` finds
+         escape hatch. Never take the feature branch from `apply.md`. Once
+         `finalize.md` exists, the feature branch is its `Branch` (Receipt
+         above): no switch and no pull; not on it is a failed step. When
+         `git ls-remote --exit-code --heads origin refs/heads/<feature branch>` finds
          the feature branch on the remote,
          `git pull --ff-only origin <feature branch>`; a refusal is a failed
          step. Never pull any other upstream the branch may track.
@@ -476,7 +482,9 @@ artifacts:
          it is on the remote feature branch: with `<c>` from
          `git log -1 --format=%H -- <archived finalize.md>` (the last commit
          that changed it), `git fetch origin <feature branch>` and then
-         `git merge-base --is-ancestor <c> origin/<feature branch>` succeeds.
+         `git merge-base --is-ancestor <c> origin/<feature branch>` succeeds,
+         and `git status --porcelain -- <archived finalize.md>` prints
+         nothing.
          Later unpushed monitoring fixes do not undo this step.
 
       8. **Monitor the draft** by the rules below until the ready gate holds.
@@ -563,22 +571,24 @@ artifacts:
         `git switch -c <pushed branch>`. That branch and its checkout stand
         in for the feature branch and the session checkout: write the
         receipt (step 5 with Outcome `pr-created`, the PR URL and that
-        checkout as Worktree), archive (step 6), then steps 7 to 10.
+        checkout as Worktree) in that checkout, archive (step 6), then
+        steps 7 to 10.
       - Merge locally updates the integration branch, so take it only on
-        the owner's answer: receipt (Outcome `merge-locally`, Orientation
-        `N/A (no PR)`) and archive (step 6) on that branch, then stop.
+        the owner's answer: receipt (Outcome `merge-locally`, Branch the
+        integration branch, PR URL `N/A`, Orientation `N/A (no PR)`) and
+        archive (step 6) on that branch, then stop.
       - Keep as-is, or discard on the owner's request: receipt only
-        (Outcome `kept-as-is` or `discarded`, Orientation `N/A (no PR)`),
+        (Outcome `kept-as-is` or `discarded`, PR URL `N/A`, Orientation
+        `N/A (no PR)`),
         then stop.
       Entered again with its receipt in place (the second locate row, or the
-      first once archived), do not run the skill again; resume by the
-      receipt's Outcome, not at the first step that is not done:
+      first once archived), do not run the skill again. The Receipt term
+      applies as for any receipt:
       - `merge-locally`: run only step 6, in the checkout holding the
         receipt, on the integration branch, then stop. Never run step 3 or
         open a PR.
-      - `pr-created`: steps 2 to 5 are done (step 3 included: no switch, no
-        pull). The receipt's Branch stands in for the feature branch and
-        its Worktree for the session checkout; go on at step 6 there.
+      - `pr-created`: resume at the first step that is not done, like a
+        normal-flow receipt (steps 2 to 5 are done).
       - `kept-as-is` or `discarded`: ended.
 
       Borrowed logic: step 4's test, merge, test pattern is adapted from
