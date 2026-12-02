@@ -16,9 +16,9 @@
 
 ## 4. Reviewer restriction trial
 
-- [ ] 4.1 Claude Code, with the session allowed Write/Edit and `Bash(echo:*)` (never `bypassPermissions`), each probe trying a Write-tool and a Bash write against a control child: the Agent tool with `Explore`/`Plan` and a `model`; a nested `claude -p --model <id> --effort <effort> --permission-mode plan` (read-only) and `acceptEdits` (fixer), each with a nested control under the same allow list; startup-only `--agents` definitions; how model and effort are pinned; which routes work in a running session
-- [ ] 4.2 OpenCode, the same way: a control subagent; the built-in `plan` and `explore` subagents; a nested `opencode run --agent plan -m <provider/model>#<effort>` (read-only) and `--agent build` (fixer); a startup-only `probe-reviewer` via `OPENCODE_CONFIG_CONTENT`; which routes work in a running session
-- [ ] 4.3 Write the trial notes (commands, outcomes, per host: read-only restriction or "none, trusted", how to start a read-only and a writable child on a given model and effort, no files left) and whether each works from inside a running session, to `reviewer-restriction-trial.md` in the change folder, trimmed of local paths and tool lists
+- [x] 4.1 Claude Code, with the session allowed Write/Edit and `Bash(echo:*)` (never `bypassPermissions`), each probe trying a Write-tool and a Bash write against a control child: the Agent tool with `Explore`/`Plan` and a `model`; a nested `claude -p --model <id> --effort <effort> --permission-mode plan` (read-only) and `acceptEdits` (fixer), each with a nested control under the same allow list; startup-only `--agents` definitions; how model and effort are pinned; which routes work in a running session
+- [x] 4.2 OpenCode, the same way: a control subagent; the built-in `plan` and `explore` subagents; a nested `opencode run --agent plan -m <provider/model>#<effort>` (read-only) and `--agent build` (fixer); a startup-only `probe-reviewer` via `OPENCODE_CONFIG_CONTENT`; which routes work in a running session
+- [x] 4.3 Write the trial notes (commands, outcomes, per host: read-only restriction or "none, trusted", how to start a read-only and a writable child on a given model and effort, no files left) and whether each works from inside a running session, to `reviewer-restriction-trial.md` in the change folder, trimmed of local paths and tool lists
 
 ## 5. Documentation
 
