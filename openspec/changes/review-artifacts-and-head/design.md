@@ -47,7 +47,7 @@
      policy. How to start it, read-only and writable, is the per-host recipe in `INTEGRATION.md`; it
      leaves no file in the worktree (finalize step 1 needs a clean tree).
    - Round: reviewer is given the artifact path(s), the change's input (the task file when there is
-     one), `brainstorm.md` and the dependency artifacts and the question "can this be implemented correctly from these files alone in
+     one), `brainstorm.md` and the artifacts it depends on, directly or indirectly (a reviewer of `plan` or `tasks` also gets proposal, specs and design), and the question "can this be implemented correctly from these files alone in
      a fresh session"; returns findings classed critical / high / low (Superpowers' Critical / Important /
      Minor). Author fixes accepted findings or records why it rejects a critical or high one; the next round
      judges fixes and rejections.
@@ -65,8 +65,8 @@
    `git diff origin/<base>...HEAD` plus the archived change folder (the local base is never pulled, and
    monitoring merges `origin/<base>`), asking whether the head implements the change correctly and
    completely and is ready to merge; commit each round's fixes and the after-cap listing, push once at the end, then wait for the
-   ready gate again; write the line `Head review: <n> rounds, reviewer <model>, <outcome>, head <sha>`
-   into the orientation section of the PR body with `gh pr edit --body-file`; list after-cap fixes in the
+   ready gate again; write the line `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>`
+   into the orientation section of the PR body with `gh pr edit --body-file`, `<outcome>` being `clean` (ended on a round with no critical or high finding), `capped` (cap reached, author fixed every critical or high finding of the last round, none open, no reviewer fix) or `fixed after cap` (the reviewer made the fix after the cap); list after-cap fixes in the
    archived `brainstorm.md` (commit, push) and the PR body's "Decided without you". Done when the
    orientation section's `Head review` line names the PR's current head, or the PR is merged, closed or
    no longer a draft. Step 8's text "until the ready gate holds" and step 10's "with the ready gate

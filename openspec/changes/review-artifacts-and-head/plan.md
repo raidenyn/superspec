@@ -89,7 +89,8 @@ such a child, read-only for the rounds and writable for the fix, is in
 leaves no file in the worktree. Where a host has no read-only
 restriction, trust the reviewer. In each round, give the reviewer this
 artifact, the change's input (the task file when there is one),
-`brainstorm.md` and the artifacts it depends on, and ask whether the
+`brainstorm.md` and the artifacts it depends on, directly or indirectly,
+and ask whether the
 change can be implemented correctly from these files alone in a fresh
 session. It returns findings classed critical, high or low (Superpowers'
 code reviewer's Critical, Important and Minor). Fix the findings you
@@ -120,8 +121,8 @@ finding and its fix under "Decided without you" in this change's
 
 **Interfaces:**
 - Consumes: Task 1's planning copy.
-- Produces: the PR-body line `Head review: <n> rounds, reviewer <model>, <outcome>, head <sha>`,
-  `<outcome>` one of `clean`, `fixed after cap`.
+- Produces: the PR-body line `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>`,
+  `<outcome>` one of `clean`, `capped`, `fixed after cap`.
 
 - [ ] **Step 1: Failing check** — `openspec instructions finalize --change toy | grep -c 'Head review'` in `$S` → `0`.
 
@@ -133,17 +134,20 @@ finding and its fix under "Decided without you" in this change's
    Commit each round's fixes, and the listing with them; after the last
    round or the reviewer's fix, run the tests and push once (Push rule), then monitor until the
    ready gate holds again. Then write the line
-   `Head review: <n> rounds, reviewer <model>, <outcome>, head <sha>`
-   (`<outcome>` `clean` or `fixed after cap`, `<sha>` the PR head) into
-   the orientation section of the PR body, replacing an older one, with
-   `gh pr edit <n> --body-file <file>`.
+   `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>`
+   (`<outcome>`: `clean` if it ended on a round with no critical or
+   high finding; `capped` if the cap was reached and the author fixed every
+   critical or high finding of the last round, none open and no reviewer
+   fix; `fixed after cap` if the reviewer made the fix after the cap; `<sha>`
+   the PR head) into the orientation section of the PR body, replacing an
+   older one, with `gh pr edit <n> --body-file <file>`.
    Done when: that line names the PR's current head
    (`gh pr view <n> --json headRefOid`), or the PR is merged, closed or
    no longer a draft.
 ```
   `<head copy>` is Task 1's paragraph with exactly four changes:
   1. "once this artifact is written, have a separate reviewer review it" → "have a separate reviewer review the head";
-  2. "give the reviewer this artifact, the change's input (the task file when there is one), `brainstorm.md` and the artifacts it depends on" → "after `git fetch origin <base>`, give the reviewer `git diff origin/<base>...HEAD` and the archived change folder";
+  2. "give the reviewer this artifact, the change's input (the task file when there is one), `brainstorm.md` and the artifacts it depends on, directly or indirectly" → "after `git fetch origin <base>`, give the reviewer `git diff origin/<base>...HEAD` and the archived change folder";
   3. "ask whether the change can be implemented correctly from these files alone in a fresh session" → "ask whether the head implements the archived change's specs, design and tasks correctly and completely, without defects, and is ready to merge";
   4. "in this change's `brainstorm.md`; finalize copies them into the pull request" → "in the archived `brainstorm.md` (commit it with the fixes) and in the PR body".
 

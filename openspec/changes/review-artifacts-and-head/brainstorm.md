@@ -76,7 +76,7 @@ reference to the step range ("steps 7 to 10", "Run steps 3 to 10") moves with th
 - A finding the author fixed or rejected is judged by the next round; after the cap, every critical or high finding of the last round not fixed, rejected ones included, is open.
 - The head review diffs against `origin/<base>` after a fetch and asks whether the head implements the change, not whether it can be implemented.
 - The head review's record is a line in the PR body's orientation section,
-  `Head review: <n> rounds, reviewer <model>, <outcome>, head <sha>`, because editing the body does not
+  `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>`, because editing the body does not
   change the head; a commit recording it would.
 - Fixes made during the head review are committed each round and pushed once at its end; the ready gate must hold again before step
   10, and the record names the head after the last fix.

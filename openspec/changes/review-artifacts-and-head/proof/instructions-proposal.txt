@@ -63,7 +63,8 @@ such a child, read-only for the rounds and writable for the fix, is in
 leaves no file in the worktree. Where a host has no read-only
 restriction, trust the reviewer. In each round, give the reviewer this
 artifact, the change's input (the task file when there is one),
-`brainstorm.md` and the artifacts it depends on, and ask whether the
+`brainstorm.md` and the artifacts it depends on, directly or indirectly,
+and ask whether the
 change can be implemented correctly from these files alone in a fresh
 session. It returns findings classed critical, high or low (Superpowers'
 code reviewer's Critical, Important and Minor). Fix the findings you

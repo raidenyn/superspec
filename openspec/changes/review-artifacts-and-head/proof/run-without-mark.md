@@ -68,3 +68,6 @@ notification; the last one is quoted above.
 They show the cap and the reviewer's model read from the mark or the defaults. They do not show that a
 review stops at the cap, nor the writable fix after the cap: round 5 came back with no critical or high
 finding, so the cap was reached but never forced a stop or a fix.
+
+The runs were made before the final-review wording fixes (the directly-or-indirectly dependencies,
+`<rounds>` in the head review line and the `capped` outcome) and do not exercise them.

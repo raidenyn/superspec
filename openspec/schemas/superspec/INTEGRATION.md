@@ -57,6 +57,7 @@ The schema asks for a separate reviewer that does not edit during the review rou
 - **Read-only round** on a given model and effort: `claude -p "<review prompt>" --model <full model id> --effort <effort> --permission-mode plan`.
 - **Writable fix**: `claude -p "<fix prompt>" --model <full model id> --effort <effort> --permission-mode acceptEdits --allowedTools "Bash(<needed commands>)"`.
 - **Model and effort**: the nested CLI takes a full model id and `--effort`. The in-session Agent tool takes only the aliases `sonnet`, `opus`, `haiku` and `fable` plus `effort`, so it cannot pin an exact model id: use the nested CLI.
+- **Run mark cell**: the instance is dropped and the rest maps to the flags, e.g. `claudeAgent/claude-sonnet-5-5#low` -> `--model claude-sonnet-5-5 --effort low`.
 - **Needs**: the running session allows `Bash(claude:*)`.
 
 ### OpenCode
@@ -65,6 +66,7 @@ The schema asks for a separate reviewer that does not edit during the review rou
 - **Read-only round** on a given model and effort: `OPENCODE_CONFIG_CONTENT='{"agent":{"probe-reviewer":{"mode":"primary","permission":{"edit":"deny","bash":"deny"}}}}' opencode run --standalone --agent probe-reviewer -m <provider/model>#<variant> "<review prompt>"`. `--standalone` is required: without it the shared service ignores the config.
 - **Writable fix**: `opencode run --agent build -m <provider/model>#<variant> "<fix prompt>"`. It runs without `--standalone`, so it writes only if the machine's config allows edit and bash.
 - **Model and effort**: the `provider/model` part is pinned. The CLI accepts `#<variant>`, but its effect as effort is unconfirmed (effort: cannot confirm), so decide by the policy. The in-session subagent tool also takes `provider/model#variant` but cannot restrict.
+- **Run mark cell**: the model id and effort become `-m <provider>/<model id>#<effort>`, the provider being the instance's provider; the trial passed `-m ollama-cloud/<model>#low` and did not exercise the mapping from a mark's instance name to the provider, nor the effect of `#<effort>` (cannot confirm).
 - **Needs**: the running session allows bash to run `opencode`.
 
 Where a host cannot pin the requested model or effort, decide by the policy.

@@ -1,9 +1,9 @@
 6 copies
-proposal 1919 planning
-design 1919 planning
-specs 1919 planning
-tasks 1919 planning
-plan 1919 planning
+proposal 1943 planning
+design 1943 planning
+specs 1943 planning
+tasks 1943 planning
+plan 1943 planning
 finalize 1923 head
 five identical: True
 --- head vs planning (word diff) ---
@@ -20,7 +20,7 @@ replace
   PLANNING: this artifact, the change's input (the task file when there is one), `brainstorm.md`
   HEAD:     `git diff origin/<base>...HEAD`
 replace
-  PLANNING: artifacts it depends on,
+  PLANNING: artifacts it depends on, directly or indirectly,
   HEAD:     archived change folder,
 replace
   PLANNING: change can be implemented

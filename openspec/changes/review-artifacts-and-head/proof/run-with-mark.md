@@ -75,3 +75,6 @@ directly. That does not affect the result.
 They show the cap and the reviewer's model read from the mark or the defaults. They do not show that a
 review stops at the cap, nor the writable fix after the cap: this run ended clean after round 1, before
 its cap.
+
+The runs were made before the final-review wording fixes (the directly-or-indirectly dependencies,
+`<rounds>` in the head review line and the `capped` outcome) and do not exercise them.

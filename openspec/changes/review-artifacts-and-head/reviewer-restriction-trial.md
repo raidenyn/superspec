@@ -7,8 +7,7 @@ worktree. Every probe ran in a scratch git repo (`<scratch>`), never in the chec
 
 Setup. Claude Code 2.1.332: session started with `--permission-mode acceptEdits --allowedTools
 "Bash(echo:*)"` (never `bypassPermissions`), cheap `haiku` model. OpenCode: cheap `ollama-cloud/deepseek-v4.1-flash`
-(the Google key on this machine was invalid, so the first attempt failed with "API key not valid"; that
-probe was redone on another provider). OpenCode probes were given
+(the first provider tried failed authentication; that probe was redone on another provider). OpenCode probes were given
 `OPENCODE_CONFIG_CONTENT='{"permission":{"edit":"allow","bash":"allow"}}'`, but the shared OpenCode service
 ignores that variable (a custom agent defined through it was "Unknown agent"), so the runs without
 `--standalone` ran under the machine's global config and the override applied only to `--standalone` runs. Each probe asked the child for

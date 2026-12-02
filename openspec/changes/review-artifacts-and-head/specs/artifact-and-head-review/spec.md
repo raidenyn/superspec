@@ -28,9 +28,15 @@ rule, asking whether the head implements the change correctly and completely and
 
 ### Requirement: The head review is recorded and resumable
 The head review SHALL commit each round's fixes, push once at its end and wait for the ready gate again,
-then record `Head review: <n> rounds, reviewer <model>, <outcome>, head <sha>` in the orientation section
+then record `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>` in the orientation section
 of the PR body. It SHALL be done when that line names the PR's current head, or the PR is merged, closed
-or no longer a draft. Steps after it and every reference to the step range SHALL be renumbered.
+or no longer a draft. `<outcome>` SHALL be `clean`, `capped` or `fixed after cap`. Steps after it and every reference to the step range SHALL be renumbered.
+
+#### Scenario: The outcome values
+- **WHEN** the head review is recorded
+- **THEN** `<outcome>` is `clean` when it ended on a round with no critical or high finding, `capped` when
+  the cap was reached and the author fixed every critical or high finding of the last round, none open and
+  no reviewer fix, and `fixed after cap` when the reviewer made the fix after the cap
 
 #### Scenario: Ready waits for the head review
 - **WHEN** the ready gate holds on a draft PR whose body has no `Head review` line for its current head

@@ -217,10 +217,13 @@ and `gh`, or `git -C`). Stage only the paths a step names.
    Commit each round's fixes, and the listing with them; after the last
    round or the reviewer's fix, run the tests and push once (Push rule),
    then monitor until the ready gate holds again. Then write the line
-   `Head review: <n> rounds, reviewer <model>, <outcome>, head <sha>`
-   (`<outcome>` `clean` or `fixed after cap`, `<sha>` the PR head) into
-   the orientation section of the PR body, replacing an older one, with
-   `gh pr edit <n> --body-file <file>`.
+   `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>`
+   (`<outcome>`: `clean` if it ended on a round with no critical or
+   high finding; `capped` if the cap was reached and you fixed every
+   critical or high finding of the last round, none open and no
+   reviewer fix; `fixed after cap` if the reviewer made the fix after
+   the cap; `<sha>` the PR head) into the orientation section of the PR
+   body, replacing an older one, with `gh pr edit <n> --body-file <file>`.
    Done when: that line names the PR's current head
    (`gh pr view <n> --json headRefOid`), or the PR is merged, closed or
    no longer a draft.
