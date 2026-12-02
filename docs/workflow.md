@@ -47,7 +47,7 @@ Primary output: `verify.md`.
 
 ### 5. Finalization
 
-The ship flow merges the work back into the feature branch, writes the receipt, archives the change, and opens a draft pull request. It fixes failing checks, conflicts and comments from people with write access, then marks the pull request ready, requests review, arms auto-merge and watches until the pull request is merged or closed.
+The ship flow merges the work back into the feature branch, writes the receipt, archives the change, and opens a draft pull request. It fixes failing checks, conflicts and comments from people with write access, then has a separate reviewer review the head, records that in the pull request body, marks the pull request ready, requests review, arms auto-merge and watches until the pull request is merged or closed.
 
 Primary outputs: `finalize.md`, the pull request, optional `retrospective.md`.
 

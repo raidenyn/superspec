@@ -22,9 +22,9 @@
 
 ## 5. Documentation
 
-- [ ] 5.1 `INTEGRATION.md`: add a "Reviewer restriction" section with the per-host in-session recipe from 4.3 (or "none, trusted" / "cannot pin, decide by the policy") and note the reviews in the DAG section
-- [ ] 5.2 Schema `README.md` "Fork": add a "Reviews" bullet (planning artifacts and the head, separate reviewer, cap from the run mark or 5, fix after the cap, listing), and reword the "Executors" bullet so it no longer says the executors' reviews are the only ones
-- [ ] 5.3 `docs/workflow-details.md` (planning steps and the finalize list), `docs/workflow.md` and `docs/workflow-mermaid.md`: mention the reviews and the head review before ready
+- [x] 5.1 `INTEGRATION.md`: add a "Reviewer restriction" section with the per-host in-session recipe from 4.3 (or "none, trusted" / "cannot pin, decide by the policy") and note the reviews in the DAG section
+- [x] 5.2 Schema `README.md` "Fork": add a "Reviews" bullet (planning artifacts and the head, separate reviewer, cap from the run mark or 5, fix after the cap, listing), and reword the "Executors" bullet so it no longer says the executors' reviews are the only ones
+- [x] 5.3 `docs/workflow-details.md` (planning steps and the finalize list), `docs/workflow.md` and `docs/workflow-mermaid.md`: mention the reviews and the head review before ready
 
 ## 6. Proof
 

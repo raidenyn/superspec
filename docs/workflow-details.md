@@ -43,11 +43,15 @@ OpenSpec's `openspec-explore` stays available for ad-hoc investigation.
 
 **What happens.** `proposal.md` extracts from the brainstorm: Why, What Changes, Capabilities (new and modified, each becoming a spec file) and Impact.
 
+A separate reviewer reviews it once it is written, for a capped number of rounds.
+
 ### Step 3. `design`
 
 **Why.** Specs stay free of implementation detail, while the reasons for the technical approach are kept for review and later maintenance.
 
 **What happens.** `design.md` records context, goals and non-goals, decisions with alternatives, and risks. It is always written; when no technical decision needs explanation, it says why.
+
+A separate reviewer reviews it once it is written, for a capped number of rounds.
 
 ### Step 4. `specs`
 
@@ -55,17 +59,23 @@ OpenSpec's `openspec-explore` stays available for ad-hoc investigation.
 
 **What happens.** One delta spec per capability, with `ADDED`, `MODIFIED`, `REMOVED` and `RENAMED` sections. Requirements use `SHALL` or `MUST`, and each has at least one `#### Scenario:` block.
 
+A separate reviewer reviews it once it is written, for a capped number of rounds.
+
 ### Step 5. `tasks`
 
 **Why.** A coarse, reviewable checklist that apply and verify can track.
 
 **What happens.** `tasks.md` groups ordered `- [ ]` tasks. It requires both `specs` and `design`.
 
+A separate reviewer reviews it once it is written, for a capped number of rounds.
+
 ### Step 6. `plan`
 
 **Why.** The executor should not have to decide how to carry out each task while carrying it out.
 
 **What happens.** `superpowers:writing-plans` turns the tasks into micro-steps with file paths, tests and commit points, in `plan.md`. The agent then goes on to implementation.
+
+A separate reviewer reviews it once it is written, for a capped number of rounds.
 
 ---
 
@@ -124,8 +134,9 @@ A failed verification fixes the findings; it does not run the whole plan again.
 4. Sync the specs and archive the change (step 10).
 5. Push and open a draft pull request, or update the open one.
 6. Fix failing checks, conflicts and comments from people with write access.
-7. When the pull request is green, free of conflicts and answered: mark it ready, request review and arm auto-merge.
-8. Watch until it is merged or closed.
+7. When the pull request is green, free of conflicts and answered: review the head with a separate reviewer, for a capped number of rounds, and record the result in the pull request body.
+8. Mark it ready, request review and arm auto-merge.
+9. Watch until it is merged or closed.
 
 On the integration branch, the flow creates a `change/<change-name>` branch. If it cannot find the worktree, or the checkout has a detached HEAD, it falls back to `superpowers:finishing-a-development-branch`.
 
