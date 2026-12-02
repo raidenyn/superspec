@@ -100,7 +100,7 @@ reference to the step range ("steps 7 to 10", "Run steps 3 to 10") moves with th
 - Final review: the planning paragraph says "the artifacts it depends on, directly or indirectly", so reviewers of `plan` and `tasks` also get proposal, specs and design.
 - Final review: the head-review line uses `<rounds>` (not `<n>`, which is also the PR number), and its outcome is `clean`, `capped` or `fixed after cap`.
 - Final review: a head change after step 9 restarts the review, and the round count is not kept when a fresh context resumes mid-review. Left as is, per the design's Risks.
-- The machine had no git identity; commits use `Shadow <shadow@nagaev.me>`, the identity of earlier agent commits, passed per command.
+- The machine had no git identity; commits use the identity of earlier agent commits (the `Shadow` agent account), passed per command.
 
 ## Open Questions
 

@@ -40,7 +40,7 @@ Every change moves through the same six phases, in order:
 2. **Artifact creation** — produce the proposal, design, [delta specs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md#delta-specs), tasks, and the micro-task plan.
 3. **Code implementation** — write the code in an isolated worktree using subagent-driven development and TDD.
 4. **Spec validation** — verify the implementation against the specs, design and tasks, repeating phases 3 and 4 until it passes.
-5. **Finalization** — the ship flow: merge the work back, archive the change, open a draft pull request, keep it green and answered, mark it ready with auto-merge, and watch it until it merges.
+5. **Finalization** — the ship flow: merge the work back, archive the change, open a draft pull request, keep it green and answered, have a separate reviewer review the head, mark it ready with auto-merge, and watch it until it merges.
 6. **Archival** — merge the change's delta specs into the project's living specs and archive the change directory. Finalization runs this for you.
 
 ### Who gets asked what
