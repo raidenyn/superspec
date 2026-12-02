@@ -94,6 +94,13 @@ reference to the step range ("steps 7 to 10", "Run steps 3 to 10") moves with th
 - A missing or invalid run-mark field falls back to its default and is listed.
 - The README's Executors bullet is reworded, since the executors' reviews are no longer the only ones.
 - Change name `review-artifacts-and-head`; capability `artifact-and-head-review`.
+- Apply phase: every task review and the whole-branch review ran on Opus at the owner's request, not on the session's own model that the schema defaults to without a run mark.
+- Apply phase: the controller fixed one Minor itself (the writable-reviewer sentence read as "always start it", but the spec says only when a finding is open), because the paragraph is copied into five places and Task 2 reused it.
+- Final review: the pre-existing sentence in `plan` became "Do not ask the owner for a plan review or an execution choice", so it no longer reads as cancelling the new review.
+- Final review: the planning paragraph says "the artifacts it depends on, directly or indirectly", so reviewers of `plan` and `tasks` also get proposal, specs and design.
+- Final review: the head-review line uses `<rounds>` (not `<n>`, which is also the PR number), and its outcome is `clean`, `capped` or `fixed after cap`.
+- Final review: a head change after step 9 restarts the review, and the round count is not kept when a fresh context resumes mid-review. Left as is, per the design's Risks.
+- The machine had no git identity; commits use `Shadow <shadow@nagaev.me>`, the identity of earlier agent commits, passed per command.
 
 ## Open Questions
 
