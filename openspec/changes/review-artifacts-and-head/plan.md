@@ -97,8 +97,9 @@ accept and note why you reject any critical or high one; the next round
 judges the fixes and the rejections. The review ends after a round with
 no critical or high finding, or at the cap. After the cap, every
 critical or high finding of the last round that you did not fix is
-open, rejected ones included: start the reviewer once more, writable,
-to fix them, and check its fix once. Then go on, and list each such
+open, rejected ones included. If any is open, start the reviewer once
+more, writable, to fix them, and check its fix once. Then go on, and
+list each such
 finding and its fix under "Decided without you" in this change's
 `brainstorm.md`; finalize copies them into the pull request.
 ```
