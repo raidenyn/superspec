@@ -73,6 +73,35 @@ artifacts:
       proposal and specs phases. Each capability listed here will need a spec file.
 
       Keep it concise (1-2 pages). Focus on the "why" not the "how".
+
+      Separate review: once this artifact is written, have a separate
+      reviewer review it. Reviewer and round cap: when
+      `$(git rev-parse --git-dir)/agent-harness/conductor-run.json` exists,
+      read it and never write it; the reviewer runs on its `reviewModel` cell
+      and the cap is its `reviewRounds`. Split the cell at the first `/` and
+      the last `#` into provider instance, model id and effort. Without that
+      file, the reviewer is a separate child agent on the session's own model
+      and the cap is 5 rounds. A missing or invalid field, or a cell without
+      three non-empty parts, takes its default and is listed under "Decided
+      without you"; when the host cannot start a child agent on that
+      instance, model and effort, decide by the policy. How each host starts
+      such a child, read-only for the rounds and writable for the fix, is in
+      `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it
+      leaves no file in the worktree. Where a host has no read-only
+      restriction, trust the reviewer. In each round, give the reviewer this
+      artifact, the change's input (the task file when there is one),
+      `brainstorm.md` and the artifacts it depends on, and ask whether the
+      change can be implemented correctly from these files alone in a fresh
+      session. It returns findings classed critical, high or low (Superpowers'
+      code reviewer's Critical, Important and Minor). Fix the findings you
+      accept and note why you reject any critical or high one; the next round
+      judges the fixes and the rejections. The review ends after a round with
+      no critical or high finding, or at the cap. After the cap, every
+      critical or high finding of the last round that you did not fix is
+      open, rejected ones included: start the reviewer once more, writable,
+      to fix them, and check its fix once. Then go on, and list each such
+      finding and its fix under "Decided without you" in this change's
+      `brainstorm.md`; finalize copies them into the pull request.
     requires:
       - brainstorm
 
@@ -112,6 +141,35 @@ artifacts:
 
       Focus on architecture and approach, not line-by-line implementation.
       Good design docs explain the "why" behind technical decisions.
+
+      Separate review: once this artifact is written, have a separate
+      reviewer review it. Reviewer and round cap: when
+      `$(git rev-parse --git-dir)/agent-harness/conductor-run.json` exists,
+      read it and never write it; the reviewer runs on its `reviewModel` cell
+      and the cap is its `reviewRounds`. Split the cell at the first `/` and
+      the last `#` into provider instance, model id and effort. Without that
+      file, the reviewer is a separate child agent on the session's own model
+      and the cap is 5 rounds. A missing or invalid field, or a cell without
+      three non-empty parts, takes its default and is listed under "Decided
+      without you"; when the host cannot start a child agent on that
+      instance, model and effort, decide by the policy. How each host starts
+      such a child, read-only for the rounds and writable for the fix, is in
+      `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it
+      leaves no file in the worktree. Where a host has no read-only
+      restriction, trust the reviewer. In each round, give the reviewer this
+      artifact, the change's input (the task file when there is one),
+      `brainstorm.md` and the artifacts it depends on, and ask whether the
+      change can be implemented correctly from these files alone in a fresh
+      session. It returns findings classed critical, high or low (Superpowers'
+      code reviewer's Critical, Important and Minor). Fix the findings you
+      accept and note why you reject any critical or high one; the next round
+      judges the fixes and the rejections. The review ends after a round with
+      no critical or high finding, or at the cap. After the cap, every
+      critical or high finding of the last round that you did not fix is
+      open, rejected ones included: start the reviewer once more, writable,
+      to fix them, and check its fix once. Then go on, and list each such
+      finding and its fix under "Decided without you" in this change's
+      `brainstorm.md`; finalize copies them into the pull request.
     requires:
       - brainstorm
 
@@ -149,6 +207,35 @@ artifacts:
       - Every requirement MUST have at least one scenario.
 
       Specs should be testable - each scenario is a potential test case.
+
+      Separate review: once this artifact is written, have a separate
+      reviewer review it. Reviewer and round cap: when
+      `$(git rev-parse --git-dir)/agent-harness/conductor-run.json` exists,
+      read it and never write it; the reviewer runs on its `reviewModel` cell
+      and the cap is its `reviewRounds`. Split the cell at the first `/` and
+      the last `#` into provider instance, model id and effort. Without that
+      file, the reviewer is a separate child agent on the session's own model
+      and the cap is 5 rounds. A missing or invalid field, or a cell without
+      three non-empty parts, takes its default and is listed under "Decided
+      without you"; when the host cannot start a child agent on that
+      instance, model and effort, decide by the policy. How each host starts
+      such a child, read-only for the rounds and writable for the fix, is in
+      `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it
+      leaves no file in the worktree. Where a host has no read-only
+      restriction, trust the reviewer. In each round, give the reviewer this
+      artifact, the change's input (the task file when there is one),
+      `brainstorm.md` and the artifacts it depends on, and ask whether the
+      change can be implemented correctly from these files alone in a fresh
+      session. It returns findings classed critical, high or low (Superpowers'
+      code reviewer's Critical, Important and Minor). Fix the findings you
+      accept and note why you reject any critical or high one; the next round
+      judges the fixes and the rejections. The review ends after a round with
+      no critical or high finding, or at the cap. After the cap, every
+      critical or high finding of the last round that you did not fix is
+      open, rejected ones included: start the reviewer once more, writable,
+      to fix them, and check its fix once. Then go on, and list each such
+      finding and its fix under "Decided without you" in this change's
+      `brainstorm.md`; finalize copies them into the pull request.
     requires:
       - proposal
 
@@ -183,6 +270,35 @@ artifacts:
       Keep the template's closing line, which is not a checkbox, at the end
       of tasks.md, including after adding tasks:
       "After the last task: write the receipt and verify as the `apply:` block of `openspec/schemas/superspec/schema.yaml` says."
+
+      Separate review: once this artifact is written, have a separate
+      reviewer review it. Reviewer and round cap: when
+      `$(git rev-parse --git-dir)/agent-harness/conductor-run.json` exists,
+      read it and never write it; the reviewer runs on its `reviewModel` cell
+      and the cap is its `reviewRounds`. Split the cell at the first `/` and
+      the last `#` into provider instance, model id and effort. Without that
+      file, the reviewer is a separate child agent on the session's own model
+      and the cap is 5 rounds. A missing or invalid field, or a cell without
+      three non-empty parts, takes its default and is listed under "Decided
+      without you"; when the host cannot start a child agent on that
+      instance, model and effort, decide by the policy. How each host starts
+      such a child, read-only for the rounds and writable for the fix, is in
+      `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it
+      leaves no file in the worktree. Where a host has no read-only
+      restriction, trust the reviewer. In each round, give the reviewer this
+      artifact, the change's input (the task file when there is one),
+      `brainstorm.md` and the artifacts it depends on, and ask whether the
+      change can be implemented correctly from these files alone in a fresh
+      session. It returns findings classed critical, high or low (Superpowers'
+      code reviewer's Critical, Important and Minor). Fix the findings you
+      accept and note why you reject any critical or high one; the next round
+      judges the fixes and the rejections. The review ends after a round with
+      no critical or high finding, or at the cap. After the cap, every
+      critical or high finding of the last round that you did not fix is
+      open, rejected ones included: start the reviewer once more, writable,
+      to fix them, and check its fix once. Then go on, and list each such
+      finding and its fix under "Decided without you" in this change's
+      `brainstorm.md`; finalize copies them into the pull request.
     requires:
       - specs
       - design
@@ -216,6 +332,35 @@ artifacts:
       Pass the tasks.md content to the skill as the input for
       decomposition. The plan should reference the specs and
       design artifacts in this change directory.
+
+      Separate review: once this artifact is written, have a separate
+      reviewer review it. Reviewer and round cap: when
+      `$(git rev-parse --git-dir)/agent-harness/conductor-run.json` exists,
+      read it and never write it; the reviewer runs on its `reviewModel` cell
+      and the cap is its `reviewRounds`. Split the cell at the first `/` and
+      the last `#` into provider instance, model id and effort. Without that
+      file, the reviewer is a separate child agent on the session's own model
+      and the cap is 5 rounds. A missing or invalid field, or a cell without
+      three non-empty parts, takes its default and is listed under "Decided
+      without you"; when the host cannot start a child agent on that
+      instance, model and effort, decide by the policy. How each host starts
+      such a child, read-only for the rounds and writable for the fix, is in
+      `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it
+      leaves no file in the worktree. Where a host has no read-only
+      restriction, trust the reviewer. In each round, give the reviewer this
+      artifact, the change's input (the task file when there is one),
+      `brainstorm.md` and the artifacts it depends on, and ask whether the
+      change can be implemented correctly from these files alone in a fresh
+      session. It returns findings classed critical, high or low (Superpowers'
+      code reviewer's Critical, Important and Minor). Fix the findings you
+      accept and note why you reject any critical or high one; the next round
+      judges the fixes and the rejections. The review ends after a round with
+      no critical or high finding, or at the cap. After the cap, every
+      critical or high finding of the last round that you did not fix is
+      open, rejected ones included: start the reviewer once more, writable,
+      to fix them, and check its fix once. Then go on, and list each such
+      finding and its fix under "Decided without you" in this change's
+      `brainstorm.md`; finalize copies them into the pull request.
 
       Do not ask for a plan review or an execution choice: the apply phase
       names the executor. Then go on to apply; in a conductor-started run,

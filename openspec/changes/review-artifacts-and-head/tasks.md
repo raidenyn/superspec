@@ -1,12 +1,12 @@
 ## 1. Scratch repository and baseline
 
-- [ ] 1.1 Create a scratch repository outside this checkout (`git init`, `openspec init --tools claude,opencode --profile custom --no-animation`), copy the fork's `openspec/schemas/superspec/` in, set `schema: superspec`, add a minimal `openspec/decision-policy.md`, and record the baseline `openspec schema validate superspec` and `openspec instructions <step>` outputs for proposal, design, specs, tasks, plan and finalize
+- [x] 1.1 Create a scratch repository outside this checkout (`git init`, `openspec init --tools claude,opencode --profile custom --no-animation`), copy the fork's `openspec/schemas/superspec/` in, set `schema: superspec`, add a minimal `openspec/decision-policy.md`, and record the baseline `openspec schema validate superspec` and `openspec instructions <step>` outputs for proposal, design, specs, tasks, plan and finalize
 
 ## 2. Planning review in the schema
 
-- [ ] 2.1 Write the "Separate review" paragraph (design Decision 1, exact text in plan.md Task 1): reviewer and cap from the run mark (cell split rule) or defaults, the recipe pointer to `INTEGRATION.md`, rounds with critical / high / low classes, what counts as open, the reviewer's writable fix after the cap, the author's single check, the listing under "Decided without you" and in the pull request, read-only restriction or trust
-- [ ] 2.2 Add the paragraph to the `proposal`, `design`, `specs` and `tasks` instructions, after the step's own guidance
-- [ ] 2.3 Add the paragraph to the `plan` instruction before "Then go on to apply; in a conductor-started run, follow `task-run`'s phase report"
+- [x] 2.1 Write the "Separate review" paragraph (design Decision 1, exact text in plan.md Task 1): reviewer and cap from the run mark (cell split rule) or defaults, the recipe pointer to `INTEGRATION.md`, rounds with critical / high / low classes, what counts as open, the reviewer's writable fix after the cap, the author's single check, the listing under "Decided without you" and in the pull request, read-only restriction or trust
+- [x] 2.2 Add the paragraph to the `proposal`, `design`, `specs` and `tasks` instructions, after the step's own guidance
+- [x] 2.3 Add the paragraph to the `plan` instruction before "Then go on to apply; in a conductor-started run, follow `task-run`'s phase report"
 
 ## 3. Head review in the ship flow
 
