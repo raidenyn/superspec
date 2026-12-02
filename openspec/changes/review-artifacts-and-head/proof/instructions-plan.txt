@@ -1,0 +1,117 @@
+- Generating instructions...
+<artifact id="plan" change="toy" schema="superspec">
+
+<warning>
+This artifact has unmet dependencies. Complete them first or proceed with caution.
+Missing: tasks
+</warning>
+
+<task>
+Create the plan artifact for change "toy".
+Micro-task implementation plan using Superpowers writing-plans
+</task>
+
+<dependencies>
+Read the current contents of these files before creating this artifact (re-read them from disk even if you saw them earlier - they may have been edited):
+
+<dependency id="tasks" status="missing">
+  <path><scratch>/openspec/changes/toy/tasks.md</path>
+  <description>Implementation checklist with trackable tasks</description>
+</dependency>
+</dependencies>
+
+<output>
+Write to: <scratch>/openspec/changes/toy/plan.md
+</output>
+
+<instruction>
+Question boundary: the owner's questions belong in brainstorm. From here
+on, decide only what the repository's decision policy,
+`openspec/decision-policy.md`, lets you decide, and ask or stop where it
+says so. This also answers the questions and pauses of every skill you run
+in this step. Note each call the policy says to list under "Decided without
+you" in the change's `brainstorm.md`; finalize copies them into the pull
+request. When this step is done, go on to the next one: do not offer it or
+ask whether to.
+
+Use the Skill tool to invoke **superpowers:writing-plans**.
+
+IMPORTANT output redirection:
+- Do NOT write to `docs/superpowers/plans/`. Instead, write
+  the plan directly to this change's `plan.md`.
+
+The writing-plans skill will:
+1. Read the tasks.md and design.md for context
+2. Break each task into 2-5 minute micro-steps (TDD style)
+3. Include exact file paths, code snippets, test commands
+4. Add commit points after each task
+
+Pass the tasks.md content to the skill as the input for
+decomposition. The plan should reference the specs and
+design artifacts in this change directory.
+
+Separate review: once this artifact is written, have a separate
+reviewer review it. Reviewer and round cap: when
+`$(git rev-parse --git-dir)/agent-harness/conductor-run.json` exists,
+read it and never write it; the reviewer runs on its `reviewModel` cell
+and the cap is its `reviewRounds`. Split the cell at the first `/` and
+the last `#` into provider instance, model id and effort. Without that
+file, the reviewer is a separate child agent on the session's own model
+and the cap is 5 rounds. A missing or invalid field, or a cell without
+three non-empty parts, takes its default and is listed under "Decided
+without you"; when the host cannot start a child agent on that
+instance, model and effort, decide by the policy. How each host starts
+such a child, read-only for the rounds and writable for the fix, is in
+`openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it
+leaves no file in the worktree. Where a host has no read-only
+restriction, trust the reviewer. In each round, give the reviewer this
+artifact, the change's input (the task file when there is one),
+`brainstorm.md` and the artifacts it depends on, and ask whether the
+change can be implemented correctly from these files alone in a fresh
+session. It returns findings classed critical, high or low (Superpowers'
+code reviewer's Critical, Important and Minor). Fix the findings you
+accept and note why you reject any critical or high one; the next round
+judges the fixes and the rejections. The review ends after a round with
+no critical or high finding, or at the cap. After the cap, every
+critical or high finding of the last round that you did not fix is
+open, rejected ones included. If any is open, start the reviewer once
+more, writable, to fix them, and check its fix once. Then go on, and
+list each such
+finding and its fix under "Decided without you" in this change's
+`brainstorm.md`; finalize copies them into the pull request.
+
+Do not ask for a plan review or an execution choice: the apply phase
+names the executor. Then go on to apply; in a conductor-started run,
+follow `task-run`'s phase report.
+</instruction>
+
+<template>
+<!-- Use this as the structure for your output file. Fill in the sections. -->
+# [Feature Name] Implementation Plan
+
+> **For agentic workers:** Use superpowers:subagent-driven-development
+> to implement this plan task-by-task.
+
+**Goal:** <!-- One sentence -->
+
+**Architecture:** <!-- 2-3 sentences -->
+
+**Tech Stack:** <!-- Key technologies -->
+
+---
+
+## Task 1: <!-- Component Name -->
+
+- [ ] **Step 1:** <!-- micro-step -->
+- [ ] **Step 2:** <!-- micro-step -->
+</template>
+
+<success_criteria>
+<!-- To be defined in schema validation rules -->
+</success_criteria>
+
+<unlocks>
+Completing this artifact enables: apply
+</unlocks>
+
+</artifact>

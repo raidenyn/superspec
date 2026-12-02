@@ -1,0 +1,36 @@
+6 copies
+proposal 1919 planning
+design 1919 planning
+specs 1919 planning
+tasks 1919 planning
+plan 1919 planning
+finalize 1923 head
+five identical: True
+--- head vs planning (word diff) ---
+delete
+  PLANNING: once this artifact is written,
+  HEAD:
+replace
+  PLANNING: it.
+  HEAD:     the head.
+insert
+  PLANNING:
+  HEAD:     after `git fetch origin <base>`,
+replace
+  PLANNING: this artifact, the change's input (the task file when there is one), `brainstorm.md`
+  HEAD:     `git diff origin/<base>...HEAD`
+replace
+  PLANNING: artifacts it depends on,
+  HEAD:     archived change folder,
+replace
+  PLANNING: change can be implemented
+  HEAD:     head implements the archived change's specs, design and tasks
+replace
+  PLANNING: from these files alone in a fresh session.
+  HEAD:     and completely, without defects, and is ready to merge.
+delete
+  PLANNING: this change's `brainstorm.md`; finalize copies them into
+  HEAD:
+replace
+  PLANNING: pull request.
+  HEAD:     archived `brainstorm.md` (commit it with the fixes) and in the PR body.
