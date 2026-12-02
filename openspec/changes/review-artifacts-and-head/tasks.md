@@ -10,9 +10,9 @@
 
 ## 3. Head review in the ship flow
 
-- [ ] 3.1 Insert step 9 "Head review" in `finalize` (design Decision 3): review of `git diff origin/<base>...HEAD` after a fetch, by the paragraph with the head's own question, each round's fixes and the after-cap listing committed, pushed once at the end, with the ready gate held again, the `Head review:` line in the PR body's orientation section, after-cap listing in the archived `brainstorm.md` and the PR body, and its "Done when"
-- [ ] 3.2 Renumber Ready to 10 and Monitor to merge to 11; update "Run steps 3 to 10", "Rules for steps 7 to 10", the escape hatch's "then steps 7 to 10" and any other step reference; step 10 requires step 9 done
-- [ ] 3.3 Add the `Head review` line to step 7's orientation section contents so the body has a place for it
+- [x] 3.1 Insert step 9 "Head review" in `finalize` (design Decision 3): review of `git diff origin/<base>...HEAD` after a fetch, by the paragraph with the head's own question, each round's fixes and the after-cap listing committed, pushed once at the end, with the ready gate held again, the `Head review:` line in the PR body's orientation section, after-cap listing in the archived `brainstorm.md` and the PR body, and its "Done when"
+- [x] 3.2 Renumber Ready to 10 and Monitor to merge to 11; update "Run steps 3 to 10", "Rules for steps 7 to 10", the escape hatch's "then steps 7 to 10" and any other step reference; step 10 requires step 9 done
+- [x] 3.3 Add the `Head review` line to step 7's orientation section contents so the body has a place for it
 
 ## 4. Reviewer restriction trial
 
