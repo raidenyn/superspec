@@ -1,0 +1,176 @@
+- Generating instructions...
+<artifact id="specs" change="toy" schema="superspec">
+
+<warning>
+This artifact has unmet dependencies. Complete them first or proceed with caution.
+Missing: proposal
+</warning>
+
+<task>
+Create the specs artifact for change "toy".
+Detailed specifications for the change
+</task>
+
+<dependencies>
+Read the current contents of these files before creating this artifact (re-read them from disk even if you saw them earlier - they may have been edited):
+
+<dependency id="proposal" status="missing">
+  <path><scratch>/openspec/changes/toy/proposal.md</path>
+  <description>Initial proposal document outlining the change</description>
+</dependency>
+</dependencies>
+
+<output>
+Write to: <scratch>/openspec/changes/toy/specs/**/*.md
+</output>
+
+<instruction>
+Question boundary: the owner's questions belong in brainstorm. From here
+on, decide only what the repository's decision policy,
+`openspec/decision-policy.md`, lets you decide, and ask or stop where it
+says so. This also answers the questions and pauses of every skill you run
+in this step. Note each call the policy says to list under "Decided without
+you" in the change's `brainstorm.md`; finalize copies them into the pull
+request. When this step is done, go on to the next one: do not offer it or
+ask whether to.
+
+Create specification files that define WHAT the system should do.
+
+Create one spec file per capability listed in the proposal's Capabilities section.
+- New capabilities: use the exact kebab-case name from the proposal (specs/<capability>/spec.md).
+- Modified capabilities: use the existing spec folder name from openspec/specs/<capability>/ when creating the delta spec at specs/<capability>/spec.md.
+
+Delta operations (use ## headers):
+- **ADDED Requirements**: New capabilities
+- **MODIFIED Requirements**: Changed behavior - MUST include full updated content
+- **REMOVED Requirements**: Deprecated features - MUST include **Reason** and **Migration**
+- **RENAMED Requirements**: Name changes only - use FROM:/TO: format
+
+Format requirements:
+- Each requirement: `### Requirement: <name>` followed by description
+- Use SHALL/MUST for normative requirements (avoid should/may)
+- Each scenario: `#### Scenario: <name>` with WHEN/THEN format
+- **CRITICAL**: Scenarios MUST use exactly 4 hashtags (`####`). Using 3 hashtags or bullets will fail silently.
+- Every requirement MUST have at least one scenario.
+
+Specs should be testable - each scenario is a potential test case.
+
+Separate review: once this artifact is written, have a separate
+reviewer review it. Reviewer and round cap: when
+`$(git rev-parse --git-dir)/agent-harness/conductor-run.json` exists,
+read it and never write it; the reviewer runs on its `reviewModel` cell
+and the cap is its `reviewRounds`. Split the cell at the first `/` and
+the last `#` into provider instance, model id and effort. Without that
+file, the reviewer is a separate child agent on the session's own model
+and the cap is 5 rounds. A missing or invalid field, or a cell without
+three non-empty parts, takes its default and is listed under "Decided
+without you"; when the host cannot start a child agent on that
+instance, model and effort, decide by the policy. How each host starts
+such a child, read-only for the rounds and writable for the fix, is in
+`openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it
+leaves no file in the worktree. Where a host has no read-only
+restriction, trust the reviewer. In each round, give the reviewer this
+artifact, the change's input (the task file when there is one),
+`brainstorm.md` and the artifacts it depends on, directly or indirectly,
+and ask whether the
+change can be implemented correctly from these files alone in a fresh
+session. It returns findings classed critical, high or low (Superpowers'
+code reviewer's Critical, Important and Minor). Fix the findings you
+accept and note why you reject any critical or high one; the next round
+judges the fixes and the rejections. The review ends after a round with
+no critical or high finding, or at the cap. After the cap, every
+critical or high finding of the last round that you did not fix is
+open, rejected ones included. If any is open, start the reviewer once
+more, writable, to fix them, and check its fix once. Then go on, and
+list each such
+finding and its fix under "Decided without you" in this change's
+`brainstorm.md`; finalize copies them into the pull request.
+</instruction>
+
+<template>
+<!-- Use this as the structure for your output file. Fill in the sections. -->
+<!--
+Delta spec template for a change.
+
+This template demonstrates 4 delta section types — use as needed:
+- ADDED / MODIFIED / REMOVED / RENAMED
+File name and location: openspec/changes/<change-name>/specs/<capability>/spec.md
+(`<capability>` matches the openspec/specs/<capability>/ directory name)
+
+Hard formatting rules (validated by OpenSpec):
+- Requirement sentences MUST contain `SHALL` or `MUST`
+- Each Requirement MUST have at least one `#### Scenario:`
+- Scenarios MUST use level-4 (`####`) — level-3 or bullet will silently fail
+-->
+
+## ADDED Requirements
+
+<!-- New behavior. List new Requirements this change adds to the capability. -->
+
+### Requirement: <!-- requirement name -->
+<!-- requirement text — 須含 SHALL 或 MUST -->
+
+#### Scenario: <!-- scenario name -->
+- **WHEN** <!-- condition -->
+- **THEN** <!-- expected outcome -->
+
+---
+
+## MODIFIED Requirements
+
+<!--
+Modify existing Requirements. **MUST use the exact normalized header from
+openspec/specs/<capability>/spec.md** (case-sensitive match after trim),
+otherwise the delta apply during archive will fail to find the matching requirement.
+
+**MUST include the full modified content** (not just the diff), because OpenSpec
+archive applies MODIFIED sections via full-text replacement.
+-->
+
+### Requirement: <!-- same header as in the existing spec -->
+<!-- full modified requirement text — must contain SHALL or MUST -->
+
+#### Scenario: <!-- scenario name (can be new or modified) -->
+- **WHEN** <!-- condition -->
+- **THEN** <!-- expected outcome -->
+
+---
+
+## REMOVED Requirements
+
+<!--
+Remove existing Requirements. MUST include Reason and Migration notes so reviewers
+understand why it was deprecated and how existing consumers should migrate.
+-->
+
+### Requirement: <!-- header to remove, must exactly match the existing spec -->
+
+**Reason**: <!-- why it is being removed -->
+
+**Migration**: <!-- how existing callers/dependents should adapt -->
+
+---
+
+## RENAMED Requirements
+
+<!--
+Rename a Requirement header. Fixed format: FROM / TO using code-fence headers.
+If both name and content change, list the name change here in RENAMED **and**
+write a full entry under MODIFIED using the **new** header.
+
+Archive apply order: RENAMED -> REMOVED -> MODIFIED -> ADDED
+-->
+
+- FROM: `### Requirement: <Old Name>`
+- TO: `### Requirement: <New Name>`
+</template>
+
+<success_criteria>
+<!-- To be defined in schema validation rules -->
+</success_criteria>
+
+<unlocks>
+Completing this artifact enables: tasks
+</unlocks>
+
+</artifact>

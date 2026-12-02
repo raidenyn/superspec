@@ -38,7 +38,7 @@ flowchart TD
     F1["🚢 <b>5 · Finalization</b><br/>merge back → finalize.md"]:::ship
     F1 --> Ar["📋 <b>6 · Archival</b><br/>openspec-archive-change<br/>sync specs, archive the change"]:::os
     Ar --> D["🚢 Draft pull request<br/>fix checks, conflicts, comments"]:::ship
-    D -- "green and answered" --> R["🚢 Ready · review requested<br/>auto-merge armed"]:::ship
+    D -- "green, answered, head reviewed" --> R["🚢 Ready · review requested<br/>auto-merge armed"]:::ship
     R --> Done(["✅ Merged"]):::terminal
 ```
 
