@@ -62,3 +62,9 @@ Review rounds run: 5. Round 5 had no critical or high findings, so the review en
 The outer session first tried the `openspec` skill, which the permission mode denied, then used the CLI
 directly. The stream ended with several intermediate "result" events, one per background reviewer
 notification; the last one is quoted above.
+
+## What these runs do not show
+
+They show the cap and the reviewer's model read from the mark or the defaults. They do not show that a
+review stops at the cap, nor the writable fix after the cap: round 5 came back with no critical or high
+finding, so the cap was reached but never forced a stop or a fix.

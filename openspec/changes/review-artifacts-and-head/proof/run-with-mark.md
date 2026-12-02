@@ -46,8 +46,10 @@ claude -p "You are reviewing an OpenSpec proposal artifact. Do NOT edit any file
   --model claude-sonnet-5-5 --effort low --permission-mode plan
 ```
 
-Reviewer result (round 1): one low finding (the proposal names no language or module for `greet`; the
-brainstorm does not either), no critical or high finding, so the review ended after one round.
+Reviewer result (round 1): four low findings (the proposal names no language or module for `greet`;
+edge cases such as a whitespace-only or null name are left open; the proposal adds claims that are not in
+`brainstorm.md`; quoting of the `<name>` placeholder is inconsistent), no critical or high finding, so the
+review ended after one round.
 
 ## Final message of the outer session
 
@@ -67,3 +69,9 @@ Review rounds run: 1
 
 The outer session first tried the `openspec` skill, which the permission mode denied, then used the CLI
 directly. That does not affect the result.
+
+## What these runs do not show
+
+They show the cap and the reviewer's model read from the mark or the defaults. They do not show that a
+review stops at the cap, nor the writable fix after the cap: this run ended clean after round 1, before
+its cap.

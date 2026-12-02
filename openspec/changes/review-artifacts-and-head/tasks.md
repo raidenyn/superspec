@@ -30,7 +30,7 @@
 
 - [x] 6.1 Confirm the six review paragraphs are identical apart from the four slots of plan.md Task 2 Step 2 (diff after collapsing whitespace)
 - [x] 6.2 In the scratch repository with the new schema: `openspec schema validate superspec` and `openspec instructions <step>` for proposal, design, specs, tasks, plan and finalize; save the outputs for the PR
-- [x] 6.3 Run a toy change through one reviewed step with a run mark holding `reviewRounds: 2` and a `reviewModel` cell, and once without a mark; with edits allowed for the session; commit trimmed excerpts only and confirm 2 rounds on the mark's model versus 5 rounds on the session's model
+- [x] 6.3 Run a toy change through one reviewed step with a run mark holding `reviewRounds: 2` and a `reviewModel` cell, and once without a mark; with edits allowed for the session; commit trimmed excerpts only and confirm the cap of 2 on the mark's model versus the cap of 5 on the session's model
 - [x] 6.4 Run the fork's pre-commit hooks on all files (`uvx pre-commit run --all-files`) and `openspec validate --all` in this repository
 
 After the last task: write the receipt and verify as the `apply:` block of `openspec/schemas/superspec/schema.yaml` says.
