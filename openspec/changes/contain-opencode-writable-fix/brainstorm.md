@@ -117,6 +117,14 @@ OpenCode fixer config and whether the Claude Code recipe needs a change too.
   limit, not worked around.
 - After the trial: the Claude Code recipe is unchanged; its shells surviving a hard kill (SIGKILL) of
   `claude -p` is recorded as a limit that neither a setting tried nor the stray-write check covers.
+- Apply: a cleared head-review stop confirms the feature branch and goes straight to step 9's guard; no
+  other finalize step runs first, so none can commit or merge over the fixer's edits.
+- Apply: the record hashes "each file those entries list", not "each listed file", so it cannot be read as
+  the fixer's own list.
+- Apply: a stopped head review also lists the open findings and the fixer's files in the PR body, and the
+  cleared guard commits the fixer's listed files and the findings' files, less stray files the owner drops.
+- Apply: left as is, rare or cosmetic: a fixer switching branches at the same commit is not detected; one
+  planning stop line names one finding; `openspec instructions` prints `<artifact>` HTML-escaped.
 
 ## Open Questions
 
