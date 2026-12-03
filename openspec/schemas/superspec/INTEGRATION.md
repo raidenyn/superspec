@@ -88,7 +88,7 @@ With both valid models the last non-empty line of the combined output was the ve
 
 - **Exit status**: check the exit status of the reviewer command itself. Run any pipe with `set -o pipefail` or read `${PIPESTATUS[0]}`, and never judge by the exit status of a filter (`tee`, `grep`).
 - **Verdict**: read it from the full output, stderr included, never from extracted findings.
-- **Capture**: keep both the combined output (for the verdict) and stdout on its own (for `<line>`); a single `2>&1` capture loses the second. In bash, with the capture files outside the worktree:
+- **Capture**: keep both the combined output (for the verdict) and stdout on its own (for `<line>`); a single `2>&1` capture loses the second. In bash (a non-bash host shell, such as zsh or sh, runs it with `bash -c`), with the capture files outside the worktree:
 
   ```bash
   d=$(mktemp -d)

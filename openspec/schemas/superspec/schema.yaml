@@ -884,8 +884,9 @@ artifacts:
          Then go on, and list each such finding and its fix under "Decided
          without you" in the archived `brainstorm.md` (commit it with the
          fixes) and in the PR body.
-         Commit each round's fixes, and the listing with them; after the last
-         round or the reviewer's fix, run the tests and push once (Push rule),
+         Commit each round's fixes and listings, a fallback listing included,
+         even when there are no fixes; after the last round or the reviewer's
+         fix, run the tests and push once (Push rule),
          then monitor until the ready gate holds again. Then write the line
          `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>`
          (`<rounds>`: completed rounds only; `<model>`: the reviewer of the

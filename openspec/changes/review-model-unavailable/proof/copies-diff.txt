@@ -41,3 +41,8 @@ specs True
 tasks True
 plan True
 finalize True
+--- note ---
+Rerun after the final-review fix to the head step's commit sentence ("Commit each round's
+fixes and listings, a fallback listing included, even when there are no fixes"). That
+sentence follows "and in the PR body.", where the compared head paragraph ends, so it is not
+part of the word diff above, which is unchanged. instructions-finalize.txt shows the sentence.
