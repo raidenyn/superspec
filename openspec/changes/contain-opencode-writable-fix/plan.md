@@ -233,8 +233,10 @@ in the PR body. The step is then done.
 - Head review stopped: when the feature branch's open PR body holds a
   `Head review stopped` line without `, cleared`, report it and stop
   on every entry, before any step; the fix it left uncommitted stays
-  untouched. With a cleared one, go straight to step 9's guard: no
-  earlier step is run or rechecked, and the guard itself commits,
+  untouched. With a cleared one, first confirm the session checkout is
+  on the feature branch (the receipt's `Branch`); if not, that is a
+  failed step: do not switch. Then go straight to step 9's guard: no
+  other earlier step is run or rechecked, and the guard itself commits,
   pushes and monitors.
 ```
   This keeps step 8's monitoring (commits, merges, pushes) off a worktree holding stray writes.

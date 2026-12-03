@@ -110,8 +110,10 @@ In each of the six "Separate review" paragraphs, the fix sentence becomes, in su
     the PR body's orientation section, leave the fixer's edits uncommitted, keep the PR a draft, report
     it to the owner in the task thread, and end the turn. The
     owner deals with the stray writes and appends `, cleared` to that line. Finalize checks on every entry, before any step (so step 8 does not monitor over stray writes), and
-    step 9 before any round. A cleared line takes
-    the flow straight to step 9: no earlier step is run or rechecked. The guards:
+    step 9 before any round. With a cleared line,
+    finalize first confirms the session checkout is on the feature branch (the receipt's `Branch`; if not,
+    that is a failed step: it does not switch), then goes straight to step 9's guard: no other earlier step
+    is run or rechecked. The guards:
     a stopped line without `, cleared` → report it again and stop, start no round; a stopped line with
     `, cleared` → check the fix once, commit, run the tests, push, monitor until the ready gate holds,
     and replace the stopped line with `Head review: <rounds> rounds, reviewer <model>, fixed after cap,

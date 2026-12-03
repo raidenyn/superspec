@@ -47,7 +47,8 @@ the step whatever the decision policy says, and nothing SHALL be undone automati
 #### Scenario: How the record is taken
 - **WHEN** the record is taken
 - **THEN** it holds `git rev-parse HEAD`, the entries of `git status --porcelain -z
-  --untracked-files=all`, and the `git hash-object` of each listed file, `deleted` for a deleted one
+  --untracked-files=all`, and the `git hash-object` of each file those entries list, `deleted` for a
+  deleted one
 
 #### Scenario: Allowed files
 - **WHEN** the fix prompt is written
@@ -100,8 +101,10 @@ line, SHALL commit nothing further, undo nothing, keep the PR a draft, SHALL wri
 orientation section, `<stopped sha>` being the HEAD of the record taken before the fixer started and an older
 `Head review:` line being removed, report it to the owner in the task thread and end the turn. The owner clears it by
 appending `, cleared`. Finalize SHALL check for an uncleared line on every entry, before any step,
-and step 9 SHALL handle a cleared one before any round. A cleared line SHALL take the flow straight to
-step 9: no earlier step is run or rechecked. Step 7 SHALL keep the
+and step 9 SHALL handle a cleared one before any round. With a cleared line, finalize SHALL first
+confirm the session checkout is on the feature branch (the receipt's `Branch`); if not, that is a failed
+step and it SHALL NOT switch. The flow SHALL then go straight to step 9's guard: no other earlier step is
+run or rechecked. Step 7 SHALL keep the
 line when it rewrites the orientation section.
 
 #### Scenario: Stopped head review is not done
