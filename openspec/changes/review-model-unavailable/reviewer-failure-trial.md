@@ -9,7 +9,8 @@ Run on 2026-12-03 on Linux, in an empty scratch directory outside the repository
 Each separate-stream run used `>out.txt 2>err.txt`; each combined run was a second run with `2>&1`.
 Local account notices are shortened to `<...>`.
 
-The verdict check removes `*`, `_` and backticks from the last non-empty line, then runs `grep -E` with:
+The verdict check removes `*`, `_` and backticks from the last non-empty line, then runs `grep -E` with the
+pattern below. (After this trial the rule added removal of colour codes too.)
 
 ```text
 ^[[:space:]]*([-*>][[:space:]]*)?Verdict: [0-9]+ critical, [0-9]+ high, [0-9]+ low\.?[[:space:]]*$

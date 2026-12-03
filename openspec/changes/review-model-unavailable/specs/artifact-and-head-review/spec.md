@@ -43,7 +43,7 @@ default, by the fallback, or because the cell names it) fails a round and that r
 #### Scenario: Run mark's model out of quota
 - **WHEN** a run mark names `opencode/openai/gpt-6.2-sol#medium` and both the round and its retry fail
 - **THEN** the remaining rounds of that review run on a child on the session's own model, and
-  "Decided without you" lists the cell, the first error line and the session model
+  "Decided without you" lists the cell, the reason line and the session model
 
 #### Scenario: Next step tries the mark again
 - **WHEN** the proposal review fell back and the design review starts

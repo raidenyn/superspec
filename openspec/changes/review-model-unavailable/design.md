@@ -11,8 +11,9 @@
 - The reviewer comes from the run mark's `reviewModel` cell, or is a child on the session's own model
   when there is no run mark. `INTEGRATION.md` › Reviewer restriction gives each host's command for a
   read-only round: nested `claude -p … --permission-mode plan` on Claude Code, and
-  `opencode run --standalone --agent probe-reviewer -m …` on OpenCode. Both are expected to print the error and exit
-  non-zero on a provider error (expected; Task 1 confirms). In #108 the OpenCode output held
+  `opencode run --standalone --agent probe-reviewer -m …` on OpenCode. For an invalid model id both print
+  the error and exit non-zero (`reviewer-failure-trial.md`); for other provider errors: cannot
+  confirm. In #108 the OpenCode output held
   `Error: ChatGPT usage limit reached. …`.
 - Finalize step 9 records `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>`.
 - `INTEGRATION.md` also says "decide by the policy" twice for a model or effort that cannot be
@@ -51,7 +52,8 @@
    `Verdict: <n> critical, <n> high, <n> low`, with the numbers filled in. A round has a verdict only
    when its last non-empty output line matches that form with numbers. The prompt asks for plain text;
    the check removes colour codes, `*`, `_` and backticks from the line, so `**Verdict:** 0 critical, …` still counts.
-   "Output" is stdout and stderr together (`2>&1`), for the verdict and for `<reason>`. The verdict line goes into the
+   The verdict is read from stdout and stderr together; `<line>` in `<reason>` also needs stdout kept
+   apart (Decision 8). The verdict line goes into the
    paragraph's round sentence, next to "It returns findings classed critical, high or low".
    Alternative: detect failure by searching for "Error:". Rejected because provider messages differ;
    a line the reviewer must write is a positive signal, and a missing one catches crashes, truncation
@@ -120,6 +122,8 @@
        `${PIPESTATUS[0]}` in a pipe), and a wrapper must pass it
        through;
      - the agent reads the verdict from the full output, never from findings extracted from it;
+     - a reviewer run keeps both the combined output (for the verdict) and stdout on its own (for
+       `<line>`), with the reviewer's own exit status;
      - a fix run is judged by its exit status alone.
    - The closing sentence "Where a host cannot pin the requested model or effort, decide by the
      policy" is narrowed and placed before the new `### Failed round` heading. A child that cannot be started on the model is a failed round; only an
