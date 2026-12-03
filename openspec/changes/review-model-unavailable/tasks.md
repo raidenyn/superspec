@@ -19,9 +19,9 @@
 
 ## 4. Proof
 
-- [ ] 4.1 Confirm the six review paragraphs are identical apart from the four slots (diff after collapsing whitespace, as the last change's `proof/copies-diff.txt`); save the output to `proof/copies-diff.txt` in the change folder
-- [ ] 4.2 `openspec schema validate superspec` in a scratch repository with the new schema copied in, and `openspec instructions <step>` for proposal, design, specs, tasks, plan and finalize contain, after collapsing whitespace, `Verdict: <n> critical`, `A round has failed when` and `fallback`, and finalize also `(fallback from <cell>)`; save them as `proof/instructions-<step>.txt` and `proof/schema-validate.txt`
-- [ ] 4.3 `uvx pre-commit run --all-files` and `openspec validate --all` in this repository
+- [x] 4.1 Confirm the six review paragraphs are identical apart from the four slots (diff after collapsing whitespace, as the last change's `proof/copies-diff.txt`); save the output to `proof/copies-diff.txt` in the change folder
+- [x] 4.2 `openspec schema validate superspec` in a scratch repository with the new schema copied in, and `openspec instructions <step>` for proposal, design, specs, tasks, plan and finalize contain, after collapsing whitespace, `Verdict: <n> critical`, `A round has failed when` and `fallback`, and finalize also `(fallback from <cell>)`; save them as `proof/instructions-<step>.txt` and `proof/schema-validate.txt`
+- [x] 4.3 `uvx pre-commit run --all-files` and `openspec validate --all` in this repository
 
 ## 5. Follow-ups
 

@@ -1,0 +1,2 @@
+Note: Schema commands are experimental and may change.
+✓ Schema 'superspec' is valid
