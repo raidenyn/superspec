@@ -118,12 +118,12 @@ In each of the six "Separate review" paragraphs, the fix sentence becomes, in su
     is run or rechecked. The guards:
     a stopped line without `, cleared` → report it again and stop, start no round; a stopped line with
     `, cleared` → take the findings and the fixer's files from that listing, check the fix once, commit
-    the fix's remaining changes (the files the findings name and those the owner's call keeps) and the
-    archived `brainstorm.md`, run the tests, push, monitor until the ready gate holds,
-    and replace the stopped line with `Head review: <rounds> rounds, reviewer <model>, fixed after cap,
-    head <current head>`, listing the finding, fix, stray files and owner's call in the archived
-    `brainstorm.md` (committed with the fix) and in the PR body, where the outcome replaces the
-    "awaiting the owner" mark. If the owner already committed the
+    the fix's remaining changes (the fixer's listed files and the files the findings name, less any stray
+    file the owner's call does not keep) and the archived `brainstorm.md`, run the tests, push, monitor
+    until the ready gate holds, and replace the stopped line with `Head review: <rounds> rounds, reviewer
+    <model>, fixed after cap, head <current head>`, listing the finding, fix, stray files and owner's call
+    in the archived `brainstorm.md` (committed with the fix) and in the PR body, where the outcome replaces
+    the "awaiting the owner" mark. If the owner already committed the
     edits, check the fix against the worktree and the commits since `<stopped sha>` and skip the commit
     when nothing is left; if neither holds the fix (the owner dropped it, or a fresh checkout), record
     `Head review: <rounds> rounds, reviewer <model>, owner cleared, head <current head>` and list the

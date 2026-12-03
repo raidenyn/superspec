@@ -107,9 +107,9 @@ and step 9 SHALL handle a cleared one before any round. With a cleared line, fin
 confirm the session checkout is on the feature branch (the receipt's `Branch`); if not, that is a failed
 step and it SHALL NOT switch. The flow SHALL then go straight to step 9's guard: no other earlier step is
 run or rechecked. The guard SHALL take the findings and the fixer's files from that listing, SHALL commit
-only the fix's remaining changes (the files the findings name and those the owner's call keeps) and the
-archived `brainstorm.md`, and SHALL replace the "awaiting the owner" mark with the outcome. Step 7 SHALL keep the
-line when it rewrites the orientation section.
+only the fix's remaining changes (the fixer's listed files and the files the findings name, less any stray file
+the owner's call does not keep) and the archived `brainstorm.md`, and SHALL replace the "awaiting the owner" mark
+with the outcome. Step 7 SHALL keep the line when it rewrites the orientation section.
 
 #### Scenario: Stopped head review is not done
 - **WHEN** the PR body holds a `Head review stopped` line without `, cleared`, whatever head it names
@@ -119,11 +119,11 @@ line when it rewrites the orientation section.
 - **WHEN** the PR body holds a `Head review stopped` line ending in `, cleared`
 - **THEN** the flow takes the finding and the fixer's files from the entries marked as awaiting the owner,
   checks the fix once against the worktree and the commits since `<stopped sha>`, commits the fix's
-  remaining changes (the files the findings name and those the owner's call keeps) and the archived
-  `brainstorm.md`, runs the tests, pushes, waits for the ready gate, and replaces the stopped line
-  with `Head review: <rounds> rounds, reviewer <model>, fixed after cap, head <current head>`, listing
-  the finding, fix, stray files and owner's call in the archived `brainstorm.md` and the PR body, where
-  the outcome replaces the "awaiting the owner" mark
+  remaining changes (the fixer's listed files and the files the findings name, less any stray file the
+  owner's call does not keep) and the archived `brainstorm.md`, runs the tests, pushes, waits for the
+  ready gate, and replaces the stopped line with `Head review: <rounds> rounds, reviewer <model>, fixed
+  after cap, head <current head>`, listing the finding, fix, stray files and owner's call in the archived
+  `brainstorm.md` and the PR body, where the outcome replaces the "awaiting the owner" mark
 
 #### Scenario: Cleared without the fix
 - **WHEN** the stopped line ends in `, cleared` and neither the worktree nor the commits since

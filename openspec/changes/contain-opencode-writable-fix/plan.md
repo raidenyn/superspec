@@ -217,15 +217,16 @@ files from the PR body's entries marked as awaiting the owner; check
 the fix once against the worktree and the commits since
 `<stopped sha>`; list the finding, the fix, the stray files and the
 owner's call under "Decided without you" in the archived
-`brainstorm.md`; commit the fix's remaining changes (the files the
-findings name and those the owner's call keeps) and the archived
-`brainstorm.md`; run the tests, push once (Push rule) and monitor until
-the ready gate holds; then replace the line with `Head review: <rounds>
-rounds, reviewer <model>, fixed after cap, head <sha>`, or
-`owner cleared` in place of `fixed after cap` when neither the worktree
-nor those commits hold the fix, the finding then listed as left open by
-the owner; list the same in the PR body, the outcome replacing the
-"awaiting the owner" mark. The step is then done.
+`brainstorm.md`; commit the fix's remaining changes (the fixer's listed
+files and the files the findings name, less any stray file the owner's
+call does not keep) and the archived `brainstorm.md`; run the tests,
+push once (Push rule) and monitor until the ready gate holds; then
+replace the line with `Head review: <rounds> rounds, reviewer <model>,
+fixed after cap, head <sha>`, or `owner cleared` in place of `fixed
+after cap` when neither the worktree nor those commits hold the fix,
+the finding then listed as left open by the owner; list the same in the
+PR body, the outcome replacing the "awaiting the owner" mark. The step
+is then done.
 ```
   In the outcome sentence add "; `owner cleared` if the owner cleared a stopped review without keeping
   the fix". Change step 9's "Done when: that line names the PR's current head" to "Done when: a line
