@@ -1,0 +1,219 @@
+- Generating instructions...
+<artifact id="verify" change="toy" schema="superspec">
+
+<warning>
+This artifact has unmet dependencies. Complete them first or proceed with caution.
+Missing: apply
+</warning>
+
+<task>
+Create the verify artifact for change "toy".
+Post-implementation verification against specs, design, and tasks
+</task>
+
+<dependencies>
+Read the current contents of these files before creating this artifact (re-read them from disk even if you saw them earlier - they may have been edited):
+
+<dependency id="apply" status="missing">
+  <path><scratch>/openspec/changes/toy/apply.md</path>
+  <description>Implementation receipt confirming the apply phase completed</description>
+</dependency>
+</dependencies>
+
+<output>
+Write to: <scratch>/openspec/changes/toy/verify.md
+</output>
+
+<instruction>
+Question boundary: the owner's questions belong in brainstorm. From here
+on, decide only what the repository's decision policy,
+`openspec/decision-policy.md`, lets you decide, and ask or stop where it
+says so. This also answers the questions and pauses of every skill you run
+in this step. Note each call the policy says to list under "Decided without
+you" in the change's `brainstorm.md`; finalize copies them into the pull
+request. When this step is done, go on to the next one: do not offer it or
+ask whether to.
+Before anything else, read this change's `brainstorm.md` (the archived
+one once archived): an entry under "Decided without you" starting
+`Stopped:` without `, cleared` means report it and stop; one ending in
+`, cleared` means check the fix it names once against its
+`&lt;artifact&gt;`, replace the entry with the finding, the fix (none if the
+owner reverted it), the stray files and the owner's call, and go on.
+
+Use the Skill tool to invoke **openspec-verify-change**. Where its
+report says "Ready for archive", go on to `finalize` instead; do not
+archive here. Decide the Overall Decision from its report and the
+checks below:
+- Any CRITICAL issue, a failed `openspec validate` (check 1) or
+  uncommitted code (check 5) → FAIL.
+- Otherwise, any warnings or checks reported as not verified
+  → PASS_WITH_WARNINGS; record them in verify.md.
+- Otherwise → PASS.
+
+apply.md MUST exist before this artifact runs — the DAG enforces
+this. If apply.md is missing, run `openspec-apply-change` first.
+After every apply iteration (whether the first or a re-run), verify
+should be invoked so the convergence loop can decide whether more apply
+iterations are needed. The loop is also in the `apply:` block of
+`openspec/schemas/superspec/schema.yaml`; read it there, because
+`openspec instructions apply` stops showing it once every task is
+ticked.
+
+verify.md is overwritten each run. Copy the `Iteration:` value
+from apply.md so verify and apply stay in lockstep.
+
+The verify step MUST perform the following checks and record
+results in verify.md using the template:
+
+1. **Structural validation**: Run `openspec validate --all --json`
+   in the repository root and confirm every item returns
+   `"valid": true`. If any item fails, record the issues and
+   return to fix the underlying artifact before proceeding.
+
+2. **Task completion**: Confirm every checkbox in tasks.md is
+   `- [x]`. For any `- [ ]` remaining, document the reason
+   (e.g. manual / out-of-scope / blocked). Unchecked tasks block
+   finalize.
+
+3. **Delta spec sync state**: For each directory under
+   `openspec/changes/<name>/specs/`, compare against the
+   corresponding `openspec/specs/<capability>/spec.md` and
+   record one of:
+   - ✓ Already synced
+   - ✗ Needs sync (list the capabilities)
+   - N/A (no delta specs produced)
+
+4. **Design/specs coherence**: Spot-check that design.md
+   decisions reference or align with the requirements listed
+   in specs/. Record any drift as a warning (non-blocking).
+
+5. **Implementation signal**: Confirm all code changes are
+   committed (no unstaged files in the worktree). This change's
+   `apply.md`, `verify.md` and `tasks.md` are exempt: they are
+   committed after verify.md is written. Cite the commit range if
+   known.
+
+After writing verify.md, commit `verify.md`, `apply.md` and
+`tasks.md` in the worktree.
+
+Recommended convergence loop:
+- PASS → go on to the `finalize` artifact.
+- PASS_WITH_WARNINGS → same path as PASS; warnings are recorded
+  but do not block.
+- FAIL with code-fixable items → fix the findings (directly, or as
+  new tasks), commit, write the receipt (next iteration), verify
+  again. Do not re-run the whole plan.
+- FAIL with artifact-level items (e.g. spec drift) → fix the
+  offending artifact, then fix what that leaves to do in the code,
+  write the receipt and verify again the same way.
+- Iteration > 5 → stop and report to the user.
+
+If `openspec-verify-change` skill is unavailable, fall back to
+running the 5 checks manually and recording results in verify.md.
+</instruction>
+
+<template>
+<!-- Use this as the structure for your output file. Fill in the sections. -->
+# Verification Report
+
+> This file is the `verify` artifact, written after apply completes,
+> to confirm that the implementation is consistent with specs / design / tasks.
+> Failed checks must be fixed in the corresponding artifact, then re-run verify.
+
+**Change**: `<change-name>`
+**Verified at**: `YYYY-MM-DD HH:mm`
+**Iteration**: `<integer; copy from apply.md>`
+**Verifier**: `<who / which agent>`
+
+---
+
+## 1. Structural Validation (`openspec validate --all --json`)
+
+- [ ] All items `"valid": true`
+
+**Result**:
+
+```text
+<paste openspec validate --all output summary>
+```
+
+If any items failed, list id + issues:
+
+| Item | Type | Issues |
+|---|---|---|
+| — | — | — |
+
+---
+
+## 2. Task Completion (`tasks.md`)
+
+- [ ] All `- [ ]` have been changed to `- [x]`
+
+**Incomplete tasks** (if any):
+
+| Task | Reason incomplete | Blocks archive? |
+|---|---|---|
+| — | — | — |
+
+---
+
+## 3. Delta Spec Sync State
+
+For each capability directory under `openspec/changes/<name>/specs/`,
+compare with `openspec/specs/<capability>/spec.md`:
+
+| Capability | Sync status | Notes |
+|---|---|---|
+| — | ✓ synced / ✗ pending sync / N/A | — |
+
+---
+
+## 4. Design / Specs Coherence Spot Check
+
+Spot-check whether decisions in `design.md` are reflected in the Requirements and
+Scenarios in `specs/*.md`:
+
+| Sample item | design description | specs counterpart | Gap |
+|---|---|---|---|
+| — | — | — | — |
+
+**Drift warnings** (non-blocking):
+
+- <list if any; otherwise write "None">
+
+---
+
+## 5. Implementation Signal
+
+- [ ] No unstaged files in the worktree (this change's `apply.md`, `verify.md` and `tasks.md` are exempt)
+
+**Commit range** (if known): `<from-sha>..<to-sha>`
+
+---
+
+## Overall Decision
+
+- [ ] ✅ PASS — no CRITICAL issue, failed `openspec validate`, uncommitted code, warning or unverified check; ready for the finalize artifact
+- [ ] ⚠️ PASS_WITH_WARNINGS — none of the FAIL causes, but warnings or checks reported as not verified: `<list>`; ready for the finalize artifact
+- [ ] ❌ FAIL — CRITICAL issue, failed `openspec validate` or uncommitted code: `<which>`
+
+**Next step**:
+
+<describe the next action>
+
+> **Convergence loop reminder**:
+> - PASS / PASS_WITH_WARNINGS → the finalize artifact (`openspec-continue-change`).
+> - FAIL, code-fixable → fix the findings (directly, or as new tasks), then the receipt (next iteration) and verify again.
+> - FAIL, artifact-level → fix the artifact, then what that leaves to do in the code, then the receipt (next iteration) and verify again.
+> - Iteration > 5 → stop and report to the user.
+</template>
+
+<success_criteria>
+<!-- To be defined in schema validation rules -->
+</success_criteria>
+
+<unlocks>
+Completing this artifact enables: finalize
+</unlocks>
+
+</artifact>

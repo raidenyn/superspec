@@ -29,14 +29,14 @@
 
 ## 5. Documentation
 
-- [ ] 5.1 Schema `README.md` "Fork" › Reviews bullet: add that the fix after the cap runs contained and is checked for stray writes, and a stray write stops for the owner
-- [ ] 5.2 `docs/workflow-details.md`: mention the stray-write stop and how the owner clears it (`, cleared`) where the reviews and the head review are described; `docs/workflow.md` and `docs/workflow-mermaid.md` get one sentence each that a stray write by the fix stops for the owner (no new diagram edge)
+- [x] 5.1 Schema `README.md` "Fork" › Reviews bullet: add that the fix after the cap runs contained and is checked for stray writes, and a stray write stops for the owner
+- [x] 5.2 `docs/workflow-details.md`: mention the stray-write stop and how the owner clears it (`, cleared`) where the reviews and the head review are described; `docs/workflow.md` and `docs/workflow-mermaid.md` get one sentence each that a stray write by the fix stops for the owner (no new diagram edge)
 
 ## 6. Proof
 
-- [ ] 6.1 Rerun the copies proof of the earlier change (`openspec/changes/archive/2026-12-02-review-artifacts-and-head/plan.md` Task 5): the five planning "Separate review" copies identical, the head copy differs only in its slots (the question asked, the inputs, the allowed files, the stop's record and its side effects, where the listing goes); the nine "Question boundary" copies identical; save the diff output under `proof/`
-- [ ] 6.2 In the scratch repository with the new schema: `openspec schema validate superspec` and `openspec instructions <step>` for proposal, design, specs, tasks, plan, verify and finalize; save trimmed outputs under `proof/`
-- [ ] 6.3 In the scratch repository, walk one planning stop by hand: write a `Stopped:` line in a toy change's `brainstorm.md`, start the next step in a fresh session and confirm it stops; append `, cleared` and confirm it goes on and replaces the line; then read `openspec instructions finalize` against the three head-review stop scenarios (stopped, cleared with the fix, cleared without it) and note where each is handled; save trimmed excerpts
-- [ ] 6.4 Run the fork's pre-commit hooks on all files (`uvx pre-commit run --all-files`) and `openspec validate --all` in this repository
+- [x] 6.1 Rerun the copies proof of the earlier change (`openspec/changes/archive/2026-12-02-review-artifacts-and-head/plan.md` Task 5): the five planning "Separate review" copies identical, the head copy differs only in its slots (the question asked, the inputs, the allowed files, the stop's record and its side effects, where the listing goes); the nine "Question boundary" copies identical; save the diff output under `proof/`
+- [x] 6.2 In the scratch repository with the new schema: `openspec schema validate superspec` and `openspec instructions <step>` for proposal, design, specs, tasks, plan, verify and finalize; save trimmed outputs under `proof/`
+- [x] 6.3 In the scratch repository, walk one planning stop by hand: write a `Stopped:` line in a toy change's `brainstorm.md`, start the next step in a fresh session and confirm it stops; append `, cleared` and confirm it goes on and replaces the line; then read `openspec instructions finalize` against the three head-review stop scenarios (stopped, cleared with the fix, cleared without it) and note where each is handled; save trimmed excerpts
+- [x] 6.4 Run the fork's pre-commit hooks on all files (`uvx pre-commit run --all-files`) and `openspec validate --all` in this repository
 
 After the last task: write the receipt and verify as the `apply:` block of `openspec/schemas/superspec/schema.yaml` says.

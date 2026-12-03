@@ -44,6 +44,8 @@ flowchart TD
 
 Archival runs inside finalization, before the pull request opens. The flow also ends if the pull request is closed, and it stops and reports when a step fails.
 
+A stray write by the reviewer's fix after the round cap, in planning or in the head review, stops for the owner.
+
 ## Phase summary
 
 | # | Phase | Owner | Skills | Artifacts |
