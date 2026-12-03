@@ -10,9 +10,9 @@
 
 - **Branch**: `feat/openspec-ff-change-133`
 - **Base branch**: `main`
-- **Final state**: `pending`
-- **PR URL**: `pending`
-- **Archive**: `pending`
+- **Final state**: `pr-open`
+- **PR URL**: `https://github.com/raidenyn/superspec/pull/5`
+- **Archive**: `openspec/changes/archive/2026-12-03-review-model-unavailable/`, specs synced: yes
 
 ---
 
