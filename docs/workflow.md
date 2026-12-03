@@ -31,6 +31,8 @@ Primary output: `brainstorm.md`.
 
 OpenSpec turns the brainstorm into governed artifacts, then Superpowers planning turns the coarse checklist into micro-steps.
 
+Reviews run for a capped number of rounds, and the reviewer may then fix a serious finding itself. If that fix changes something it was not allowed to (a stray write: another file, or a commit), the flow stops for you; this applies to the planning reviews and the head review.
+
 Primary outputs: `proposal.md`, `design.md`, `specs/*/spec.md`, `tasks.md`, `plan.md`.
 
 ### 3. Code Implementation
@@ -47,7 +49,7 @@ Primary output: `verify.md`.
 
 ### 5. Finalization
 
-The ship flow merges the work back into the feature branch, writes the receipt, archives the change, and opens a draft pull request. It fixes failing checks, conflicts and comments from people with write access, then has a separate reviewer review the head, records that in the pull request body, marks the pull request ready, requests review, arms auto-merge and watches until the pull request is merged or closed. In planning and in the head review alike, a stray write by the reviewer's fix after the round cap stops for you.
+The ship flow merges the work back into the feature branch, writes the receipt, archives the change, and opens a draft pull request. It fixes failing checks, conflicts and comments from people with write access, then has a separate reviewer review the head, records that in the pull request body, marks the pull request ready, requests review, arms auto-merge and watches until the pull request is merged or closed.
 
 Primary outputs: `finalize.md`, the pull request, optional `retrospective.md`.
 

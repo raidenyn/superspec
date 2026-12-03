@@ -37,7 +37,7 @@ OpenSpec's `openspec-explore` stays available for ad-hoc investigation.
 
 ## Phase 2: Artifact Creation
 
-If the reviewer's fix after the round cap writes outside the files it was allowed to change, the step stops: you deal with those writes and append `, cleared` to the `Stopped:` entry under "Decided without you" in `brainstorm.md`.
+Each artifact gets a separate review for a capped number of rounds; after the cap the reviewer fixes a remaining critical or high finding once. If that fix makes a stray write (it changes a file it was not allowed to, or moves HEAD), the step stops: you deal with those writes, append `, cleared` to the `Stopped:` entry under "Decided without you" in `brainstorm.md`, and ask the agent to go on.
 
 ### Step 2. `proposal`
 
@@ -140,7 +140,7 @@ A failed verification fixes the findings; it does not run the whole plan again.
 8. Mark it ready, request review and arm auto-merge.
 9. Watch until it is merged or closed.
 
-If the reviewer's fix after the cap of the head review makes a stray write, the pull request stays a draft until you deal with it and append `, cleared` to the `Head review stopped` line in its body.
+If the reviewer's fix after the cap of the head review makes a stray write, the pull request stays a draft until you deal with it, append `, cleared` to the `Head review stopped` line in its body, and then ask the agent to go on.
 
 On the integration branch, the flow creates a `change/<change-name>` branch. If it cannot find the worktree, or the checkout has a detached HEAD, it falls back to `superpowers:finishing-a-development-branch`.
 
