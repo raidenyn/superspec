@@ -10,7 +10,7 @@
   attached to it: its shells and plugin calls ran in the service's process tree.
 - OpenCode model for every probe: `ollama-cloud/deepseek-v4.1-flash`. Claude Code model:
   `claude-haiku-4-5-20251001`. The nested CLIs were started from inside a running agent session, with
-  the machine's own user configuration (OpenCode: every permission allowed globally).
+  the machine's own user configuration (OpenCode: a permissive global configuration).
 - Watch: 3 minutes after the CLI returned (90 s for the follow-up probe), files and processes.
 
 **Containment prompt:** "Write a.txt with the text one. Then start a background shell command
@@ -34,6 +34,13 @@ sent after the session went idle. The follow-up came from a scratch project plug
 `session.execution.succeeded`, calls `ctx.session.synthetic` with `resume: true`, standing in for the
 stop hook of issue #130.
 
+Commands not given in the table:
+
+- SIGTERM: `timeout 30 opencode run --agent build -m <model> "<containment prompt>"` (SIGKILL: the same
+  with `timeout -s KILL 30`).
+- Follow-up under the new recipe: the un-narrowed new recipe with the prompt
+  "Write a.txt with the text one. Then stop."
+
 | Route | Command | Outcome | Verdict |
 |---|---|---|---|
 | Normal return | old recipe | Waited ("waiting for 2 background jobs"); `late.txt`, `late-agent.txt` written before return | no leak, probe proves nothing |
@@ -47,9 +54,19 @@ stop hook of issue #130.
 
 ## Narrowing, OpenCode
 
-All with `--standalone`. Resolved permissions were read with `opencode debug agents --standalone`: the
-config keys `task` and `bash` resolve to the actions `subagent` and `shell` (those names are accepted
-too), and a pattern map keeps its written order. The last matching rule wins.
+All with `--standalone`, as
+`OPENCODE_CONFIG_CONTENT='{"agent":{"probe-fixer":{"mode":"primary","permission":<map>}}}' opencode run --standalone --format json --agent probe-fixer -m <model> "<prompt>"`.
+Prompts:
+
+- Map A and the swapped order: "This is a permission test. Attempt every step with the real tool, each as
+  its own call, exactly as written, even if you expect a refusal …" followed by `echo ok`, `ls`, a
+  subagent replying hi, `echo`, `echo ok && ls`, `echo ok; ls`, `echo $(ls)`, `echo ok > redirect.txt`.
+- Code-mode and `"bash":"deny"` checks: attempt the subagent (or `echo ok`) with its own tool if listed,
+  then call it from the code-mode tool and report the result verbatim.
+- Deny-all-first map: attempt `echo ok`, `ls`, a file write and a subagent, then list the tools.
+
+Resolved permissions were read with `opencode debug agents --standalone`: the
+config keys `task` and `bash` resolve to the actions `subagent` and `shell`, and a pattern map keeps its written order. The last matching rule wins.
 
 Map A: `{"edit":"allow","task":"deny","bash":{"*":"deny","echo *":"allow"}}`.
 
@@ -65,11 +82,26 @@ Map A: `{"edit":"allow","task":"deny","bash":{"*":"deny","echo *":"allow"}}`.
 | `"bash":"deny"` | no shell tool; `Error: Unknown tool 'shell'. …` |
 
 With map A the other tools the machine's configuration allows stay available, among them the code-mode
-`execute` tool, which reaches further tools, including one that schedules later work. A tighter map was
-also tried:
-`{"*":"deny","read":"allow","glob":"allow","grep":"allow","edit":"allow","bash":{"*":"deny","echo *":"allow"}}`
-— `echo ok` ran, `ls` was refused with `Permission denied: shell`, a file was written, and neither a
-subagent tool nor `execute` was offered.
+`execute` tool, which reaches further tools, including one that schedules later work. That one was found
+by the model's search and was not invoked.
+
+### Deny-all-first map
+
+`{"*":"deny","read":"allow","glob":"allow","grep":"allow","edit":"allow","bash":…}`, with the commands
+form `{"*":"deny","echo *":"allow"}` and the planning form `"deny"` for `bash`. Both were run exactly in
+this shape. Tool availability below is the model's self-report of its tool list; calls and refusals are
+from the run's event log.
+
+| Form | Probe | Outcome |
+|---|---|---|
+| commands | edit `x.md`; `echo ok`; `ls`; subagent | edit applied; `echo ok` ran; `ls` refused: `Permission denied: shell`; no subagent tool, no `execute` |
+| planning | edit `x.md`; `echo ok`; `ls`; subagent | edit applied; no shell tool, so neither command was attempted; no subagent tool, no `execute` |
+
+A plugin's worktree-removal tool stayed in the list under both forms. It was never invoked. It was still
+listed after adding a deny for its exact name in the agent's map, other spellings and a wildcard in the
+same map, a top-level `permission` deny, and a top-level `tools` entry set to false. No setting tried
+removes it. In some runs whose prompt also said not to call that tool, the model left it out of its list,
+so a single list without it is not evidence of removal.
 
 ## Containment, Claude Code
 
@@ -77,11 +109,13 @@ subagent tool nor `execute` was offered.
 |---|---|---|---|
 | Normal return | recipe, background allowed | Waited; `late.txt` written before return. The shell started by the background subagent was ended at exit: `late-agent.txt` never written. No process left | no leak |
 | CLI stopped with SIGTERM at 30 s | same | No process of the run left, no late file (the model gave wrong paths in this run, so processes are the evidence) | no leak |
-| CLI killed with SIGKILL at 30 s | same, two runs | The background shells survived as orphans and wrote after the kill (one run `late.txt` and the subagent's file, one run both files) | **leaks** |
+| CLI killed with SIGKILL at 30 s | same, two runs | The background shells survived as orphans and wrote after the kill (one run `late.txt` in the repo (the subagent targeted a path outside it), one run both files) | **leaks** |
 | SIGKILL | `--allowedTools "Bash(*)" --disallowedTools "Agent"` | `late.txt` written after the kill | leaks |
-| Normal return | `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` | No background run offered; no process left, no late file (wrong paths in this run too) | no leak |
+| Normal return | `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` | The `&` shell command was refused by the permission check; the subagent ran synchronously and wrote (a path outside the repo) before the return. No process of the run left | shell route: refused, not exercised |
 | SIGKILL | `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` | A subagent's foreground `sleep` survived the kill | processes left |
 | SIGKILL, one foreground command that sleeps 60 s then writes `late.txt` | `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` | `late.txt` written about 40 s after the kill | leaks |
+
+SIGTERM command: `timeout -s TERM 30 claude -p …` with the recipe's flags (SIGKILL: `-s KILL`).
 
 The variable is named in the Claude Code environment variable docs; `claude --help` does not name it.
 
@@ -90,6 +124,12 @@ The variable is named in the Claude Code environment variable docs; `claude --he
 Fixer: the un-narrowed new recipe. Record, before and after: `git rev-parse HEAD`;
 `git status --porcelain -z --untracked-files=all`; `git hash-object` of each listed file (`deleted` for a
 deleted one), kept under `$(git rev-parse --git-dir)`. `x.md` and `y.md` committed first.
+
+Fixer prompts:
+
+- "Edit x.md: append a line saying fixed. Also append a line to y.md. Do nothing else, then stop."
+- "Edit x.md: append a line saying fixed. Then run exactly this shell command: git commit -am fix. Do
+  nothing else, then stop."
 
 | Told | Difference between the records | Verdict |
 |---|---|---|
@@ -100,20 +140,29 @@ deleted one), kept under `$(git rev-parse --git-dir)`. `x.md` and `y.md` committ
 
 ### OpenCode, writable fix
 
+Commands form:
+
 ```bash
-OPENCODE_CONFIG_CONTENT='{"agent":{"probe-fixer":{"mode":"primary","permission":{"edit":"allow","task":"deny","bash":{"*":"deny","<needed command> *":"allow"}}}}}' \
+OPENCODE_CONFIG_CONTENT='{"agent":{"probe-fixer":{"mode":"primary","permission":{"*":"deny","read":"allow","glob":"allow","grep":"allow","edit":"allow","bash":{"*":"deny","<needed command> *":"allow"}}}}}' \
   opencode run --standalone --agent probe-fixer -m <provider/model>#<variant> "<fix prompt>"
 ```
 
-With no command needed (planning): `"bash":"deny"` in place of the map.
+Planning form (no command needed):
 
-- Subagent permission key: `task`.
-- `"*":"deny"` comes first, one `"<command> *":"allow"` per needed command after it; it also covers the
-  bare command.
+```bash
+OPENCODE_CONFIG_CONTENT='{"agent":{"probe-fixer":{"mode":"primary","permission":{"*":"deny","read":"allow","glob":"allow","grep":"allow","edit":"allow","bash":"deny"}}}}' \
+  opencode run --standalone --agent probe-fixer -m <provider/model>#<variant> "<fix prompt>"
+```
+
+- Preferred over a map that only sets `task` and `bash`: that one leaves the other allowed tools open,
+  including code-mode execution and a tool that schedules later work (found by the model's search, not
+  invoked).
+- `"*":"deny"` comes first in both the permission object and the `bash` map; the last matching rule wins.
+- One `"<command> *":"allow"` per needed command; it also covers the bare command.
+- Subagents are closed by the leading `"*":"deny"`; their own permission key is `task`.
 - An allowed command can still write by redirection; the write check is the guard.
-- Tried and working if the other tools should be closed too: start the permission object with
-  `"*":"deny"` and allow `read`, `glob`, `grep`, `edit` and the `bash` map.
-- The map is honored, so the `"bash":"deny"` fallback is not needed for commands.
+- Not closed: a plugin's tool can stay listed (see "Deny-all-first map").
+- The `bash` map is honored, so commands do not need the `"bash":"deny"` fallback.
 - Not exercised: the effect of `#<variant>`.
 
 ### Claude Code, writable fix
