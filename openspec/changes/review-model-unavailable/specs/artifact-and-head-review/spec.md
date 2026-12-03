@@ -3,7 +3,7 @@
 ### Requirement: A round without a verdict has failed
 In each round the reviewer SHALL be asked to end its answer with the line
 `Verdict: <n> critical, <n> high, <n> low` as plain text with the numbers filled in; the check
-removes Markdown emphasis and backticks from the line, and reads stdout and stderr together. A round SHALL count as failed
+removes Markdown emphasis, backticks and colour codes from the line, and reads stdout and stderr together. A round SHALL count as failed
 when the reviewer's command exits non-zero, when its last non-empty output line is not such a verdict,
 or when the host cannot start a child agent on
 the reviewer's instance, model and effort. A command killed by the calling tool's own timeout SHALL
@@ -34,8 +34,8 @@ effort where the host exposes it (else without an effort flag), started by the s
 instance, with completed rounds still counted, and the switch SHALL be
 listed under "Decided without you", with the paragraph's other listings, as
 `Reviewer for <step>: <cell> failed (<reason>); used <session model>`, `<step>` being the artifact id
-or `head`, `<session model>` the session's model id, and `<reason>` `exit <code>: <line>` (`<line>` the first output line starting with `Error`, else the first
-non-empty line), `timeout`,
+or `head`, `<session model>` the session's model id, and `<reason>` `exit <code>: <line>` (`<line>`, colour codes removed, the first output line starting with
+`Error`, else the first non-empty stdout line, else the first non-empty line), `timeout`,
 `no verdict` or `cannot start`. Each review
 SHALL start from the run mark's cell again. When a reviewer already on the session's own model (by
 default, by the fallback, or because the cell names it) fails a round and that round's retry, the review SHALL stop and ask in the task thread (or, outside a conductor run, the session).

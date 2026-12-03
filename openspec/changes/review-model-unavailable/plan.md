@@ -27,13 +27,14 @@ https://github.com/raidenyn/agentic-development-skills/issues/133
 
 - Schema `name: SuperSpec`, folder `openspec/schemas/superspec/` and `version: 6` stay unchanged.
 - Verdict line, exactly: `Verdict: <n> critical, <n> high, <n> low`, asked for as plain text. A round
-  has a verdict when its last non-empty line of stdout and stderr together, with `*`, `_` and backticks
-  removed from the line, matches `^[[:space:]]*([-*>][[:space:]]*)?Verdict: [0-9]+ critical, [0-9]+ high, [0-9]+ low\.?[[:space:]]*$`
+  has a verdict when its last non-empty line of stdout and stderr together, with colour codes, `*`, `_` and
+  backticks removed from the line, matches `^[[:space:]]*([-*>][[:space:]]*)?Verdict: [0-9]+ critical, [0-9]+ high, [0-9]+ low\.?[[:space:]]*$`
   (`grep -E`).
 - Listing, exactly: `Reviewer for <step>: <cell> failed (<reason>); used <session model>`.
   - `<step>` is the artifact id, or `head`.
-  - `<reason>` is `exit <code>: <line>`, `timeout`, `no verdict` or `cannot start`; `<line>` is the
-    first output line starting with `Error`, else the first non-empty one.
+  - `<reason>` is `exit <code>: <line>`, `timeout`, `no verdict` or `cannot start`; `<line>`, colour
+    codes removed, is the first output line starting with `Error`, else the first non-empty stdout
+    line, else the first non-empty line.
 - Head line: `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>`.
   - `<model>` is written `<session model> (fallback from <cell>)` after a fallback.
   - `<rounds>` counts completed rounds only.
@@ -136,7 +137,8 @@ its final message with the plain-text line
 round has failed when the reviewer's command exits non-zero (a
 reviewer started without a command has no exit status), when the
 last non-empty line of its output, stdout and stderr together and
-ignoring Markdown emphasis and backticks, is not such a verdict, or
+ignoring Markdown emphasis, backticks and colour codes, is not
+such a verdict, or
 when the host cannot start a child on the cell's instance, model and
 effort (or the session's model when there is no cell). Run the
 reviewer command with the host's longest timeout set explicitly (in
@@ -156,8 +158,9 @@ the cell's instance, and list
 under "Decided without you" with this review's other listings
 (`<step>`: the artifact id, or `head`; `<reason>`, for the retry:
 `exit <code>: <line>`, `timeout`, `no verdict` or `cannot start`,
-`<line>` being the first output line starting with `Error`, else the
-first non-empty one). The next review starts from the cell again. When a
+`<line>` being, colour codes removed, the first output line starting
+with `Error`, else the first non-empty stdout line, else the first
+non-empty line). The next review starts from the cell again. When a
 reviewer already on the session's own model (no run mark, a cell
 that took its default or names the session's model id, or the
 fallback) fails a round and that round's retry, stop and ask in the

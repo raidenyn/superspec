@@ -50,7 +50,7 @@
 2. **Verdict line.** Each round asks the reviewer to end its final message with the line
    `Verdict: <n> critical, <n> high, <n> low`, with the numbers filled in. A round has a verdict only
    when its last non-empty output line matches that form with numbers. The prompt asks for plain text;
-   the check removes `*`, `_` and backticks from the line, so `**Verdict:** 0 critical, …` still counts.
+   the check removes colour codes, `*`, `_` and backticks from the line, so `**Verdict:** 0 critical, …` still counts.
    "Output" is stdout and stderr together (`2>&1`), for the verdict and for `<reason>`. The verdict line goes into the
    paragraph's round sentence, next to "It returns findings classed critical, high or low".
    Alternative: detect failure by searching for "Error:". Rejected because provider messages differ;
@@ -76,7 +76,9 @@
    - List the switch under "Decided without you", with this paragraph's other listings, as
      `Reviewer for <step>: <cell> failed (<reason>); used <session model>`. `<step>` is the
      artifact id, or `head`. `<session model>` is the session's model id. `<reason>` describes
-     the retry, the last failure: `exit <code>: <line>` for a non-zero exit (`<line>` the first output line starting with `Error`, else the first non-empty one), `timeout` when the rerun at the host's longest wait was killed too, `no verdict` for exit 0 without a
+     the retry, the last failure: `exit <code>: <line>` for a non-zero exit (`<line>`, colour codes removed, the first output line starting with `Error`, else the first
+     non-empty stdout line, else the first non-empty line; per the trial, OpenCode colours its error
+     and Claude Code prints it on stdout without `Error`), `timeout` when the rerun at the host's longest wait was killed too, `no verdict` for exit 0 without a
      verdict, and `cannot start` when the host cannot start the child. The fallback runs at the
      session's effort where the host exposes it, else without an effort flag.
    - The next review starts from the run mark's cell again. Alternative: keep the fallback for the
