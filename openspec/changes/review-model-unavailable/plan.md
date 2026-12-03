@@ -229,7 +229,7 @@ grep -q '^### Failed round' openspec/schemas/superspec/INTEGRATION.md \
 
   Also in the note: run each reviewer command in the background or with the host's longest timeout
   (Claude Code: Bash with `run_in_background: true` and `timeout: 7200000`, since the background
-  default is 10 minutes; OpenCode: by trial or "cannot confirm")
+  default is shorter, 30 minutes in 2.1.332; OpenCode: by trial or "cannot confirm")
   and wait for it to exit; a command killed by the calling tool's timeout is not a model failure.
   The fallback child is started by the session host's own recipe, whatever the cell's instance.
 

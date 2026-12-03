@@ -113,7 +113,7 @@
      - per host, the exit status and stream of a provider error, as found by the trial;
      - run each reviewer command in the background with the host's longest timeout set explicitly
        (Claude Code: `run_in_background: true` and `timeout: 7200000`; the background default is
-       10 minutes) and wait for
+       shorter, 30 minutes in Claude Code 2.1.332) and wait for
        it to exit; a command killed by the calling tool's timeout is not a model failure (this also
        goes into the schema block: rerun once with the host's longest wait; if that is killed too,
        the round has failed);
