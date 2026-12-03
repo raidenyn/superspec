@@ -43,7 +43,7 @@ OpenSpec's `openspec-explore` stays available for ad-hoc investigation.
 
 **What happens.** `proposal.md` extracts from the brainstorm: Why, What Changes, Capabilities (new and modified, each becoming a spec file) and Impact.
 
-A separate reviewer reviews it once it is written, for a capped number of rounds.
+A separate reviewer reviews it once it is written, for a capped number of rounds. If the reviewer's model cannot run, it is retried once and then falls back to the session's own model, listed in the pull request.
 
 ### Step 3. `design`
 
@@ -51,7 +51,7 @@ A separate reviewer reviews it once it is written, for a capped number of rounds
 
 **What happens.** `design.md` records context, goals and non-goals, decisions with alternatives, and risks. It is always written; when no technical decision needs explanation, it says why.
 
-A separate reviewer reviews it once it is written, for a capped number of rounds.
+A separate reviewer reviews it once it is written, for a capped number of rounds. If the reviewer's model cannot run, it is retried once and then falls back to the session's own model, listed in the pull request.
 
 ### Step 4. `specs`
 
@@ -59,7 +59,7 @@ A separate reviewer reviews it once it is written, for a capped number of rounds
 
 **What happens.** One delta spec per capability, with `ADDED`, `MODIFIED`, `REMOVED` and `RENAMED` sections. Requirements use `SHALL` or `MUST`, and each has at least one `#### Scenario:` block.
 
-A separate reviewer reviews it once it is written, for a capped number of rounds.
+A separate reviewer reviews it once it is written, for a capped number of rounds. If the reviewer's model cannot run, it is retried once and then falls back to the session's own model, listed in the pull request.
 
 ### Step 5. `tasks`
 
@@ -67,7 +67,7 @@ A separate reviewer reviews it once it is written, for a capped number of rounds
 
 **What happens.** `tasks.md` groups ordered `- [ ]` tasks. It requires both `specs` and `design`.
 
-A separate reviewer reviews it once it is written, for a capped number of rounds.
+A separate reviewer reviews it once it is written, for a capped number of rounds. If the reviewer's model cannot run, it is retried once and then falls back to the session's own model, listed in the pull request.
 
 ### Step 6. `plan`
 
@@ -75,7 +75,7 @@ A separate reviewer reviews it once it is written, for a capped number of rounds
 
 **What happens.** `superpowers:writing-plans` turns the tasks into micro-steps with file paths, tests and commit points, in `plan.md`. The agent then goes on to implementation.
 
-A separate reviewer reviews it once it is written, for a capped number of rounds.
+A separate reviewer reviews it once it is written, for a capped number of rounds. If the reviewer's model cannot run, it is retried once and then falls back to the session's own model, listed in the pull request.
 
 ---
 
@@ -134,7 +134,7 @@ A failed verification fixes the findings; it does not run the whole plan again.
 4. Sync the specs and archive the change (step 10).
 5. Push and open a draft pull request, or update the open one.
 6. Fix failing checks, conflicts and comments from people with write access.
-7. When the pull request is green, free of conflicts and answered: review the head with a separate reviewer, for a capped number of rounds, and record the result in the pull request body.
+7. When the pull request is green, free of conflicts and answered: review the head with a separate reviewer, for a capped number of rounds (if the reviewer's model cannot run, it is retried once and then falls back to the session's own model, listed in the pull request), and record the result in the pull request body.
 8. Mark it ready, request review and arm auto-merge.
 9. Watch until it is merged or closed.
 

@@ -13,9 +13,9 @@
 
 ## 3. Documentation
 
-- [ ] 3.1 `openspec/schemas/superspec/INTEGRATION.md` › Reviewer restriction: add a "Failed round" note from the trial (exit status and output per host, or "cannot confirm"; check the reviewer command's own exit status (`set -o pipefail` or `${PIPESTATUS[0]}`), never a wrapper's extracted findings; the verdict is read from the full output; a fix run is judged by exit status; run reviewer commands in the background with the longest timeout set explicitly (Claude Code: `timeout: 7200000`), since a tool timeout is not a model failure; the fallback uses the session host's own recipe), keeping the narrowed closing sentence where it is and inserting the new heading after it, before `## Borrowed logic`, and narrow the closing "cannot pin … decide by the policy" sentence and the OpenCode effort note: an effort that cannot be confirmed is passed as `#<effort>` and the run goes on without asking
-- [ ] 3.2 `openspec/schemas/superspec/README.md` "Fork" › Reviews: add the failed-round and fallback clause
-- [ ] 3.3 `docs/workflow-details.md`: after each of the five "A separate reviewer reviews it once it is written, for a capped number of rounds." sentences and in finalize list item 7, add the retry-and-fallback clause
+- [x] 3.1 `openspec/schemas/superspec/INTEGRATION.md` › Reviewer restriction: add a "Failed round" note from the trial (exit status and output per host, or "cannot confirm"; check the reviewer command's own exit status (`set -o pipefail` or `${PIPESTATUS[0]}`), never a wrapper's extracted findings; the verdict is read from the full output; a fix run is judged by exit status; run reviewer commands in the background with the longest timeout set explicitly (Claude Code: `timeout: 7200000`), since a tool timeout is not a model failure; the fallback uses the session host's own recipe), keeping the narrowed closing sentence where it is and inserting the new heading after it, before `## Borrowed logic`, and narrow the closing "cannot pin … decide by the policy" sentence and the OpenCode effort note: an effort that cannot be confirmed is passed as `#<effort>` and the run goes on without asking
+- [x] 3.2 `openspec/schemas/superspec/README.md` "Fork" › Reviews: add the failed-round and fallback clause
+- [x] 3.3 `docs/workflow-details.md`: after each of the five "A separate reviewer reviews it once it is written, for a capped number of rounds." sentences and in finalize list item 7, add the retry-and-fallback clause
 
 ## 4. Proof
 
