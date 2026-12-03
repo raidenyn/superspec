@@ -95,11 +95,13 @@ With both valid models the last non-empty line of the combined output was the ve
   : >"$d/all"
   <reviewer command> </dev/null 2>>"$d/all" | tee "$d/out" >>"$d/all"
   code=${PIPESTATUS[0]}
+  printf 'dir=%s code=%s\n' "$d" "$code"
+  exit "$code"
   ```
 
-  `$d/all` is the combined output, `$d/out` is stdout and `code` is the reviewer's exit status. The order of lines across the two streams in `$d/all` is approximate: stdout goes through the pipe, so it can only arrive later than written, which keeps a final verdict last. Read `PIPESTATUS` in the same shell call as the pipe, right after it; with Claude Code's `run_in_background`, the whole snippet is one Bash command.
+  The last two lines print `dir=<path> code=<status>` and end the call with the reviewer's exit status; shell variables do not outlive the call, so read `all` and `out` from the printed directory. `all` is the combined output and `out` is stdout. The order of lines across the two streams in `$d/all` is approximate: stdout goes through the pipe, so it can only arrive later than written, which keeps a final verdict last. Read `PIPESTATUS` in the same shell call as the pipe, right after it; with Claude Code's `run_in_background`, the whole snippet is one Bash command.
 - **Fix run**: a writable fix is judged by its exit status alone.
-- **Timeout**: run each reviewer command in the background or with the host's longest timeout, and wait for it to exit. A command killed by the calling tool's timeout is not a model failure. Claude Code: Bash with `run_in_background: true` and `timeout: 7200000`, since the background default is shorter. OpenCode: cannot confirm.
+- **Timeout**: run each reviewer command, the writable fix run included, with the host's longest timeout set explicitly, in the background where the host allows, and wait for it to exit. A command killed by the calling tool's timeout is not a model failure. Claude Code: Bash with `run_in_background: true` and `timeout: 7200000`, since the background default is shorter, 30 minutes (both figures from the Bash tool description, Claude Code 2.1.332; not trialled). OpenCode: cannot confirm.
 - **Fallback**: the fallback child is started by the session host's own recipe above, whatever the cell's instance.
 
 ## Borrowed logic

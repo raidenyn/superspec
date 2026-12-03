@@ -220,9 +220,13 @@ grep -q '^### Failed round' openspec/schemas/superspec/INTEGRATION.md \
     : >"$d/all"
     <reviewer command> </dev/null 2>>"$d/all" | tee "$d/out" >>"$d/all"
     code=${PIPESTATUS[0]}
+    printf 'dir=%s code=%s\n' "$d" "$code"
+    exit "$code"
     ```
 
-    `$d/all` is the combined output, `$d/out` is stdout and `code` is the reviewer's exit status. The
+    The last two lines print `dir=<path> code=<status>` and end the call with the reviewer's exit
+    status; shell variables do not outlive the call, so read `all` and `out` from the printed
+    directory. `all` is the combined output and `out` is stdout. The
     order of lines across the two streams in `$d/all` is approximate;
   - a fix run is judged by its exit status alone;
   - the rule itself is in the schema's review paragraph.
