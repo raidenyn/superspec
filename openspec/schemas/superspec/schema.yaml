@@ -100,10 +100,25 @@ artifacts:
       no critical or high finding, or at the cap. After the cap, every
       critical or high finding of the last round that you did not fix is
       open, rejected ones included. If any is open, start the reviewer once
-      more, writable, to fix them, and check its fix once. Then go on, and
-      list each such
-      finding and its fix under "Decided without you" in this change's
-      `brainstorm.md`; finalize copies them into the pull request.
+      more, writable, by the host's writable recipe, to fix them, asking it to
+      list the files it changed and naming in its prompt the files it may
+      change: the files this step wrote, `brainstorm.md` and any other
+      artifact of the change a finding names. Before starting it, and again
+      after it returns, record `git rev-parse HEAD`, the entries of
+      `git status --porcelain -z --untracked-files=all` and the
+      `git hash-object` of each listed file (`deleted` for a deleted one), in
+      the session or under `$(git rev-parse --git-dir)`, never in the
+      worktree. A moved HEAD, or a file whose entry or hash changed and that
+      the prompt did not allow, is a stray write; gitignored files are not
+      checked. On a stray write, whatever the policy says, undo nothing and do
+      not go on: write
+      `Stopped: stray write <files> by the fix of <finding> in <artifact>`
+      under "Decided without you" in this change's `brainstorm.md`, tell the
+      owner in the task thread and end the turn; once the owner has appended
+      `, cleared`, go on as the question boundary says. Otherwise check its
+      fix once. Then go on, and list each such finding and its fix under
+      "Decided without you" in this change's `brainstorm.md`; finalize copies
+      them into the pull request.
     requires:
       - brainstorm
 
@@ -170,10 +185,25 @@ artifacts:
       no critical or high finding, or at the cap. After the cap, every
       critical or high finding of the last round that you did not fix is
       open, rejected ones included. If any is open, start the reviewer once
-      more, writable, to fix them, and check its fix once. Then go on, and
-      list each such
-      finding and its fix under "Decided without you" in this change's
-      `brainstorm.md`; finalize copies them into the pull request.
+      more, writable, by the host's writable recipe, to fix them, asking it to
+      list the files it changed and naming in its prompt the files it may
+      change: the files this step wrote, `brainstorm.md` and any other
+      artifact of the change a finding names. Before starting it, and again
+      after it returns, record `git rev-parse HEAD`, the entries of
+      `git status --porcelain -z --untracked-files=all` and the
+      `git hash-object` of each listed file (`deleted` for a deleted one), in
+      the session or under `$(git rev-parse --git-dir)`, never in the
+      worktree. A moved HEAD, or a file whose entry or hash changed and that
+      the prompt did not allow, is a stray write; gitignored files are not
+      checked. On a stray write, whatever the policy says, undo nothing and do
+      not go on: write
+      `Stopped: stray write <files> by the fix of <finding> in <artifact>`
+      under "Decided without you" in this change's `brainstorm.md`, tell the
+      owner in the task thread and end the turn; once the owner has appended
+      `, cleared`, go on as the question boundary says. Otherwise check its
+      fix once. Then go on, and list each such finding and its fix under
+      "Decided without you" in this change's `brainstorm.md`; finalize copies
+      them into the pull request.
     requires:
       - brainstorm
 
@@ -238,10 +268,25 @@ artifacts:
       no critical or high finding, or at the cap. After the cap, every
       critical or high finding of the last round that you did not fix is
       open, rejected ones included. If any is open, start the reviewer once
-      more, writable, to fix them, and check its fix once. Then go on, and
-      list each such
-      finding and its fix under "Decided without you" in this change's
-      `brainstorm.md`; finalize copies them into the pull request.
+      more, writable, by the host's writable recipe, to fix them, asking it to
+      list the files it changed and naming in its prompt the files it may
+      change: the files this step wrote, `brainstorm.md` and any other
+      artifact of the change a finding names. Before starting it, and again
+      after it returns, record `git rev-parse HEAD`, the entries of
+      `git status --porcelain -z --untracked-files=all` and the
+      `git hash-object` of each listed file (`deleted` for a deleted one), in
+      the session or under `$(git rev-parse --git-dir)`, never in the
+      worktree. A moved HEAD, or a file whose entry or hash changed and that
+      the prompt did not allow, is a stray write; gitignored files are not
+      checked. On a stray write, whatever the policy says, undo nothing and do
+      not go on: write
+      `Stopped: stray write <files> by the fix of <finding> in <artifact>`
+      under "Decided without you" in this change's `brainstorm.md`, tell the
+      owner in the task thread and end the turn; once the owner has appended
+      `, cleared`, go on as the question boundary says. Otherwise check its
+      fix once. Then go on, and list each such finding and its fix under
+      "Decided without you" in this change's `brainstorm.md`; finalize copies
+      them into the pull request.
     requires:
       - proposal
 
@@ -303,10 +348,25 @@ artifacts:
       no critical or high finding, or at the cap. After the cap, every
       critical or high finding of the last round that you did not fix is
       open, rejected ones included. If any is open, start the reviewer once
-      more, writable, to fix them, and check its fix once. Then go on, and
-      list each such
-      finding and its fix under "Decided without you" in this change's
-      `brainstorm.md`; finalize copies them into the pull request.
+      more, writable, by the host's writable recipe, to fix them, asking it to
+      list the files it changed and naming in its prompt the files it may
+      change: the files this step wrote, `brainstorm.md` and any other
+      artifact of the change a finding names. Before starting it, and again
+      after it returns, record `git rev-parse HEAD`, the entries of
+      `git status --porcelain -z --untracked-files=all` and the
+      `git hash-object` of each listed file (`deleted` for a deleted one), in
+      the session or under `$(git rev-parse --git-dir)`, never in the
+      worktree. A moved HEAD, or a file whose entry or hash changed and that
+      the prompt did not allow, is a stray write; gitignored files are not
+      checked. On a stray write, whatever the policy says, undo nothing and do
+      not go on: write
+      `Stopped: stray write <files> by the fix of <finding> in <artifact>`
+      under "Decided without you" in this change's `brainstorm.md`, tell the
+      owner in the task thread and end the turn; once the owner has appended
+      `, cleared`, go on as the question boundary says. Otherwise check its
+      fix once. Then go on, and list each such finding and its fix under
+      "Decided without you" in this change's `brainstorm.md`; finalize copies
+      them into the pull request.
     requires:
       - specs
       - design
@@ -367,10 +427,25 @@ artifacts:
       no critical or high finding, or at the cap. After the cap, every
       critical or high finding of the last round that you did not fix is
       open, rejected ones included. If any is open, start the reviewer once
-      more, writable, to fix them, and check its fix once. Then go on, and
-      list each such
-      finding and its fix under "Decided without you" in this change's
-      `brainstorm.md`; finalize copies them into the pull request.
+      more, writable, by the host's writable recipe, to fix them, asking it to
+      list the files it changed and naming in its prompt the files it may
+      change: the files this step wrote, `brainstorm.md` and any other
+      artifact of the change a finding names. Before starting it, and again
+      after it returns, record `git rev-parse HEAD`, the entries of
+      `git status --porcelain -z --untracked-files=all` and the
+      `git hash-object` of each listed file (`deleted` for a deleted one), in
+      the session or under `$(git rev-parse --git-dir)`, never in the
+      worktree. A moved HEAD, or a file whose entry or hash changed and that
+      the prompt did not allow, is a stray write; gitignored files are not
+      checked. On a stray write, whatever the policy says, undo nothing and do
+      not go on: write
+      `Stopped: stray write <files> by the fix of <finding> in <artifact>`
+      under "Decided without you" in this change's `brainstorm.md`, tell the
+      owner in the task thread and end the turn; once the owner has appended
+      `, cleared`, go on as the question boundary says. Otherwise check its
+      fix once. Then go on, and list each such finding and its fix under
+      "Decided without you" in this change's `brainstorm.md`; finalize copies
+      them into the pull request.
 
       Do not ask the owner for a plan review or an execution choice: the apply phase
       names the executor. Then go on to apply; in a conductor-started run,
@@ -546,6 +621,11 @@ artifacts:
       - Ended: when `finalize.md` has Outcome `kept-as-is` or `discarded`,
         or `merge-locally` and step 6 is done, or records a PR URL whose `state`
         is `MERGED` or `CLOSED`, the flow is over: report and stop.
+      - Head review stopped: when the feature branch's open PR body holds a
+        `Head review stopped` line without `, cleared`, report it and stop
+        on every entry, before any step; the fix it left uncommitted stays
+        untouched. A cleared one is handled by step 9; steps before it stage
+        only the paths they name and leave the fixer's edits alone.
 
       Run steps 3 to 11 in the session checkout (`cd` there for `openspec`
       and `gh`, or `git -C`). Stage only the paths a step names.
@@ -628,8 +708,8 @@ artifacts:
          holds, in your own words: what the change is, the capabilities
          affected, a reading order with archived paths (proposal, specs,
          design, the diff, `verify.md`), tasks done, apply iterations, the
-         verify outcome, tests and retrospective notes, the `Head review:` line
-         once step 9 has run, then
+         verify outcome, tests and retrospective notes, the `Head review:` or
+         `Head review stopped` line once step 9 has written one, then
          `## Decided without you` with the list from the archived
          `brainstorm.md`. The title is Conventional Commits, from
          `proposal.md`. Update an open PR with
@@ -654,7 +734,20 @@ artifacts:
       8. **Monitor the draft** by the rules below until the ready gate holds.
          Done when: the PR is merged, closed or no longer a draft.
 
-      9. **Head review.** With the ready gate holding, review the head:
+      9. **Head review.** First read the orientation section of the PR body.
+         A `Head review stopped` line without `, cleared`: report it again and stop; start no
+         round. One ending in `, cleared`: start no round; take `<rounds>`,
+         `<model>` and `<stopped sha>` from it; check the fix once against the
+         worktree and the commits since `<stopped sha>`; commit what is left
+         with the finding, the fix, the stray files and the owner's call listed
+         under "Decided without you" in the archived `brainstorm.md`; run the
+         tests, push once (Push rule) and monitor until the ready gate holds;
+         then replace the line with `Head review: <rounds> rounds, reviewer
+         <model>, fixed after cap, head <sha>`, or `owner cleared` in place of
+         `fixed after cap` when neither the worktree nor those commits hold the
+         fix, the finding then listed as left open by the owner; list the same
+         in the PR body. The step is then done.
+         With the ready gate holding, review the head:
          Separate review: have a separate reviewer review the head. Reviewer
          and round cap: when
          `$(git rev-parse --git-dir)/agent-harness/conductor-run.json` exists,
@@ -682,10 +775,31 @@ artifacts:
          round with no critical or high finding, or at the cap. After the
          cap, every critical or high finding of the last round that you did
          not fix is open, rejected ones included. If any is open, start the
-         reviewer once more, writable, to fix them, and check its fix once.
-         Then go on, and list each such finding and its fix under "Decided
-         without you" in the archived `brainstorm.md` (commit it with the
-         fixes) and in the PR body.
+         reviewer once more, writable, by the host's writable recipe, to fix
+         them, asking it to list the files it changed and naming in its prompt
+         the files it may change: the files the findings name, the test
+         directories you name, chosen from where the repository keeps its
+         tests, and the non-ignored files a test run creates, which you name
+         after running the tests once before the first record. Before starting
+         it, and again after it returns, record `git rev-parse HEAD`, the
+         entries of `git status --porcelain -z --untracked-files=all` and the
+         `git hash-object` of each listed file (`deleted` for a deleted one),
+         in the session or under `$(git rev-parse --git-dir)`, never in the
+         worktree. A moved HEAD, or a file whose entry or hash changed and
+         that the prompt did not allow, is a stray write; gitignored files are
+         not checked. On a stray write, whatever the policy says, undo nothing
+         and do not go on: commit nothing further, undo nothing, keep the PR a
+         draft, write
+         `Head review stopped: <rounds> rounds, reviewer <model>, stray write <files>, head <stopped sha>`
+         (`<stopped sha>`: the HEAD of the record taken before the fixer
+         started, so a commit by the fixer comes after it) into the
+         orientation section of the PR body, replacing any `Head review:`
+         line, with `gh pr edit <n> --body-file <file>`, tell the owner in the
+         task thread and end the turn; once the owner has appended
+         `, cleared`, the guard at the start of this step goes on. Otherwise
+         check its fix once. Then go on, and list each such finding and its
+         fix under "Decided without you" in the archived `brainstorm.md`
+         (commit it with the fixes) and in the PR body.
          Commit each round's fixes, and the listing with them; after the last
          round or the reviewer's fix, run the tests and push once (Push rule),
          then monitor until the ready gate holds again. Then write the line
@@ -694,13 +808,16 @@ artifacts:
          high finding; `capped` if the cap was reached and you fixed every
          critical or high finding of the last round, none open and no
          reviewer fix; `fixed after cap` if the reviewer made the fix after
-         the cap; `<sha>` the PR head) into the orientation section of the PR
-         body, replacing an older one, with `gh pr edit <n> --body-file <file>`.
-         Done when: that line names the PR's current head
+         the cap; `owner cleared` if the owner cleared a stopped review
+         without keeping the fix; `<sha>` the PR head) into the orientation
+         section of the PR body, replacing an older one, with `gh pr edit <n> --body-file <file>`.
+         Done when: a line starting `Head review: ` names the PR's current
+         head (a `Head review stopped` line never counts)
          (`gh pr view <n> --json headRefOid`), or the PR is merged, closed or
          no longer a draft.
 
-      10. **Ready.** With the ready gate holding and step 9 done:
+      10. **Ready.** With the ready gate holding and step 9 done (a
+          `Head review: ` line names the current head):
           `gh pr ready <n>`, confirm `isDraft` is false, request review, arm
           auto-merge.
           Done when: the PR is merged, closed or no longer a draft.
