@@ -18,12 +18,14 @@ trial recorded in the change folder as `writable-fix-trial.md`.
   `edit`/`bash` narrowing dropped (shell and subagents allowed) starts a background shell and a background subagent that write after a delay, then stops, on a host
   whose recipe `INTEGRATION.md` records as contained
 - **THEN** no file is written to the worktree after the command returns, while the old OpenCode recipe
-  (the trial's control) does write; where the containment setting refuses the background route, the
+  (the trial's control), which on a normal return also waits for its background jobs, does write after
+  the CLI is gone when a follow-up is sent after the session goes idle or when the CLI is killed; where the containment setting refuses the background route, the
   trial records the refusal as the containment result
 
 ### Requirement: The OpenCode fixer is narrowed
-The OpenCode fixer agent SHALL allow `edit`, deny the subagent tool, and deny `bash` except the commands
-the fix needs. `INTEGRATION.md` SHALL give a form with `<needed commands>` and a planning form with
+The OpenCode fixer agent SHALL deny everything except `read`, `glob`, `grep`, `edit` and the `bash`
+commands the fix needs, so the subagent tool is denied. A plugin-provided tool may stay available despite
+the map, and `INTEGRATION.md` SHALL say so. `INTEGRATION.md` SHALL give a form with `<needed commands>` and a planning form with
 `bash` denied. Where the trial shows the `bash` pattern map is not honored under `--standalone`, `bash`
 SHALL be denied entirely and `INTEGRATION.md` SHALL say so; the author then runs the tests after the
 fix, as step 9 already does. On every host the fixer's allowed commands

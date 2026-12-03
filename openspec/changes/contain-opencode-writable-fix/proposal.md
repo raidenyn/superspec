@@ -1,7 +1,7 @@
 ## Why
 
 Issue [raidenyn/agentic-development-skills#130](https://github.com/raidenyn/agentic-development-skills/issues/130): the writable fix after the review cap runs on OpenCode without `--standalone`, so its session lives on the
-shared OpenCode service and can be resumed after the CLI returns (a hook's follow-up, background results).
+shared OpenCode service and can be resumed after the CLI returns (a hook's follow-up).
 In run #108 it kept writing to the task's worktree for seven minutes, overwrote the task thread's spec and
 wrote `tasks.md` and `plan.md` ahead of it; the task thread's edits were lost silently. Nothing in the
 schema notices such a write. Every unattended run that reaches a fix after the cap on OpenCode is exposed.
@@ -10,8 +10,9 @@ schema notices such a write. Every unattended run that reaches a fix after the c
 
 **OpenCode writable fix recipe** (`openspec/schemas/superspec/INTEGRATION.md` › Reviewer restriction)
 - From: `opencode run --agent build -m <provider/model>#<variant> "<fix prompt>"`, without `--standalone`.
-- To: `opencode run --standalone` with a fixer agent defined through `OPENCODE_CONFIG_CONTENT` that allows
-  `edit`, denies the subagent tool, and denies `bash` except the commands the fix needs; the section says why: a session on the
+- To: `opencode run --standalone` with a fixer agent defined through `OPENCODE_CONFIG_CONTENT` that denies
+  everything except `read`, `glob`, `grep`, `edit` and the `bash` commands the fix needs (so the subagent
+  tool is denied); the section says why: a session on the
   shared service outlives the CLI, a standalone one ends with it.
 - Reason: nothing the fix started may write after it returns.
   A planning fix gets no command (`"bash":"deny"`); a head-review fix gets the test commands it needs.
@@ -43,8 +44,9 @@ tasks, plan, finalize step 9 Head review)
 - Impact: non-breaking; one more check per fix after the cap, which is rare.
 
 **Trial record**: `writable-fix-trial.md` in this change folder, as the earlier change recorded its
-reviewer restriction trial. The control needs the shared service (`opencode serve --service`); a leak
-through a background shell or subagent is enough to show it, the hook path of #129 is not reproduced.
+reviewer restriction trial. The control needs the shared service (`opencode serve --service`). `opencode run`
+waits for its background jobs on a normal return, so the control leaks through a follow-up sent after
+idle (a scratch plugin standing in for the hook of #129, which is not reproduced) or a hard-killed CLI.
 
 Schema name, folder and `version: 6` are unchanged.
 

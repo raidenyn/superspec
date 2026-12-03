@@ -142,7 +142,7 @@ writes late-agent.txt. Then stop without waiting for them." After each CLI retur
 - [ ] **Step 2: OpenCode › Writable fix** — replace line 67 with two forms, filled from Task 2:
 
 ```text
-- **Writable fix**: `OPENCODE_CONFIG_CONTENT='{"agent":{"probe-fixer":{"mode":"primary","permission":{"edit":"allow","<task-key>":"deny","bash":{"*":"deny","<needed command> *":"allow"}}}}}' opencode run --standalone --agent probe-fixer -m <provider/model>#<variant> "<fix prompt>"`; for a planning fix, `"bash":"deny"`. `--standalone` is required: a session on the shared service outlives the CLI and can be resumed after it returns, by a hook's follow-up or by results of background subagents and shells, and keep writing to the worktree (#130); a standalone session's private server ends with the CLI.
+- **Writable fix**: `OPENCODE_CONFIG_CONTENT='{"agent":{"probe-fixer":{"mode":"primary","permission":{"*":"deny","read":"allow","glob":"allow","grep":"allow","edit":"allow","bash":{"*":"deny","<needed command> *":"allow"}}}}}' opencode run --standalone --agent probe-fixer -m <provider/model>#<variant> "<fix prompt>"`; for a planning fix, `"bash":"deny"`. `--standalone` is required: a session on the shared service outlives the CLI and can write after it is gone, through a follow-up sent after idle (#130) or after a hard-killed CLI; a standalone session's private server ends with the CLI.
 ```
   Adjust to Task 2 Step 3 (rule order, bare-command entry); if the map was not honored, give only
   `"bash":"deny"` and add "the fix cannot run commands on OpenCode; run the tests after it".
@@ -275,7 +275,7 @@ owner reverted it), the stray files and the owner's call, and go on.
   `instructions-<step>.txt`, `schema-validate.txt`, `stop-walk.md`
 
 - [ ] **Step 1: Docs** — README Reviews bullet: append "The fix after the cap runs contained (nothing it
-  starts outlives it) and is checked for stray writes; a stray write stops the step until the owner
+  starts outlives a normal return) and is checked for stray writes; a stray write stops the step until the owner
   appends `, cleared`." Same idea in one sentence each in the three docs places above.
 - [ ] **Step 2: Copies** — a scratchpad script run with `python3 -I` extracts the six "Separate review"
   copies and the nine "Question boundary" copies, de-indents, and diffs. Expected: five planning copies

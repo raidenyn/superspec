@@ -10,8 +10,9 @@ service (`opencode serve --service`), and the session it creates belongs to that
 Issue #130 (from run #108, OpenCode v2.4.3) showed the consequence: after the CLI returned, the service
 resumed the fixer session with a stop hook's follow-up prompt; the session went on with the schema by
 itself for seven minutes and overwrote files the task thread was editing, whose `str.replace` edits then
-matched nothing and failed silently. Background subagent and shell results (`background-result`) can
-resume such a session too, without any hook.
+matched nothing and failed silently. The trial showed that on a normal return `opencode run` waits for its
+background jobs; a session on the service writes after the CLI is gone through a follow-up sent after idle
+or after the CLI is killed hard.
 
 `opencode run --standalone` runs "with a private server instead of the background service": the server
 lives in the CLI process.
@@ -33,20 +34,21 @@ lives in the CLI process.
 
 ### Decision 1: The OpenCode fixer runs `--standalone` with a narrowed config agent
 
-Recipe shape (exact JSON settled by the trial):
+Recipe shape (JSON as settled by the trial; for a planning fix `"bash":"deny"`):
 
 ```bash
-OPENCODE_CONFIG_CONTENT='{"agent":{"probe-fixer":{"mode":"primary","permission":{"edit":"allow","task":"deny","bash":{"*":"deny","<needed command> *":"allow"}}}}}' \
+OPENCODE_CONFIG_CONTENT='{"agent":{"probe-fixer":{"mode":"primary","permission":{"*":"deny","read":"allow","glob":"allow","grep":"allow","edit":"allow","bash":{"*":"deny","<needed command> *":"allow"}}}}}' \
   opencode run --standalone --agent probe-fixer -m <provider/model>#<variant> "<fix prompt>"
 ```
 
 - `--standalone` puts the session on a private server that exits with the CLI, so subagents, background
   shells and hook follow-ups end with it. It is also what makes `OPENCODE_CONFIG_CONTENT` apply, as for
   the reviewer.
-- The subagent tool (its permission key, `task` in the sketch as a placeholder for what the trial finds) is denied in the
-  fixer: a fix after the cap has no need to delegate.
+- `"*":"deny"` comes first (the last matching rule wins), so the subagent tool (permission key `task`) is
+  denied: a fix after the cap has no need to delegate. Denying only `task` and narrowing `bash` would leave
+  the machine's other allowed tools open. A plugin-provided tool may stay available despite the map.
 - A config-defined agent instead of `build`: `build` takes the machine's config, which may allow any
-  `bash`; the fixer gets `edit` and only the commands the fix needs, the counterpart of Claude Code's
+  `bash`; the fixer gets `read`, `glob`, `grep`, `edit` and only the commands the fix needs, the counterpart of Claude Code's
   `--allowedTools "Bash(<needed commands>)"`. With no command needed, `"bash":"deny"`.
 - Alternative: keep the shared service and, after return, wait for idle and `opencode session delete`.
   Rejected: a resume can land between the idle check and the delete; it narrows the race, it does not
@@ -55,7 +57,8 @@ OPENCODE_CONFIG_CONTENT='{"agent":{"probe-fixer":{"mode":"primary","permission":
   review fix may need to run the tests; the pattern map allows that and nothing else.
 
 `INTEGRATION.md` states the reason in one sentence: a session on the shared service outlives the CLI and
-can be resumed by a hook or by background results; a standalone one ends with the CLI.
+can be resumed by a hook's follow-up or keep working after a hard-killed CLI; a standalone one ends with
+the CLI.
 
 ### Decision 2: The Claude Code recipe is checked, changed only on evidence
 
@@ -141,8 +144,8 @@ In each of the six "Separate review" paragraphs, the fix sentence becomes, in su
 As in `2026-12-02-review-artifacts-and-head`, every probe runs in a scratch git repo, never in this
 checkout. Setup: the shared OpenCode service running (`opencode serve --service`), the same provider and
 model for every OpenCode probe, the OpenCode and Claude Code versions recorded. The hook path of #129
-(plugin and run mark) is not reproduced: a leak through background work is enough, and it is the path
-that needs no hook.
+(plugin and run mark) is not reproduced. Background work alone does not leak on a normal return, so the
+trial uses a hard-killed CLI and a follow-up sent after idle by a scratch plugin.
 
 - **Containment probe**, per recipe: the old OpenCode recipe (control), a probe fixer that is the new
   OpenCode recipe without its narrowing (`"bash":"allow"`, subagent tool allowed, so the only

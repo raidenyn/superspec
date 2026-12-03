@@ -14,9 +14,9 @@
 
 ## 3. INTEGRATION.md recipes
 
-- [ ] 3.1 OpenCode › Writable fix: replace the `--agent build` recipe with the `--standalone` config-defined fixer from 2.3, in two forms (`<needed commands>` and planning with `bash` denied), and state why: a session on the shared service outlives the CLI and can be resumed by a hook or background results; a standalone one ends with it. Add the fallback if the pattern map is not honored
-- [ ] 3.2 Claude Code › Writable fix: keep the recipe and cite the trial if 2.4 found no leak; otherwise add the setting that stopped it, or say no setting does and the stray-write check is the guard
-- [ ] 3.3 Both hosts: say the fixer's allowed commands never include `git` commands that change the repository; mention the stray-write check in the section's intro
+- [x] 3.1 OpenCode › Writable fix: replace the `--agent build` recipe with the `--standalone` config-defined fixer from 2.3, in two forms (`<needed commands>` and planning with `bash` denied), and state why: a session on the shared service outlives the CLI and can be resumed by a hook's follow-up or keep working after a hard-killed CLI; a standalone one ends with it. Add the fallback if the pattern map is not honored
+- [x] 3.2 Claude Code › Writable fix: keep the recipe and cite the trial if 2.4 found no leak; otherwise add the setting that stopped it, or say no setting does and the stray-write check is the guard
+- [x] 3.3 Both hosts: say the fixer's allowed commands never include `git` commands that change the repository; mention the stray-write check in the section's intro
 
 ## 4. Schema text
 
