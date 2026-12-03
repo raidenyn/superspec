@@ -83,9 +83,8 @@ artifacts:
       file, the reviewer is a separate child agent on the session's own model
       and the cap is 5 rounds. A missing or invalid field, or a cell without
       three non-empty parts, takes its default and is listed under "Decided
-      without you"; when the host cannot start a child agent on that
-      instance, model and effort, decide by the policy. How each host starts
-      such a child, read-only for the rounds and writable for the fix, is in
+      without you". How each host starts such a child, read-only for the
+      rounds and writable for the fix, is in
       `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it
       leaves no file in the worktree. Where a host has no read-only
       restriction, trust the reviewer. In each round, give the reviewer this
@@ -93,11 +92,45 @@ artifacts:
       `brainstorm.md` and the artifacts it depends on, directly or indirectly,
       and ask whether the
       change can be implemented correctly from these files alone in a fresh
-      session. It returns findings classed critical, high or low (Superpowers'
-      code reviewer's Critical, Important and Minor). Fix the findings you
-      accept and note why you reject any critical or high one; the next round
-      judges the fixes and the rejections. The review ends after a round with
-      no critical or high finding, or at the cap. After the cap, every
+      session. It returns findings classed critical, high or low
+      (Superpowers' code reviewer's Critical, Important and Minor), and is
+      asked to end its final message with the plain-text line
+      `Verdict: <n> critical, <n> high, <n> low`, numbers filled in. A round
+      has failed when the reviewer's command exits non-zero (a reviewer
+      started without a command has no exit status), when the last non-empty
+      line of its output, stdout and stderr together and ignoring Markdown
+      emphasis, backticks and colour codes, is not such a verdict, or when
+      the host cannot start a child on the cell's instance, model and effort
+      (or the session's model when there is no cell). Run the reviewer
+      command with the host's longest timeout set explicitly (in the
+      background where the host allows; see INTEGRATION.md); a command killed
+      by your own tool's timeout is rerun once that way, that rerun is the
+      round's retry, and if it is killed too the round has failed. A failed
+      round gives no findings, even if its output holds some, and does not
+      count as a round. Retry a failed round once on the same reviewer. When
+      the run mark's reviewer, unless it is already on the session's own
+      model, fails a round and that round's retry, run the rest of this
+      review, rounds already completed still counting, on a separate child on
+      the session's own model id, at the session's effort where the host
+      exposes it (else without an effort flag), started by the session host's
+      own recipe whatever the cell's instance, and list
+      `Reviewer for <step>: <cell> failed (<reason>); used <session model>`
+      under "Decided without you" with this review's other listings
+      (`<step>`: the artifact id, or `head`; `<reason>`, for the retry:
+      `exit <code>: <line>`, `timeout`, `no verdict` or `cannot start`,
+      `<line>` being, colour codes removed, the first output line starting
+      with `Error`, else the first non-empty stdout line, else the first
+      non-empty line). The next review starts from the cell again. When a
+      reviewer already on the session's own model (no run mark, a cell that
+      took its default or names the session's model id, or the fallback)
+      fails a round and that round's retry, stop and ask in the task thread
+      (or, outside a conductor run, the session). The writable fix below runs
+      on the reviewer of the last completed round, has failed when its
+      command exits non-zero or cannot start, and gets the same retry,
+      fallback, listing and stop. Fix the findings you accept and note why
+      you reject any critical or high one; the next round judges the fixes
+      and the rejections. The review ends after a round with no critical or
+      high finding, or at the cap. After the cap, every
       critical or high finding of the last round that you did not fix is
       open, rejected ones included. If any is open, start the reviewer once
       more, writable, to fix them, and check its fix once. Then go on, and
@@ -153,9 +186,8 @@ artifacts:
       file, the reviewer is a separate child agent on the session's own model
       and the cap is 5 rounds. A missing or invalid field, or a cell without
       three non-empty parts, takes its default and is listed under "Decided
-      without you"; when the host cannot start a child agent on that
-      instance, model and effort, decide by the policy. How each host starts
-      such a child, read-only for the rounds and writable for the fix, is in
+      without you". How each host starts such a child, read-only for the
+      rounds and writable for the fix, is in
       `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it
       leaves no file in the worktree. Where a host has no read-only
       restriction, trust the reviewer. In each round, give the reviewer this
@@ -163,11 +195,45 @@ artifacts:
       `brainstorm.md` and the artifacts it depends on, directly or indirectly,
       and ask whether the
       change can be implemented correctly from these files alone in a fresh
-      session. It returns findings classed critical, high or low (Superpowers'
-      code reviewer's Critical, Important and Minor). Fix the findings you
-      accept and note why you reject any critical or high one; the next round
-      judges the fixes and the rejections. The review ends after a round with
-      no critical or high finding, or at the cap. After the cap, every
+      session. It returns findings classed critical, high or low
+      (Superpowers' code reviewer's Critical, Important and Minor), and is
+      asked to end its final message with the plain-text line
+      `Verdict: <n> critical, <n> high, <n> low`, numbers filled in. A round
+      has failed when the reviewer's command exits non-zero (a reviewer
+      started without a command has no exit status), when the last non-empty
+      line of its output, stdout and stderr together and ignoring Markdown
+      emphasis, backticks and colour codes, is not such a verdict, or when
+      the host cannot start a child on the cell's instance, model and effort
+      (or the session's model when there is no cell). Run the reviewer
+      command with the host's longest timeout set explicitly (in the
+      background where the host allows; see INTEGRATION.md); a command killed
+      by your own tool's timeout is rerun once that way, that rerun is the
+      round's retry, and if it is killed too the round has failed. A failed
+      round gives no findings, even if its output holds some, and does not
+      count as a round. Retry a failed round once on the same reviewer. When
+      the run mark's reviewer, unless it is already on the session's own
+      model, fails a round and that round's retry, run the rest of this
+      review, rounds already completed still counting, on a separate child on
+      the session's own model id, at the session's effort where the host
+      exposes it (else without an effort flag), started by the session host's
+      own recipe whatever the cell's instance, and list
+      `Reviewer for <step>: <cell> failed (<reason>); used <session model>`
+      under "Decided without you" with this review's other listings
+      (`<step>`: the artifact id, or `head`; `<reason>`, for the retry:
+      `exit <code>: <line>`, `timeout`, `no verdict` or `cannot start`,
+      `<line>` being, colour codes removed, the first output line starting
+      with `Error`, else the first non-empty stdout line, else the first
+      non-empty line). The next review starts from the cell again. When a
+      reviewer already on the session's own model (no run mark, a cell that
+      took its default or names the session's model id, or the fallback)
+      fails a round and that round's retry, stop and ask in the task thread
+      (or, outside a conductor run, the session). The writable fix below runs
+      on the reviewer of the last completed round, has failed when its
+      command exits non-zero or cannot start, and gets the same retry,
+      fallback, listing and stop. Fix the findings you accept and note why
+      you reject any critical or high one; the next round judges the fixes
+      and the rejections. The review ends after a round with no critical or
+      high finding, or at the cap. After the cap, every
       critical or high finding of the last round that you did not fix is
       open, rejected ones included. If any is open, start the reviewer once
       more, writable, to fix them, and check its fix once. Then go on, and
@@ -221,9 +287,8 @@ artifacts:
       file, the reviewer is a separate child agent on the session's own model
       and the cap is 5 rounds. A missing or invalid field, or a cell without
       three non-empty parts, takes its default and is listed under "Decided
-      without you"; when the host cannot start a child agent on that
-      instance, model and effort, decide by the policy. How each host starts
-      such a child, read-only for the rounds and writable for the fix, is in
+      without you". How each host starts such a child, read-only for the
+      rounds and writable for the fix, is in
       `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it
       leaves no file in the worktree. Where a host has no read-only
       restriction, trust the reviewer. In each round, give the reviewer this
@@ -231,11 +296,45 @@ artifacts:
       `brainstorm.md` and the artifacts it depends on, directly or indirectly,
       and ask whether the
       change can be implemented correctly from these files alone in a fresh
-      session. It returns findings classed critical, high or low (Superpowers'
-      code reviewer's Critical, Important and Minor). Fix the findings you
-      accept and note why you reject any critical or high one; the next round
-      judges the fixes and the rejections. The review ends after a round with
-      no critical or high finding, or at the cap. After the cap, every
+      session. It returns findings classed critical, high or low
+      (Superpowers' code reviewer's Critical, Important and Minor), and is
+      asked to end its final message with the plain-text line
+      `Verdict: <n> critical, <n> high, <n> low`, numbers filled in. A round
+      has failed when the reviewer's command exits non-zero (a reviewer
+      started without a command has no exit status), when the last non-empty
+      line of its output, stdout and stderr together and ignoring Markdown
+      emphasis, backticks and colour codes, is not such a verdict, or when
+      the host cannot start a child on the cell's instance, model and effort
+      (or the session's model when there is no cell). Run the reviewer
+      command with the host's longest timeout set explicitly (in the
+      background where the host allows; see INTEGRATION.md); a command killed
+      by your own tool's timeout is rerun once that way, that rerun is the
+      round's retry, and if it is killed too the round has failed. A failed
+      round gives no findings, even if its output holds some, and does not
+      count as a round. Retry a failed round once on the same reviewer. When
+      the run mark's reviewer, unless it is already on the session's own
+      model, fails a round and that round's retry, run the rest of this
+      review, rounds already completed still counting, on a separate child on
+      the session's own model id, at the session's effort where the host
+      exposes it (else without an effort flag), started by the session host's
+      own recipe whatever the cell's instance, and list
+      `Reviewer for <step>: <cell> failed (<reason>); used <session model>`
+      under "Decided without you" with this review's other listings
+      (`<step>`: the artifact id, or `head`; `<reason>`, for the retry:
+      `exit <code>: <line>`, `timeout`, `no verdict` or `cannot start`,
+      `<line>` being, colour codes removed, the first output line starting
+      with `Error`, else the first non-empty stdout line, else the first
+      non-empty line). The next review starts from the cell again. When a
+      reviewer already on the session's own model (no run mark, a cell that
+      took its default or names the session's model id, or the fallback)
+      fails a round and that round's retry, stop and ask in the task thread
+      (or, outside a conductor run, the session). The writable fix below runs
+      on the reviewer of the last completed round, has failed when its
+      command exits non-zero or cannot start, and gets the same retry,
+      fallback, listing and stop. Fix the findings you accept and note why
+      you reject any critical or high one; the next round judges the fixes
+      and the rejections. The review ends after a round with no critical or
+      high finding, or at the cap. After the cap, every
       critical or high finding of the last round that you did not fix is
       open, rejected ones included. If any is open, start the reviewer once
       more, writable, to fix them, and check its fix once. Then go on, and
@@ -286,9 +385,8 @@ artifacts:
       file, the reviewer is a separate child agent on the session's own model
       and the cap is 5 rounds. A missing or invalid field, or a cell without
       three non-empty parts, takes its default and is listed under "Decided
-      without you"; when the host cannot start a child agent on that
-      instance, model and effort, decide by the policy. How each host starts
-      such a child, read-only for the rounds and writable for the fix, is in
+      without you". How each host starts such a child, read-only for the
+      rounds and writable for the fix, is in
       `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it
       leaves no file in the worktree. Where a host has no read-only
       restriction, trust the reviewer. In each round, give the reviewer this
@@ -296,11 +394,45 @@ artifacts:
       `brainstorm.md` and the artifacts it depends on, directly or indirectly,
       and ask whether the
       change can be implemented correctly from these files alone in a fresh
-      session. It returns findings classed critical, high or low (Superpowers'
-      code reviewer's Critical, Important and Minor). Fix the findings you
-      accept and note why you reject any critical or high one; the next round
-      judges the fixes and the rejections. The review ends after a round with
-      no critical or high finding, or at the cap. After the cap, every
+      session. It returns findings classed critical, high or low
+      (Superpowers' code reviewer's Critical, Important and Minor), and is
+      asked to end its final message with the plain-text line
+      `Verdict: <n> critical, <n> high, <n> low`, numbers filled in. A round
+      has failed when the reviewer's command exits non-zero (a reviewer
+      started without a command has no exit status), when the last non-empty
+      line of its output, stdout and stderr together and ignoring Markdown
+      emphasis, backticks and colour codes, is not such a verdict, or when
+      the host cannot start a child on the cell's instance, model and effort
+      (or the session's model when there is no cell). Run the reviewer
+      command with the host's longest timeout set explicitly (in the
+      background where the host allows; see INTEGRATION.md); a command killed
+      by your own tool's timeout is rerun once that way, that rerun is the
+      round's retry, and if it is killed too the round has failed. A failed
+      round gives no findings, even if its output holds some, and does not
+      count as a round. Retry a failed round once on the same reviewer. When
+      the run mark's reviewer, unless it is already on the session's own
+      model, fails a round and that round's retry, run the rest of this
+      review, rounds already completed still counting, on a separate child on
+      the session's own model id, at the session's effort where the host
+      exposes it (else without an effort flag), started by the session host's
+      own recipe whatever the cell's instance, and list
+      `Reviewer for <step>: <cell> failed (<reason>); used <session model>`
+      under "Decided without you" with this review's other listings
+      (`<step>`: the artifact id, or `head`; `<reason>`, for the retry:
+      `exit <code>: <line>`, `timeout`, `no verdict` or `cannot start`,
+      `<line>` being, colour codes removed, the first output line starting
+      with `Error`, else the first non-empty stdout line, else the first
+      non-empty line). The next review starts from the cell again. When a
+      reviewer already on the session's own model (no run mark, a cell that
+      took its default or names the session's model id, or the fallback)
+      fails a round and that round's retry, stop and ask in the task thread
+      (or, outside a conductor run, the session). The writable fix below runs
+      on the reviewer of the last completed round, has failed when its
+      command exits non-zero or cannot start, and gets the same retry,
+      fallback, listing and stop. Fix the findings you accept and note why
+      you reject any critical or high one; the next round judges the fixes
+      and the rejections. The review ends after a round with no critical or
+      high finding, or at the cap. After the cap, every
       critical or high finding of the last round that you did not fix is
       open, rejected ones included. If any is open, start the reviewer once
       more, writable, to fix them, and check its fix once. Then go on, and
@@ -350,9 +482,8 @@ artifacts:
       file, the reviewer is a separate child agent on the session's own model
       and the cap is 5 rounds. A missing or invalid field, or a cell without
       three non-empty parts, takes its default and is listed under "Decided
-      without you"; when the host cannot start a child agent on that
-      instance, model and effort, decide by the policy. How each host starts
-      such a child, read-only for the rounds and writable for the fix, is in
+      without you". How each host starts such a child, read-only for the
+      rounds and writable for the fix, is in
       `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it
       leaves no file in the worktree. Where a host has no read-only
       restriction, trust the reviewer. In each round, give the reviewer this
@@ -360,11 +491,45 @@ artifacts:
       `brainstorm.md` and the artifacts it depends on, directly or indirectly,
       and ask whether the
       change can be implemented correctly from these files alone in a fresh
-      session. It returns findings classed critical, high or low (Superpowers'
-      code reviewer's Critical, Important and Minor). Fix the findings you
-      accept and note why you reject any critical or high one; the next round
-      judges the fixes and the rejections. The review ends after a round with
-      no critical or high finding, or at the cap. After the cap, every
+      session. It returns findings classed critical, high or low
+      (Superpowers' code reviewer's Critical, Important and Minor), and is
+      asked to end its final message with the plain-text line
+      `Verdict: <n> critical, <n> high, <n> low`, numbers filled in. A round
+      has failed when the reviewer's command exits non-zero (a reviewer
+      started without a command has no exit status), when the last non-empty
+      line of its output, stdout and stderr together and ignoring Markdown
+      emphasis, backticks and colour codes, is not such a verdict, or when
+      the host cannot start a child on the cell's instance, model and effort
+      (or the session's model when there is no cell). Run the reviewer
+      command with the host's longest timeout set explicitly (in the
+      background where the host allows; see INTEGRATION.md); a command killed
+      by your own tool's timeout is rerun once that way, that rerun is the
+      round's retry, and if it is killed too the round has failed. A failed
+      round gives no findings, even if its output holds some, and does not
+      count as a round. Retry a failed round once on the same reviewer. When
+      the run mark's reviewer, unless it is already on the session's own
+      model, fails a round and that round's retry, run the rest of this
+      review, rounds already completed still counting, on a separate child on
+      the session's own model id, at the session's effort where the host
+      exposes it (else without an effort flag), started by the session host's
+      own recipe whatever the cell's instance, and list
+      `Reviewer for <step>: <cell> failed (<reason>); used <session model>`
+      under "Decided without you" with this review's other listings
+      (`<step>`: the artifact id, or `head`; `<reason>`, for the retry:
+      `exit <code>: <line>`, `timeout`, `no verdict` or `cannot start`,
+      `<line>` being, colour codes removed, the first output line starting
+      with `Error`, else the first non-empty stdout line, else the first
+      non-empty line). The next review starts from the cell again. When a
+      reviewer already on the session's own model (no run mark, a cell that
+      took its default or names the session's model id, or the fallback)
+      fails a round and that round's retry, stop and ask in the task thread
+      (or, outside a conductor run, the session). The writable fix below runs
+      on the reviewer of the last completed round, has failed when its
+      command exits non-zero or cannot start, and gets the same retry,
+      fallback, listing and stop. Fix the findings you accept and note why
+      you reject any critical or high one; the next round judges the fixes
+      and the rejections. The review ends after a round with no critical or
+      high finding, or at the cap. After the cap, every
       critical or high finding of the last round that you did not fix is
       open, rejected ones included. If any is open, start the reviewer once
       more, writable, to fix them, and check its fix once. Then go on, and
@@ -664,10 +829,8 @@ artifacts:
          file, the reviewer is a separate child agent on the session's own
          model and the cap is 5 rounds. A missing or invalid field, or a
          cell without three non-empty parts, takes its default and is listed
-         under "Decided without you"; when the host cannot start a child
-         agent on that instance, model and effort, decide by the policy. How
-         each host starts such a child, read-only for the rounds and
-         writable for the fix, is in
+         under "Decided without you". How each host starts such a child,
+         read-only for the rounds and writable for the fix, is in
          `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction);
          it leaves no file in the worktree. Where a host has no read-only
          restriction, trust the reviewer. In each round, after
@@ -675,11 +838,46 @@ artifacts:
          `git diff origin/<base>...HEAD` and the archived change folder, and ask whether the head implements
          the archived change's specs, design and tasks correctly and
          completely, without defects, and is ready to merge. It returns
-         findings classed critical, high or low (Superpowers' code
-         reviewer's Critical, Important and Minor). Fix the findings you
-         accept and note why you reject any critical or high one; the next
-         round judges the fixes and the rejections. The review ends after a
-         round with no critical or high finding, or at the cap. After the
+         findings classed critical, high or low (Superpowers' code reviewer's
+         Critical, Important and Minor), and is asked to end its final
+         message with the plain-text line
+         `Verdict: <n> critical, <n> high, <n> low`, numbers filled in. A
+         round has failed when the reviewer's command exits non-zero (a
+         reviewer started without a command has no exit status), when the
+         last non-empty line of its output, stdout and stderr together and
+         ignoring Markdown emphasis, backticks and colour codes, is not such
+         a verdict, or when the host cannot start a child on the cell's
+         instance, model and effort (or the session's model when there is no
+         cell). Run the reviewer command with the host's longest timeout set
+         explicitly (in the background where the host allows; see
+         INTEGRATION.md); a command killed by your own tool's timeout is
+         rerun once that way, that rerun is the round's retry, and if it is
+         killed too the round has failed. A failed round gives no findings,
+         even if its output holds some, and does not count as a round. Retry
+         a failed round once on the same reviewer. When the run mark's
+         reviewer, unless it is already on the session's own model, fails a
+         round and that round's retry, run the rest of this review, rounds
+         already completed still counting, on a separate child on the
+         session's own model id, at the session's effort where the host
+         exposes it (else without an effort flag), started by the session
+         host's own recipe whatever the cell's instance, and list
+         `Reviewer for <step>: <cell> failed (<reason>); used <session model>`
+         under "Decided without you" with this review's other listings
+         (`<step>`: the artifact id, or `head`; `<reason>`, for the retry:
+         `exit <code>: <line>`, `timeout`, `no verdict` or `cannot start`,
+         `<line>` being, colour codes removed, the first output line starting
+         with `Error`, else the first non-empty stdout line, else the first
+         non-empty line). The next review starts from the cell again. When a
+         reviewer already on the session's own model (no run mark, a cell
+         that took its default or names the session's model id, or the
+         fallback) fails a round and that round's retry, stop and ask in the
+         task thread (or, outside a conductor run, the session). The writable
+         fix below runs on the reviewer of the last completed round, has
+         failed when its command exits non-zero or cannot start, and gets the
+         same retry, fallback, listing and stop. Fix the findings you accept
+         and note why you reject any critical or high one; the next round
+         judges the fixes and the rejections. The review ends after a round
+         with no critical or high finding, or at the cap. After the
          cap, every critical or high finding of the last round that you did
          not fix is open, rejected ones included. If any is open, start the
          reviewer once more, writable, to fix them, and check its fix once.
@@ -690,12 +888,17 @@ artifacts:
          round or the reviewer's fix, run the tests and push once (Push rule),
          then monitor until the ready gate holds again. Then write the line
          `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>`
+         (`<rounds>`: completed rounds only; `<model>`: the reviewer of the
+         last completed round, written
+         `<session model> (fallback from <cell>)` when that round ran on the
+         fallback; a fallback used only by the fix does not change it)
          (`<outcome>`: `clean` if it ended on a round with no critical or
          high finding; `capped` if the cap was reached and you fixed every
          critical or high finding of the last round, none open and no
          reviewer fix; `fixed after cap` if the reviewer made the fix after
          the cap; `<sha>` the PR head) into the orientation section of the PR
-         body, replacing an older one, with `gh pr edit <n> --body-file <file>`.
+         body, replacing an older one, with
+         `gh pr edit <n> --body-file <file>`.
          Done when: that line names the PR's current head
          (`gh pr view <n> --json headRefOid`), or the PR is merged, closed or
          no longer a draft.
