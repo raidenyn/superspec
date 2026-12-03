@@ -107,6 +107,15 @@ change did, so `openspec instructions <step>` shows the whole rule for its step.
   the writable fix's failure rule, a tool timeout rerun once then `timeout`, the fallback started by the
   session host's own recipe, and OpenCode's unconfirmable effort passed as `#<effort>` without asking
   (replacing "decide by the policy" in `INTEGRATION.md`, since no policy has a row for it).
+- Apply: the trial refined the reason line: colour codes removed; the first line starting with
+  `Error`, else the first non-empty stdout line, else the first non-empty line. The verdict check
+  ignores colour codes too.
+- Apply: Claude Code's background Bash default is 30 minutes, not the 10 the plan stated.
+- Apply: task and final reviews ran on Opus, as the owner asked for the plan reviews.
+- Apply: the controller filed the follow-ups (#135, #136) itself, and fixed one non-bash wording
+  defect after the final fix wave.
+- Apply: the git identity is not configured on this machine; commits use the identity of earlier
+  agent commits (`Shadow`), passed per command.
 
 ## Open Questions
 
