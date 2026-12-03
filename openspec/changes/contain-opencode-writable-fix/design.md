@@ -107,7 +107,9 @@ In each of the six "Separate review" paragraphs, the fix sentence becomes, in su
     the same for a stop cleared within the same session.
   - Head review: write no `Head review:` line; write
     `Head review stopped: <rounds> rounds, reviewer <model>, stray write <files>, head <stopped sha>` (the HEAD of the record taken before the fixer started; an older `Head review:` line is removed) into
-    the PR body's orientation section, leave the fixer's edits uncommitted, keep the PR a draft, report
+    the PR body's orientation section, list each open finding and the files the fixer reported under
+    "Decided without you" there, marked as awaiting the owner (same edit; a fresh session can name
+    neither from the stopped line), leave the fixer's edits uncommitted, keep the PR a draft, report
     it to the owner in the task thread, and end the turn. The
     owner deals with the stray writes and appends `, cleared` to that line. Finalize checks on every entry, before any step (so step 8 does not monitor over stray writes), and
     step 9 before any round. With a cleared line,
@@ -115,10 +117,13 @@ In each of the six "Separate review" paragraphs, the fix sentence becomes, in su
     that is a failed step: it does not switch), then goes straight to step 9's guard: no other earlier step
     is run or rechecked. The guards:
     a stopped line without `, cleared` → report it again and stop, start no round; a stopped line with
-    `, cleared` → check the fix once, commit, run the tests, push, monitor until the ready gate holds,
+    `, cleared` → take the findings and the fixer's files from that listing, check the fix once, commit
+    the fix's remaining changes (the files the findings name and those the owner's call keeps) and the
+    archived `brainstorm.md`, run the tests, push, monitor until the ready gate holds,
     and replace the stopped line with `Head review: <rounds> rounds, reviewer <model>, fixed after cap,
     head <current head>`, listing the finding, fix, stray files and owner's call in the archived
-    `brainstorm.md` (committed with the fix) and in the PR body. If the owner already committed the
+    `brainstorm.md` (committed with the fix) and in the PR body, where the outcome replaces the
+    "awaiting the owner" mark. If the owner already committed the
     edits, check the fix against the worktree and the commits since `<stopped sha>` and skip the commit
     when nothing is left; if neither holds the fix (the owner dropped it, or a fresh checkout), record
     `Head review: <rounds> rounds, reviewer <model>, owner cleared, head <current head>` and list the

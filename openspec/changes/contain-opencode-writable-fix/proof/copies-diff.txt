@@ -1,5 +1,5 @@
 Head differences by slot: question asked [1][2][6][7]; inputs [3]-[5]; allowed files [8]-[11]; the stop's record and
-side effects [12]-[18]; where the listing goes [19][20].
+side effects [12]-[19]; where the listing goes [20][21].
 
 == Separate review: 6 copies
 proposal 2955 chars
@@ -7,7 +7,7 @@ design 2955 chars
 specs 2955 chars
 tasks 2955 chars
 plan 2955 chars
-finalize 3333 chars
+finalize 3467 chars
 planning copies: 5 byte-identical after de-indenting: True
 --- head vs planning (word diff; line wrapping ignored) ---
 [1] delete after: ...Separate review:
@@ -56,18 +56,21 @@ planning copies: 5 byte-identical after de-indenting: True
   PLANNING: fix
   HEAD:     fixer comes after it) into the orientation section
 [16] replace after: ...write <files> by the fix of
-  PLANNING: <finding> in <artifact>` under "Decided without you" in this change's `brainstorm.md`,
-  HEAD:     the PR body, replacing any `Head review:` line, with `gh pr edit <n> --body-file <file>`,
-[17] delete after: ...the owner has appended `, cleared`,
+  PLANNING: <finding> in <artifact>`
+  HEAD:     the PR body, replacing any `Head review:` line, and list each open finding and the files the fixer reported
+[17] replace after: ...in <artifact>` under "Decided without you"
+  PLANNING: in this change's `brainstorm.md`,
+  HEAD:     there, marked as awaiting the owner, both with one `gh pr edit <n> --body-file <file>`,
+[18] delete after: ...the owner has appended `, cleared`,
   PLANNING: go on as
   HEAD:
-[18] replace after: ...`, cleared`, go on as the
+[19] replace after: ...`, cleared`, go on as the
   PLANNING: question boundary says.
   HEAD:     guard at the start of this step goes on.
-[19] delete after: ...fix under "Decided without you" in
+[20] delete after: ...fix under "Decided without you" in
   PLANNING: this change's `brainstorm.md`; finalize copies them into
   HEAD:
-[20] replace after: ...`brainstorm.md`; finalize copies them into the
+[21] replace after: ...`brainstorm.md`; finalize copies them into the
   PLANNING: pull request.
   HEAD:     archived `brainstorm.md` (commit it with the fixes) and in the PR body.
 --- shared record-and-compare text ---

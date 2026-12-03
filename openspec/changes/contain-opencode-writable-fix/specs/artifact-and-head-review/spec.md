@@ -99,12 +99,16 @@ When the reviewer's fix after the cap makes a stray write, the head review SHALL
 line, SHALL commit nothing further, undo nothing, keep the PR a draft, SHALL write
 `Head review stopped: <rounds> rounds, reviewer <model>, stray write <files>, head <stopped sha>` into the
 orientation section, `<stopped sha>` being the HEAD of the record taken before the fixer started and an older
-`Head review:` line being removed, report it to the owner in the task thread and end the turn. The owner clears it by
+`Head review:` line being removed, and in the same edit SHALL list each open finding and the files the fixer
+reported under "Decided without you" in the PR body, marked as awaiting the owner, report it to the owner
+in the task thread and end the turn. The owner clears it by
 appending `, cleared`. Finalize SHALL check for an uncleared line on every entry, before any step,
 and step 9 SHALL handle a cleared one before any round. With a cleared line, finalize SHALL first
 confirm the session checkout is on the feature branch (the receipt's `Branch`); if not, that is a failed
 step and it SHALL NOT switch. The flow SHALL then go straight to step 9's guard: no other earlier step is
-run or rechecked. Step 7 SHALL keep the
+run or rechecked. The guard SHALL take the findings and the fixer's files from that listing, SHALL commit
+only the fix's remaining changes (the files the findings name and those the owner's call keeps) and the
+archived `brainstorm.md`, and SHALL replace the "awaiting the owner" mark with the outcome. Step 7 SHALL keep the
 line when it rewrites the orientation section.
 
 #### Scenario: Stopped head review is not done
@@ -113,10 +117,13 @@ line when it rewrites the orientation section.
 
 #### Scenario: Cleared stopped head review
 - **WHEN** the PR body holds a `Head review stopped` line ending in `, cleared`
-- **THEN** the flow checks the fix once against the worktree and the commits since `<stopped sha>`,
-  commits what is left, runs the tests, pushes, waits for the ready gate, and replaces the stopped line
+- **THEN** the flow takes the finding and the fixer's files from the entries marked as awaiting the owner,
+  checks the fix once against the worktree and the commits since `<stopped sha>`, commits the fix's
+  remaining changes (the files the findings name and those the owner's call keeps) and the archived
+  `brainstorm.md`, runs the tests, pushes, waits for the ready gate, and replaces the stopped line
   with `Head review: <rounds> rounds, reviewer <model>, fixed after cap, head <current head>`, listing
-  the finding, fix, stray files and owner's call in the archived `brainstorm.md` and the PR body
+  the finding, fix, stray files and owner's call in the archived `brainstorm.md` and the PR body, where
+  the outcome replaces the "awaiting the owner" mark
 
 #### Scenario: Cleared without the fix
 - **WHEN** the stopped line ends in `, cleared` and neither the worktree nor the commits since
