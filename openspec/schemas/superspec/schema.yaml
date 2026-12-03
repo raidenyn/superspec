@@ -106,10 +106,10 @@ artifacts:
       artifact of the change a finding names. Before starting it, and again
       after it returns, record `git rev-parse HEAD`, the entries of
       `git status --porcelain -z --untracked-files=all` and the
-      `git hash-object` of each listed file (`deleted` for a deleted one), in
-      the session or under `$(git rev-parse --git-dir)`, never in the
-      worktree. A moved HEAD, or a file whose entry or hash changed and that
-      the prompt did not allow, is a stray write; gitignored files are not
+      `git hash-object` of each file those entries list (`deleted` for a
+      deleted one), in the session or under `$(git rev-parse --git-dir)`, never
+      in the worktree. A moved HEAD, or a file whose entry or hash changed and
+      that the prompt did not allow, is a stray write; gitignored files are not
       checked. On a stray write, whatever the policy says, undo nothing and do
       not go on: write
       `Stopped: stray write <files> by the fix of <finding> in <artifact>`
@@ -191,10 +191,10 @@ artifacts:
       artifact of the change a finding names. Before starting it, and again
       after it returns, record `git rev-parse HEAD`, the entries of
       `git status --porcelain -z --untracked-files=all` and the
-      `git hash-object` of each listed file (`deleted` for a deleted one), in
-      the session or under `$(git rev-parse --git-dir)`, never in the
-      worktree. A moved HEAD, or a file whose entry or hash changed and that
-      the prompt did not allow, is a stray write; gitignored files are not
+      `git hash-object` of each file those entries list (`deleted` for a
+      deleted one), in the session or under `$(git rev-parse --git-dir)`, never
+      in the worktree. A moved HEAD, or a file whose entry or hash changed and
+      that the prompt did not allow, is a stray write; gitignored files are not
       checked. On a stray write, whatever the policy says, undo nothing and do
       not go on: write
       `Stopped: stray write <files> by the fix of <finding> in <artifact>`
@@ -274,10 +274,10 @@ artifacts:
       artifact of the change a finding names. Before starting it, and again
       after it returns, record `git rev-parse HEAD`, the entries of
       `git status --porcelain -z --untracked-files=all` and the
-      `git hash-object` of each listed file (`deleted` for a deleted one), in
-      the session or under `$(git rev-parse --git-dir)`, never in the
-      worktree. A moved HEAD, or a file whose entry or hash changed and that
-      the prompt did not allow, is a stray write; gitignored files are not
+      `git hash-object` of each file those entries list (`deleted` for a
+      deleted one), in the session or under `$(git rev-parse --git-dir)`, never
+      in the worktree. A moved HEAD, or a file whose entry or hash changed and
+      that the prompt did not allow, is a stray write; gitignored files are not
       checked. On a stray write, whatever the policy says, undo nothing and do
       not go on: write
       `Stopped: stray write <files> by the fix of <finding> in <artifact>`
@@ -354,10 +354,10 @@ artifacts:
       artifact of the change a finding names. Before starting it, and again
       after it returns, record `git rev-parse HEAD`, the entries of
       `git status --porcelain -z --untracked-files=all` and the
-      `git hash-object` of each listed file (`deleted` for a deleted one), in
-      the session or under `$(git rev-parse --git-dir)`, never in the
-      worktree. A moved HEAD, or a file whose entry or hash changed and that
-      the prompt did not allow, is a stray write; gitignored files are not
+      `git hash-object` of each file those entries list (`deleted` for a
+      deleted one), in the session or under `$(git rev-parse --git-dir)`, never
+      in the worktree. A moved HEAD, or a file whose entry or hash changed and
+      that the prompt did not allow, is a stray write; gitignored files are not
       checked. On a stray write, whatever the policy says, undo nothing and do
       not go on: write
       `Stopped: stray write <files> by the fix of <finding> in <artifact>`
@@ -433,10 +433,10 @@ artifacts:
       artifact of the change a finding names. Before starting it, and again
       after it returns, record `git rev-parse HEAD`, the entries of
       `git status --porcelain -z --untracked-files=all` and the
-      `git hash-object` of each listed file (`deleted` for a deleted one), in
-      the session or under `$(git rev-parse --git-dir)`, never in the
-      worktree. A moved HEAD, or a file whose entry or hash changed and that
-      the prompt did not allow, is a stray write; gitignored files are not
+      `git hash-object` of each file those entries list (`deleted` for a
+      deleted one), in the session or under `$(git rev-parse --git-dir)`, never
+      in the worktree. A moved HEAD, or a file whose entry or hash changed and
+      that the prompt did not allow, is a stray write; gitignored files are not
       checked. On a stray write, whatever the policy says, undo nothing and do
       not go on: write
       `Stopped: stray write <files> by the fix of <finding> in <artifact>`
@@ -624,8 +624,9 @@ artifacts:
       - Head review stopped: when the feature branch's open PR body holds a
         `Head review stopped` line without `, cleared`, report it and stop
         on every entry, before any step; the fix it left uncommitted stays
-        untouched. A cleared one is handled by step 9; steps before it stage
-        only the paths they name and leave the fixer's edits alone.
+        untouched. With a cleared one, go straight to step 9's guard: no
+        earlier step is run or rechecked, and the guard itself commits,
+        pushes and monitors.
 
       Run steps 3 to 11 in the session checkout (`cd` there for `openspec`
       and `gh`, or `git -C`). Stage only the paths a step names.
@@ -783,13 +784,13 @@ artifacts:
          after running the tests once before the first record. Before starting
          it, and again after it returns, record `git rev-parse HEAD`, the
          entries of `git status --porcelain -z --untracked-files=all` and the
-         `git hash-object` of each listed file (`deleted` for a deleted one),
-         in the session or under `$(git rev-parse --git-dir)`, never in the
-         worktree. A moved HEAD, or a file whose entry or hash changed and
-         that the prompt did not allow, is a stray write; gitignored files are
-         not checked. On a stray write, whatever the policy says, undo nothing
-         and do not go on: commit nothing further, undo nothing, keep the PR a
-         draft, write
+         `git hash-object` of each file those entries list (`deleted` for a
+         deleted one), in the session or under `$(git rev-parse --git-dir)`,
+         never in the worktree. A moved HEAD, or a file whose entry or hash
+         changed and that the prompt did not allow, is a stray write;
+         gitignored files are not checked. On a stray write, whatever the
+         policy says, undo nothing and do not go on: commit nothing further,
+         undo nothing, keep the PR a draft, write
          `Head review stopped: <rounds> rounds, reviewer <model>, stray write <files>, head <stopped sha>`
          (`<stopped sha>`: the HEAD of the record taken before the fixer
          started, so a commit by the fixer comes after it) into the

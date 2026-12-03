@@ -179,13 +179,13 @@ and naming in its prompt the files it may change: the files this step wrote, `br
 artifact of the change a finding names. Before starting it, and again
 after it returns, record `git rev-parse HEAD`, the entries of
 `git status --porcelain -z --untracked-files=all` and the
-`git hash-object` of each listed file (`deleted` for a deleted one),
-in the session or under `$(git rev-parse --git-dir)`, never in the
-worktree. A moved HEAD, or a file whose entry or hash changed and that
-the prompt did not allow, is a stray write; gitignored files are not
-checked. On a stray write, whatever the policy says, undo nothing and
-do not go on: write `Stopped: stray write <files> by the fix of
-<finding> in <artifact>` under "Decided without you" in this change's
+`git hash-object` of each file those entries list (`deleted` for a
+deleted one), in the session or under `$(git rev-parse --git-dir)`,
+never in the worktree. A moved HEAD, or a file whose entry or hash
+changed and that the prompt did not allow, is a stray write; gitignored
+files are not checked. On a stray write, whatever the policy says, undo
+nothing and do not go on: write `Stopped: stray write <files> by the fix
+of <finding> in <artifact>` under "Decided without you" in this change's
 `brainstorm.md`, tell the owner in the task thread and end the turn;
 once the owner has appended `, cleared`, go on as the question boundary
 says. Otherwise check its fix once. Then go on, and list each such
@@ -233,8 +233,9 @@ in the PR body. The step is then done.
 - Head review stopped: when the feature branch's open PR body holds a
   `Head review stopped` line without `, cleared`, report it and stop
   on every entry, before any step; the fix it left uncommitted stays
-  untouched. A cleared one is handled by step 9; steps before it stage
-  only the paths they name and leave the fixer's edits alone.
+  untouched. With a cleared one, go straight to step 9's guard: no
+  earlier step is run or rechecked, and the guard itself commits,
+  pushes and monitors.
 ```
   This keeps step 8's monitoring (commits, merges, pushes) off a worktree holding stray writes.
 

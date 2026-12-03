@@ -100,7 +100,8 @@ line, SHALL commit nothing further, undo nothing, keep the PR a draft, SHALL wri
 orientation section, `<stopped sha>` being the HEAD of the record taken before the fixer started and an older
 `Head review:` line being removed, report it to the owner in the task thread and end the turn. The owner clears it by
 appending `, cleared`. Finalize SHALL check for an uncleared line on every entry, before any step,
-and step 9 SHALL handle a cleared one before any round. Step 7 SHALL keep the
+and step 9 SHALL handle a cleared one before any round. A cleared line SHALL take the flow straight to
+step 9: no earlier step is run or rechecked. Step 7 SHALL keep the
 line when it rewrites the orientation section.
 
 #### Scenario: Stopped head review is not done
