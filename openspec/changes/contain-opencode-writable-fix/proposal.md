@@ -17,15 +17,15 @@ schema notices such a write. Every unattended run that reaches a fix after the c
 - Reason: nothing the fix started may write after it returns.
   A planning fix gets no command (`"bash":"deny"`); a head-review fix gets the test commands it needs.
   If the trial shows the pattern map is not honored under `--standalone`, `bash` is denied entirely.
-- Impact: non-breaking for the schema; the fixer's `bash` is narrowed on purpose from whatever the
-  machine allows to a named list.
+- Impact: non-breaking for the schema; all of the fixer's tools are narrowed on purpose from whatever the
+  machine allows, `bash` to a named list.
 
 **Claude Code writable fix recipe**
 - Checked by the same trial (background shell and background subagent); changed only if `claude -p`
   lets background work write after it returns. Then the trial tries an environment variable that
   disables background tasks and `--disallowedTools` for the leaking route, and the recipe adds the first
-  that works; if none does, `INTEGRATION.md` records the leak for Claude Code and the write check is the
-  guard.
+  that works; if none does, `INTEGRATION.md` records the leak for Claude Code and that the write check
+  sees only writes made before it runs.
 
 **"Check its fix once" in the six "Separate review" paragraphs** (`schema.yaml`: proposal, design, specs,
 tasks, plan, finalize step 9 Head review)

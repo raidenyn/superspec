@@ -3,9 +3,10 @@
 ### Requirement: The writable fix leaves nothing running after it returns
 The fork's `INTEGRATION.md` SHALL give, for Claude Code and OpenCode, a recipe for the writable fix after
 the cap under which nothing the fixer started can still write to the worktree once the command returns,
-and SHALL say why. Where the trial finds no setting that stops a leak on a host, `INTEGRATION.md` SHALL
-say so for that host, and the stray-write check is the guard there. Each recipe SHALL be backed by the
-trial recorded in the change folder as `writable-fix-trial.md`.
+and SHALL say why. Where the trial finds no setting that stops a leak on a host (Claude Code after a hard
+kill, SIGKILL), `INTEGRATION.md` SHALL say so for that host, and that the stray-write check sees only
+writes made before it runs. Each recipe SHALL be backed by the trial recorded in the change folder as
+`writable-fix-trial.md`.
 
 #### Scenario: OpenCode fixer recipe
 - **WHEN** `openspec/schemas/superspec/INTEGRATION.md` › Reviewer restriction › OpenCode is read
@@ -24,7 +25,7 @@ trial recorded in the change folder as `writable-fix-trial.md`.
 
 ### Requirement: The OpenCode fixer is narrowed
 The OpenCode fixer agent SHALL deny everything except `read`, `glob`, `grep`, `edit` and the `bash`
-commands the fix needs, so the subagent tool is denied. A plugin-provided tool may stay available despite
+commands the fix needs, so the subagent tool is denied. A plugin-provided tool may stay listed despite
 the map, and `INTEGRATION.md` SHALL say so. `INTEGRATION.md` SHALL give a form with `<needed commands>` and a planning form with
 `bash` denied. Where the trial shows the `bash` pattern map is not honored under `--standalone`, `bash`
 SHALL be denied entirely and `INTEGRATION.md` SHALL say so; the author then runs the tests after the

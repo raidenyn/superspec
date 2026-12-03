@@ -21,7 +21,7 @@ lives in the CLI process.
 
 **Goals:**
 - When the writable fix returns, nothing it started can still write to the worktree, on OpenCode and on
-  Claude Code.
+  Claude Code, except that on Claude Code shell commands survive a hard kill (SIGKILL) of `claude -p`.
 - A write by the fixer outside the files it was allowed to change stops the step instead of being lost.
 - The recipes are proven by a trial recorded in the change folder, as the earlier change did.
 
@@ -46,7 +46,7 @@ OPENCODE_CONFIG_CONTENT='{"agent":{"probe-fixer":{"mode":"primary","permission":
   the reviewer.
 - `"*":"deny"` comes first (the last matching rule wins), so the subagent tool (permission key `task`) is
   denied: a fix after the cap has no need to delegate. Denying only `task` and narrowing `bash` would leave
-  the machine's other allowed tools open. A plugin-provided tool may stay available despite the map.
+  the machine's other allowed tools open. A plugin-provided tool may stay listed despite the map.
 - A config-defined agent instead of `build`: `build` takes the machine's config, which may allow any
   `bash`; the fixer gets `read`, `glob`, `grep`, `edit` and only the commands the fix needs, the counterpart of Claude Code's
   `--allowedTools "Bash(<needed commands>)"`. With no command needed, `"bash":"deny"`.
@@ -67,8 +67,9 @@ background subagent (the Agent tool's `run_in_background`) the fixer starts stil
 `claude -p` returns. If it does, the trial tries the
 settings that could stop it (an environment variable that disables background tasks, `--disallowedTools`
 for the background route) and the recipe adds the first one that works; if none works, `INTEGRATION.md`
-says so for Claude Code and the write check (Decision 3) is the guard. If it does not leak, the recipe
-stays and `INTEGRATION.md` cites the trial.
+says so for Claude Code and that the write check (Decision 3) sees only writes made before it runs. If it
+does not leak, the recipe stays and `INTEGRATION.md` cites the trial. The trial found a leak only after a
+hard kill (SIGKILL), which no setting tried stops.
 
 ### Decision 3: "Check its fix once" records the worktree before and after
 
@@ -181,8 +182,9 @@ Results go to `writable-fix-trial.md`, trimmed of local paths.
   write check sees it if it touches an unnamed file; a half-made edit in a named file is caught by the
   author's existing check of the fix.
 - [Longer paragraphs in six places] → kept identical, checked by the existing whitespace-collapsed diff.
-- [A check right after return cannot see a later write] → that is what Decision 1 removes; the check is
-  the backstop, not the fix.
+- [A check right after return cannot see a later write] → that is what Decision 1 removes on OpenCode; the
+  check is the backstop, not the fix. Exception: after a hard kill (SIGKILL) of `claude -p`, its shell
+  commands can write after the check has run; no setting tried stops this, and `INTEGRATION.md` says so.
 
 ## Migration Plan
 
@@ -191,5 +193,5 @@ Docs and schema text only. A repository picks it up by updating its Superspec co
 
 ## Open Questions
 
-- The exact `bash` pattern syntax OpenCode 2.4.3 honors for a config agent (trial).
-- Whether `claude -p` leaves background shells running after it returns (trial).
+- The exact `bash` pattern syntax OpenCode 2.4.3 honors for a config agent (trial). Answered: `"*":"deny"` first, then `"<command> *":"allow"`, which also covers the bare command; redirection is not stopped.
+- Whether `claude -p` leaves background shells running after it returns (trial). Answered: not on a normal return or SIGTERM; after SIGKILL they keep running and can write.

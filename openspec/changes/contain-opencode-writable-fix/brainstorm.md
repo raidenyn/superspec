@@ -121,5 +121,5 @@ OpenCode fixer config and whether the Claude Code recipe needs a change too.
 ## Open Questions
 
 - Whether an OpenCode `bash` permission pattern map is honored by a config-defined agent in
-  `--standalone` (trial, task 1).
-- Whether `claude -p` leaves background shells running after it returns (trial, task 1).
+  `--standalone` (trial, task 1). Answered: yes, with `"*":"deny"` first; redirection is not stopped.
+- Whether `claude -p` leaves background shells running after it returns (trial, task 1). Answered: not on a normal return or SIGTERM; after SIGKILL they keep running and can write.

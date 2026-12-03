@@ -274,8 +274,8 @@ owner reverted it), the stray files and the owner's call, and go on.
 - Create: `openspec/changes/contain-opencode-writable-fix/proof/` — `copies-diff.txt`,
   `instructions-<step>.txt`, `schema-validate.txt`, `stop-walk.md`
 
-- [ ] **Step 1: Docs** — README Reviews bullet: append "The fix after the cap runs contained (nothing it
-  starts outlives a normal return) and is checked for stray writes; a stray write stops the step until the owner
+- [ ] **Step 1: Docs** — README Reviews bullet: append "The fix after the cap runs contained (on OpenCode
+  nothing it starts outlives the CLI; on Claude Code, a normal return or SIGTERM leaves nothing running) and is checked for stray writes; a stray write stops the step until the owner
   appends `, cleared`." Same idea in one sentence each in the three docs places above.
 - [ ] **Step 2: Copies** — a scratchpad script run with `python3 -I` extracts the six "Separate review"
   copies and the nine "Question boundary" copies, de-indents, and diffs. Expected: five planning copies
