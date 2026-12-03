@@ -25,6 +25,6 @@
 
 ## 5. Follow-ups
 
-- [ ] 5.1 File issues in `raidenyn/agentic-development-skills` for the decision-policy row for an unavailable reviewer (pointing to the schema rule) and for the conductor refreshing the `reviewModel` of a run still in planning (issue #133 fix idea 3); link them from `brainstorm.md` "Open Questions"; the PR refers to #133 and does not close it
+- [x] 5.1 File issues in `raidenyn/agentic-development-skills` for the decision-policy row for an unavailable reviewer (pointing to the schema rule) and for the conductor refreshing the `reviewModel` of a run still in planning (issue #133 fix idea 3); link them from `brainstorm.md` "Open Questions"; the PR refers to #133 and does not close it
 
 After the last task: write the receipt and verify as the `apply:` block of `openspec/schemas/superspec/schema.yaml` says.

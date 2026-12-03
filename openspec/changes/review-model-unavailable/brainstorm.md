@@ -110,5 +110,6 @@ change did, so `openspec instructions <step>` shows the whole rule for its step.
 
 ## Open Questions
 
-- None that block the plan. The follow-ups in `raidenyn/agentic-development-skills` are filed or
-  noted in the PR.
+- None that block the change. Follow-ups filed in `raidenyn/agentic-development-skills`:
+  - [#135](https://github.com/raidenyn/agentic-development-skills/issues/135): decision-policy row for the unavailable-reviewer case.
+  - [#136](https://github.com/raidenyn/agentic-development-skills/issues/136): the conductor refreshes the `reviewModel` of a run still in planning.
