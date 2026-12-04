@@ -57,6 +57,10 @@ artifacts:
       `openspec/schemas/superspec/rules/question-boundary.md` for this step. If
       that file is missing, stop and report it.
 
+      Stop check: before anything else in this step, follow
+      `openspec/schemas/superspec/rules/stop-check.md`. If that file is
+      missing, stop and report it.
+
       Create the proposal document based on the brainstorming output.
 
       Read brainstorm.md for the validated design. Extract:
@@ -93,6 +97,10 @@ artifacts:
       Question boundary: follow
       `openspec/schemas/superspec/rules/question-boundary.md` for this step. If
       that file is missing, stop and report it.
+
+      Stop check: before anything else in this step, follow
+      `openspec/schemas/superspec/rules/stop-check.md`. If that file is
+      missing, stop and report it.
 
       Create the design document explaining HOW to implement the change.
 
@@ -136,6 +144,10 @@ artifacts:
       `openspec/schemas/superspec/rules/question-boundary.md` for this step. If
       that file is missing, stop and report it.
 
+      Stop check: before anything else in this step, follow
+      `openspec/schemas/superspec/rules/stop-check.md`. If that file is
+      missing, stop and report it.
+
       Create specification files that define WHAT the system should do.
 
       Create one spec file per capability listed in the proposal's Capabilities section.
@@ -175,6 +187,10 @@ artifacts:
       Question boundary: follow
       `openspec/schemas/superspec/rules/question-boundary.md` for this step. If
       that file is missing, stop and report it.
+
+      Stop check: before anything else in this step, follow
+      `openspec/schemas/superspec/rules/stop-check.md`. If that file is
+      missing, stop and report it.
 
       Create the task list that breaks down the implementation work.
 
@@ -216,6 +232,10 @@ artifacts:
       Question boundary: follow
       `openspec/schemas/superspec/rules/question-boundary.md` for this step. If
       that file is missing, stop and report it.
+
+      Stop check: before anything else in this step, follow
+      `openspec/schemas/superspec/rules/stop-check.md`. If that file is
+      missing, stop and report it.
 
       Review guard: run the Review guard of
       `openspec/schemas/superspec/rules/review.md` before writing the plan. If
@@ -259,6 +279,10 @@ artifacts:
       `openspec/schemas/superspec/rules/question-boundary.md` for this step. If
       that file is missing, stop and report it.
 
+      Stop check: before anything else in this step, follow
+      `openspec/schemas/superspec/rules/stop-check.md`. If that file is
+      missing, stop and report it.
+
       Review guard: before implementing, run the Review guard of
       `openspec/schemas/superspec/rules/review.md`. If that file is missing,
       stop and report it.
@@ -284,6 +308,10 @@ artifacts:
       Question boundary: follow
       `openspec/schemas/superspec/rules/question-boundary.md` for this step. If
       that file is missing, stop and report it.
+
+      Stop check: before anything else in this step, follow
+      `openspec/schemas/superspec/rules/stop-check.md`. If that file is
+      missing, stop and report it.
 
       Use the Skill tool to invoke **openspec-verify-change**. Where its
       report says "Ready for archive", go on to `finalize` instead; do not
@@ -367,6 +395,10 @@ artifacts:
       `openspec/schemas/superspec/rules/question-boundary.md` for this step. If
       that file is missing, stop and report it.
 
+      Stop check: before anything else in this step, follow
+      `openspec/schemas/superspec/rules/stop-check.md`. If that file is
+      missing, stop and report it.
+
       This is the ship flow: it carries a verified change to a merged pull
       request. After the archive (step 6) this change no longer resolves:
       reread `finalize` in `openspec/schemas/superspec/schema.yaml`. On every
@@ -407,6 +439,14 @@ artifacts:
       - Ended: when `finalize.md` has Outcome `kept-as-is` or `discarded`,
         or `merge-locally` and step 6 is done, or records a PR URL whose `state`
         is `MERGED` or `CLOSED`, the flow is over: report and stop.
+      - Head review stopped: when the feature branch's open PR body holds a
+        `Head review stopped` line without `, cleared`, report it and stop
+        on every entry, before any step; the fix it left uncommitted stays
+        untouched. With a cleared one, first confirm the session checkout is
+        on the feature branch (the receipt's `Branch`); if not, that is a
+        failed step: do not switch. Then go straight to step 9's guard: no
+        other earlier step is run or rechecked, and the guard itself commits,
+        pushes and monitors.
 
       Run steps 3 to 11 in the session checkout (`cd` there for `openspec`
       and `gh`, or `git -C`). Stage only the paths a step names.
@@ -489,8 +529,8 @@ artifacts:
          holds, in your own words: what the change is, the capabilities
          affected, a reading order with archived paths (proposal, specs,
          design, the diff, `verify.md`), tasks done, apply iterations, the
-         verify outcome, tests and retrospective notes, the `Head review:` line
-         once step 9 has run, then
+         verify outcome, tests and retrospective notes, the `Head review:` or
+         `Head review stopped` line once step 9 has written one, then
          `## Decided without you` with the list from the archived
          `brainstorm.md`. The title is Conventional Commits, from
          `proposal.md`. Update an open PR with
@@ -515,28 +555,72 @@ artifacts:
       8. **Monitor the draft** by the rules below until the ready gate holds.
          Done when: the PR is merged, closed or no longer a draft.
 
-      9. **Head review.** With the ready gate holding, have a separate reviewer
-         review the head by the Review rule of
+      9. **Head review.** First read the orientation section of the PR body.
+         A `Head review stopped` line without `, cleared`: report it again and stop; start no
+         round. One ending in `, cleared`: start no round; take `<rounds>`,
+         `<model>` and `<stopped sha>` from it. The review's own commits may
+         not be pushed yet, so
+         `git merge-base --is-ancestor <stopped sha> HEAD` must succeed; if it
+         does not, the commit unknown here included, that is a failed step:
+         change nothing, leave the line and report that this checkout lacks
+         `<stopped sha>`. Take the findings and the fixer's
+         files from the PR body's entries marked as awaiting the owner; check
+         the fix once against the worktree and the commits since
+         `<stopped sha>`; list the finding, the fix, the stray files and the
+         owner's call under "Decided without you" in the archived
+         `brainstorm.md`; commit the fix's remaining changes (the fixer's listed
+         files, the files the findings name and the stray files the owner keeps,
+         less any stray file the owner drops) and the archived `brainstorm.md`; run the tests,
+         push once (Push rule) and monitor until the ready gate holds; then
+         replace the line with `Head review: <rounds> rounds, reviewer <model>,
+         fixed after cap, head <sha>`, or `owner cleared` in place of `fixed
+         after cap` when neither the worktree nor those commits hold the fix,
+         the finding then listed as left open by the owner; list the same in the
+         PR body, the outcome replacing the "awaiting the owner" mark. The step
+         is then done.
+         With the ready gate holding, review the head: have a separate
+         reviewer review it by the Review rule of
          `openspec/schemas/superspec/rules/review.md`. If that file is missing,
          stop and report it. Inputs: in each round, after
          `git fetch origin <base>`, `git diff origin/<base>...HEAD` and the
          archived change folder. Question: whether the head implements the
          archived change's specs, design and tasks correctly and completely,
-         without defects, and is ready to merge. Listing: under "Decided
-         without you" in the archived `brainstorm.md` (commit it with the
-         fixes) and in the PR body.
-         Commit each round's fixes, and the listing with them; after the last
+         without defects, and is ready to merge. `<step>` in its fallback
+         listing: `head`. Files the writable fix may change: the files the
+         findings name, the test directories you name, chosen from where the
+         repository keeps its tests, and the non-ignored files a test run
+         creates, which you name after running the tests once before the first
+         record. Stop record: commit nothing further,
+         keep the PR a draft, write
+         `Head review stopped: <rounds> rounds, reviewer <model>, stray write <files>, head <stopped sha>`
+         (`<stopped sha>`: the HEAD of the record taken before the fixer
+         started, so a commit by the fixer comes after it) into the
+         orientation section of the PR body, replacing any `Head review:`
+         line, and list each open finding and the files the fixer reported
+         under "Decided without you" there, marked as awaiting the owner, both
+         with one `gh pr edit <n> --body-file <file>`; once the owner has
+         appended `, cleared`, the guard at the start of this step goes on.
+         Listing: under "Decided without you" in the archived `brainstorm.md`
+         (commit it with the fixes) and in the PR body.
+         Commit each round's fixes and listings, a fallback listing included,
+         even when there are no fixes; after the last
          round or the reviewer's fix, run the tests and push once (Push rule),
          then monitor until the ready gate holds again. Then write the line
          `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>`
-         (`<outcome>`: an outcome value of the Review rule in `rules/review.md`; `<sha>` the PR
-         head) into the orientation section of the PR body, replacing an older
-         one, with `gh pr edit <n> --body-file <file>`.
-         Done when: that line names the PR's current head
+         (`<rounds>`: completed rounds only; `<model>`: the reviewer of the
+         last completed round, written
+         `<session model> (fallback from <cell>)` when that round ran on the
+         fallback; a fallback used only by the fix does not change it)
+         (`<outcome>`: an outcome value of the Review rule in
+         `rules/review.md`; `<sha>` the PR head) into the orientation
+         section of the PR body, replacing an older one, with `gh pr edit <n> --body-file <file>`.
+         Done when: a line starting `Head review: ` names the PR's current
+         head (a `Head review stopped` line never counts)
          (`gh pr view <n> --json headRefOid`), or the PR is merged, closed or
          no longer a draft.
 
-      10. **Ready.** With the ready gate holding and step 9 done:
+      10. **Ready.** With the ready gate holding and step 9 done (a
+          `Head review: ` line names the current head):
           `gh pr ready <n>`, confirm `isDraft` is false, request review, arm
           auto-merge.
           Done when: the PR is merged, closed or no longer a draft.
@@ -654,6 +738,10 @@ apply:
     Question boundary: follow
     `openspec/schemas/superspec/rules/question-boundary.md` for this step. If
     that file is missing, stop and report it.
+
+    Stop check: before anything else in this step, follow
+    `openspec/schemas/superspec/rules/stop-check.md`. If that file is
+    missing, stop and report it.
 
     You run this phase through openspec-apply-change. Its pauses for an
     unclear task, added scope or a blocker go to the decision policy. Do not

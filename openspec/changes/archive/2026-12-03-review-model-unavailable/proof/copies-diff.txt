@@ -1,0 +1,48 @@
+6 copies
+proposal 4102 planning
+design 4102 planning
+specs 4102 planning
+tasks 4102 planning
+plan 4102 planning
+finalize 4082 head
+five identical: True
+--- head vs planning (word diff) ---
+delete
+  PLANNING: once this artifact is written,
+  HEAD:
+replace
+  PLANNING: it.
+  HEAD:     the head.
+insert
+  PLANNING:
+  HEAD:     after `git fetch origin <base>`,
+replace
+  PLANNING: this artifact, the change's input (the task file when there is one), `brainstorm.md`
+  HEAD:     `git diff origin/<base>...HEAD`
+replace
+  PLANNING: artifacts it depends on, directly or indirectly,
+  HEAD:     archived change folder,
+replace
+  PLANNING: change can be implemented
+  HEAD:     head implements the archived change's specs, design and tasks
+replace
+  PLANNING: from these files alone in a fresh session.
+  HEAD:     and completely, without defects, and is ready to merge.
+delete
+  PLANNING: this change's `brainstorm.md`; finalize copies them into
+  HEAD:
+replace
+  PLANNING: pull request.
+  HEAD:     archived `brainstorm.md` (commit it with the fixes) and in the PR body.
+--- new block (plan.md Task 2 Step 3) verbatim, whitespace collapsed ---
+proposal True
+design True
+specs True
+tasks True
+plan True
+finalize True
+--- note ---
+Rerun after the final-review fix to the head step's commit sentence ("Commit each round's
+fixes and listings, a fallback listing included, even when there are no fixes"). That
+sentence follows "and in the PR body.", where the compared head paragraph ends, so it is not
+part of the word diff above, which is unchanged. instructions-finalize.txt shows the sentence.
