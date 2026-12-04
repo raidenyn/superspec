@@ -133,8 +133,9 @@
      `Source: criteria`), set that criterion's line to `fails` or `unsure` with the reason, add
      `Catch-up review: pending` and `Re-check: switched (<criterion>)`, all in one edit before the
      catch-up starts, list the switch, run one catch-up Review rule with
-     Planning inputs covering proposal, design, specs and tasks, also asking whether they agree with
-     each other, and review `plan` at its step. It always writes `Re-check: holds` or
+     Planning inputs covering proposal, design, specs and tasks, plus `plan.md` when it exists, also
+     asking whether they agree with each other, and review a `plan.md` not yet written at the `plan`
+     step. It always writes `Re-check: holds` or
      `Re-check: switched (<criterion>)`.
    - **Review guard**: run at `plan` before writing-plans and at the start of apply, because a fresh
      session after an interruption never sees an earlier step's instruction again. In order: (1) batch,

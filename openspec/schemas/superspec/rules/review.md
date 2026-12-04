@@ -18,8 +18,9 @@ settle, makes it `per-artifact`.
 4. **Small work**: 8 or fewer `- [ ]` checkboxes in `tasks.md`; at brainstorm, the number you expect.
 5. **No sensitive area**: nothing touching security, permissions, money, data loss or irreversible
    actions, and nothing a row of `openspec/decision-policy.md` marks Ask or Stop. Only rows whose
-   situation describes the change's planned work count: rows that start "In a conductor run:", rows about pull request comments and the catch-all row ("No row fits") do not
-   count. Without a readable policy, only the named areas apply.
+   situation describes the change's planned work count: rows that start "In a conductor run:", rows
+   about pull request comments and the catch-all row ("No row fits") do not count. Without a readable
+   policy, only the named areas apply.
 
 **Owner override.** When the change's task file, or the owner unprompted during brainstorm, names
 `batch` or `per-artifact` for review, that mode wins over the criteria in either direction. Record it as
@@ -51,6 +52,8 @@ List the mode, and the override when there is one, under "Decided without you" i
 The entry also records the reviews of the planning artifacts:
 
 - `Re-check: holds` or `Re-check: switched (<criterion>)`, written by every Re-check.
+  `<criterion>` is the criterion's name as in the entry without its parenthesis, e.g.
+  `switched (Small work)`.
 - `Batched review: <rounds> rounds, <outcome>`, written when the Batched review ends.
 - `Catch-up review: pending`, written by a Re-check that switches, then
   `Catch-up review: <rounds> rounds, <outcome>` when the catch-up review ends.
@@ -61,7 +64,7 @@ you" in `brainstorm.md`; when a line changes, replace its copy there instead of 
 ## Review rule
 
 Have a separate reviewer review what the calling step names; the caller gives the inputs, the question
-and where to list. Reviewer and round cap: when
+and where to list: every listing this rule calls for goes there. Reviewer and round cap: when
 `$(git rev-parse --git-dir)/agent-harness/conductor-run.json` exists,
 read it and never write it; the reviewer runs on its `reviewModel` cell
 and the cap is its `reviewRounds`. Split the cell at the first `/` and
@@ -111,10 +114,12 @@ artifacts before going on.
 - All hold: write `Re-check: holds`. Do not review `tasks.md` here: `plan` reviews it.
 - One or more fail or are unsure: in one edit of the entry, set `Mode: per-artifact` (keep
   `Source: criteria`), set each such line to `fails` or `unsure` with its reason, and write
-  `Re-check: switched (<criterion>)`, naming the first of them in criterion order, and `Catch-up review: pending`. List the switch under "Decided
-  without you". Then run one catch-up review: the Review rule with the Planning inputs covering
-  `proposal.md`, `design.md`, the specs and `tasks.md`, also asking whether they agree with each other,
-  and record it. `plan.md` is reviewed at the `plan` step.
+  `Re-check: switched (<criterion>)`, naming the first of them in criterion order, and
+  `Catch-up review: pending`. The copy of the `Re-check:` line under "Decided without you"
+  (Recording) is the listing of the switch; add no second entry. Then run one catch-up review: the
+  Review rule with the Planning inputs covering `proposal.md`, `design.md`, the specs and `tasks.md`,
+  plus `plan.md` when it exists, also asking whether they agree with each other, and record it. A
+  `plan.md` not written yet is reviewed at the `plan` step.
 
 ## Review guard
 

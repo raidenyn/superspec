@@ -105,8 +105,8 @@ every criterion against the written artifacts before going on. When one fails or
 SHALL rewrite the entry to `Mode: per-artifact` (keeping `Source: criteria`), set that criterion's line
 to `fails` or `unsure` with the reason found at tasks, add `Catch-up review: pending` and `Re-check: switched (<criterion>)` in one edit before the catch-up
 starts, list the switch under "Decided without you", run one catch-up review by the Review rule with the Planning inputs
-covering proposal, design, specs and tasks, also asking whether they agree with each other, and review
-`plan.md` at the `plan` step.
+covering proposal, design, specs and tasks, plus `plan.md` when it exists, also asking whether they agree
+with each other, and review a `plan.md` not yet written at the `plan` step.
 
 #### Scenario: Tasks outgrow batch
 - **WHEN** `tasks.md` of a `batch` change has 11 `- [ ]` checkboxes
@@ -121,6 +121,11 @@ covering proposal, design, specs and tasks, also asking whether they agree with 
 #### Scenario: Re-check holds
 - **WHEN** every criterion still holds at tasks
 - **THEN** the entry stays `Mode: batch` and tasks is not reviewed in its own step
+
+#### Scenario: Switch first happens at apply
+- **WHEN** a fresh session at apply finds `Mode: batch`, `Source: criteria`, `plan.md` written, no
+  `Re-check:` line and 11 checkboxes in `tasks.md`
+- **THEN** the catch-up review covers proposal, design, specs, tasks and plan before implementing
 
 ### Requirement: Batched and catch-up reviews are recorded
 The Review mode entry SHALL record the re-check as `Re-check: holds` or `Re-check: switched (<criterion>)`,
