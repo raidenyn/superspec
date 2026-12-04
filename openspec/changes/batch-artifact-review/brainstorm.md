@@ -57,8 +57,8 @@ phase report, which switches to the implement model.
 
 **Re-check at tasks.** When `tasks.md` is written in batch mode (not set by an owner override), the
 agent re-checks every criterion against the written artifacts. If one fails or is unsure, the mode switches
-to per-artifact from there: proposal, design, specs and tasks get one catch-up review together, then
-plan is reviewed at its step. The switch is listed under "Decided without you".
+to per-artifact from there: proposal, design, specs and tasks get one catch-up review together (plus
+plan when it is already written), otherwise plan is reviewed at its step. The switch is listed under "Decided without you".
 
 ### Shared rule files
 
@@ -113,7 +113,7 @@ always on disk, also after archive and in a fresh session.
 - In batch mode the batched review runs in `plan`, before the hand-off.
 - An owner-named mode wins in either direction; a missing entry means per-artifact.
 - Every criterion is re-checked at tasks; a failed or unsure re-check switches to per-artifact with one
-  catch-up review of proposal, design, specs and tasks.
+  catch-up review of proposal, design, specs and tasks (plus plan when it is already written).
 - Specs review round 3: the guard is one Review guard section in `rules/review.md` (missing re-check,
   pending catch-up, missing batched review), run at `plan` before writing the plan and at apply; the
   re-check always records its result. An interrupted per-artifact plan review stays out of scope.
@@ -147,6 +147,9 @@ always on disk, also after archive and in a fresh session.
 - Planning was reviewed per artifact under the current schema (no run mark: session model, cap 5):
   proposal 3 rounds, design 2, specs 4, tasks 2, plan 3, each ending clean; every critical or high
   finding was fixed, none left open.
+
+- Apply, Task 2 review: the Re-check's catch-up review also covers `plan.md` when it already exists;
+  without that, a switch first made at apply left the plan never reviewed.
 
 ## Open Questions
 

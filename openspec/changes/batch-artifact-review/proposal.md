@@ -28,7 +28,7 @@ boundary" paragraph are copied into 6 and 9 places, so every edit must touch eve
 **Re-check at tasks**
 - When `tasks.md` is written in `batch` mode without an owner override, the agent re-checks every
   criterion against the written artifacts. If one fails or is
-  unsure, the mode switches to `per-artifact`: proposal, design, specs and tasks get one catch-up review
+  unsure, the mode switches to `per-artifact`: proposal, design, specs and tasks (plus plan, when already written) get one catch-up review
   together, then plan is reviewed at its step. The re-check rewrites the entry, marking that criterion,
   and
   the switch is listed under "Decided without you". The entry records the batched and catch-up reviews (`pending` or rounds and outcome);
