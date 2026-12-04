@@ -70,11 +70,44 @@ The schema asks for a separate reviewer that does not edit during the review rou
   - `"*":"deny"` comes first, in `permission` and in `bash`: the last matching rule wins. It also denies the subagent tool. A map that only denies the subagent tool and narrows `bash` leaves the machine's other allowed tools open.
   - Limits: an allowed command can still write by redirection (`echo ok > file`), and plugin-provided tools may stay listed despite the map. The stray-write check is the guard only for what these write to the worktree's non-ignored files before the command returns.
   - `--standalone` is required: without it the shared service ignores the config, and a session on the shared service outlives the CLI. A follow-up sent after the session goes idle (a stop hook's, as in raidenyn/agentic-development-skills#130), or a CLI killed hard, lets it write to the worktree after the CLI is gone. A standalone session's private server ends with the CLI. On a normal return the CLI waits for its background jobs either way.
-- **Model and effort**: the `provider/model` part is pinned. The CLI accepts `#<variant>`, but its effect as effort is unconfirmed (effort: cannot confirm), so decide by the policy. The in-session subagent tool also takes `provider/model#variant` but cannot restrict.
+- **Model and effort**: the `provider/model` part is pinned. The CLI accepts `#<variant>`, but its effect as effort is unconfirmed (effort: cannot confirm), so pass it as `#<effort>` and go on without asking. The in-session subagent tool also takes `provider/model#variant` but cannot restrict.
 - **Run mark cell**: the model id and effort become `-m <provider>/<model id>#<effort>`, the provider being the instance's provider; the trial passed `-m ollama-cloud/<model>#low` and did not exercise the mapping from a mark's instance name to the provider, nor the effect of `#<effort>` (cannot confirm).
 - **Needs**: the running session allows bash to run `opencode`.
 
-Where a host cannot pin the requested model or effort, decide by the policy.
+A child that cannot be started on the requested model is a failed round (schema review paragraph). Where a host starts it but cannot confirm the requested effort, pass it as the host's effort setting (`#<effort>` on OpenCode) and go on without asking.
+
+### Failed round
+
+The rule (what counts as a failed round, the retry, the fallback and the stop) is in the schema's review paragraph. This note says how a failure shows on each host and how to run the reviewer so that it can be seen.
+
+Trialled on 2026-12-03 on Linux with Claude Code 2.1.332 and OpenCode v2.4.3 (provider `ollama-cloud`):
+
+| Host | Model | Exit status | stdout | stderr |
+|---|---|---|---|---|
+| Claude Code | invalid | 1 | the error (no line starts with `Error`) | diagnostics and warnings |
+| Claude Code | valid | 0 | the answer | warnings only |
+| OpenCode | invalid | 1 | empty | `Error: Model unavailable: ...`, with colour codes |
+| OpenCode | valid | 0 | the answer | a colour-reset code and a header line |
+
+With both valid models the last non-empty line of the combined output was the verdict. A provider error from a model that exists (quota, auth): exit status and stream cannot confirm, on both hosts.
+
+- **Exit status**: check the exit status of the reviewer command itself. Run any pipe with `set -o pipefail` or read `${PIPESTATUS[0]}`, and never judge by the exit status of a filter (`tee`, `grep`).
+- **Verdict**: read it from the full output, stderr included, never from extracted findings.
+- **Capture**: keep both the combined output (for the verdict) and stdout on its own (for `<line>`); a single `2>&1` capture loses the second. In bash (from a non-bash host shell, such as zsh or sh, feed the snippet to bash through a quoted heredoc, `bash <<'EOF'` … `EOF`, since it has quotes of its own), with the capture files outside the worktree:
+
+  ```bash
+  d=$(mktemp -d)
+  : >"$d/all"
+  <reviewer command> </dev/null 2>>"$d/all" | tee "$d/out" >>"$d/all"
+  code=${PIPESTATUS[0]}
+  printf 'dir=%s code=%s\n' "$d" "$code"
+  exit "$code"
+  ```
+
+  The last two lines print `dir=<path> code=<status>` and end the call with the reviewer's exit status; shell variables do not outlive the call, so read `all` and `out` from the printed directory. `all` is the combined output and `out` is stdout. The order of lines across the two streams in `$d/all` is approximate: stdout goes through the pipe, so it can only arrive later than written, which keeps a final verdict last. Read `PIPESTATUS` in the same shell call as the pipe, right after it; with Claude Code's `run_in_background`, the whole snippet is one Bash command.
+- **Fix run**: a writable fix is judged by its exit status alone.
+- **Timeout**: run each reviewer command, the writable fix run included, with the host's longest timeout set explicitly, in the background where the host allows, and wait for it to exit. A command killed by the calling tool's timeout is not a model failure. Claude Code: Bash with `run_in_background: true` and `timeout: 7200000`, since the background default is shorter, 30 minutes (both figures from the Bash tool description, Claude Code 2.1.332; not trialled). OpenCode: cannot confirm.
+- **Fallback**: the fallback child is started by the session host's own recipe above, whatever the cell's instance.
 
 ## Borrowed logic
 
