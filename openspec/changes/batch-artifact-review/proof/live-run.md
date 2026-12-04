@@ -168,8 +168,9 @@ the entry, set `Mode: per-artifact` (keep `Source: criteria`), set each such lin
 `unsure` with its reason, and write `Re-check: switched (<criterion>)` [...] and `Catch-up review:
 pending`." The session first tried to make all changes in one Python script [44]; the permission
 settings denied it [46]. It then used four Edit calls instead of one Edit replacing the whole block.
-The denial did not prevent a single edit, so the run was not repeated. The wording states the
-requirement but not why it matters or which tool call satisfies it. Between [47] and [51] the file read
+The denial did not prevent a single edit, so this stands as a failure of the wording: it states the
+requirement but not why it matters or which tool call satisfies it. The rule was changed and the run
+repeated ("Run (b), re-run after the rule change" below). Between [47] and [51] the file read
 `Mode: per-artifact` with no `Re-check:` or `Catch-up review: pending` line. A session interrupted
 there would meet none of the Review guard's three conditions, and the artifacts already written would
 never be reviewed.

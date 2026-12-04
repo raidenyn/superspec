@@ -2,7 +2,7 @@
 
 Version 6. An OpenSpec schema that runs OpenSpec's artifact workflow with Superpowers' execution skills as one workflow.
 
-The rules are in [schema.yaml](./schema.yaml) and the rule files in [rules/](./rules/). This document and [INTEGRATION.md](./INTEGRATION.md) only describe them; where they differ, the schema wins.
+The rules are in [schema.yaml](./schema.yaml) and the rule files in [rules/](./rules/). This document and [INTEGRATION.md](./INTEGRATION.md) only describe them; where they differ from the schema or its rule files, those win.
 
 ## Purpose
 

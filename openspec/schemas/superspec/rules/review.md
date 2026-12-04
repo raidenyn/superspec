@@ -26,6 +26,10 @@ settle, makes it `per-artifact`.
 `batch` or `per-artifact` for review, that mode wins over the criteria in either direction. Record it as
 `Source: owner (task file)` or `Source: owner (brainstorm)`. The Re-check does not change it. Never set
 an override yourself.
+An owner who asks for `per-artifact` review after brainstorm, while the mode is `batch`, gets it: set
+`Mode: per-artifact` (keep `Source`) and, if `proposal.md` already exists, add `Catch-up review: pending`,
+written as the Re-check's switch is. Then update "Decided without you" and run the catch-up review
+(Re-check); later artifacts are reviewed at their steps.
 
 **Entry.** Write the decision in the `## Review mode` section of the change's `brainstorm.md`:
 
@@ -43,7 +47,8 @@ With an owner source the criterion lines may be left out. Later steps add the li
 
 The entry is valid when `Mode` and `Source` each carry one of their values and, for `Source: criteria`
 with `Mode: batch`, all five criterion lines read `holds`. A change whose `brainstorm.md` has no valid
-entry is `per-artifact`.
+entry is `per-artifact`. So is an entry with a `Re-check: switched` or `Catch-up review:` line, whatever
+`Mode:` says: it is not a `batch` entry.
 
 List the mode, and the override when there is one, under "Decided without you" in `brainstorm.md`.
 
@@ -55,7 +60,7 @@ The entry also records the reviews of the planning artifacts:
   `<criterion>` is the criterion's name as in the entry without its parenthesis, e.g.
   `switched (Small work)`.
 - `Batched review: <rounds> rounds, <outcome>`, written when the Batched review ends.
-- `Catch-up review: pending`, written by a Re-check that switches, then
+- `Catch-up review: pending`, written by a Re-check that switches or on the owner's later request, then
   `Catch-up review: <rounds> rounds, <outcome>` when the catch-up review ends.
 
 `<outcome>` is an outcome value of the Review rule. Copy each of these lines under "Decided without
@@ -112,17 +117,16 @@ At `tasks`, in `batch` mode with `Source: criteria`, check every criterion again
 artifacts before going on.
 
 - All hold: write `Re-check: holds`. Do not review `tasks.md` here: `plan` reviews it.
-- One or more fail or are unsure: switch by replacing the Review mode entry once, with one edit call
-  that rewrites the entire section content, never line by line. It sets `Mode: per-artifact` (keeping
-  `Source: criteria`), sets each such line to `fails` or `unsure` with its reason, and adds
-  `Re-check: switched (<criterion>)`, naming the first of them in criterion order, and
-  `Catch-up review: pending`. If it ever takes more than one edit, write `Catch-up review: pending`
-  first, so that the Review guard resumes the review. Under "Decided without you", update the listed
-  mode to `per-artifact` too. The copy of the `Re-check:` line there (Recording) is the listing of the
-  switch; add no second entry. Then run one catch-up review: the Review rule with the Planning inputs
-  covering `proposal.md`, `design.md`, the specs and `tasks.md`, plus `plan.md` when it exists, also
-  asking whether they agree with each other, and record it. A `plan.md` not written yet is reviewed at
-  the `plan` step.
+- One or more fail or are unsure: switch with one edit call that replaces the whole `## Review mode`
+  section of `brainstorm.md`. It sets `Mode: per-artifact` (keeping `Source: criteria`), sets each such
+  line to `fails` or `unsure` with its reason, and adds `Re-check: switched (<criterion>)`, naming the
+  first of them in criterion order, and `Catch-up review: pending`. If one call is not possible, write
+  `Catch-up review: pending` first and `Mode` after it. After the entry, update "Decided without you":
+  the listed mode becomes `per-artifact`, and add the copies of the `Re-check:` and `Catch-up review:`
+  lines (Recording). The `Re-check:` copy is the listing of the switch; add no second entry. Then run one
+  catch-up review and record it: the Review rule with the Planning inputs covering those of
+  `proposal.md`, `design.md`, the specs, `tasks.md` and `plan.md` that exist, also asking whether they
+  agree with each other. A `plan.md` not written yet is reviewed at the `plan` step.
 
 ## Review guard
 
@@ -130,12 +134,22 @@ Run at `plan` before writing the plan, and at the start of the apply phase befor
 session resumed after an interruption never sees an earlier step's instruction again. Read the entry;
 an invalid entry is `per-artifact`. Then, in order:
 
-1. A valid entry with `Mode: batch` and `Source: criteria`, `tasks.md` exists and no `Re-check:` line:
-   run the Re-check.
-2. `Catch-up review: pending`: run the catch-up review over `proposal.md`, `design.md`, the specs and
-   `tasks.md`, plus `plan.md` when it exists, and record it.
-3. A valid entry with `Mode: batch`, `plan.md` exists and no `Batched review:` line: run the Batched
-   review.
+1. A switch not finished, only with `Source: criteria` and when `tasks.md` exists. It is one when either:
+   - the entry has a `Re-check: switched` or `Catch-up review:` line, and a part of the switch is
+     missing: `Mode: per-artifact`; a `Catch-up review:` line; with `Re-check: switched`, its `fails` or
+     `unsure` criterion line; or, under "Decided without you", the `per-artifact` mode or a current copy
+     of the `Re-check:` or `Catch-up review:` line; or
+   - the entry is no longer a valid `batch` entry, "Decided without you" still lists the `batch` mode,
+     and no `Batched review:` line is recorded.
+
+   Finish the switch as the Re-check describes: check the criteria again and add every missing part. Keep
+   a recorded catch-up outcome; when no catch-up is recorded, write `Catch-up review: pending`. If every
+   criterion holds and there is no `Re-check: switched` line, add none: the switch is the owner's
+   request. Then continue with the next steps.
+2. `batch` mode with `Source: criteria`, `tasks.md` exists and no `Re-check:` line: run the Re-check.
+3. `Catch-up review: pending`: run the catch-up review (Re-check) over those of `proposal.md`,
+   `design.md`, the specs, `tasks.md` and `plan.md` that exist, and record it.
+4. `batch` mode, `plan.md` exists and no `Batched review:` line: run the Batched review.
 
 Do not hand off or implement before the guard has finished. An interrupted per-artifact review of
 `plan.md` is not resumed.

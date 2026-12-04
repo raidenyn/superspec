@@ -49,7 +49,7 @@ brainstorm   ◄── superpowers:brainstorming
 
 ## Reviewer restriction
 
-The schema asks for a separate reviewer that does not edit during the review rounds, and a writable child for the one fix after the cap. How each host starts them from inside a running session, with no restart and no file left in the worktree:
+The Review rule in `rules/review.md` asks for a separate reviewer that does not edit during the review rounds, and a writable child for the one fix after the cap. How each host starts them from inside a running session, with no restart and no file left in the worktree:
 
 ### Claude Code
 
@@ -79,5 +79,6 @@ Part of the `finalize` instruction is adapted from `superpowers:finishing-a-deve
 
 - [schema.yaml](./schema.yaml): the schema
 - [README.md](./README.md): purpose, usage and fork notes
+- [rules/](./rules/): the review and question boundary rules
 - [templates/](./templates/): artifact templates
 - [obra/superpowers](https://github.com/obra/superpowers): skill source

@@ -1,6 +1,6 @@
 # Superspec Workflow Details
 
-A Superspec change moves through **six phases** in **ten steps**. This page says what each step is for, what it produces and which system owns it. The rules each step follows are in [`schema.yaml`](../openspec/schemas/superspec/schema.yaml) and the rule files in [`rules/`](../openspec/schemas/superspec/rules/); where this page and the schema differ, the schema wins.
+A Superspec change moves through **six phases** in **ten steps**. This page says what each step is for, what it produces and which system owns it. The rules each step follows are in [`schema.yaml`](../openspec/schemas/superspec/schema.yaml) and the rule files in [`rules/`](../openspec/schemas/superspec/rules/); where this page differs from the schema or its rule files, they win.
 
 ## At a glance
 
@@ -37,6 +37,8 @@ OpenSpec's `openspec-explore` stays available for ad-hoc investigation.
 
 ## Phase 2: Artifact Creation
 
+Each review of the planning artifacts runs for a capped number of rounds.
+
 ### Step 2. `proposal`
 
 **Why.** One shared answer to what capability changes, why, and with what impact.
@@ -67,9 +69,9 @@ A separate reviewer reviews it by the review mode: on its own once written, or, 
 
 **What happens.** `tasks.md` groups ordered `- [ ]` tasks. It requires both `specs` and `design`.
 
-In batch mode set by the criteria, this step checks them again. If one fails or is unsure, the change switches to per-artifact and the planning artifacts written so far get one catch-up review together.
+In batch mode set by the criteria, this step checks them again. If one fails or is unsure, the change switches to per-artifact and the planning artifacts written so far get one catch-up review together. The same happens when you ask for per-artifact review after brainstorm.
 
-A separate reviewer reviews it by the review mode: on its own once written, or, in batch mode, together with the other planning artifacts at `plan`, or in the catch-up review of a change that leaves batch mode (Step 5).
+A separate reviewer reviews it by the review mode: on its own once written, or, in batch mode, together with the other planning artifacts at `plan`, or in the catch-up review of a change that leaves batch mode.
 
 ### Step 6. `plan`
 
@@ -77,7 +79,7 @@ A separate reviewer reviews it by the review mode: on its own once written, or, 
 
 **What happens.** `superpowers:writing-plans` turns the tasks into micro-steps with file paths, tests and commit points, in `plan.md`. The agent then goes on to implementation.
 
-A separate reviewer reviews it by the review mode: on its own once written, or, in batch mode, together with every other planning artifact, or in the catch-up review of a change that leaves batch mode (Step 5).
+A separate reviewer reviews it by the review mode: on its own once written, or, in batch mode, together with every other planning artifact. A catch-up review (Step 5) covers `plan.md` only when it already exists as the change leaves batch mode.
 
 ---
 

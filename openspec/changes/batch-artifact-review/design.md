@@ -112,6 +112,9 @@
      without asking the owner. Owner override: only when the task file, or the owner unprompted during
      brainstorm, names `batch` or `per-artifact` for review; it wins in either direction, is recorded as
      `Source: owner (task file)` or `Source: owner (brainstorm)`, and the re-check does not change it.
+     An owner who asks for `per-artifact` after brainstorm, while the mode is `batch`, gets it: `Mode:
+     per-artifact`, `Source` kept, and, if `proposal.md` exists, `Catch-up review: pending` and a catch-up
+     review of the planning artifacts written so far; later ones are reviewed at their steps.
      The section also gives the entry format and validity rule of Decision 5. No valid entry →
      `per-artifact`. The mode and
      any override are listed under "Decided without you".
@@ -132,22 +135,26 @@
      specs, tasks and plan, also asking whether they agree with each other; findings may name any file.
      It does not re-check the criteria.
    - **Re-check**: at `tasks`, in `batch` mode with source `criteria`, every criterion is checked
-     against the written artifacts. On a failed or unsure criterion: rewrite the entry to `per-artifact` (keeping
-     `Source: criteria`), set that criterion's line to `fails` or `unsure` with the reason and add
-     `Catch-up review: pending` and `Re-check: switched (<criterion>)`, all in one edit call that replaces
-     the entire section content, before the catch-up starts (if it ever takes more than one edit,
-     `Catch-up review: pending` is written first, so the guard resumes it); list the switch, update the
-     listed mode to `per-artifact`, run one catch-up Review rule with
-     Planning inputs covering proposal, design, specs and tasks, plus `plan.md` when it exists, also
-     asking whether they agree with each other, and review a `plan.md` not yet written at the `plan`
-     step. It always writes `Re-check: holds` or
-     `Re-check: switched (<criterion>)`.
+     against the written artifacts. On a failed or unsure criterion: rewrite the entry to `per-artifact`
+     (keeping `Source: criteria`), set that criterion's line to `fails` or `unsure` with the reason and
+     add `Catch-up review: pending` and `Re-check: switched (<criterion>)`, all in one edit call that
+     replaces the whole `## Review mode` section (if one call is not possible, `Catch-up review: pending`
+     is written first and `Mode` after it). Then update "Decided without you" (listed mode to
+     `per-artifact`, copies of both lines), run one catch-up Review rule with Planning inputs covering
+     those of proposal, design, specs, tasks and plan that exist, also asking whether they agree with
+     each other, and review a `plan.md` not yet written at the `plan` step. It always writes
+     `Re-check: holds` or `Re-check: switched (<criterion>)`.
    - **Review guard**: run at `plan` before writing-plans and at the start of apply, because a fresh
-     session after an interruption never sees an earlier step's instruction again. In order: (1) batch,
-     `Source: criteria`, `tasks.md` exists, no `Re-check:` line → run the Re-check; (2) `Catch-up review:
-     pending` → run the catch-up over proposal, design, specs and tasks, plus `plan.md` when it exists;
-     (3) batch, `plan.md` exists, no `Batched review:` line → run the Batched review. An interrupted
-     per-artifact review of `plan.md` stays out of scope, as today.
+     session after an interruption never sees an earlier step's instruction again. In order: (1) a switch
+     not finished (`Source: criteria`, `tasks.md` exists, and either a `Re-check: switched` or `Catch-up
+     review:` line with a part of the switch missing from the entry or the listing, or no valid `batch`
+     entry while the listing still says `batch` and no `Batched review:` line) → finish it, keeping a
+     recorded catch-up outcome, else writing `Catch-up review: pending`; with every criterion holding and
+     no `Re-check: switched` line (the owner's request) none is added; (2) batch, `Source: criteria`,
+     `tasks.md` exists, no `Re-check:` line → run the Re-check; (3) `Catch-up review: pending` → run the
+     catch-up over those of proposal, design, specs, tasks and plan that exist; (4) batch, `plan.md`
+     exists, no `Batched review:` line → run the Batched review. An interrupted per-artifact review of
+     `plan.md` stays out of scope, as today.
 
 5. **Review mode entry.** `templates/brainstorm.md` gains a `## Review mode` section, after "Key
    Decisions" and before "Decided without you":
@@ -161,14 +168,16 @@
    - No sensitive area: …
    Re-check: holds | switched (<criterion>)          (batch mode with Source: criteria, written at tasks)
    Batched review: <rounds> rounds, <outcome>        (batch mode, written by plan)
-   Catch-up review: pending | <rounds> rounds, <outcome>   (only after a switch at tasks)
+   Catch-up review: pending | <rounds> rounds, <outcome>   (only after a switch at tasks or on the owner's later request)
    ```
    `<outcome>` is `clean`, `capped` or `fixed after cap`, as for the head review. The review lines are
    copied under "Decided without you"; a changed line replaces its copy there. The re-check writes `Catch-up review: pending` before starting
    it. The Review guard reads these lines, so an interrupted review is resumable and visible in the PR.
    Valid when `Mode` and `Source` carry one of their values; with `Source: criteria`, `batch` is valid
    only when all five lines read `holds`. Anything else means `per-artifact`. With `Source: owner` the
-   criteria lines may be omitted.
+   criteria lines may be omitted. An entry with a `Re-check: switched` or `Catch-up review:` line is
+   `per-artifact`, whatever `Mode:` says: only a switch writes them, so a half-written one is never read
+   as `batch`.
 
 6. **Docs.** Where the docs say the rules are in `schema.yaml` (and only there), they now say
    `schema.yaml` and `rules/`; where they say each artifact is reviewed once written, they say "by the

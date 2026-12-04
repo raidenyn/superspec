@@ -2,7 +2,7 @@
 
 A Superspec change moves through six phases. OpenSpec governs the artifacts and lifecycle; Superpowers supplies the execution discipline for brainstorming, planning, implementation and review.
 
-This page is the quick mental model. See [workflow details](workflow-details.md) for each step and the [flowchart](workflow-mermaid.md) for the picture. The rules are in [`schema.yaml`](../openspec/schemas/superspec/schema.yaml) and the rule files in [`rules/`](../openspec/schemas/superspec/rules/); where a page and the schema differ, the schema wins.
+This page is the quick mental model. See [workflow details](workflow-details.md) for each step and the [flowchart](workflow-mermaid.md) for the picture. The rules are in [`schema.yaml`](../openspec/schemas/superspec/schema.yaml) and the rule files in [`rules/`](../openspec/schemas/superspec/rules/); where a page differs from the schema or its rule files, they win.
 
 ## At a Glance
 

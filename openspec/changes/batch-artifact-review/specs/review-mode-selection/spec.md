@@ -44,10 +44,20 @@ A review mode SHALL count as an owner override only when the change's task file,
 during brainstorm, names `batch` or `per-artifact` for review. An override SHALL win over the criteria in
 either direction, SHALL be recorded as `Source: owner (task file)` or `Source: owner (brainstorm)`, and
 SHALL NOT be changed by the re-check at tasks. The agent SHALL NOT set an override.
+When the owner asks for `per-artifact` review after brainstorm while the mode is `batch`, the agent SHALL
+set `Mode: per-artifact`, keeping `Source`; when `proposal.md` already exists it SHALL write
+`Catch-up review: pending` and run the catch-up review over the planning artifacts written so far. Later
+artifacts SHALL be reviewed at their steps.
 
 #### Scenario: Task file forces per-artifact
 - **WHEN** a task file names `per-artifact` review for a change that meets every criterion
 - **THEN** the entry reads `Mode: per-artifact` and `Source: owner (task file)`
+
+#### Scenario: Owner asks for per-artifact at specs
+- **WHEN** the specs of a `batch` change are being written and the owner asks for per-artifact review
+- **THEN** the entry reads `Mode: per-artifact` with its `Source` kept and `Catch-up review: pending`, the
+  planning artifacts written so far get one catch-up review, and `tasks` and `plan` are reviewed at their
+  steps
 
 #### Scenario: Owner forces batch
 - **WHEN** the owner, unprompted during brainstorm, asks for batch review of a change touching 3
@@ -61,7 +71,8 @@ Decisions" and before "Decided without you", holding a `Mode:` line (`batch` or 
 `Source:` line (`criteria`, `owner (task file)` or `owner (brainstorm)`) and, for `Source: criteria`, one line per criterion
 with `holds`, `fails` or `unsure` and a reason. The entry SHALL be valid when `Mode` and `Source` carry
 one of their values and, for `Source: criteria` with `Mode: batch`, all five criterion lines read
-`holds`. A change whose `brainstorm.md` has no valid entry SHALL be `per-artifact`. The chosen mode, and
+`holds`. A change whose `brainstorm.md` has no valid entry SHALL be `per-artifact`, and so SHALL an entry
+with a `Re-check: switched` or `Catch-up review:` line, whatever `Mode:` says. The chosen mode, and
 an override when there is one, SHALL be listed under "Decided without you".
 
 #### Scenario: Change in flight before the update
@@ -104,12 +115,12 @@ When `tasks.md` is written for a change in `batch` mode with `Source: criteria`,
 every criterion against the written artifacts before going on. When one fails or is unsure, the agent
 SHALL rewrite the entry to `Mode: per-artifact` (keeping `Source: criteria`), set that criterion's line
 to `fails` or `unsure` with the reason found at tasks, and add `Catch-up review: pending` and
-`Re-check: switched (<criterion>)`, all in one edit call that replaces the entire section content, before
-the catch-up starts. If it ever takes more than one edit, the agent SHALL write
-`Catch-up review: pending` first. It SHALL list the switch under "Decided without you", update the mode
-listed there to `per-artifact`, run one catch-up review by the Review rule with the Planning inputs
-covering proposal, design, specs and tasks, plus `plan.md` when it exists, also asking whether they agree
-with each other, and review a `plan.md` not yet written at the `plan` step.
+`Re-check: switched (<criterion>)`, all in one edit call that replaces the whole `## Review mode` section
+of `brainstorm.md`. If one call is not possible, the agent SHALL write `Catch-up review: pending` first
+and `Mode` after it. After the entry it SHALL update "Decided without you" (the listed mode to
+`per-artifact`, and the copies of both lines), then run one catch-up review by the Review rule with the
+Planning inputs covering those of proposal, design, specs, tasks and plan that exist, also asking whether
+they agree with each other, and review a `plan.md` not yet written at the `plan` step.
 
 #### Scenario: Tasks outgrow batch
 - **WHEN** `tasks.md` of a `batch` change has 11 `- [ ]` checkboxes
@@ -156,14 +167,26 @@ under "Decided without you" SHALL be replaced, not added to.
 `rules/review.md` SHALL have a Review guard section, and the `plan` step (before invoking
 superpowers:writing-plans) and the start of the apply phase (the `apply` artifact instruction and
 pre-flight step 0 of the `apply:` block) SHALL run it. The guard SHALL, in order:
-1. in `batch` mode with `Source: criteria`, when `tasks.md` exists and there is no `Re-check:` line, run
+1. with `Source: criteria` and `tasks.md` present, finish a switch that is not finished: the entry has a
+   `Re-check: switched` or `Catch-up review:` line and a part of the switch is missing from the entry or
+   from "Decided without you", or the entry is no longer a valid `batch` entry while "Decided without you"
+   still lists `batch` and no `Batched review:` line is recorded. It SHALL add every missing part, keep a
+   recorded catch-up outcome, write `Catch-up review: pending` when none is recorded, and add no
+   `Re-check: switched` line when every criterion holds;
+2. in `batch` mode with `Source: criteria`, when `tasks.md` exists and there is no `Re-check:` line, run
    the Re-check;
-2. when the entry reads `Catch-up review: pending`, run the catch-up review over proposal, design, specs
-   and tasks, plus `plan.md` when it exists;
-3. in `batch` mode, when `plan.md` exists and there is no `Batched review:` line, run the Batched
+3. when the entry reads `Catch-up review: pending`, run the catch-up review over those of proposal,
+   design, specs, tasks and plan that exist;
+4. in `batch` mode, when `plan.md` exists and there is no `Batched review:` line, run the Batched
    review.
 Apply SHALL NOT implement before the guard has finished. An interrupted per-artifact review of `plan.md`
 SHALL be out of scope, as today.
+
+#### Scenario: Interrupted switch is finished by the guard
+- **WHEN** a fresh session at `plan` finds `Source: criteria`, `tasks.md`, `Mode: per-artifact`, no
+  `Re-check:` or `Catch-up review:` line and "Decided without you" still listing `batch`
+- **THEN** the guard completes the entry and the listing, writes `Catch-up review: pending` and runs the
+  catch-up review before superpowers:writing-plans
 
 #### Scenario: Interrupted before the re-check
 - **WHEN** a fresh session at `plan` finds `Mode: batch`, `Source: criteria`, `tasks.md` with 11
