@@ -1,6 +1,6 @@
 # Superspec Phases — Visual Flowchart
 
-The six phases of a Superspec change, with the owner of each. [Workflow details](workflow-details.md) explains the steps; [`schema.yaml`](../openspec/schemas/superspec/schema.yaml) holds the rules.
+The six phases of a Superspec change, with the owner of each. [Workflow details](workflow-details.md) explains the steps; the rules are in [`schema.yaml`](../openspec/schemas/superspec/schema.yaml) and the rule files in [`rules/`](../openspec/schemas/superspec/rules/).
 
 ## Legend
 
@@ -23,7 +23,7 @@ flowchart TD
 
     Start(["💡 Idea or task"]):::terminal --> B
 
-    B["⚡ <b>1 · Brainstorm</b><br/>superpowers:brainstorming<br/>your questions happen here<br/>→ brainstorm.md"]:::sp
+    B["⚡ <b>1 · Brainstorm</b><br/>superpowers:brainstorming<br/>your questions happen here<br/>decides review mode<br/>→ brainstorm.md"]:::sp
 
     B --> A["⚡📋 <b>2 · Artifact creation</b><br/>proposal → design → specs → tasks<br/>→ plan (superpowers:writing-plans)"]:::hybrid
 

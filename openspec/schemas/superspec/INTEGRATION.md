@@ -1,6 +1,6 @@
 # OpenSpec × Superpowers Integration
 
-> How the `superspec` schema, version 6, connects the two. Read it before changing the schema. The rules are in [schema.yaml](./schema.yaml).
+> How the `superspec` schema, version 6, connects the two. Read it before changing the schema. The rules are in [schema.yaml](./schema.yaml) and the rule files in [rules/](./rules/).
 
 OpenSpec governs the artifacts (what to build). Superpowers supplies the execution skills (how to build it). The integration is text only: the schema's `instruction` fields tell the agent which skill to run and what to override. Neither the skills nor the OpenSpec CLI is modified. The statements about skill behavior below were checked against Superpowers 7.0.2.
 
@@ -45,11 +45,11 @@ brainstorm   ◄── superpowers:brainstorming
 - `tasks` requires `specs` and `design`, so the artifacts the apply phase depends on include `design`.
 - `apply` is a node so that `verify` can require it; its instruction body is the top-level `apply:` block, which tracks `tasks.md`.
 - The DAG checks only that files exist. Verify outcomes, the apply and verify loop and the ship flow are rules in the instructions.
-- `proposal`, `design`, `specs`, `tasks`, `plan` and the head before ready (finalize step 9) are each reviewed by a separate reviewer, for a capped number of rounds. The rule is in the schema; the next section says how each host starts such a reviewer.
+- `proposal`, `design`, `specs`, `tasks` and `plan` are reviewed by a separate reviewer by the review mode: one by one, or once together at `plan`; when the re-check at `tasks` switches a change to per-artifact, those written so far get one catch-up review together. The head before ready (finalize step 9) is reviewed in every mode. Each review runs for a capped number of rounds. The rule is in `rules/review.md`; the next section says how each host starts such a reviewer.
 
 ## Reviewer restriction
 
-The schema asks for a separate reviewer that does not edit during the review rounds, and a writable child for the one fix after the cap. The writable fix's allowed commands never include `git` commands that change the repository; whatever the host, the schema checks the fix for stray writes before going on. How each host starts them from inside a running session, with no restart and no file left in the worktree:
+The Review rule in `rules/review.md` asks for a separate reviewer that does not edit during the review rounds, and a writable child for the one fix after the cap. The writable fix's allowed commands never include `git` commands that change the repository; whatever the host, the Review rule checks the fix for stray writes before going on. How each host starts them from inside a running session, with no restart and no file left in the worktree:
 
 ### Claude Code
 
@@ -74,11 +74,11 @@ The schema asks for a separate reviewer that does not edit during the review rou
 - **Run mark cell**: the model id and effort become `-m <provider>/<model id>#<effort>`, the provider being the instance's provider; the trial passed `-m ollama-cloud/<model>#low` and did not exercise the mapping from a mark's instance name to the provider, nor the effect of `#<effort>` (cannot confirm).
 - **Needs**: the running session allows bash to run `opencode`.
 
-A child that cannot be started on the requested model is a failed round (schema review paragraph). Where a host starts it but cannot confirm the requested effort, pass it as the host's effort setting (`#<effort>` on OpenCode) and go on without asking.
+A child that cannot be started on the requested model is a failed round (Review rule in `rules/review.md`). Where a host starts it but cannot confirm the requested effort, pass it as the host's effort setting (`#<effort>` on OpenCode) and go on without asking.
 
 ### Failed round
 
-The rule (what counts as a failed round, the retry, the fallback and the stop) is in the schema's review paragraph. This note says how a failure shows on each host and how to run the reviewer so that it can be seen.
+The rule (what counts as a failed round, the retry, the fallback and the stop) is in the Review rule of `rules/review.md`. This note says how a failure shows on each host and how to run the reviewer so that it can be seen.
 
 Trialled on 2026-12-03 on Linux with Claude Code 2.1.332 and OpenCode v2.4.3 (provider `ollama-cloud`):
 
@@ -117,5 +117,6 @@ Part of the `finalize` instruction is adapted from `superpowers:finishing-a-deve
 
 - [schema.yaml](./schema.yaml): the schema
 - [README.md](./README.md): purpose, usage and fork notes
+- [rules/](./rules/): the review, question boundary and stop check rules
 - [templates/](./templates/): artifact templates
 - [obra/superpowers](https://github.com/obra/superpowers): skill source
