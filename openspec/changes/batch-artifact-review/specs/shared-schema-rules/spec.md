@@ -58,6 +58,10 @@ the start of pre-flight step 0 of the `apply:` block, and in finalize step 9.
 - **THEN** each names `openspec/schemas/superspec/rules/question-boundary.md` and
   `openspec/schemas/superspec/rules/review.md`
 
+#### Scenario: Review stubs name the default mode
+- **WHEN** a review stub of proposal, design, specs, tasks or plan is read
+- **THEN** it says a missing or invalid Review mode entry is `per-artifact`
+
 #### Scenario: Missing rule file
 - **WHEN** an agent runs a step whose stub names a rule file that does not exist in the repository
 - **THEN** the agent stops and reports the missing file instead of going on

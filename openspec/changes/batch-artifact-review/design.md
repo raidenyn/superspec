@@ -58,24 +58,27 @@
      > of `openspec/schemas/superspec/rules/review.md`. If that file is missing, stop and report it.
    - **proposal, design, specs** (end of the instruction, replacing "Separate review"):
      > Review: read the Review mode entry in this change's `brainstorm.md` and follow
-     > `openspec/schemas/superspec/rules/review.md` for step `<id>`. In `per-artifact` mode, review this
-     > artifact now by its Review rule with the Planning inputs; this step is not done until that
-     > review has ended. In `batch` mode, do not review it here:
-     > `plan` reviews it. If that file is missing, stop and report it.
+     > `openspec/schemas/superspec/rules/review.md` for step `<id>`. A missing or invalid entry is
+     > `per-artifact` (see its Review mode section). In `per-artifact` mode, review this artifact now by
+     > its Review rule with the Planning inputs; this step is not done until that review has ended. In
+     > `batch` mode, do not review it here: `plan` reviews it. If that file is missing, stop and report
+     > it.
    - **tasks** (end of the instruction, replacing "Separate review"):
      > Review: read the Review mode entry in this change's `brainstorm.md` and follow
-     > `openspec/schemas/superspec/rules/review.md` for step `tasks`. In `per-artifact` mode, review
-     > this artifact now by its Review rule with the Planning inputs; this step is not done until that
-     > review has ended. In `batch` mode with `Source: criteria`, first run the Re-check: if it keeps
-     > `batch`, do not review here, `plan` reviews it; if it switches, its catch-up review covers
-     > `tasks.md`. In `batch` mode with an owner source, do not review here: `plan` reviews it. If that
-     > file is missing, stop and report it.
+     > `openspec/schemas/superspec/rules/review.md` for step `tasks`. A missing or invalid entry is
+     > `per-artifact` (see its Review mode section). In `per-artifact` mode, review this artifact now by
+     > its Review rule with the Planning inputs; this step is not done until that review has ended. In
+     > `batch` mode with `Source: criteria`, first run the Re-check: if it keeps `batch`, do not review
+     > here, `plan` reviews it; if it switches, its catch-up review covers `tasks.md`. In `batch` mode
+     > with an owner source, do not review here: `plan` reviews it. If that file is missing, stop and
+     > report it.
    - **plan** (replacing its "Separate review" paragraph, before "Do not ask the owner for a plan
      review…"):
-     > Review: follow `openspec/schemas/superspec/rules/review.md` for step `plan`. In `per-artifact`
-     > mode, review `plan.md` by its Review rule with the Planning inputs. In `batch` mode, run its
-     > Batched review and record it in the Review mode entry. Finish the review before the hand-off
-     > below. If that file is missing, stop and report it.
+     > Review: follow `openspec/schemas/superspec/rules/review.md` for step `plan`. A missing or invalid
+     > entry is `per-artifact` (see its Review mode section). In `per-artifact` mode, review `plan.md` by
+     > its Review rule with the Planning inputs. In `batch` mode, run its Batched review and record it in
+     > the Review mode entry. Finish the review before the hand-off below. If that file is missing, stop
+     > and report it.
      Plus, at the top of `plan` before superpowers:writing-plans is invoked:
      > Review guard: run the Review guard of `openspec/schemas/superspec/rules/review.md` before
      > writing the plan. If that file is missing, stop and report it.

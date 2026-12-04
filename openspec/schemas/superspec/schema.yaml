@@ -77,10 +77,11 @@ artifacts:
 
       Review: read the Review mode entry in this change's `brainstorm.md` and
       follow `openspec/schemas/superspec/rules/review.md` for step `proposal`.
-      In `per-artifact` mode, review this artifact now by its Review rule with
-      the Planning inputs; this step is not done until that review has ended.
-      In `batch` mode, do not review it here: `plan` reviews it. If that file
-      is missing, stop and report it.
+      A missing or invalid entry is `per-artifact` (see its Review mode
+      section). In `per-artifact` mode, review this artifact now by its Review
+      rule with the Planning inputs; this step is not done until that review
+      has ended. In `batch` mode, do not review it here: `plan` reviews it. If
+      that file is missing, stop and report it.
     requires:
       - brainstorm
 
@@ -117,11 +118,12 @@ artifacts:
       Good design docs explain the "why" behind technical decisions.
 
       Review: read the Review mode entry in this change's `brainstorm.md` and
-      follow `openspec/schemas/superspec/rules/review.md` for step `design`. In
-      `per-artifact` mode, review this artifact now by its Review rule with the
-      Planning inputs; this step is not done until that review has ended. In
-      `batch` mode, do not review it here: `plan` reviews it. If that file is
-      missing, stop and report it.
+      follow `openspec/schemas/superspec/rules/review.md` for step `design`. A
+      missing or invalid entry is `per-artifact` (see its Review mode section).
+      In `per-artifact` mode, review this artifact now by its Review rule with
+      the Planning inputs; this step is not done until that review has ended.
+      In `batch` mode, do not review it here: `plan` reviews it. If that file
+      is missing, stop and report it.
     requires:
       - brainstorm
 
@@ -156,11 +158,12 @@ artifacts:
       Specs should be testable - each scenario is a potential test case.
 
       Review: read the Review mode entry in this change's `brainstorm.md` and
-      follow `openspec/schemas/superspec/rules/review.md` for step `specs`. In
-      `per-artifact` mode, review this artifact now by its Review rule with the
-      Planning inputs; this step is not done until that review has ended. In
-      `batch` mode, do not review it here: `plan` reviews it. If that file is
-      missing, stop and report it.
+      follow `openspec/schemas/superspec/rules/review.md` for step `specs`. A
+      missing or invalid entry is `per-artifact` (see its Review mode section).
+      In `per-artifact` mode, review this artifact now by its Review rule with
+      the Planning inputs; this step is not done until that review has ended.
+      In `batch` mode, do not review it here: `plan` reviews it. If that file
+      is missing, stop and report it.
     requires:
       - proposal
 
@@ -192,11 +195,12 @@ artifacts:
       "After the last task: write the receipt and verify as the `apply:` block of `openspec/schemas/superspec/schema.yaml` says."
 
       Review: read the Review mode entry in this change's `brainstorm.md` and
-      follow `openspec/schemas/superspec/rules/review.md` for step `tasks`. In
-      `per-artifact` mode, review this artifact now by its Review rule with the
-      Planning inputs; this step is not done until that review has ended. In
-      `batch` mode with `Source: criteria`, first run the Re-check: if it keeps
-      `batch`, do not review here, `plan` reviews it; if it switches, its
+      follow `openspec/schemas/superspec/rules/review.md` for step `tasks`. A
+      missing or invalid entry is `per-artifact` (see its Review mode section).
+      In `per-artifact` mode, review this artifact now by its Review rule with
+      the Planning inputs; this step is not done until that review has ended.
+      In `batch` mode with `Source: criteria`, first run the Re-check: if it
+      keeps `batch`, do not review here, `plan` reviews it; if it switches, its
       catch-up review covers `tasks.md`. In `batch` mode with an owner source,
       do not review here: `plan` reviews it. If that file is missing, stop and
       report it.
@@ -234,10 +238,11 @@ artifacts:
       design artifacts in this change directory.
 
       Review: follow `openspec/schemas/superspec/rules/review.md` for step
-      `plan`. In `per-artifact` mode, review `plan.md` by its Review rule with
-      the Planning inputs. In `batch` mode, run its Batched review and record
-      it in the Review mode entry. Finish the review before the hand-off below.
-      If that file is missing, stop and report it.
+      `plan`. A missing or invalid entry is `per-artifact` (see its Review mode
+      section). In `per-artifact` mode, review `plan.md` by its Review rule
+      with the Planning inputs. In `batch` mode, run its Batched review and
+      record it in the Review mode entry. Finish the review before the hand-off
+      below. If that file is missing, stop and report it.
 
       Do not ask the owner for a plan review or an execution choice: the apply phase
       names the executor. Then go on to apply; in a conductor-started run,
