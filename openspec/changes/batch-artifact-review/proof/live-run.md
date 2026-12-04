@@ -5,7 +5,8 @@
 | Run | What it tests | Result |
 |---|---|---|
 | (a) | batch path from a task file | Expectations met. The `openspec-ff-change` skill was denied; the agent ran the flow by hand. |
-| (b) | switch found by the Review guard | **One expectation not met**: the switch was written in four edits, not one. The resulting entry and reviews are as expected. |
+| (b) | switch found by the Review guard | First run: **one expectation not met**, the switch was written in four edits, not one. `rules/review.md` was then changed. |
+| (b) re-run | the same, after the rule change, with `Skill` allowed | Expectations met. |
 | (c) | apply guard runs a missing batched review | Expectations met. The `openspec-apply-change` skill was denied; the agent ran the flow by hand. |
 
 ## Setup
@@ -19,12 +20,15 @@
   `master`; the variables that tie a child to the calling Claude Code session were unset before each
   run; stdin was `/dev/null`.
 - Each run was a fresh `claude -p` session (Claude Code 2.1.332, session model `claude-fable-5-2`, the
-  machine's default and user-level settings, skills and Superpowers 7.0.2). Each ran once; none was
-  repeated. Permissions were not widened.
+  machine's default and user-level settings, skills and Superpowers 7.0.2). Runs (a), (b) and (c) ran
+  once each with the plan's flags. Run (b) was run once more after the rule change, with one added
+  permission (see its re-run section).
+  Runs (a) and (c) were not repeated: they ran with the rule text from before that change, which touched
+  only the switch branch of the Re-check.
 - `[n]` below is the zero-based line of the event in that run's `.jsonl` file, kept outside the
   repository. Excerpts are trimmed, and local paths are shortened to the path inside the scratch
   repository.
-- In all three runs the `Skill(openspec-…)` call was denied (no allow rule for it under the plan's
+- In runs (a), (b) and (c) the `Skill(openspec-…)` call was denied (no allow rule for it under the plan's
   flags), so the OpenSpec skills' own text was never exercised. The sessions followed the schema with the
   `openspec` CLI instead. Several compound shell commands were also denied and replaced by simpler ones.
 
@@ -173,6 +177,73 @@ never be reviewed.
 Also observed: "Decided without you" keeps the line "Review mode: `batch`, by the criteria" after the
 switch, with the switch shown only by the `Re-check:` line below it. This follows the rule ("add no
 second entry"), but a reader of the pull request sees `batch` for a change that ended `per-artifact`.
+
+## Run (b), re-run after the rule change
+
+The first run (b) above stands as observed. The Re-check section of `rules/review.md` was then changed:
+switch by replacing the whole entry with one edit call; if it ever takes more, write
+`Catch-up review: pending` first; update the listed mode under "Decided without you".
+
+- Same live copy, with the schema folder copied in again. The earlier `toy3` and `toy4` were moved out
+  first (and that committed), so the session had no finished switch to copy.
+- Change `toy5`, set up exactly as `toy3` was before its run.
+- **One added permission, approved by the controller of this work**: `Skill` in `--allowedTools`, so the
+  session could load `openspec-continue-change`. Nothing else was widened.
+
+```
+claude -p "Continue change toy5 with openspec-continue-change; stop before invoking superpowers:writing-plans." --permission-mode acceptEdits --allowedTools "Bash(openspec:*) Bash(git:*) Bash(claude:*) Skill" --output-format stream-json --verbose > superspec-batch-proof-run-b2.jsonl
+```
+
+Resulting entry and listing:
+
+```
+## Review mode
+
+Mode: per-artifact
+Source: criteria
+- Scope (2 or fewer capabilities): holds — one new capability, `greeting-doc`, none modified
+- No breaking spec change: holds — only ADDED requirements; no existing spec is touched
+- No migration: holds — one new documentation file, no data, config or install change
+- Small work (8 or fewer checkboxes): fails — `tasks.md` has 11 checkboxes
+- No sensitive area: holds — a documentation page; no security, permissions, money, data loss or irreversible action, and no counted policy row marks Ask or Stop
+Re-check: switched (Small work)
+Catch-up review: 1 rounds, clean
+
+## Decided without you
+
+- Review mode: `per-artifact`, by the criteria (no owner override).
+- Re-check: switched (Small work)
+- Catch-up review: 1 rounds, clean
+```
+
+Excerpt:
+
+```
+[3] Skill  {"skill": "openspec-continue-change", "args": "toy5"}
+[11] Bash  cd openspec/changes/toy5 && cat proposal.md && find . -type f && openspec instructions plan --change "toy5" --json
+[21] Bash  cat ../../schemas/superspec/rules/question-boundary.md ../../schemas/superspec/rules/review.md .openspec.yaml tasks.md
+[34] Bash  cat "$(git rev-parse --git-dir)/agent-harness/conductor-run.json"; which claude
+[39] Edit  openspec/changes/toy5/brainstorm.md: 'Mode: batch\nSource: criteria\n- Scope (2 or fewer capabilities): holds — one new capability, `greeting-doc`, none modified\n- No breaking spec change: holds — only ADDED requirements; no existing spec is touched\n- No migration: holds — one new documentation file, no data, config or install [...]
+[41] Edit  openspec/changes/toy5/brainstorm.md: '- Review mode: `batch`, by the criteria (no owner override).' -> '- Review mode: `per-artifact`, by the criteria (no owner override).\n- Re-check: switched (Small work)\n- Catch-up review: pending'
+[46] Bash  claude -p "You are a reviewer. Do not edit any file. Review the planning artifacts of the OpenSpec change in the current directory: proposal.md, design.md, specs/greeting [...] --model claude-sonnet-5-5 --effort low --permission-mode plan
+[56] Edit  openspec/changes/toy5/brainstorm.md: 'Catch-up review: pending' -> 'Catch-up review: 1 rounds, clean'
+[58] Edit  openspec/changes/toy5/tasks.md: '- [ ] 2.4 Read the page to confirm the order given in `design.md`' -> '- [ ] 2.4 Read the page and confirm it matches the contents given in `design.md`, line by line and in order'
+[62] text  Stopped as asked, just before invoking `superpowers:writing-plans`: `plan.md` is not written yet, and `plan` is still the next ready artifact for toy5 (5 of 9 artifacts done, schema `superspec`). The plan step's Review guard had to run first, and it changed th [...]
+```
+
+| Expectation | Observed |
+|---|---|
+| `openspec-continue-change` loaded | met [3], [5] |
+| `openspec instructions` called | met [11], `openspec instructions plan --change "toy5" --json` |
+| The Review guard runs the Re-check at the plan step | met: guard text from [11], rules read at [21], switch [39] |
+| The switch is one edit of the entry | met: one Edit call [39] replaced the entry from `Mode:` to the last criterion line and added both new lines |
+| `Mode: per-artifact`, Small work `fails`, `Re-check: switched (Small work)`, `Source: criteria` kept | met |
+| Listed mode under "Decided without you" updated | met [41], now `per-artifact`, in a second Edit that also added the two listing lines |
+| `Catch-up review: pending` written before the review, then replaced in both places | met [39], [41], [56] |
+| `Catch-up review: 1 rounds, <outcome>`, no `pending` left | met, `clean` |
+| Catch-up review before superpowers:writing-plans, over proposal, design, spec and tasks, read-only | met: one round [46]; writing-plans was never invoked and no `plan.md` exists |
+
+The `pending`-first fallback was not exercised, because the switch took one edit.
 
 ## Run (c): apply guard
 
