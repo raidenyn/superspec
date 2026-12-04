@@ -1,6 +1,6 @@
 # Superspec Phases — Visual Flowchart
 
-The six phases of a Superspec change, with the owner of each. [Workflow details](workflow-details.md) explains the steps; The rules are in [`schema.yaml`](../openspec/schemas/superspec/schema.yaml) and the rule files in [`rules/`](../openspec/schemas/superspec/rules/).
+The six phases of a Superspec change, with the owner of each. [Workflow details](workflow-details.md) explains the steps; the rules are in [`schema.yaml`](../openspec/schemas/superspec/schema.yaml) and the rule files in [`rules/`](../openspec/schemas/superspec/rules/).
 
 ## Legend
 

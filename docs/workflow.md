@@ -23,13 +23,13 @@ This page is the quick mental model. See [workflow details](workflow-details.md)
 
 ### 1. Brainstorm
 
-Superpowers brainstorming clarifies the idea, constraints, alternatives and trade-offs with you before OpenSpec artifacts turn the change into a contract. This is where your questions belong. A task file from an accepted feature RFC counts as the design approval. At its end the agent decides, by fixed criteria, whether the planning artifacts are reviewed one by one or once together at `plan`, and records it in `brainstorm.md`.
+Superpowers brainstorming clarifies the idea, constraints, alternatives and trade-offs with you before OpenSpec artifacts turn the change into a contract. This is where your questions belong. A task file from an accepted feature RFC counts as the design approval. At its end the agent decides, by fixed criteria unless the owner names a mode, whether the planning artifacts are reviewed one by one or once together at `plan`, and records it in `brainstorm.md`.
 
 Primary output: `brainstorm.md`.
 
 ### 2. Artifact Creation
 
-OpenSpec turns the brainstorm into governed artifacts, then Superpowers planning turns the coarse checklist into micro-steps. Planning artifacts are reviewed by the review mode: one by one, or once together at `plan`.
+OpenSpec turns the brainstorm into governed artifacts, then Superpowers planning turns the coarse checklist into micro-steps. Planning artifacts are reviewed by the review mode: one by one, or once together at `plan`. In batch mode set by the criteria, `tasks` checks them again; if one fails or is unsure, the change switches to per-artifact and the planning artifacts written so far get one catch-up review together.
 
 Primary outputs: `proposal.md`, `design.md`, `specs/*/spec.md`, `tasks.md`, `plan.md`.
 
