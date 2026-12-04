@@ -153,6 +153,19 @@ always on disk, also after archive and in a fresh session.
 - Apply, Task 3 review: the proposal, design, specs, tasks and plan review stubs also say that a missing
   or invalid Review mode entry is `per-artifact`; without it a bad `batch` entry could skip reviews.
 
+- Apply, live run (b): the switch to `per-artifact` must replace the whole Review mode entry at once
+  and update the listed mode, after the agent made it in four edits.
+- Apply, Task 4 review: the docs also say the owner can name a mode, and describe the switch and
+  catch-up review at tasks.
+- Apply, final review: the Review guard first finishes a half-made switch, and an owner may ask for
+  `per-artifact` review after brainstorm (design and spec updated).
+- Apply, final re-review, left as they are: with an owner source, a late switch written out of order and
+  then interrupted can leave earlier artifacts unreviewed; other half-written states cost one extra
+  review or leave the listing unclear; asking for `batch` after brainstorm is undefined; `plan.md` and
+  `proof/instructions-diff.md` keep earlier wording. The final wording has no live run.
+- Apply reviews ran on Opus (owner's request); live toy run (b) was repeated with `Skill` also allowed.
+- Commits use the author identity of the repository's earlier local commits, set per command.
+
 ## Open Questions
 
 - None blocking. The thresholds (2 capabilities, 8 tasks) are a first guess and can be tuned in
