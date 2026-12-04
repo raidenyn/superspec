@@ -14,9 +14,9 @@
 
 - **Branch**: `feat/openspec-ff-issue-130`
 - **Base branch**: `main`
-- **Final state**: `pending`
-- **PR URL**: `pending`
-- **Archive**: `pending`
+- **Final state**: `pr-open`
+- **PR URL**: `https://github.com/raidenyn/superspec/pull/6`
+- **Archive**: `openspec/changes/archive/2026-12-04-contain-opencode-writable-fix/`, specs synced: yes
 
 ---
 
