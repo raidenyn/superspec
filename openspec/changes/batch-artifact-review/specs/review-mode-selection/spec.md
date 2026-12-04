@@ -145,7 +145,10 @@ they agree with each other, and review a `plan.md` not yet written at the `plan`
 The Review mode entry SHALL record the re-check as `Re-check: holds` or `Re-check: switched (<criterion>)`,
 a batched review as `Batched review: <rounds> rounds, <outcome>` and a catch-up review as
 `Catch-up review: pending` or `Catch-up review: <rounds> rounds, <outcome>`, `<outcome>` being `clean`,
-`capped` or `fixed after cap` as the Review rule defines them. These lines SHALL be copied under
+`capped`, `fixed after cap` or `owner cleared` as the Review rule defines them. A batched or catch-up
+review that stops for the owner (a stray write or `fix failed` after the cap) SHALL write no line; when the
+owner has cleared its `Stopped:` entry, the stop check of `rules/stop-check.md` SHALL write it, with the
+round cap as `<rounds>` and `fixed after cap`, or `owner cleared` when no fix was kept. These lines SHALL be copied under
 "Decided without you". The re-check SHALL write its line every time it runs, and SHALL write
 `Catch-up review: pending` before it starts a catch-up review. When a review line changes, its copy
 under "Decided without you" SHALL be replaced, not added to.
@@ -159,6 +162,20 @@ under "Decided without you" SHALL be replaced, not added to.
 - **THEN** the entry and "Decided without you" both read `Catch-up review: 3 rounds, clean`, with no
   `pending` line left
 
+#### Scenario: Stopped batched review cleared with the fix
+- **WHEN** with a cap of 5 the batched review's fix after the cap stopped on a stray write, the entry
+  reads `Stopped: stray write <files> by the fix of <finding> in batched review of design.md`, and the
+  owner keeps the fix and appends `, cleared`
+- **THEN** the next step's stop check replaces the entry and records `Batched review: 5 rounds, fixed
+  after cap` in the Review mode entry and under "Decided without you", and the Review guard does not run
+  the batched review again
+
+#### Scenario: Stopped catch-up review cleared without the fix
+- **WHEN** a catch-up review stopped with `fix failed (timeout)` and the owner appends `, cleared` without
+  fixing the finding
+- **THEN** the stop check replaces `Catch-up review: pending` with `Catch-up review: <cap> rounds, owner
+  cleared` and its copy under "Decided without you" likewise
+
 #### Scenario: Re-check holds is recorded
 - **WHEN** the re-check at tasks finds every criterion still holds
 - **THEN** the entry gains `Re-check: holds`
@@ -166,7 +183,8 @@ under "Decided without you" SHALL be replaced, not added to.
 ### Requirement: A review guard resumes interrupted reviews
 `rules/review.md` SHALL have a Review guard section, and the `plan` step (before invoking
 superpowers:writing-plans) and the start of the apply phase (the `apply` artifact instruction and
-pre-flight step 0 of the `apply:` block) SHALL run it. The guard SHALL, in order:
+pre-flight step 0 of the `apply:` block) SHALL run it, after the stop check of
+`openspec/schemas/superspec/rules/stop-check.md`. The guard SHALL, in order:
 1. with `Source: criteria` and `tasks.md` present, finish a switch that is not finished: the entry has a
    `Re-check: switched` or `Catch-up review:` line and a part of the switch is missing from the entry or
    from "Decided without you", or the entry is no longer a valid `batch` entry while "Decided without you"
@@ -181,6 +199,10 @@ pre-flight step 0 of the `apply:` block) SHALL run it. The guard SHALL, in order
    review.
 Apply SHALL NOT implement before the guard has finished. An interrupted per-artifact review of `plan.md`
 SHALL be out of scope, as today.
+
+#### Scenario: Uncleared stop before the guard
+- **WHEN** a fresh session at apply finds a `Stopped:` entry without `, cleared` from a batched review
+- **THEN** it reports the entry and stops before the Review guard, which does not run the batched review
 
 #### Scenario: Interrupted switch is finished by the guard
 - **WHEN** a fresh session at `plan` finds `Source: criteria`, `tasks.md`, `Mode: per-artifact`, no

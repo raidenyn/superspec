@@ -166,6 +166,25 @@ always on disk, also after archive and in a fresh session.
 - Apply reviews ran on Opus (owner's request); live toy run (b) was repeated with `Skill` also allowed.
 - Commits use the author identity of the repository's earlier local commits, set per command.
 
+- Merge with main (owner's rules, `git merge origin/main`): main's `review-model-unavailable` and
+  `contain-opencode-writable-fix` review rules now live in `rules/review.md`, word for word except what
+  each caller supplies (inputs, question, `<step>`, files the fix may change, stop record and what
+  follows `, cleared`, listing place); the head review's own text stays in finalize step 9. Main's
+  `Stopped:` paragraph is `rules/stop-check.md`, with a stub after the question boundary in the nine
+  places main had it. Decided without the owner:
+  - A Batched or catch-up review that stops (stray write or `fix failed`) gets its line when the owner's
+    `, cleared` is handled by the stop check: `<rounds>` the round cap, outcome `fixed after cap`, or
+    `owner cleared` when no fix was kept; so the Review guard does not run the review again.
+  - `<artifact>` in its `Stopped:` line is `batched review of <files>` or `catch-up review of <files>`,
+    the planning files the finding names, so the entry shows which review stopped.
+  - `<step>` in its `Reviewer for <step>:` listing is `batched review` or `catch-up review`.
+  - `owner cleared` is an outcome value of the Review rule, so the `Batched review:` and
+    `Catch-up review:` lines allow it.
+  - The stop check runs before the Review guard (stub order in `plan`, `apply` and `apply:`, and a line
+    in the Review guard section).
+  - The head review's outcome values now point to the Review rule instead of repeating them; its
+    `<rounds>` and `<model>` definitions stay in finalize.
+
 ## Open Questions
 
 - None blocking. The thresholds (2 capabilities, 8 tasks) are a first guess and can be tuned in

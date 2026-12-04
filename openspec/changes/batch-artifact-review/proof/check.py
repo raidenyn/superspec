@@ -21,10 +21,28 @@ DOCS_DIR = ROOT / "docs"
 
 QB_PATH = "openspec/schemas/superspec/rules/question-boundary.md"
 REVIEW_PATH = "openspec/schemas/superspec/rules/review.md"
+STOP_PATH = "openspec/schemas/superspec/rules/stop-check.md"
 QB_SENTENCE = "This also answers the questions and pauses of every skill"
 CELL_SENTENCE = "Split the cell at the first `/`"
 INPUT_SENTENCE = "from these files alone in a fresh session"
 MISSING_SENTENCE = "If that file is missing, stop and report it."
+STOP_SENTENCE = ("`, cleared` means check the fix it names once against its "
+                 "`<artifact>`")
+# Distinctive sentences of the review rule merged from main (failed rounds,
+# retry and fallback, the contained fix and its stray-write record).
+MAIN_REVIEW_SENTENCES = (
+    "`Verdict: <n> critical, <n> high, <n> low`",
+    "Retry a failed round once on the same reviewer.",
+    "`Reviewer for <step>: <cell> failed (<reason>); used <session model>`",
+    "A failed round gives no findings, even if its output holds some",
+    "`fix failed (<reason>)` in place of `stray write <files>`",
+    "is a stray write, each record being compared with the one taken before "
+    "the first attempt",
+    "`git status --porcelain -z --untracked-files=all`",
+    "`Stopped: stray write <files> by the fix of <finding> in <artifact>`",
+)
+PLANNING_STEPS = ("proposal", "design", "specs", "tasks", "plan", "apply",
+                  "apply:")
 
 
 def collapse(text):
@@ -77,6 +95,34 @@ def rule_moved():
             and INPUT_SENTENCE in review)
 
 
+def stop_moved():
+    return (STOP_SENTENCE not in schema_flat()
+            and STOP_SENTENCE in flat(ROOT / STOP_PATH))
+
+
+def stop_stub_count():
+    return schema_flat().count(STOP_PATH) == 9
+
+
+def main_review_moved():
+    steps = instructions()
+    review = flat(ROOT / REVIEW_PATH)
+    return all(
+        all(sentence not in steps[s] for s in PLANNING_STEPS)
+        and sentence in review
+        for sentence in MAIN_REVIEW_SENTENCES
+    )
+
+
+def stop_before_guard():
+    # The stop check runs before the Review guard wherever both appear.
+    steps = instructions()
+    return all(
+        steps[s].index(STOP_PATH) < steps[s].index("Review guard")
+        for s in ("plan", "apply", "apply:")
+    )
+
+
 def qb_stub_count():
     return schema_flat().count(QB_PATH) == 9
 
@@ -86,7 +132,7 @@ def review_stub_count():
 
 
 def missing_sentence():
-    return schema_flat().count(MISSING_SENTENCE) >= 19
+    return schema_flat().count(MISSING_SENTENCE) >= 28
 
 
 def per_step():
@@ -96,6 +142,7 @@ def per_step():
     review = ("brainstorm", "proposal", "design", "specs", "tasks", "plan",
               "apply", "apply:", "finalize")
     return (all("rules/question-boundary.md" in steps[s] for s in boundary)
+            and all("rules/stop-check.md" in steps[s] for s in boundary)
             and all("rules/review.md" in steps[s] for s in review))
 
 
@@ -148,7 +195,8 @@ def docs_rules_named():
     return (bool(items) and all("rules/" in l for l in items)
             and all("rules/" in read(p) for p in pages)
             and layout.count("question-boundary.md") >= 2
-            and layout.count("review.md") >= 2)
+            and layout.count("review.md") >= 2
+            and layout.count("stop-check.md") >= 2)
 
 
 def version():
@@ -166,6 +214,10 @@ def schema_valid():
 CHECKS = (
     qb_moved,
     rule_moved,
+    stop_moved,
+    main_review_moved,
+    stop_stub_count,
+    stop_before_guard,
     qb_stub_count,
     review_stub_count,
     missing_sentence,

@@ -16,6 +16,13 @@
   existing pattern.
 - Spec `artifact-and-head-review` requires each planning step's output to contain the full review
   paragraph; this change modifies that.
+- While this change was in flight, main merged `review-model-unavailable` and
+  `contain-opencode-writable-fix` (archived under `openspec/changes/archive/`). They rewrote the
+  "Separate review" paragraph (failed rounds and the `Verdict:` line, one retry, fallback to the
+  session's model, a contained writable fix checked for stray writes, `fix failed`, the `Stopped:` record,
+  the outcome `owner cleared`), added a `Stopped:` check paragraph after the question boundary of all nine
+  steps, and a stopped-head-review guard in finalize. This change was merged with main and carries those
+  rules in its rule files (Decision 7).
 - `task-run` (conductor runs) hands off at the end of the `plan` step with its phase report, which
   switches to the implement model.
 - This repository has no `openspec/decision-policy.md`; `superspec-setup` installs a policy template
@@ -52,6 +59,10 @@
    - **Question boundary** (top of the 9 places, replacing the paragraph):
      > Question boundary: follow `openspec/schemas/superspec/rules/question-boundary.md` for this step.
      > If that file is missing, stop and report it.
+   - **Stop check** (right after the question boundary stub in the same 9 places, replacing main's
+     `Stopped:` paragraph; before any Review guard):
+     > Stop check: before anything else in this step, follow
+     > `openspec/schemas/superspec/rules/stop-check.md`. If that file is missing, stop and report it.
    - **brainstorm** (before "When brainstorm.md is written, go on to the proposal artifact"):
      > Review mode: once the approach is agreed, decide the review mode yourself, without asking the
      > owner, and write the Review mode entry in this change's `brainstorm.md` by the Review mode section
@@ -123,14 +134,17 @@
      recipe in `INTEGRATION.md`, no file left in the worktree, trust where no read-only restriction,
      rounds, classes, ending, fix after the cap, listing), except that the inputs, the question and the
      listing location are supplied by the caller (Planning inputs, or finalize step 9). It also defines
-     the outcome values `clean`, `capped` and `fixed after cap` (moved from finalize step 9). Its opening
+     the outcome values `clean`, `capped`, `fixed after cap` and `owner cleared` (moved from finalize
+     step 9). After the merge with main it is main's paragraph word for word except the slots each
+     caller fills (Decision 7). Its opening
      reads "Have a separate reviewer review what the calling step names"; the timing stays in the stubs.
    - **Planning inputs** (one shared section, because the five planning steps had identical inputs;
      this refines the proposal's "each step keeps its own inputs", which now holds for finalize step 9
      only): for a planning review, the inputs are the reviewed artifact(s), the change's
      input (the task file when there is one), `brainstorm.md` and every artifact they depend on, directly
      or indirectly; the question is whether the change can be implemented correctly from these files
-     alone in a fresh session; the listing goes to the change's `brainstorm.md`.
+     alone in a fresh session; the listing goes to the change's `brainstorm.md`. It also gives the files
+     the writable fix may change and the `Stopped:` stop record (Decision 7).
    - **Batched review**: in `plan`, one Review rule run with planning inputs covering proposal, design,
      specs, tasks and plan, also asking whether they agree with each other; findings may name any file.
      It does not re-check the criteria.
@@ -170,7 +184,7 @@
    Batched review: <rounds> rounds, <outcome>        (batch mode, written by plan)
    Catch-up review: pending | <rounds> rounds, <outcome>   (only after a switch at tasks or on the owner's later request)
    ```
-   `<outcome>` is `clean`, `capped` or `fixed after cap`, as for the head review. The review lines are
+   `<outcome>` is `clean`, `capped`, `fixed after cap` or `owner cleared`, as for the head review. The review lines are
    copied under "Decided without you"; a changed line replaces its copy there. The re-check writes `Catch-up review: pending` before starting
    it. The Review guard reads these lines, so an interrupted review is resumable and visible in the PR.
    Valid when `Mode` and `Source` carry one of their values; with `Source: criteria`, `batch` is valid
@@ -185,6 +199,37 @@
    say brainstorm also decides the review mode. `docs/project-layout.md` shows `rules/`. Schema README Fork: Reviews (review mode,
    batched review), Question boundary (now in `rules/question-boundary.md`), Templates (Review mode
    section), and a new entry "Rule files". `INTEGRATION.md`: the reviews bullet and a pointer to `rules/`.
+
+7. **Main's review rules in the rule files.** Merged with `git merge origin/main`.
+   - `rules/review.md` › Review rule holds main's planning "Separate review" paragraph word for word
+     except the parts that differ per caller: the opening, the inputs and question, `<step>` in the
+     `Reviewer for <step>:` listing, the files the writable fix may change, the stop record and what
+     follows `, cleared`, and the listing place. Planning inputs gives the planning values; finalize
+     step 9 gives the head's (inputs, question, `<step>` `head`, its allowed files, the
+     `Head review stopped` record, listing) and keeps the stopped-head guard, the commit and push
+     handling and the `Head review:` line with `<rounds>` and `<model>`; its outcome values point to the
+     Review rule. The finalize term "Head review stopped" stays in finalize.
+   - `rules/stop-check.md` holds main's `Stopped:` paragraph verbatim; every place main had it carries
+     the stop check stub.
+   - Writable fix scope: a review of one artifact keeps main's list. A Batched or catch-up review may
+     change only the planning files under review (any file under `specs/` for the specs) and
+     `brainstorm.md`, since it has no single "files this step wrote".
+   - `<step>` in the fallback listing is `batched review` for the Batched review and `catch-up review`
+     for a catch-up review, so the listing tells them from a per-artifact review of `plan` and from
+     the step that ran the guard.
+   - `<artifact>` in the `Stopped:` line is `batched review of <files>` or `catch-up review of <files>`
+     (the planning files the finding names), so the entry tells which review stopped and the stop
+     check has files to check the fix against.
+   - A stopped Batched or catch-up review writes no review line, so the Review guard would run it again
+     once the owner clears the stop. The stop check therefore records it when it replaces a cleared
+     entry: `<rounds>` is the round cap (a fix only runs after the cap) and the outcome is
+     `fixed after cap`, or `owner cleared` when no fix was kept. `owner cleared` is an outcome value of
+     the Review rule, so the planning lines allow it.
+   - The stop check runs before the Review guard: its stub comes first in `plan`, `apply` and the
+     `apply:` block, and the Review guard section says so.
+   - Main's spec requirement that the failed-round rule is stated in each of the six "Separate review"
+     paragraphs becomes "stated once in `rules/review.md`"; the delta spec carries main's full text of
+     every requirement it touches, so archiving keeps main's additions.
 
 ## Risks / Trade-offs
 

@@ -51,6 +51,16 @@ boundary" paragraph are copied into 6 and 9 places, so every edit must touch eve
 - Impact: non-breaking for repositories that copy the whole schema folder (README install and
   `superspec-setup` both do); a copy of `schema.yaml` alone would miss the rules.
 
+**Merged from main**
+- Main's review rules (failed rounds with a `Verdict:` line, one retry, fallback to the session's
+  model, a contained writable fix checked for stray writes, `fix failed`, `owner cleared`) live in
+  `rules/review.md`, worded as on main except what each caller supplies. Main's `Stopped:` check moves
+  to `openspec/schemas/superspec/rules/stop-check.md`, named by a stub after the question boundary in
+  the same nine places, before any Review guard. The stopped-head-review guard stays in finalize.
+- A Batched or catch-up fix may change only the planning files under review and `brainstorm.md`; its
+  stop names the review (`batched review of <files>`), and clearing it records the review's line so
+  the Review guard does not run it again.
+
 **Unchanged**: the head review's place and outcome values, reviewer and round cap from the run mark or
 defaults, finding classes, the reviewer's fix after the cap, the listing, the artifact order and
 `apply.requires`.
@@ -60,22 +70,26 @@ defaults, finding classes, the reviewer's fix after the cap, the listing, the ar
 ### New Capabilities
 - `review-mode-selection`: how the agent chooses between batched and per-artifact planning review: the
   criteria, the record in `brainstorm.md`, the batched review in `plan` and the re-check at tasks.
-- `shared-schema-rules`: shared instruction text (the review rule and the question boundary) lives in
-  files under `openspec/schemas/superspec/rules/`, and each step that uses it carries a short stub naming
-  the file and its role, instead of a copy.
+- `shared-schema-rules`: shared instruction text (the review rule, the question boundary and the stop
+  check) lives in files under `openspec/schemas/superspec/rules/`, and each step that uses it carries a
+  short stub naming the file and its role, instead of a copy.
 
 ### Modified Capabilities
 - `artifact-and-head-review`: planning artifacts are reviewed by the review mode (defined in
   `review-mode-selection`, which owns the batched review); its scenario that each step's output contains the full review paragraph becomes a check for the
   stub (the stub requirement itself is in `shared-schema-rules`); the head review reads its rule from
-  `rules/review.md`.
+  `rules/review.md`. Main's requirements that name the "Separate review" paragraphs or the
+  "Question boundary" paragraph's stop check (failed round, fallback listing, stray-write check, planning
+  stop) now name the rule files, and the fallback listing and allowed files cover batched and catch-up
+  reviews.
 
 ## Impact
 
 - `openspec/schemas/superspec/schema.yaml`: instructions of `brainstorm`, `proposal`, `design`, `specs`,
   `tasks`, `plan`, `apply`, `verify`, `finalize` and the `apply:` block. Name, folder and `version: 6`
   unchanged.
-- New `openspec/schemas/superspec/rules/review.md` and `openspec/schemas/superspec/rules/question-boundary.md`.
+- New `openspec/schemas/superspec/rules/review.md`, `openspec/schemas/superspec/rules/question-boundary.md`
+  and `openspec/schemas/superspec/rules/stop-check.md`.
 - `openspec/schemas/superspec/templates/brainstorm.md` (a "Review mode" section).
 - Docs where "the rules are in `schema.yaml`" now means `schema.yaml` plus `rules/`, and where every
   artifact is said to be reviewed once written: `README.md`, `openspec/schemas/superspec/README.md`
