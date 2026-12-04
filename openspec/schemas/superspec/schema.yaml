@@ -132,8 +132,10 @@ artifacts:
       fails a round and that round's retry, stop and ask in the task thread
       (or, outside a conductor run, the session). The writable fix below runs
       on the reviewer of the last completed round, has failed when its
-      command exits non-zero or cannot start, and gets the same retry,
-      fallback, listing and stop. Fix the findings you accept and note why
+      command exits non-zero or cannot start, and gets the same retry, fallback, listing and stop, under the record below: write
+      its listing only after its last comparison, and when it fails for good
+      with no stray write, stop as on a stray write, with
+      `fix failed (<reason>)` in place of `stray write <files>`. Fix the findings you accept and note why
       you reject any critical or high one; the next round judges the fixes
       and the rejections. The review ends after a round with no critical or
       high finding, or at the cap. After the cap, every
@@ -143,15 +145,14 @@ artifacts:
       list the files it changed and naming in its prompt the files it may
       change: the files this step wrote (for `specs`, any
       file under `specs/`), `brainstorm.md` and any other
-      artifact of the change a finding names. Before starting it, and again
-      after it returns, record `git rev-parse HEAD`, the entries of
+      artifact of the change a finding names. Before its first attempt, and again after each attempt returns,
+      failed ones included, record `git rev-parse HEAD`, the entries of
       `git status --porcelain -z --untracked-files=all` and the
       `git hash-object` of each file those entries list (`deleted` for a
       deleted one), in the session or under `$(git rev-parse --git-dir)`, never
       in the worktree. A moved HEAD, or a file whose entry or hash changed and
-      that the prompt did not allow, is a stray write; gitignored files are not
-      checked. On a stray write, whatever the policy says, undo nothing and do
-      not go on: write
+      that the prompt did not allow, is a stray write, each record being compared with the one taken before
+      the first attempt; gitignored files are not checked. On a stray write, whatever the policy says, undo nothing, retry nothing and do not go on: write
       `Stopped: stray write <files> by the fix of <finding> in <artifact>`
       under "Decided without you" in this change's `brainstorm.md`, tell the
       owner in the task thread and end the turn; once the owner has appended
@@ -257,8 +258,10 @@ artifacts:
       fails a round and that round's retry, stop and ask in the task thread
       (or, outside a conductor run, the session). The writable fix below runs
       on the reviewer of the last completed round, has failed when its
-      command exits non-zero or cannot start, and gets the same retry,
-      fallback, listing and stop. Fix the findings you accept and note why
+      command exits non-zero or cannot start, and gets the same retry, fallback, listing and stop, under the record below: write
+      its listing only after its last comparison, and when it fails for good
+      with no stray write, stop as on a stray write, with
+      `fix failed (<reason>)` in place of `stray write <files>`. Fix the findings you accept and note why
       you reject any critical or high one; the next round judges the fixes
       and the rejections. The review ends after a round with no critical or
       high finding, or at the cap. After the cap, every
@@ -268,15 +271,14 @@ artifacts:
       list the files it changed and naming in its prompt the files it may
       change: the files this step wrote (for `specs`, any
       file under `specs/`), `brainstorm.md` and any other
-      artifact of the change a finding names. Before starting it, and again
-      after it returns, record `git rev-parse HEAD`, the entries of
+      artifact of the change a finding names. Before its first attempt, and again after each attempt returns,
+      failed ones included, record `git rev-parse HEAD`, the entries of
       `git status --porcelain -z --untracked-files=all` and the
       `git hash-object` of each file those entries list (`deleted` for a
       deleted one), in the session or under `$(git rev-parse --git-dir)`, never
       in the worktree. A moved HEAD, or a file whose entry or hash changed and
-      that the prompt did not allow, is a stray write; gitignored files are not
-      checked. On a stray write, whatever the policy says, undo nothing and do
-      not go on: write
+      that the prompt did not allow, is a stray write, each record being compared with the one taken before
+      the first attempt; gitignored files are not checked. On a stray write, whatever the policy says, undo nothing, retry nothing and do not go on: write
       `Stopped: stray write <files> by the fix of <finding> in <artifact>`
       under "Decided without you" in this change's `brainstorm.md`, tell the
       owner in the task thread and end the turn; once the owner has appended
@@ -380,8 +382,10 @@ artifacts:
       fails a round and that round's retry, stop and ask in the task thread
       (or, outside a conductor run, the session). The writable fix below runs
       on the reviewer of the last completed round, has failed when its
-      command exits non-zero or cannot start, and gets the same retry,
-      fallback, listing and stop. Fix the findings you accept and note why
+      command exits non-zero or cannot start, and gets the same retry, fallback, listing and stop, under the record below: write
+      its listing only after its last comparison, and when it fails for good
+      with no stray write, stop as on a stray write, with
+      `fix failed (<reason>)` in place of `stray write <files>`. Fix the findings you accept and note why
       you reject any critical or high one; the next round judges the fixes
       and the rejections. The review ends after a round with no critical or
       high finding, or at the cap. After the cap, every
@@ -391,15 +395,14 @@ artifacts:
       list the files it changed and naming in its prompt the files it may
       change: the files this step wrote (for `specs`, any
       file under `specs/`), `brainstorm.md` and any other
-      artifact of the change a finding names. Before starting it, and again
-      after it returns, record `git rev-parse HEAD`, the entries of
+      artifact of the change a finding names. Before its first attempt, and again after each attempt returns,
+      failed ones included, record `git rev-parse HEAD`, the entries of
       `git status --porcelain -z --untracked-files=all` and the
       `git hash-object` of each file those entries list (`deleted` for a
       deleted one), in the session or under `$(git rev-parse --git-dir)`, never
       in the worktree. A moved HEAD, or a file whose entry or hash changed and
-      that the prompt did not allow, is a stray write; gitignored files are not
-      checked. On a stray write, whatever the policy says, undo nothing and do
-      not go on: write
+      that the prompt did not allow, is a stray write, each record being compared with the one taken before
+      the first attempt; gitignored files are not checked. On a stray write, whatever the policy says, undo nothing, retry nothing and do not go on: write
       `Stopped: stray write <files> by the fix of <finding> in <artifact>`
       under "Decided without you" in this change's `brainstorm.md`, tell the
       owner in the task thread and end the turn; once the owner has appended
@@ -500,8 +503,10 @@ artifacts:
       fails a round and that round's retry, stop and ask in the task thread
       (or, outside a conductor run, the session). The writable fix below runs
       on the reviewer of the last completed round, has failed when its
-      command exits non-zero or cannot start, and gets the same retry,
-      fallback, listing and stop. Fix the findings you accept and note why
+      command exits non-zero or cannot start, and gets the same retry, fallback, listing and stop, under the record below: write
+      its listing only after its last comparison, and when it fails for good
+      with no stray write, stop as on a stray write, with
+      `fix failed (<reason>)` in place of `stray write <files>`. Fix the findings you accept and note why
       you reject any critical or high one; the next round judges the fixes
       and the rejections. The review ends after a round with no critical or
       high finding, or at the cap. After the cap, every
@@ -511,15 +516,14 @@ artifacts:
       list the files it changed and naming in its prompt the files it may
       change: the files this step wrote (for `specs`, any
       file under `specs/`), `brainstorm.md` and any other
-      artifact of the change a finding names. Before starting it, and again
-      after it returns, record `git rev-parse HEAD`, the entries of
+      artifact of the change a finding names. Before its first attempt, and again after each attempt returns,
+      failed ones included, record `git rev-parse HEAD`, the entries of
       `git status --porcelain -z --untracked-files=all` and the
       `git hash-object` of each file those entries list (`deleted` for a
       deleted one), in the session or under `$(git rev-parse --git-dir)`, never
       in the worktree. A moved HEAD, or a file whose entry or hash changed and
-      that the prompt did not allow, is a stray write; gitignored files are not
-      checked. On a stray write, whatever the policy says, undo nothing and do
-      not go on: write
+      that the prompt did not allow, is a stray write, each record being compared with the one taken before
+      the first attempt; gitignored files are not checked. On a stray write, whatever the policy says, undo nothing, retry nothing and do not go on: write
       `Stopped: stray write <files> by the fix of <finding> in <artifact>`
       under "Decided without you" in this change's `brainstorm.md`, tell the
       owner in the task thread and end the turn; once the owner has appended
@@ -619,8 +623,10 @@ artifacts:
       fails a round and that round's retry, stop and ask in the task thread
       (or, outside a conductor run, the session). The writable fix below runs
       on the reviewer of the last completed round, has failed when its
-      command exits non-zero or cannot start, and gets the same retry,
-      fallback, listing and stop. Fix the findings you accept and note why
+      command exits non-zero or cannot start, and gets the same retry, fallback, listing and stop, under the record below: write
+      its listing only after its last comparison, and when it fails for good
+      with no stray write, stop as on a stray write, with
+      `fix failed (<reason>)` in place of `stray write <files>`. Fix the findings you accept and note why
       you reject any critical or high one; the next round judges the fixes
       and the rejections. The review ends after a round with no critical or
       high finding, or at the cap. After the cap, every
@@ -630,15 +636,14 @@ artifacts:
       list the files it changed and naming in its prompt the files it may
       change: the files this step wrote (for `specs`, any
       file under `specs/`), `brainstorm.md` and any other
-      artifact of the change a finding names. Before starting it, and again
-      after it returns, record `git rev-parse HEAD`, the entries of
+      artifact of the change a finding names. Before its first attempt, and again after each attempt returns,
+      failed ones included, record `git rev-parse HEAD`, the entries of
       `git status --porcelain -z --untracked-files=all` and the
       `git hash-object` of each file those entries list (`deleted` for a
       deleted one), in the session or under `$(git rev-parse --git-dir)`, never
       in the worktree. A moved HEAD, or a file whose entry or hash changed and
-      that the prompt did not allow, is a stray write; gitignored files are not
-      checked. On a stray write, whatever the policy says, undo nothing and do
-      not go on: write
+      that the prompt did not allow, is a stray write, each record being compared with the one taken before
+      the first attempt; gitignored files are not checked. On a stray write, whatever the policy says, undo nothing, retry nothing and do not go on: write
       `Stopped: stray write <files> by the fix of <finding> in <artifact>`
       under "Decided without you" in this change's `brainstorm.md`, tell the
       owner in the task thread and end the turn; once the owner has appended
@@ -1033,7 +1038,10 @@ artifacts:
          task thread (or, outside a conductor run, the session). The writable
          fix below runs on the reviewer of the last completed round, has
          failed when its command exits non-zero or cannot start, and gets the
-         same retry, fallback, listing and stop. Fix the findings you accept
+         same retry, fallback, listing and stop, under the record below: write
+         its listing only after its last comparison, and when it fails for good
+         with no stray write, stop as on a stray write, with
+         `fix failed (<reason>)` in place of `stray write <files>`. Fix the findings you accept
          and note why you reject any critical or high one; the next round
          judges the fixes and the rejections. The review ends after a round
          with no critical or high finding, or at the cap. After the
@@ -1044,15 +1052,14 @@ artifacts:
          the files it may change: the files the findings name, the test
          directories you name, chosen from where the repository keeps its
          tests, and the non-ignored files a test run creates, which you name
-         after running the tests once before the first record. Before starting
-         it, and again after it returns, record `git rev-parse HEAD`, the
+         after running the tests once before the first record. Before its first attempt, and again after each attempt returns,
+         failed ones included, record `git rev-parse HEAD`, the
          entries of `git status --porcelain -z --untracked-files=all` and the
          `git hash-object` of each file those entries list (`deleted` for a
          deleted one), in the session or under `$(git rev-parse --git-dir)`,
          never in the worktree. A moved HEAD, or a file whose entry or hash
-         changed and that the prompt did not allow, is a stray write;
-         gitignored files are not checked. On a stray write, whatever the
-         policy says, undo nothing and do not go on: commit nothing further,
+         changed and that the prompt did not allow, is a stray write, each record being compared with the one taken before
+         the first attempt; gitignored files are not checked. On a stray write, whatever the policy says, undo nothing, retry nothing and do not go on: commit nothing further,
          keep the PR a draft, write
          `Head review stopped: <rounds> rounds, reviewer <model>, stray write <files>, head <stopped sha>`
          (`<stopped sha>`: the HEAD of the record taken before the fixer

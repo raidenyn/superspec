@@ -111,7 +111,12 @@ finding and its fix under "Decided without you": in the change's `brainstorm.md`
 finalize copies it into the pull request, and in the archived `brainstorm.md` and the PR body for the
 head. When the check finds a stray write, the step SHALL NOT go on until the owner has cleared it. The fix SHALL count as failed only when its command exits
 non-zero or cannot start, and a failed fix SHALL get the same one retry, fallback to the session's own model, listing
-and stop as a failed round.
+and stop as a failed round. The stray-write record SHALL be taken once before the fix's first attempt
+and compared after every attempt, failed ones included; a stray write SHALL stop the step with no further
+attempt, and the fix's fallback listing SHALL be written only after its last comparison. A fix that fails
+for good with no stray write SHALL stop the step as a stray write does, with `fix failed (<reason>)` in
+place of `stray write <files>` in the `Stopped:` or `Head review stopped` line, and SHALL be cleared the
+same way.
 
 #### Scenario: High finding open after the cap
 - **WHEN** the cap is reached and a high finding is still open
@@ -252,8 +257,9 @@ SHALL NOT include `git` commands that change the repository.
 ### Requirement: The reviewer's fix is checked for stray writes
 Before starting the writable fixer, the author SHALL name in its prompt the files or path scopes it may
 change and SHALL record HEAD, the changed and untracked files and their content hashes, keeping the
-record in the session or under `$(git rev-parse --git-dir)`, never in the worktree; after the fixer
-returns it SHALL record them again. A moved HEAD, or a file whose entry or hash changed and that the
+record in the session or under `$(git rev-parse --git-dir)`, never in the worktree; after each attempt
+of the fixer returns, failed ones included, it SHALL record them again and compare them with the
+first record. A moved HEAD, or a file whose entry or hash changed and that the
 prompt did not allow, SHALL be a stray write; gitignored files are out of scope. A stray write SHALL stop
 the step whatever the decision policy says, and nothing SHALL be undone automatically.
 
@@ -275,6 +281,14 @@ the step whatever the decision policy says, and nothing SHALL be undone automati
 - **WHEN** the fix prompt allows `design.md` and `brainstorm.md` and the fixer also changes
   `specs/x/spec.md`
 - **THEN** the check reports `specs/x/spec.md` as a stray write and the step does not go on
+
+#### Scenario: Failed attempt writes a stray file
+- **WHEN** the fixer's first attempt changes a file the prompt did not allow and exits non-zero
+- **THEN** the comparison after that attempt reports the stray write, the fix is not retried and the step does not go on
+
+#### Scenario: Fix fails for good
+- **WHEN** the fix, its retry and both attempts on the session's own model fail and no comparison finds a stray write
+- **THEN** the step stops with `fix failed (<reason>)` in place of `stray write <files>` and waits for the owner's `, cleared`
 
 #### Scenario: Fixer commits
 - **WHEN** the fixer runs `git commit`, leaving `git status` clean
