@@ -103,8 +103,11 @@ artifact as before.
 When `tasks.md` is written for a change in `batch` mode with `Source: criteria`, the agent SHALL re-check
 every criterion against the written artifacts before going on. When one fails or is unsure, the agent
 SHALL rewrite the entry to `Mode: per-artifact` (keeping `Source: criteria`), set that criterion's line
-to `fails` or `unsure` with the reason found at tasks, add `Catch-up review: pending` and `Re-check: switched (<criterion>)` in one edit before the catch-up
-starts, list the switch under "Decided without you", run one catch-up review by the Review rule with the Planning inputs
+to `fails` or `unsure` with the reason found at tasks, and add `Catch-up review: pending` and
+`Re-check: switched (<criterion>)`, all in one edit call that replaces the entire section content, before
+the catch-up starts. If it ever takes more than one edit, the agent SHALL write
+`Catch-up review: pending` first. It SHALL list the switch under "Decided without you", update the mode
+listed there to `per-artifact`, run one catch-up review by the Review rule with the Planning inputs
 covering proposal, design, specs and tasks, plus `plan.md` when it exists, also asking whether they agree
 with each other, and review a `plan.md` not yet written at the `plan` step.
 

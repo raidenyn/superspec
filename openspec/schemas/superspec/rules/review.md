@@ -112,14 +112,17 @@ At `tasks`, in `batch` mode with `Source: criteria`, check every criterion again
 artifacts before going on.
 
 - All hold: write `Re-check: holds`. Do not review `tasks.md` here: `plan` reviews it.
-- One or more fail or are unsure: in one edit of the entry, set `Mode: per-artifact` (keep
-  `Source: criteria`), set each such line to `fails` or `unsure` with its reason, and write
+- One or more fail or are unsure: switch by replacing the Review mode entry once, with one edit call
+  that rewrites the entire section content, never line by line. It sets `Mode: per-artifact` (keeping
+  `Source: criteria`), sets each such line to `fails` or `unsure` with its reason, and adds
   `Re-check: switched (<criterion>)`, naming the first of them in criterion order, and
-  `Catch-up review: pending`. The copy of the `Re-check:` line under "Decided without you"
-  (Recording) is the listing of the switch; add no second entry. Then run one catch-up review: the
-  Review rule with the Planning inputs covering `proposal.md`, `design.md`, the specs and `tasks.md`,
-  plus `plan.md` when it exists, also asking whether they agree with each other, and record it. A
-  `plan.md` not written yet is reviewed at the `plan` step.
+  `Catch-up review: pending`. If it ever takes more than one edit, write `Catch-up review: pending`
+  first, so that the Review guard resumes the review. Under "Decided without you", update the listed
+  mode to `per-artifact` too. The copy of the `Re-check:` line there (Recording) is the listing of the
+  switch; add no second entry. Then run one catch-up review: the Review rule with the Planning inputs
+  covering `proposal.md`, `design.md`, the specs and `tasks.md`, plus `plan.md` when it exists, also
+  asking whether they agree with each other, and record it. A `plan.md` not written yet is reviewed at
+  the `plan` step.
 
 ## Review guard
 

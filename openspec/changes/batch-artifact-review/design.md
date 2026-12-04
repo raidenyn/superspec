@@ -133,9 +133,11 @@
      It does not re-check the criteria.
    - **Re-check**: at `tasks`, in `batch` mode with source `criteria`, every criterion is checked
      against the written artifacts. On a failed or unsure criterion: rewrite the entry to `per-artifact` (keeping
-     `Source: criteria`), set that criterion's line to `fails` or `unsure` with the reason, add
-     `Catch-up review: pending` and `Re-check: switched (<criterion>)`, all in one edit before the
-     catch-up starts, list the switch, run one catch-up Review rule with
+     `Source: criteria`), set that criterion's line to `fails` or `unsure` with the reason and add
+     `Catch-up review: pending` and `Re-check: switched (<criterion>)`, all in one edit call that replaces
+     the entire section content, before the catch-up starts (if it ever takes more than one edit,
+     `Catch-up review: pending` is written first, so the guard resumes it); list the switch, update the
+     listed mode to `per-artifact`, run one catch-up Review rule with
      Planning inputs covering proposal, design, specs and tasks, plus `plan.md` when it exists, also
      asking whether they agree with each other, and review a `plan.md` not yet written at the `plan`
      step. It always writes `Re-check: holds` or
