@@ -49,13 +49,13 @@ brainstorm   ◄── superpowers:brainstorming
 
 ## Reviewer restriction
 
-The schema asks for a separate reviewer that does not edit during the review rounds, and a writable child for the one fix after the cap. How each host starts them from inside a running session, with no restart and no file left in the worktree:
+The schema asks for a separate reviewer that does not edit during the review rounds, and a writable child for the one fix after the cap. The writable fix's allowed commands never include `git` commands that change the repository; whatever the host, the schema checks the fix for stray writes before going on. How each host starts them from inside a running session, with no restart and no file left in the worktree:
 
 ### Claude Code
 
 - **Restriction**: none, trusted. Plan mode (`--permission-mode plan`) and the `Explore` and `Plan` agent types forbid edits but are best effort: Bash is still available to the `Explore` and `Plan` agent types, and a hard block (`--agents` with read-only `tools`) exists only at startup, so it cannot be used from a running session.
 - **Read-only round** on a given model and effort: `claude -p "<review prompt>" --model <full model id> --effort <effort> --permission-mode plan`.
-- **Writable fix**: `claude -p "<fix prompt>" --model <full model id> --effort <effort> --permission-mode acceptEdits --allowedTools "Bash(<needed commands>)"`.
+- **Writable fix**: `claude -p "<fix prompt>" --model <full model id> --effort <effort> --permission-mode acceptEdits --allowedTools "Bash(<needed commands>)"`. In the trial (the change `contain-opencode-writable-fix`), on a normal return or SIGTERM nothing the fixer started was left running. After a hard kill (SIGKILL) of `claude -p`, its shell commands keep running and can write; no setting tried stops this, and the stray-write check cannot see writes that land after the check has run.
 - **Model and effort**: the nested CLI takes a full model id and `--effort`. The in-session Agent tool takes only the aliases `sonnet`, `opus`, `haiku` and `fable` plus `effort`, so it cannot pin an exact model id: use the nested CLI.
 - **Run mark cell**: the instance is dropped and the rest maps to the flags, e.g. `claudeAgent/claude-sonnet-5-5#low` -> `--model claude-sonnet-5-5 --effort low`.
 - **Needs**: the running session allows `Bash(claude:*)`.
@@ -64,7 +64,12 @@ The schema asks for a separate reviewer that does not edit during the review rou
 
 - **Restriction**: a hard block for a nested standalone child with `edit` and `bash` denied; the child keeps its read tool. The built-in `explore`, `general` and `plan` agents do not restrict writes: none, trusted for them.
 - **Read-only round** on a given model and effort: `OPENCODE_CONFIG_CONTENT='{"agent":{"probe-reviewer":{"mode":"primary","permission":{"edit":"deny","bash":"deny"}}}}' opencode run --standalone --agent probe-reviewer -m <provider/model>#<variant> "<review prompt>"`. `--standalone` is required: without it the shared service ignores the config.
-- **Writable fix**: `opencode run --agent build -m <provider/model>#<variant> "<fix prompt>"`. It runs without `--standalone`, so it writes only if the machine's config allows edit and bash.
+- **Writable fix**: a fixer agent that is denied everything but reading, editing and the commands the fix needs, run `--standalone`. Trial: the change `contain-opencode-writable-fix`.
+  - With commands: `OPENCODE_CONFIG_CONTENT='{"agent":{"probe-fixer":{"mode":"primary","permission":{"*":"deny","read":"allow","glob":"allow","grep":"allow","edit":"allow","bash":{"*":"deny","<needed command> *":"allow"}}}}}' opencode run --standalone --agent probe-fixer -m <provider/model>#<variant> "<fix prompt>"`. Give one `"<needed command> *":"allow"` entry per command; it also covers the bare command.
+  - Planning fix, no command: `OPENCODE_CONFIG_CONTENT='{"agent":{"probe-fixer":{"mode":"primary","permission":{"*":"deny","read":"allow","glob":"allow","grep":"allow","edit":"allow","bash":"deny"}}}}' opencode run --standalone --agent probe-fixer -m <provider/model>#<variant> "<fix prompt>"`.
+  - `"*":"deny"` comes first, in `permission` and in `bash`: the last matching rule wins. It also denies the subagent tool. A map that only denies the subagent tool and narrows `bash` leaves the machine's other allowed tools open.
+  - Limits: an allowed command can still write by redirection (`echo ok > file`), and plugin-provided tools may stay listed despite the map. The stray-write check is the guard only for what these write to the worktree's non-ignored files before the command returns.
+  - `--standalone` is required: without it the shared service ignores the config, and a session on the shared service outlives the CLI. A follow-up sent after the session goes idle (a stop hook's, as in raidenyn/agentic-development-skills#130), or a CLI killed hard, lets it write to the worktree after the CLI is gone. A standalone session's private server ends with the CLI. On a normal return the CLI waits for its background jobs either way.
 - **Model and effort**: the `provider/model` part is pinned. The CLI accepts `#<variant>`, but its effect as effort is unconfirmed (effort: cannot confirm), so pass it as `#<effort>` and go on without asking. The in-session subagent tool also takes `provider/model#variant` but cannot restrict.
 - **Run mark cell**: the model id and effort become `-m <provider>/<model id>#<effort>`, the provider being the instance's provider; the trial passed `-m ollama-cloud/<model>#low` and did not exercise the mapping from a mark's instance name to the provider, nor the effect of `#<effort>` (cannot confirm).
 - **Needs**: the running session allows bash to run `opencode`.

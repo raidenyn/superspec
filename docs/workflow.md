@@ -31,6 +31,8 @@ Primary output: `brainstorm.md`.
 
 OpenSpec turns the brainstorm into governed artifacts, then Superpowers planning turns the coarse checklist into micro-steps.
 
+Reviews run for a capped number of rounds, and the reviewer may then fix a serious finding itself. If that fix changes something it was not allowed to (a stray write: another file, or a commit), the flow stops for you; this applies to the planning reviews and the head review.
+
 Primary outputs: `proposal.md`, `design.md`, `specs/*/spec.md`, `tasks.md`, `plan.md`.
 
 ### 3. Code Implementation
