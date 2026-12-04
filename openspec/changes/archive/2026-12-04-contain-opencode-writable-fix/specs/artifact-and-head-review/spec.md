@@ -52,7 +52,7 @@ the step whatever the decision policy says, and nothing SHALL be undone automati
 
 #### Scenario: Allowed files
 - **WHEN** the fix prompt is written
-- **THEN** for planning it allows the artifact under review (for `specs`, every delta spec under
+- **THEN** for planning it allows the artifact under review (for `specs`, any file under
   `specs/`), `brainstorm.md` and any other artifact of the change a finding names, and for the head
   review the files the findings name, the test directories the author names in the prompt, and the
   non-ignored files a test run creates, which the author names after running the tests once before the
@@ -106,9 +106,11 @@ appending `, cleared`. Finalize SHALL check for an uncleared line on every entry
 and step 9 SHALL handle a cleared one before any round. With a cleared line, finalize SHALL first
 confirm the session checkout is on the feature branch (the receipt's `Branch`); if not, that is a failed
 step and it SHALL NOT switch. The flow SHALL then go straight to step 9's guard: no other earlier step is
-run or rechecked. The guard SHALL take the findings and the fixer's files from that listing, SHALL commit
-only the fix's remaining changes (the fixer's listed files and the files the findings name, less any stray file
-the owner's call does not keep) and the archived `brainstorm.md`, and SHALL replace the "awaiting the owner" mark
+run or rechecked. The guard SHALL first confirm that `<stopped sha>` is an ancestor of HEAD; if not, an unknown commit
+included, that is a failed step: it SHALL change nothing, leave the line and report it. It SHALL take the
+findings and the fixer's files from that listing, SHALL commit only the fix's remaining changes (the fixer's
+listed files, the files the findings name and the stray files the owner keeps, less any stray file the owner
+drops) and the archived `brainstorm.md`, and SHALL replace the "awaiting the owner" mark
 with the outcome. Step 7 SHALL keep the line when it rewrites the orientation section.
 
 #### Scenario: Stopped head review is not done
@@ -119,15 +121,21 @@ with the outcome. Step 7 SHALL keep the line when it rewrites the orientation se
 - **WHEN** the PR body holds a `Head review stopped` line ending in `, cleared`
 - **THEN** the flow takes the finding and the fixer's files from the entries marked as awaiting the owner,
   checks the fix once against the worktree and the commits since `<stopped sha>`, commits the fix's
-  remaining changes (the fixer's listed files and the files the findings name, less any stray file the
-  owner's call does not keep) and the archived `brainstorm.md`, runs the tests, pushes, waits for the
+  remaining changes (the fixer's listed files, the files the findings name and the stray files the owner
+  keeps, less any stray file the owner drops) and the archived `brainstorm.md`, runs the tests, pushes, waits for the
   ready gate, and replaces the stopped line with `Head review: <rounds> rounds, reviewer <model>, fixed
   after cap, head <current head>`, listing the finding, fix, stray files and owner's call in the archived
   `brainstorm.md` and the PR body, where the outcome replaces the "awaiting the owner" mark
 
+#### Scenario: Checkout without the stopped head
+- **WHEN** the stopped line ends in `, cleared` and `<stopped sha>` is not an ancestor of HEAD, as in a
+  fresh checkout that lacks the review's unpushed commits
+- **THEN** the step fails: the line stays, nothing is committed or pushed and the PR stays a draft
+
 #### Scenario: Cleared without the fix
 - **WHEN** the stopped line ends in `, cleared` and neither the worktree nor the commits since
-  `<stopped sha>` hold the fix (the owner dropped it, or a fresh checkout)
+  `<stopped sha>` hold the fix (the owner dropped it, or a fresh checkout that has
+  `<stopped sha>`)
 - **THEN** the flow replaces the stopped line with
   `Head review: <rounds> rounds, reviewer <model>, owner cleared, head <current head>`, lists the finding
   as left open by the owner with the stray files in the archived `brainstorm.md` and the PR body, and

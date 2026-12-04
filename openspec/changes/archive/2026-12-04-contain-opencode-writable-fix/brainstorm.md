@@ -126,6 +126,11 @@ OpenCode fixer config and whether the Claude Code recipe needs a change too.
 - Apply: left as is, rare or cosmetic: a fixer switching branches at the same commit is not detected; one
   planning stop line names one finding; `openspec instructions` prints `<artifact>` HTML-escaped.
 
+- Head review: a cleared head-review stop now fails on a checkout that does not hold the stopped head,
+  because the earlier rounds' commits may be unpushed; the stop pushes nothing.
+- Head review: a planning fix for `specs` may change any file under `specs/`, and the cleared guard also
+  commits the stray files the owner keeps. A planning stop still names one finding (left as is).
+
 ## Open Questions
 
 - Whether an OpenCode `bash` permission pattern map is honored by a config-defined agent in

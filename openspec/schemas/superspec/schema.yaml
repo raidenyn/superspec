@@ -108,7 +108,8 @@ artifacts:
       open, rejected ones included. If any is open, start the reviewer once
       more, writable, by the host's writable recipe, to fix them, asking it to
       list the files it changed and naming in its prompt the files it may
-      change: the files this step wrote, `brainstorm.md` and any other
+      change: the files this step wrote (for `specs`, any
+      file under `specs/`), `brainstorm.md` and any other
       artifact of the change a finding names. Before starting it, and again
       after it returns, record `git rev-parse HEAD`, the entries of
       `git status --porcelain -z --untracked-files=all` and the
@@ -199,7 +200,8 @@ artifacts:
       open, rejected ones included. If any is open, start the reviewer once
       more, writable, by the host's writable recipe, to fix them, asking it to
       list the files it changed and naming in its prompt the files it may
-      change: the files this step wrote, `brainstorm.md` and any other
+      change: the files this step wrote (for `specs`, any
+      file under `specs/`), `brainstorm.md` and any other
       artifact of the change a finding names. Before starting it, and again
       after it returns, record `git rev-parse HEAD`, the entries of
       `git status --porcelain -z --untracked-files=all` and the
@@ -288,7 +290,8 @@ artifacts:
       open, rejected ones included. If any is open, start the reviewer once
       more, writable, by the host's writable recipe, to fix them, asking it to
       list the files it changed and naming in its prompt the files it may
-      change: the files this step wrote, `brainstorm.md` and any other
+      change: the files this step wrote (for `specs`, any
+      file under `specs/`), `brainstorm.md` and any other
       artifact of the change a finding names. Before starting it, and again
       after it returns, record `git rev-parse HEAD`, the entries of
       `git status --porcelain -z --untracked-files=all` and the
@@ -374,7 +377,8 @@ artifacts:
       open, rejected ones included. If any is open, start the reviewer once
       more, writable, by the host's writable recipe, to fix them, asking it to
       list the files it changed and naming in its prompt the files it may
-      change: the files this step wrote, `brainstorm.md` and any other
+      change: the files this step wrote (for `specs`, any
+      file under `specs/`), `brainstorm.md` and any other
       artifact of the change a finding names. Before starting it, and again
       after it returns, record `git rev-parse HEAD`, the entries of
       `git status --porcelain -z --untracked-files=all` and the
@@ -459,7 +463,8 @@ artifacts:
       open, rejected ones included. If any is open, start the reviewer once
       more, writable, by the host's writable recipe, to fix them, asking it to
       list the files it changed and naming in its prompt the files it may
-      change: the files this step wrote, `brainstorm.md` and any other
+      change: the files this step wrote (for `specs`, any
+      file under `specs/`), `brainstorm.md` and any other
       artifact of the change a finding names. Before starting it, and again
       after it returns, record `git rev-parse HEAD`, the entries of
       `git status --porcelain -z --untracked-files=all` and the
@@ -788,14 +793,19 @@ artifacts:
       9. **Head review.** First read the orientation section of the PR body.
          A `Head review stopped` line without `, cleared`: report it again and stop; start no
          round. One ending in `, cleared`: start no round; take `<rounds>`,
-         `<model>` and `<stopped sha>` from it, and the findings and the fixer's
+         `<model>` and `<stopped sha>` from it. The review's own commits may
+         not be pushed yet, so
+         `git merge-base --is-ancestor <stopped sha> HEAD` must succeed; if it
+         does not, the commit unknown here included, that is a failed step:
+         change nothing, leave the line and report that this checkout lacks
+         `<stopped sha>`. Take the findings and the fixer's
          files from the PR body's entries marked as awaiting the owner; check
          the fix once against the worktree and the commits since
          `<stopped sha>`; list the finding, the fix, the stray files and the
          owner's call under "Decided without you" in the archived
          `brainstorm.md`; commit the fix's remaining changes (the fixer's listed
-         files and the files the findings name, less any stray file the owner's
-         call does not keep) and the archived `brainstorm.md`; run the tests,
+         files, the files the findings name and the stray files the owner keeps,
+         less any stray file the owner drops) and the archived `brainstorm.md`; run the tests,
          push once (Push rule) and monitor until the ready gate holds; then
          replace the line with `Head review: <rounds> rounds, reviewer <model>,
          fixed after cap, head <sha>`, or `owner cleared` in place of `fixed
@@ -845,7 +855,7 @@ artifacts:
          changed and that the prompt did not allow, is a stray write;
          gitignored files are not checked. On a stray write, whatever the
          policy says, undo nothing and do not go on: commit nothing further,
-         undo nothing, keep the PR a draft, write
+         keep the PR a draft, write
          `Head review stopped: <rounds> rounds, reviewer <model>, stray write <files>, head <stopped sha>`
          (`<stopped sha>`: the HEAD of the record taken before the fixer
          started, so a commit by the fixer comes after it) into the
