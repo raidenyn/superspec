@@ -14,9 +14,9 @@
 
 - **Branch**: `feat/batch-artifact-review`
 - **Base branch**: `main`
-- **Final state**: `pending`
-- **PR URL**: `pending`
-- **Archive**: `pending`
+- **Final state**: `pr-open`
+- **PR URL**: `https://github.com/raidenyn/superspec/pull/7`
+- **Archive**: `openspec/changes/archive/2026-12-04-batch-artifact-review/`, specs synced: yes
 
 ---
 
