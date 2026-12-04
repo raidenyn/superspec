@@ -185,6 +185,9 @@ always on disk, also after archive and in a fresh session.
   - The head review's outcome values now point to the Review rule instead of repeating them; its
     `<rounds>` and `<model>` definitions stay in finalize.
 
+- Shipping: the owner chose to port #5 and #6 and stop at a draft pull request; this flow does not mark
+  it ready or arm auto-merge.
+
 ## Open Questions
 
 - None blocking. The thresholds (2 capabilities, 8 tasks) are a first guess and can be tuned in

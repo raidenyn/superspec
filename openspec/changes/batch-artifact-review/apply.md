@@ -5,8 +5,8 @@
 > Overwritten on each apply iteration; iteration counter grows.
 
 **Change**: `batch-artifact-review`
-**Iteration**: `1`
-**Applied at**: `2026-12-04 01:46`
+**Iteration**: `2`
+**Applied at**: `2026-12-04 02:06`
 **Executor**: `subagent-driven-development`
 
 ---
@@ -22,14 +22,14 @@
 
 ## Commits
 
-- **Range**: `1970f17..16d728b`
-- **Count**: `13`
+- **Range**: `1970f17..7704033` (includes the merge of `origin/main`, #5 and #6)
+- **Count**: `21`
 
 ---
 
 ## Tasks
 
-- **Completed**: `13 of 13` checkboxes in tasks.md flipped to `- [x]`
+- **Completed**: `14 of 14` checkboxes in tasks.md flipped to `- [x]`
 - **Remaining**: `none`
 
 ---

@@ -5,9 +5,9 @@
 > Failed checks must be fixed in the corresponding artifact, then re-run verify.
 
 **Change**: `batch-artifact-review`
-**Verified at**: `2026-12-04 01:47`
-**Iteration**: `1`
-**Verifier**: `apply session (openspec-verify-change), after Opus task reviews and an Opus whole-branch review`
+**Verified at**: `2026-12-04 02:06`
+**Iteration**: `2`
+**Verifier**: `apply session (openspec-verify-change), after Opus task reviews, an Opus whole-branch review and an Opus review of the merge of main`
 
 ---
 
@@ -18,18 +18,18 @@
 **Result**:
 
 ```text
-items 2, passed 2, failed 0 (change batch-artifact-review, spec artifact-and-head-review)
+items 2, passed 2, failed 0 (change batch-artifact-review, spec artifact-and-head-review), on the tree with origin/main merged
 warnings only: requirement text over 500 characters; main spec Purpose placeholder (pre-existing)
 ```
 
 Also: `proof/check.py` exit 0, `openspec schema validate superspec` valid,
-`uvx pre-commit run --all-files` passed, `git diff --check d8c3247..HEAD` clean.
+`uvx pre-commit run --all-files` passed, `git diff --check origin/main..HEAD` clean.
 
 ---
 
 ## 2. Task Completion (`tasks.md`)
 
-- [x] All `- [ ]` have been changed to `- [x]` (13 of 13)
+- [x] All `- [ ]` have been changed to `- [x]` (14 of 14)
 
 ---
 
@@ -37,9 +37,9 @@ Also: `proof/check.py` exit 0, `openspec schema validate superspec` valid,
 
 | Capability | Sync status | Notes |
 |---|---|---|
-| artifact-and-head-review | ✗ pending sync | 3 MODIFIED requirements |
-| review-mode-selection | ✗ pending sync | new capability, 7 requirements |
-| shared-schema-rules | ✗ pending sync | new capability, 3 requirements |
+| artifact-and-head-review | ✗ pending sync | MODIFIED requirements, rewritten against main after #5 and #6; archive simulated |
+| review-mode-selection | ✗ pending sync | new capability |
+| shared-schema-rules | ✗ pending sync | new capability |
 
 Sync happens at archive.
 
@@ -58,11 +58,10 @@ Sync happens at archive.
 
 - `proposal.md` and the Fork "Reviews" entry describe the catch-up as coming from the re-check at
   tasks; they do not mention the owner's later `per-artifact` request.
-- `plan.md` and `proof/instructions-diff.md` keep earlier wording of the rule and stubs.
+- `plan.md` keeps the wording it was written with, before the review fixes and the merge of main.
 
-Requirements and scenarios: 13 requirements, 43 scenarios. Implementation is instruction text and
-docs, so coverage rests on `proof/check.py`, the instruction diffs, the live toy runs and review, not
-on unit tests.
+Implementation is instruction text and docs, so coverage rests on `proof/check.py`, the instruction
+diffs, the live toy runs and review, not on unit tests.
 
 ---
 
@@ -70,7 +69,7 @@ on unit tests.
 
 - [x] No unstaged files in the worktree (this change's `apply.md`, `verify.md` and `tasks.md` are exempt)
 
-**Commit range** (if known): `1970f17..cd0128b`
+**Commit range** (if known): `1970f17..7704033`
 
 ---
 
@@ -82,8 +81,9 @@ on unit tests.
 
 Warnings:
 
-- The final wording of the Review guard and the later owner request has no live run; the toy runs
-  predate it.
+- The final wording of the Review guard, the later owner request, and everything ported from main
+  (stop check, batched and catch-up stop record, reviewer failure and fix containment in the rule
+  files) has no live run; the toy runs predate it.
 - The scenarios about a missing rule file, an owner override and a policy catch-all row have no run;
   they rest on the instruction text.
 - With an owner source, a later switch written out of order and then interrupted can leave earlier
