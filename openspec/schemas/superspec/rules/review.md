@@ -64,7 +64,7 @@ The entry also records the reviews of the planning artifacts:
   `Catch-up review: <rounds> rounds, <outcome>` when the catch-up review ends.
 
 `<outcome>` is an outcome value of the Review rule, `owner cleared` included. When a Batched or catch-up
-review stops for the owner (Planning inputs, Stop record), it writes no line; the stop check
+review stops for the owner (Planning inputs, Stop record), it writes no result line; the stop check
 (`openspec/schemas/superspec/rules/stop-check.md`) writes it when the owner has cleared the stop. Copy
 each of these lines under "Decided without
 you" in `brainstorm.md`; when a line changes, replace its copy there instead of adding one.
@@ -144,9 +144,9 @@ pull request.
   under `specs/`) and `brainstorm.md`.
 - Stop record: write `Stopped: stray write <files> by the fix of <finding> in <artifact>` under "Decided
   without you" in this change's `brainstorm.md`. `<artifact>` is the artifact under review; for a
-  Batched or catch-up review it is `batched review of <files>` or `catch-up review of <files>`, `<files>`
-  being the planning files the finding names. Once the owner has appended `, cleared`, go on as
-  `openspec/schemas/superspec/rules/stop-check.md` says.
+  Batched or catch-up review it is `batched review of <files>` or `catch-up review of <files>`,
+  `<files>` being the planning files the finding names, else the files the fixer reported changing. Once
+  the owner has appended `, cleared`, go on as `openspec/schemas/superspec/rules/stop-check.md` says.
 
 ## Batched review
 

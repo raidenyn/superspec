@@ -1,17 +1,18 @@
 ## ADDED Requirements
 
 ### Requirement: Shared instruction text lives in rule files
-The schema folder SHALL contain `openspec/schemas/superspec/rules/question-boundary.md`, holding
-today's "Question boundary" paragraph verbatim, `openspec/schemas/superspec/rules/stop-check.md`, holding
-today's `Stopped:` check paragraph verbatim plus the record of a cleared batched or catch-up review, and
+The schema folder SHALL contain `openspec/schemas/superspec/rules/question-boundary.md`, holding the
+"Question boundary" paragraph of the step instructions verbatim,
+`openspec/schemas/superspec/rules/stop-check.md`, holding the `Stopped:` check paragraph of the step
+instructions verbatim plus the record of a cleared batched or catch-up review, and
 `openspec/schemas/superspec/rules/review.md`, holding the sections Review mode, Recording, Review rule,
-Planning inputs, Batched review, Re-check and Review guard. The Review rule SHALL be today's "Separate
-review" paragraph word for word except what differs per caller, which the caller supplies: its opening,
-the inputs, the question, `<step>` in the fallback listing, the files the writable fix may change, the
-stop record and what follows the owner's `, cleared`, and the listing location. It SHALL define the
-outcome values `clean`, `capped`, `fixed after cap` and `owner cleared`, which finalize step 9 and the
-planning review lines use. Planning inputs SHALL be the reviewed artifacts, the change's task file when
-there is one, `brainstorm.md` and every artifact they depend on, directly or indirectly, with the
+Planning inputs, Batched review, Re-check and Review guard. The Review rule SHALL be the "Separate review"
+paragraph of the planning instructions word for word except what differs per caller, which the caller
+supplies: its opening, the inputs, the question, `<step>` in the fallback listing, the files the writable
+fix may change, the stop record and what follows the owner's `, cleared`, and the listing location. It SHALL
+define the outcome values `clean`, `capped`, `fixed after cap` and `owner cleared`, which finalize step 9
+and the planning review lines use. Planning inputs SHALL be the reviewed artifacts, the change's task file
+when there is one, `brainstorm.md` and every artifact they depend on, directly or indirectly, with the
 question whether the change can be implemented correctly from these files alone in a fresh session, the
 listing in the change's `brainstorm.md`, the files the writable fix may change and the `Stopped:` record.
 `schema.yaml` SHALL NOT contain a full copy of any of these texts.

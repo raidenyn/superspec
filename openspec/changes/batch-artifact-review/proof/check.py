@@ -41,6 +41,15 @@ MAIN_REVIEW_SENTENCES = (
     "`git status --porcelain -z --untracked-files=all`",
     "`Stopped: stray write <files> by the fix of <finding> in <artifact>`",
 )
+# What finalize step 9 supplies for the head review's slots in the Review rule.
+HEAD_SLOTS = (
+    "`Head review stopped: <rounds> rounds, reviewer <model>, stray write "
+    "<files>, head <stopped sha>`",
+    "the guard at the start of this step goes on",
+    "`<step>` in its fallback listing: `head`.",
+    'Listing: under "Decided without you" in the archived `brainstorm.md` '
+    "(commit it with the fixes) and in the PR body.",
+)
 PLANNING_STEPS = ("proposal", "design", "specs", "tasks", "plan", "apply",
                   "apply:")
 
@@ -98,6 +107,21 @@ def rule_moved():
 def stop_moved():
     return (STOP_SENTENCE not in schema_flat()
             and STOP_SENTENCE in flat(ROOT / STOP_PATH))
+
+
+def head_slots():
+    finalize = instructions()["finalize"]
+    return all(slot in finalize for slot in HEAD_SLOTS)
+
+
+def stop_records_review():
+    stop = flat(ROOT / STOP_PATH)
+    review = flat(ROOT / REVIEW_PATH)
+    return ("`batched review of`" in stop
+            and "`catch-up review of`" in stop
+            and "`<artifact>` is the artifact under review; for a Batched or "
+            "catch-up review it is `batched review of <files>` or "
+            "`catch-up review of <files>`" in review)
 
 
 def stop_stub_count():
@@ -216,6 +240,8 @@ CHECKS = (
     rule_moved,
     stop_moved,
     main_review_moved,
+    head_slots,
+    stop_records_review,
     stop_stub_count,
     stop_before_guard,
     qb_stub_count,

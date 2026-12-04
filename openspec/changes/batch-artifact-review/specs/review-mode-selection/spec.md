@@ -145,13 +145,15 @@ they agree with each other, and review a `plan.md` not yet written at the `plan`
 The Review mode entry SHALL record the re-check as `Re-check: holds` or `Re-check: switched (<criterion>)`,
 a batched review as `Batched review: <rounds> rounds, <outcome>` and a catch-up review as
 `Catch-up review: pending` or `Catch-up review: <rounds> rounds, <outcome>`, `<outcome>` being `clean`,
-`capped`, `fixed after cap` or `owner cleared` as the Review rule defines them. A batched or catch-up
-review that stops for the owner (a stray write or `fix failed` after the cap) SHALL write no line; when the
-owner has cleared its `Stopped:` entry, the stop check of `rules/stop-check.md` SHALL write it, with the
-round cap as `<rounds>` and `fixed after cap`, or `owner cleared` when no fix was kept. These lines SHALL be copied under
-"Decided without you". The re-check SHALL write its line every time it runs, and SHALL write
-`Catch-up review: pending` before it starts a catch-up review. When a review line changes, its copy
-under "Decided without you" SHALL be replaced, not added to.
+`capped`, `fixed after cap` or `owner cleared` as the Review rule defines them. A batched or catch-up review
+that stops for the owner (a stray write or `fix failed` after the cap) SHALL write no result line; when the
+owner has cleared its `Stopped:` entry, the stop check of `rules/stop-check.md` SHALL write it, replacing
+`Catch-up review: pending` or adding the `Batched review:` line, with the cap that review used as `<rounds>`
+(the run mark's `reviewRounds`, else 5; the current cap if a changed run mark hides it) and
+`fixed after cap`, or `owner cleared` when no fix was kept. These lines SHALL be copied under "Decided
+without you". The re-check SHALL write its line every time it runs, and SHALL write
+`Catch-up review: pending` before it starts a catch-up review. When a review line changes, its copy under
+"Decided without you" SHALL be replaced, not added to.
 
 #### Scenario: Review shows in the pull request
 - **WHEN** the batched review ends after 2 rounds with no critical or high finding

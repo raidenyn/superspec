@@ -1,5 +1,9 @@
 # Proof: live toy runs
 
+Note: these runs predate the merge of main. The stop check, the batched and catch-up stop record and the
+ported review rule (failed rounds and fallback, contained fix and stray-write stop) have not been run
+live.
+
 ## Result
 
 | Run | What it tests | Result |

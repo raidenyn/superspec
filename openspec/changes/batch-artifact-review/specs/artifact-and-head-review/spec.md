@@ -169,18 +169,18 @@ the step whatever the decision policy says, and nothing SHALL be undone automati
 
 ### Requirement: A planning stop is recorded and cleared by the owner
 When a planning fix stops on a stray write, the author SHALL write
-`Stopped: stray write <files> by the fix of <finding> in <artifact>` under "Decided without you" in `brainstorm.md`,
-report it to the owner in the task thread, and end the turn. `<artifact>` SHALL be the artifact under
-review, or, for a batched or catch-up review, `batched review of <files>` or `catch-up review of <files>`
-with the planning files the finding names. The owner clears it by appending
-`, cleared` after dealing with the stray writes. The stop check, stated once in
-`openspec/schemas/superspec/rules/stop-check.md` and named by a stub right after the question boundary
-stub of every step after brainstorm, SHALL handle the line before anything else, the Review guard
-included: without `, cleared`, report it and stop;
-with `, cleared`, check the fix once, replace the line with the finding, the fix, the stray files and
-the owner's call (without the fix if the owner reverted it), and go on. The stop check reads the change's
-`brainstorm.md`, or the archived one once archived. The Planning inputs section of `rules/review.md`
-SHALL say the same for a stop cleared within the same session.
+`Stopped: stray write <files> by the fix of <finding> in <artifact>` under "Decided without you" in
+`brainstorm.md`, report it to the owner in the task thread, and end the turn. `<artifact>` SHALL be the
+artifact under review, or, for a batched or catch-up review, `batched review of <files>` or
+`catch-up review of <files>` with the planning files the finding names, else the files the fixer reported
+changing. The owner clears it by appending `, cleared` after dealing with the stray writes. The stop check,
+stated once in `openspec/schemas/superspec/rules/stop-check.md` and named by a stub right after the question
+boundary stub of every step after brainstorm, SHALL handle the line before anything else, the Review guard
+included (a stop made in the session and cleared mid-step: at that point): without `, cleared`, report it
+and stop; with `, cleared`, check the fix once, replace the line with the finding, the fix, the stray files
+and the owner's call (without the fix if the owner reverted it), and go on. The stop check reads the
+change's `brainstorm.md`, or the archived one once archived. The Planning inputs section of
+`rules/review.md` SHALL say the same for a stop cleared within the same session.
 
 #### Scenario: Planning stop is visible to a fresh session
 - **WHEN** a fresh session enters any step after brainstorm and `brainstorm.md` holds a `Stopped:` line

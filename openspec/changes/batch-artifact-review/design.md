@@ -218,15 +218,20 @@
      for a catch-up review, so the listing tells them from a per-artifact review of `plan` and from
      the step that ran the guard.
    - `<artifact>` in the `Stopped:` line is `batched review of <files>` or `catch-up review of <files>`
-     (the planning files the finding names), so the entry tells which review stopped and the stop
-     check has files to check the fix against.
-   - A stopped Batched or catch-up review writes no review line, so the Review guard would run it again
-     once the owner clears the stop. The stop check therefore records it when it replaces a cleared
-     entry: `<rounds>` is the round cap (a fix only runs after the cap) and the outcome is
-     `fixed after cap`, or `owner cleared` when no fix was kept. `owner cleared` is an outcome value of
-     the Review rule, so the planning lines allow it.
+     (the planning files the finding names, else the files the fixer reported changing, so it is never
+     empty), so the entry tells which review stopped and the stop check has files to check the fix
+     against.
+   - A stopped Batched or catch-up review writes no result line (a catch-up review keeps
+     `Catch-up review: pending`), so the Review guard would run it again once the owner clears the stop.
+     The stop check therefore records it when it replaces a cleared entry, replacing `pending` or adding
+     the `Batched review:` line, and the copy under "Decided without you": `<rounds>` is the cap that
+     review used (a fix only runs after the cap; the run mark's `reviewRounds`, else 5, or the current
+     cap if a changed run mark hides it) and the outcome is `fixed after cap`, or `owner cleared` when
+     no fix was kept. `owner cleared` is an outcome value of the Review rule, so the planning lines
+     allow it.
    - The stop check runs before the Review guard: its stub comes first in `plan`, `apply` and the
-     `apply:` block, and the Review guard section says so.
+     `apply:` block, and the Review guard section says so. A stop made in the session and cleared
+     mid-step is checked at that point.
    - Main's spec requirement that the failed-round rule is stated in each of the six "Separate review"
      paragraphs becomes "stated once in `rules/review.md`"; the delta spec carries main's full text of
      every requirement it touches, so archiving keeps main's additions.
