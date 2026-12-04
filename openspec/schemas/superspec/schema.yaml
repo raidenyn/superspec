@@ -38,6 +38,12 @@ artifacts:
       repository's decision policy, `openspec/decision-policy.md`; only the
       cases where the policy says to ask reach the owner, in the task thread.
 
+      Review mode: once the approach is agreed, decide the review mode
+      yourself, without asking the owner, and write the Review mode entry in
+      this change's `brainstorm.md` by the Review mode section of
+      `openspec/schemas/superspec/rules/review.md`. If that file is missing,
+      stop and report it.
+
       When brainstorm.md is written, go on to the proposal artifact, not to
       superpowers:writing-plans.
     requires: []
@@ -47,14 +53,9 @@ artifacts:
     description: Initial proposal document outlining the change
     template: proposal.md
     instruction: |
-      Question boundary: the owner's questions belong in brainstorm. From here
-      on, decide only what the repository's decision policy,
-      `openspec/decision-policy.md`, lets you decide, and ask or stop where it
-      says so. This also answers the questions and pauses of every skill you run
-      in this step. Note each call the policy says to list under "Decided without
-      you" in the change's `brainstorm.md`; finalize copies them into the pull
-      request. When this step is done, go on to the next one: do not offer it or
-      ask whether to.
+      Question boundary: follow
+      `openspec/schemas/superspec/rules/question-boundary.md` for this step. If
+      that file is missing, stop and report it.
 
       Create the proposal document based on the brainstorming output.
 
@@ -74,36 +75,12 @@ artifacts:
 
       Keep it concise (1-2 pages). Focus on the "why" not the "how".
 
-      Separate review: once this artifact is written, have a separate
-      reviewer review it. Reviewer and round cap: when
-      `$(git rev-parse --git-dir)/agent-harness/conductor-run.json` exists,
-      read it and never write it; the reviewer runs on its `reviewModel` cell
-      and the cap is its `reviewRounds`. Split the cell at the first `/` and
-      the last `#` into provider instance, model id and effort. Without that
-      file, the reviewer is a separate child agent on the session's own model
-      and the cap is 5 rounds. A missing or invalid field, or a cell without
-      three non-empty parts, takes its default and is listed under "Decided
-      without you"; when the host cannot start a child agent on that
-      instance, model and effort, decide by the policy. How each host starts
-      such a child, read-only for the rounds and writable for the fix, is in
-      `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it
-      leaves no file in the worktree. Where a host has no read-only
-      restriction, trust the reviewer. In each round, give the reviewer this
-      artifact, the change's input (the task file when there is one),
-      `brainstorm.md` and the artifacts it depends on, directly or indirectly,
-      and ask whether the
-      change can be implemented correctly from these files alone in a fresh
-      session. It returns findings classed critical, high or low (Superpowers'
-      code reviewer's Critical, Important and Minor). Fix the findings you
-      accept and note why you reject any critical or high one; the next round
-      judges the fixes and the rejections. The review ends after a round with
-      no critical or high finding, or at the cap. After the cap, every
-      critical or high finding of the last round that you did not fix is
-      open, rejected ones included. If any is open, start the reviewer once
-      more, writable, to fix them, and check its fix once. Then go on, and
-      list each such
-      finding and its fix under "Decided without you" in this change's
-      `brainstorm.md`; finalize copies them into the pull request.
+      Review: read the Review mode entry in this change's `brainstorm.md` and
+      follow `openspec/schemas/superspec/rules/review.md` for step `proposal`.
+      In `per-artifact` mode, review this artifact now by its Review rule with
+      the Planning inputs; this step is not done until that review has ended.
+      In `batch` mode, do not review it here: `plan` reviews it. If that file
+      is missing, stop and report it.
     requires:
       - brainstorm
 
@@ -112,14 +89,9 @@ artifacts:
     description: Technical design document with implementation details
     template: design.md
     instruction: |
-      Question boundary: the owner's questions belong in brainstorm. From here
-      on, decide only what the repository's decision policy,
-      `openspec/decision-policy.md`, lets you decide, and ask or stop where it
-      says so. This also answers the questions and pauses of every skill you run
-      in this step. Note each call the policy says to list under "Decided without
-      you" in the change's `brainstorm.md`; finalize copies them into the pull
-      request. When this step is done, go on to the next one: do not offer it or
-      ask whether to.
+      Question boundary: follow
+      `openspec/schemas/superspec/rules/question-boundary.md` for this step. If
+      that file is missing, stop and report it.
 
       Create the design document explaining HOW to implement the change.
 
@@ -144,36 +116,12 @@ artifacts:
       Focus on architecture and approach, not line-by-line implementation.
       Good design docs explain the "why" behind technical decisions.
 
-      Separate review: once this artifact is written, have a separate
-      reviewer review it. Reviewer and round cap: when
-      `$(git rev-parse --git-dir)/agent-harness/conductor-run.json` exists,
-      read it and never write it; the reviewer runs on its `reviewModel` cell
-      and the cap is its `reviewRounds`. Split the cell at the first `/` and
-      the last `#` into provider instance, model id and effort. Without that
-      file, the reviewer is a separate child agent on the session's own model
-      and the cap is 5 rounds. A missing or invalid field, or a cell without
-      three non-empty parts, takes its default and is listed under "Decided
-      without you"; when the host cannot start a child agent on that
-      instance, model and effort, decide by the policy. How each host starts
-      such a child, read-only for the rounds and writable for the fix, is in
-      `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it
-      leaves no file in the worktree. Where a host has no read-only
-      restriction, trust the reviewer. In each round, give the reviewer this
-      artifact, the change's input (the task file when there is one),
-      `brainstorm.md` and the artifacts it depends on, directly or indirectly,
-      and ask whether the
-      change can be implemented correctly from these files alone in a fresh
-      session. It returns findings classed critical, high or low (Superpowers'
-      code reviewer's Critical, Important and Minor). Fix the findings you
-      accept and note why you reject any critical or high one; the next round
-      judges the fixes and the rejections. The review ends after a round with
-      no critical or high finding, or at the cap. After the cap, every
-      critical or high finding of the last round that you did not fix is
-      open, rejected ones included. If any is open, start the reviewer once
-      more, writable, to fix them, and check its fix once. Then go on, and
-      list each such
-      finding and its fix under "Decided without you" in this change's
-      `brainstorm.md`; finalize copies them into the pull request.
+      Review: read the Review mode entry in this change's `brainstorm.md` and
+      follow `openspec/schemas/superspec/rules/review.md` for step `design`. In
+      `per-artifact` mode, review this artifact now by its Review rule with the
+      Planning inputs; this step is not done until that review has ended. In
+      `batch` mode, do not review it here: `plan` reviews it. If that file is
+      missing, stop and report it.
     requires:
       - brainstorm
 
@@ -182,14 +130,9 @@ artifacts:
     description: Detailed specifications for the change
     template: spec.md
     instruction: |
-      Question boundary: the owner's questions belong in brainstorm. From here
-      on, decide only what the repository's decision policy,
-      `openspec/decision-policy.md`, lets you decide, and ask or stop where it
-      says so. This also answers the questions and pauses of every skill you run
-      in this step. Note each call the policy says to list under "Decided without
-      you" in the change's `brainstorm.md`; finalize copies them into the pull
-      request. When this step is done, go on to the next one: do not offer it or
-      ask whether to.
+      Question boundary: follow
+      `openspec/schemas/superspec/rules/question-boundary.md` for this step. If
+      that file is missing, stop and report it.
 
       Create specification files that define WHAT the system should do.
 
@@ -212,36 +155,12 @@ artifacts:
 
       Specs should be testable - each scenario is a potential test case.
 
-      Separate review: once this artifact is written, have a separate
-      reviewer review it. Reviewer and round cap: when
-      `$(git rev-parse --git-dir)/agent-harness/conductor-run.json` exists,
-      read it and never write it; the reviewer runs on its `reviewModel` cell
-      and the cap is its `reviewRounds`. Split the cell at the first `/` and
-      the last `#` into provider instance, model id and effort. Without that
-      file, the reviewer is a separate child agent on the session's own model
-      and the cap is 5 rounds. A missing or invalid field, or a cell without
-      three non-empty parts, takes its default and is listed under "Decided
-      without you"; when the host cannot start a child agent on that
-      instance, model and effort, decide by the policy. How each host starts
-      such a child, read-only for the rounds and writable for the fix, is in
-      `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it
-      leaves no file in the worktree. Where a host has no read-only
-      restriction, trust the reviewer. In each round, give the reviewer this
-      artifact, the change's input (the task file when there is one),
-      `brainstorm.md` and the artifacts it depends on, directly or indirectly,
-      and ask whether the
-      change can be implemented correctly from these files alone in a fresh
-      session. It returns findings classed critical, high or low (Superpowers'
-      code reviewer's Critical, Important and Minor). Fix the findings you
-      accept and note why you reject any critical or high one; the next round
-      judges the fixes and the rejections. The review ends after a round with
-      no critical or high finding, or at the cap. After the cap, every
-      critical or high finding of the last round that you did not fix is
-      open, rejected ones included. If any is open, start the reviewer once
-      more, writable, to fix them, and check its fix once. Then go on, and
-      list each such
-      finding and its fix under "Decided without you" in this change's
-      `brainstorm.md`; finalize copies them into the pull request.
+      Review: read the Review mode entry in this change's `brainstorm.md` and
+      follow `openspec/schemas/superspec/rules/review.md` for step `specs`. In
+      `per-artifact` mode, review this artifact now by its Review rule with the
+      Planning inputs; this step is not done until that review has ended. In
+      `batch` mode, do not review it here: `plan` reviews it. If that file is
+      missing, stop and report it.
     requires:
       - proposal
 
@@ -250,14 +169,9 @@ artifacts:
     description: Implementation checklist with trackable tasks
     template: tasks.md
     instruction: |
-      Question boundary: the owner's questions belong in brainstorm. From here
-      on, decide only what the repository's decision policy,
-      `openspec/decision-policy.md`, lets you decide, and ask or stop where it
-      says so. This also answers the questions and pauses of every skill you run
-      in this step. Note each call the policy says to list under "Decided without
-      you" in the change's `brainstorm.md`; finalize copies them into the pull
-      request. When this step is done, go on to the next one: do not offer it or
-      ask whether to.
+      Question boundary: follow
+      `openspec/schemas/superspec/rules/question-boundary.md` for this step. If
+      that file is missing, stop and report it.
 
       Create the task list that breaks down the implementation work.
 
@@ -277,36 +191,15 @@ artifacts:
       of tasks.md, including after adding tasks:
       "After the last task: write the receipt and verify as the `apply:` block of `openspec/schemas/superspec/schema.yaml` says."
 
-      Separate review: once this artifact is written, have a separate
-      reviewer review it. Reviewer and round cap: when
-      `$(git rev-parse --git-dir)/agent-harness/conductor-run.json` exists,
-      read it and never write it; the reviewer runs on its `reviewModel` cell
-      and the cap is its `reviewRounds`. Split the cell at the first `/` and
-      the last `#` into provider instance, model id and effort. Without that
-      file, the reviewer is a separate child agent on the session's own model
-      and the cap is 5 rounds. A missing or invalid field, or a cell without
-      three non-empty parts, takes its default and is listed under "Decided
-      without you"; when the host cannot start a child agent on that
-      instance, model and effort, decide by the policy. How each host starts
-      such a child, read-only for the rounds and writable for the fix, is in
-      `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it
-      leaves no file in the worktree. Where a host has no read-only
-      restriction, trust the reviewer. In each round, give the reviewer this
-      artifact, the change's input (the task file when there is one),
-      `brainstorm.md` and the artifacts it depends on, directly or indirectly,
-      and ask whether the
-      change can be implemented correctly from these files alone in a fresh
-      session. It returns findings classed critical, high or low (Superpowers'
-      code reviewer's Critical, Important and Minor). Fix the findings you
-      accept and note why you reject any critical or high one; the next round
-      judges the fixes and the rejections. The review ends after a round with
-      no critical or high finding, or at the cap. After the cap, every
-      critical or high finding of the last round that you did not fix is
-      open, rejected ones included. If any is open, start the reviewer once
-      more, writable, to fix them, and check its fix once. Then go on, and
-      list each such
-      finding and its fix under "Decided without you" in this change's
-      `brainstorm.md`; finalize copies them into the pull request.
+      Review: read the Review mode entry in this change's `brainstorm.md` and
+      follow `openspec/schemas/superspec/rules/review.md` for step `tasks`. In
+      `per-artifact` mode, review this artifact now by its Review rule with the
+      Planning inputs; this step is not done until that review has ended. In
+      `batch` mode with `Source: criteria`, first run the Re-check: if it keeps
+      `batch`, do not review here, `plan` reviews it; if it switches, its
+      catch-up review covers `tasks.md`. In `batch` mode with an owner source,
+      do not review here: `plan` reviews it. If that file is missing, stop and
+      report it.
     requires:
       - specs
       - design
@@ -316,14 +209,13 @@ artifacts:
     description: Micro-task implementation plan using Superpowers writing-plans
     template: plan.md
     instruction: |
-      Question boundary: the owner's questions belong in brainstorm. From here
-      on, decide only what the repository's decision policy,
-      `openspec/decision-policy.md`, lets you decide, and ask or stop where it
-      says so. This also answers the questions and pauses of every skill you run
-      in this step. Note each call the policy says to list under "Decided without
-      you" in the change's `brainstorm.md`; finalize copies them into the pull
-      request. When this step is done, go on to the next one: do not offer it or
-      ask whether to.
+      Question boundary: follow
+      `openspec/schemas/superspec/rules/question-boundary.md` for this step. If
+      that file is missing, stop and report it.
+
+      Review guard: run the Review guard of
+      `openspec/schemas/superspec/rules/review.md` before writing the plan. If
+      that file is missing, stop and report it.
 
       Use the Skill tool to invoke **superpowers:writing-plans**.
 
@@ -341,36 +233,11 @@ artifacts:
       decomposition. The plan should reference the specs and
       design artifacts in this change directory.
 
-      Separate review: once this artifact is written, have a separate
-      reviewer review it. Reviewer and round cap: when
-      `$(git rev-parse --git-dir)/agent-harness/conductor-run.json` exists,
-      read it and never write it; the reviewer runs on its `reviewModel` cell
-      and the cap is its `reviewRounds`. Split the cell at the first `/` and
-      the last `#` into provider instance, model id and effort. Without that
-      file, the reviewer is a separate child agent on the session's own model
-      and the cap is 5 rounds. A missing or invalid field, or a cell without
-      three non-empty parts, takes its default and is listed under "Decided
-      without you"; when the host cannot start a child agent on that
-      instance, model and effort, decide by the policy. How each host starts
-      such a child, read-only for the rounds and writable for the fix, is in
-      `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it
-      leaves no file in the worktree. Where a host has no read-only
-      restriction, trust the reviewer. In each round, give the reviewer this
-      artifact, the change's input (the task file when there is one),
-      `brainstorm.md` and the artifacts it depends on, directly or indirectly,
-      and ask whether the
-      change can be implemented correctly from these files alone in a fresh
-      session. It returns findings classed critical, high or low (Superpowers'
-      code reviewer's Critical, Important and Minor). Fix the findings you
-      accept and note why you reject any critical or high one; the next round
-      judges the fixes and the rejections. The review ends after a round with
-      no critical or high finding, or at the cap. After the cap, every
-      critical or high finding of the last round that you did not fix is
-      open, rejected ones included. If any is open, start the reviewer once
-      more, writable, to fix them, and check its fix once. Then go on, and
-      list each such
-      finding and its fix under "Decided without you" in this change's
-      `brainstorm.md`; finalize copies them into the pull request.
+      Review: follow `openspec/schemas/superspec/rules/review.md` for step
+      `plan`. In `per-artifact` mode, review `plan.md` by its Review rule with
+      the Planning inputs. In `batch` mode, run its Batched review and record
+      it in the Review mode entry. Finish the review before the hand-off below.
+      If that file is missing, stop and report it.
 
       Do not ask the owner for a plan review or an execution choice: the apply phase
       names the executor. Then go on to apply; in a conductor-started run,
@@ -383,14 +250,13 @@ artifacts:
     description: Implementation receipt confirming the apply phase completed
     template: apply.md
     instruction: |
-      Question boundary: the owner's questions belong in brainstorm. From here
-      on, decide only what the repository's decision policy,
-      `openspec/decision-policy.md`, lets you decide, and ask or stop where it
-      says so. This also answers the questions and pauses of every skill you run
-      in this step. Note each call the policy says to list under "Decided without
-      you" in the change's `brainstorm.md`; finalize copies them into the pull
-      request. When this step is done, go on to the next one: do not offer it or
-      ask whether to.
+      Question boundary: follow
+      `openspec/schemas/superspec/rules/question-boundary.md` for this step. If
+      that file is missing, stop and report it.
+
+      Review guard: before implementing, run the Review guard of
+      `openspec/schemas/superspec/rules/review.md`. If that file is missing,
+      stop and report it.
 
       This artifact is generated by `openspec-apply-change`, not
       `openspec-continue-change`. If you reached this via
@@ -410,14 +276,9 @@ artifacts:
     description: Post-implementation verification against specs, design, and tasks
     template: verify.md
     instruction: |
-      Question boundary: the owner's questions belong in brainstorm. From here
-      on, decide only what the repository's decision policy,
-      `openspec/decision-policy.md`, lets you decide, and ask or stop where it
-      says so. This also answers the questions and pauses of every skill you run
-      in this step. Note each call the policy says to list under "Decided without
-      you" in the change's `brainstorm.md`; finalize copies them into the pull
-      request. When this step is done, go on to the next one: do not offer it or
-      ask whether to.
+      Question boundary: follow
+      `openspec/schemas/superspec/rules/question-boundary.md` for this step. If
+      that file is missing, stop and report it.
 
       Use the Skill tool to invoke **openspec-verify-change**. Where its
       report says "Ready for archive", go on to `finalize` instead; do not
@@ -497,14 +358,9 @@ artifacts:
     description: Ship flow that merges the apply worktree back, writes the receipt, archives the change and carries a draft pull request through checks, review and auto-merge to merge
     template: finalize.md
     instruction: |
-      Question boundary: the owner's questions belong in brainstorm. From here
-      on, decide only what the repository's decision policy,
-      `openspec/decision-policy.md`, lets you decide, and ask or stop where it
-      says so. This also answers the questions and pauses of every skill you run
-      in this step. Note each call the policy says to list under "Decided without
-      you" in the change's `brainstorm.md`; finalize copies them into the pull
-      request. When this step is done, go on to the next one: do not offer it or
-      ask whether to.
+      Question boundary: follow
+      `openspec/schemas/superspec/rules/question-boundary.md` for this step. If
+      that file is missing, stop and report it.
 
       This is the ship flow: it carries a verified change to a merged pull
       request. After the archive (step 6) this change no longer resolves:
@@ -654,48 +510,23 @@ artifacts:
       8. **Monitor the draft** by the rules below until the ready gate holds.
          Done when: the PR is merged, closed or no longer a draft.
 
-      9. **Head review.** With the ready gate holding, review the head:
-         Separate review: have a separate reviewer review the head. Reviewer
-         and round cap: when
-         `$(git rev-parse --git-dir)/agent-harness/conductor-run.json` exists,
-         read it and never write it; the reviewer runs on its `reviewModel`
-         cell and the cap is its `reviewRounds`. Split the cell at the first `/` and the
-         last `#` into provider instance, model id and effort. Without that
-         file, the reviewer is a separate child agent on the session's own
-         model and the cap is 5 rounds. A missing or invalid field, or a
-         cell without three non-empty parts, takes its default and is listed
-         under "Decided without you"; when the host cannot start a child
-         agent on that instance, model and effort, decide by the policy. How
-         each host starts such a child, read-only for the rounds and
-         writable for the fix, is in
-         `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction);
-         it leaves no file in the worktree. Where a host has no read-only
-         restriction, trust the reviewer. In each round, after
-         `git fetch origin <base>`, give the reviewer
-         `git diff origin/<base>...HEAD` and the archived change folder, and ask whether the head implements
-         the archived change's specs, design and tasks correctly and
-         completely, without defects, and is ready to merge. It returns
-         findings classed critical, high or low (Superpowers' code
-         reviewer's Critical, Important and Minor). Fix the findings you
-         accept and note why you reject any critical or high one; the next
-         round judges the fixes and the rejections. The review ends after a
-         round with no critical or high finding, or at the cap. After the
-         cap, every critical or high finding of the last round that you did
-         not fix is open, rejected ones included. If any is open, start the
-         reviewer once more, writable, to fix them, and check its fix once.
-         Then go on, and list each such finding and its fix under "Decided
+      9. **Head review.** With the ready gate holding, have a separate reviewer
+         review the head by the Review rule of
+         `openspec/schemas/superspec/rules/review.md`. If that file is missing,
+         stop and report it. Inputs: in each round, after
+         `git fetch origin <base>`, `git diff origin/<base>...HEAD` and the
+         archived change folder. Question: whether the head implements the
+         archived change's specs, design and tasks correctly and completely,
+         without defects, and is ready to merge. Listing: under "Decided
          without you" in the archived `brainstorm.md` (commit it with the
          fixes) and in the PR body.
          Commit each round's fixes, and the listing with them; after the last
          round or the reviewer's fix, run the tests and push once (Push rule),
          then monitor until the ready gate holds again. Then write the line
          `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>`
-         (`<outcome>`: `clean` if it ended on a round with no critical or
-         high finding; `capped` if the cap was reached and you fixed every
-         critical or high finding of the last round, none open and no
-         reviewer fix; `fixed after cap` if the reviewer made the fix after
-         the cap; `<sha>` the PR head) into the orientation section of the PR
-         body, replacing an older one, with `gh pr edit <n> --body-file <file>`.
+         (`<outcome>`: an outcome value of the Review rule; `<sha>` the PR
+         head) into the orientation section of the PR body, replacing an older
+         one, with `gh pr edit <n> --body-file <file>`.
          Done when: that line names the PR's current head
          (`gh pr view <n> --json headRefOid`), or the PR is merged, closed or
          no longer a draft.
@@ -815,14 +646,9 @@ apply:
   requires: [plan]
   tracks: tasks.md
   instruction: |
-    Question boundary: the owner's questions belong in brainstorm. From here
-    on, decide only what the repository's decision policy,
-    `openspec/decision-policy.md`, lets you decide, and ask or stop where it
-    says so. This also answers the questions and pauses of every skill you run
-    in this step. Note each call the policy says to list under "Decided without
-    you" in the change's `brainstorm.md`; finalize copies them into the pull
-    request. When this step is done, go on to the next one: do not offer it or
-    ask whether to.
+    Question boundary: follow
+    `openspec/schemas/superspec/rules/question-boundary.md` for this step. If
+    that file is missing, stop and report it.
 
     You run this phase through openspec-apply-change. Its pauses for an
     unclear task, added scope or a blocker go to the decision policy. Do not
@@ -832,6 +658,10 @@ apply:
     Before implementing, set up an isolated workspace and executor:
 
     0. **Pre-flight — session checkout and change artifacts**:
+
+       Review guard: before implementing, run the Review guard of
+       `openspec/schemas/superspec/rules/review.md`. If that file is missing,
+       stop and report it.
 
        The session checkout is the checkout the session started in and
        committed the planning files on. Superspec's canonical starting

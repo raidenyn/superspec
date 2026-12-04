@@ -9,10 +9,10 @@
 
 ## 3. Schema stubs
 
-- [ ] 3.1 In `schema.yaml`, replace the "Question boundary" paragraph in `proposal`, `design`, `specs`, `tasks`, `plan`, `apply`, `verify`, `finalize` and the `apply:` block with the question-boundary stub (design Decision 2)
-- [ ] 3.2 Replace the "Separate review" paragraph in `proposal`, `design`, `specs`, `tasks` and `plan` with the review stubs of design Decision 2; add the Review mode stub to `brainstorm` before its hand-off sentence and the Review guard stub to `plan` before superpowers:writing-plans is invoked
-- [ ] 3.3 Add the Review guard stub to the `apply` artifact instruction and to the start of pre-flight step 0 of the `apply:` block; in finalize step 9 replace the shared review text with the reference to the Review rule (keeping its own inputs, question, commit and push handling, listing location and `Head review:` line, outcome values taken from the Review rule)
-- [ ] 3.4 Add the `## Review mode` section to `templates/brainstorm.md` after "Key Decisions" and before "Decided without you" (design Decision 5)
+- [x] 3.1 In `schema.yaml`, replace the "Question boundary" paragraph in `proposal`, `design`, `specs`, `tasks`, `plan`, `apply`, `verify`, `finalize` and the `apply:` block with the question-boundary stub (design Decision 2)
+- [x] 3.2 Replace the "Separate review" paragraph in `proposal`, `design`, `specs`, `tasks` and `plan` with the review stubs of design Decision 2; add the Review mode stub to `brainstorm` before its hand-off sentence and the Review guard stub to `plan` before superpowers:writing-plans is invoked
+- [x] 3.3 Add the Review guard stub to the `apply` artifact instruction and to the start of pre-flight step 0 of the `apply:` block; in finalize step 9 replace the shared review text with the reference to the Review rule (keeping its own inputs, question, commit and push handling, listing location and `Head review:` line, outcome values taken from the Review rule)
+- [x] 3.4 Add the `## Review mode` section to `templates/brainstorm.md` after "Key Decisions" and before "Decided without you" (design Decision 5)
 
 ## 4. Documentation
 
