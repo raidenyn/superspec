@@ -150,6 +150,8 @@ always on disk, also after archive and in a fresh session.
 
 - Apply, Task 2 review: the Re-check's catch-up review also covers `plan.md` when it already exists;
   without that, a switch first made at apply left the plan never reviewed.
+- Apply, Task 3 review: the proposal, design, specs, tasks and plan review stubs also say that a missing
+  or invalid Review mode entry is `per-artifact`; without it a bad `batch` entry could skip reviews.
 
 ## Open Questions
 
