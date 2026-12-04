@@ -200,7 +200,7 @@ pre-flight step 0 of the `apply:` block) SHALL run it, after the stop check of
 4. in `batch` mode, when `plan.md` exists and there is no `Batched review:` line, run the Batched
    review.
 Apply SHALL NOT implement before the guard has finished. An interrupted per-artifact review of `plan.md`
-SHALL be out of scope, as today.
+SHALL be out of scope.
 
 #### Scenario: Uncleared stop before the guard
 - **WHEN** a fresh session at apply finds a `Stopped:` entry without `, cleared` from a batched review
