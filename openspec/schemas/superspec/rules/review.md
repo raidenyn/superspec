@@ -28,8 +28,9 @@ settle, makes it `per-artifact`.
 an override yourself.
 An owner who asks for `per-artifact` review after brainstorm, while the mode is `batch`, gets it: set
 `Mode: per-artifact` (keep `Source`) and, if `proposal.md` already exists, add `Catch-up review: pending`,
-written as the Re-check's switch is. Then update "Decided without you" and run the catch-up review
-(Re-check); later artifacts are reviewed at their steps.
+written as the Re-check's switch is. In either case, then update the mode listed under "Decided without
+you". If `proposal.md` exists, run the catch-up review (Re-check). Later artifacts are reviewed at their
+steps.
 
 **Entry.** Write the decision in the `## Review mode` section of the change's `brainstorm.md`:
 

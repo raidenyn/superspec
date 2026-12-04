@@ -3,6 +3,8 @@
 
 Exits 0 when every check passes, else prints `FAIL: <name>` per failed check
 and exits 1. A check that cannot run (missing file, unparsable YAML) fails.
+
+Needs PyYAML: `uvx --with pyyaml python <this file>` provides it.
 """
 
 import subprocess

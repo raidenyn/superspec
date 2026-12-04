@@ -188,6 +188,9 @@ always on disk, also after archive and in a fresh session.
 - Shipping: the owner chose to port #5 and #6 and stop at a draft pull request; this flow does not mark
   it ready or arm auto-merge.
 
+- Head review (low findings, both fixed): the owner's later `per-artifact` request always updates the
+  listed mode, also before `proposal.md` exists; `proof/check.py` says it needs PyYAML.
+
 ## Open Questions
 
 - None blocking. The thresholds (2 capabilities, 8 tasks) are a first guess and can be tuned in
