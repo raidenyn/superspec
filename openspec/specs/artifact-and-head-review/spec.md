@@ -6,30 +6,40 @@ TBD - created by archiving change review-artifacts-and-head. Update Purpose afte
 ## Requirements
 
 ### Requirement: Planning artifacts are reviewed by a separate reviewer
-The instructions of the `proposal`, `design`, `specs`, `tasks` and `plan` artifacts SHALL each tell the
-agent, once the artifact is written, to have it reviewed by a separate reviewer by the review rule, and
-SHALL each name the round cap, the reviewer's fix after the cap and the listing under "Decided without
-you". The `brainstorm` instruction SHALL NOT add a review.
+The `proposal`, `design`, `specs`, `tasks` and `plan` artifacts SHALL be reviewed by a separate reviewer
+by the Review rule of `openspec/schemas/superspec/rules/review.md`, according to the change's review
+mode: in `per-artifact` mode each in its own step once written, in `batch` mode together in the `plan`
+step. Each of these steps' instructions SHALL carry the review stub naming that file and the step's role.
+The Review rule SHALL name the round cap, the reviewer's fix after the cap and the listing under "Decided
+without you". The `brainstorm` instruction SHALL NOT add a review; deciding the review mode is not a
+review.
 
 #### Scenario: Each planning step names the review
 - **WHEN** `openspec instructions <artifact> --change <name>` is run for each of proposal, design,
   specs, tasks and plan in a repository using the schema
-- **THEN** each output contains the review paragraph naming the round cap, the fix by the reviewer after
-  the cap, and the listing under "Decided without you"
+- **THEN** each output names `openspec/schemas/superspec/rules/review.md` and its role in the review, and
+  that file contains the Review rule naming the round cap, the fix by the reviewer after the cap, and the
+  listing under "Decided without you"
 
 #### Scenario: Plan is reviewed before the hand-off
 - **WHEN** the `plan` instruction is read
-- **THEN** the review comes before the instruction to go on to apply or send `task-run`'s phase report
+- **THEN** its review stub, for either mode, comes before the instruction to go on to apply or send
+  `task-run`'s phase report
 
 ### Requirement: The head is reviewed before the pull request is marked ready
 The `finalize` ship flow SHALL contain a step "Head review" after the draft is monitored until the ready
-gate holds and before the step that marks the pull request ready. It SHALL review
-`git diff origin/<base>...HEAD` after fetching the base, with the archived change folder, by the review
-rule, asking whether the head implements the change correctly and completely and is ready to merge.
+gate holds and before the step that marks the pull request ready, in every review mode. It SHALL review
+`git diff origin/<base>...HEAD` after fetching the base, with the archived change folder, by the Review
+rule of `openspec/schemas/superspec/rules/review.md`, asking whether the head implements the change
+correctly and completely and is ready to merge.
 
 #### Scenario: The head review reads the remote base
 - **WHEN** the head review starts
 - **THEN** it fetches `origin/<base>` and reviews `git diff origin/<base>...HEAD`, not the local base branch
+
+#### Scenario: Head review in batch mode
+- **WHEN** a change reviewed in `batch` mode reaches finalize
+- **THEN** the head review runs as for any other change
 
 ### Requirement: The head review is recorded and resumable
 The head review SHALL commit each round's fixes, push once at its end and wait for the ready gate again,
@@ -153,13 +163,14 @@ that cannot be confirmed is passed as the host's effort setting and the run goes
 
 ### Requirement: The fork lists the reviews as a difference from upstream
 The schema README's "Fork" section SHALL list the planning and head reviews as a difference from
-upstream, its "Executors" entry SHALL no longer call the executors' reviews the only ones, and the
-schema's name, folder and `version: 6` SHALL stay unchanged.
+upstream, including the review mode (batched or per-artifact review of planning artifacts) and that the
+rule lives in `rules/review.md`; its "Executors" entry SHALL no longer call the executors' reviews the
+only ones, and the schema's name, folder and `version: 6` SHALL stay unchanged.
 
 #### Scenario: Fork section lists the reviews
 - **WHEN** the schema README's "Fork" section is read
-- **THEN** it has an entry for the reviews by a separate reviewer and the Executors entry does not say
-  "the only ones"
+- **THEN** it has an entry for the reviews by a separate reviewer that names the review mode, and the
+  Executors entry does not say "the only ones"
 
 ### Requirement: A round without a verdict has failed
 In each round the reviewer SHALL be asked to end its answer with the line
@@ -172,8 +183,9 @@ NOT count as failed; it SHALL be rerun once with the host's longest timeout set 
 rerun SHALL be the round's retry, and if it is killed too the round has failed. A reviewer started without a command has no exit status and
 only the verdict decides. A failed round SHALL give no findings, even if its output
 contains some, SHALL NOT count toward the round cap or the head review's `<rounds>`, and SHALL NOT end the review as a round with no
-critical or high finding. The rule SHALL be stated in each of the six "Separate review" paragraphs
-(proposal, design, specs, tasks, plan and the head review) with the same text.
+critical or high finding. The rule SHALL be stated once, in the Review rule of
+`openspec/schemas/superspec/rules/review.md`, which every planning review (per artifact, batched or
+catch-up) and the head review (finalize step 9) follow; `schema.yaml` SHALL NOT repeat it.
 
 #### Scenario: Provider error in the output
 - **WHEN** the reviewer's command exits non-zero and prints `Error: ChatGPT usage limit reached`
@@ -188,14 +200,19 @@ critical or high finding. The rule SHALL be stated in each of the six "Separate 
 - **WHEN** a wrapper extracts no findings from a round whose command exited non-zero
 - **THEN** the round is not taken as clean and the review does not end on it
 
+#### Scenario: One statement of the rule
+- **WHEN** the instructions of proposal, design, specs, tasks, plan, apply and the `apply:` block are
+  searched for `Verdict: <n> critical, <n> high, <n> low`
+- **THEN** none contains it, and `rules/review.md` does
+
 ### Requirement: An unavailable reviewer is retried once, then replaced by the session's model
 After a failed round the same reviewer SHALL be started once more for that round. When the retry also
 fails, the rest of that review SHALL run on a separate child agent on the session's own model and
 effort where the host exposes it (else without an effort flag), started by the session host's own recipe whatever the cell's
 instance, with completed rounds still counted, and the switch SHALL be
-listed under "Decided without you", with the paragraph's other listings, as
-`Reviewer for <step>: <cell> failed (<reason>); used <session model>`, `<step>` being the artifact id
-or `head`, `<session model>` the session's model id, and `<reason>` `exit <code>: <line>` (`<line>`, colour codes removed, the first output line starting with
+listed under "Decided without you", with the review's other listings, as
+`Reviewer for <step>: <cell> failed (<reason>); used <session model>`, `<step>` being the artifact id,
+`batched review` for the batched review, `catch-up review` for a catch-up review, or `head`, `<session model>` the session's model id, and `<reason>` `exit <code>: <line>` (`<line>`, colour codes removed, the first output line starting with
 `Error`, else the first non-empty stdout line, else the first non-empty line), `timeout`,
 `no verdict` or `cannot start`. Each review
 SHALL start from the run mark's cell again. When a reviewer already on the session's own model (by
@@ -217,6 +234,10 @@ default, by the fallback, or because the cell names it) fails a round and that r
 #### Scenario: No run mark and the session's model fails
 - **WHEN** there is no run mark and the round and its retry on the session's own model both fail
 - **THEN** the review stops and asks in the task thread or the session
+
+#### Scenario: Batched review fell back
+- **WHEN** the batched review's reviewer on the run mark's cell fails a round and its retry
+- **THEN** "Decided without you" lists `Reviewer for batched review: <cell> failed (<reason>); used <session model>`
 
 ### Requirement: The writable fix leaves nothing running after it returns
 The fork's `INTEGRATION.md` SHALL give, for Claude Code and OpenCode, a recipe for the writable fix after
@@ -271,8 +292,10 @@ the step whatever the decision policy says, and nothing SHALL be undone automati
 
 #### Scenario: Allowed files
 - **WHEN** the fix prompt is written
-- **THEN** for planning it allows the artifact under review (for `specs`, any file under
-  `specs/`), `brainstorm.md` and any other artifact of the change a finding names, and for the head
+- **THEN** for the review of one planning artifact it allows the artifact under review (for `specs`, any
+  file under `specs/`), `brainstorm.md` and any other artifact of the change a finding names, for a
+  batched or catch-up review only the planning files under review (for the specs, any file under
+  `specs/`) and `brainstorm.md`, and for the head
   review the files the findings name, the test directories the author names in the prompt, and the
   non-ignored files a test run creates, which the author names after running the tests once before the
   first record
@@ -295,21 +318,30 @@ the step whatever the decision policy says, and nothing SHALL be undone automati
 - **THEN** HEAD has moved, the check reports a stray write and the step does not go on
 
 #### Scenario: Shared text
-- **WHEN** the six "Separate review" paragraphs are compared
-- **THEN** the five planning copies are identical, and the head copy shares their record-and-compare
-  text and differs only in its slots: the question asked, the inputs, the allowed files, the stop's record and
-  its side effects, and where the listing goes
+- **WHEN** `openspec/schemas/superspec/rules/review.md` and finalize step 9 are read
+- **THEN** the Review rule holds the record-and-compare text once, the planning reviews take their slots
+  from its Planning inputs section, and finalize step 9 gives only the head's slots: the question asked,
+  the inputs, the allowed files, the stop's record and its side effects, and where the listing goes
+
+#### Scenario: Batched fix edits a file outside the review
+- **WHEN** the fix after the cap of a batched review changes a file of the change that is not a planning
+  file under review and not `brainstorm.md`
+- **THEN** the check reports it as a stray write and the step does not go on
 
 ### Requirement: A planning stop is recorded and cleared by the owner
 When a planning fix stops on a stray write, the author SHALL write
-`Stopped: stray write <files> by the fix of <finding> in <artifact>` under "Decided without you" in `brainstorm.md`,
-report it to the owner in the task thread, and end the turn. The owner clears it by appending
-`, cleared` after dealing with the stray writes. The "Question boundary" paragraph that opens every step
-after brainstorm SHALL handle the line before anything else: without `, cleared`, report it and stop;
-with `, cleared`, check the fix once, replace the line with the finding, the fix, the stray files and
-the owner's call (without the fix if the owner reverted it), and go on. The guard reads the change's
-`brainstorm.md`, or the archived one once archived. The planning "Separate review" copies SHALL say the same for a stop cleared
-within the same session.
+`Stopped: stray write <files> by the fix of <finding> in <artifact>` under "Decided without you" in
+`brainstorm.md`, report it to the owner in the task thread, and end the turn. `<artifact>` SHALL be the
+artifact under review, or, for a batched or catch-up review, `batched review of <files>` or
+`catch-up review of <files>` with the planning files the finding names, else the files the fixer reported
+changing. The owner clears it by appending `, cleared` after dealing with the stray writes. The stop check,
+stated once in `openspec/schemas/superspec/rules/stop-check.md` and named by a stub right after the question
+boundary stub of every step after brainstorm, SHALL handle the line before anything else, the Review guard
+included (a stop made in the session and cleared mid-step: at that point): without `, cleared`, report it
+and stop; with `, cleared`, check the fix once, replace the line with the finding, the fix, the stray files
+and the owner's call (without the fix if the owner reverted it), and go on. The stop check reads the
+change's `brainstorm.md`, or the archived one once archived. The Planning inputs section of
+`rules/review.md` SHALL say the same for a stop cleared within the same session.
 
 #### Scenario: Planning stop is visible to a fresh session
 - **WHEN** a fresh session enters any step after brainstorm and `brainstorm.md` holds a `Stopped:` line
