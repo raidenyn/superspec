@@ -1,6 +1,6 @@
 ## 1. Scratch repository and baseline
 
-- [ ] 1.1 Create a scratch repository outside this checkout (`git init`, `openspec init --tools claude,opencode --profile custom --no-animation`), copy the fork's `openspec/schemas/superspec/` in, set `schema: superspec`, add a minimal `openspec/decision-policy.md`, create a toy change holding `brainstorm.md`, `proposal.md`, `design.md`, one spec, `tasks.md` with at least one `- [ ]` and `plan.md` (so `openspec instructions apply` prints the `apply:` block), and save as `baseline-<step>.txt` in the scratch repository the baseline `openspec schema validate superspec` and `openspec instructions <step>` outputs for brainstorm, proposal, design, specs, tasks, plan, apply (with an unticked task), verify and finalize
+- [x] 1.1 Create a scratch repository outside this checkout (`git init`, `openspec init --tools claude,opencode --profile custom --no-animation`), copy the fork's `openspec/schemas/superspec/` in, set `schema: superspec`, add a minimal `openspec/decision-policy.md`, create a toy change holding `brainstorm.md`, `proposal.md`, `design.md`, one spec, `tasks.md` with at least one `- [ ]` and `plan.md` (so `openspec instructions apply` prints the `apply:` block), and save as `baseline-<step>.txt` in the scratch repository the baseline `openspec schema validate superspec` and `openspec instructions <step>` outputs for brainstorm, proposal, design, specs, tasks, plan, apply (with an unticked task), verify and finalize
 
 ## 2. Rule files
 
