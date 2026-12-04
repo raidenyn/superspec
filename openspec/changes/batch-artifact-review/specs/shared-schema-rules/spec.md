@@ -1,0 +1,86 @@
+## ADDED Requirements
+
+### Requirement: Shared instruction text lives in rule files
+The schema folder SHALL contain `openspec/schemas/superspec/rules/question-boundary.md`, holding
+today's "Question boundary" paragraph verbatim, and `openspec/schemas/superspec/rules/review.md`, holding the sections Review mode, Review rule, Planning
+inputs, Batched review, Re-check and Review guard. The Review rule SHALL be today's "Separate review" paragraph word
+for word except its opening, inputs, question and listing location, which the caller supplies, and
+SHALL define the outcome values `clean`, `capped` and `fixed after cap`, which finalize step 9 uses. Planning
+inputs SHALL be the reviewed artifacts, the change's task file when there is one, `brainstorm.md` and
+every artifact they depend on, directly or indirectly, with the question whether the change can be
+implemented correctly from these files alone in a fresh session, and the listing in the change's
+`brainstorm.md`. `schema.yaml` SHALL NOT contain a full copy of either text.
+
+#### Scenario: One copy of the question boundary
+- **WHEN** `schema.yaml` is searched, ignoring line breaks, for "This also answers the questions and
+  pauses of every skill"
+- **THEN** there is no match, and `rules/question-boundary.md` contains that sentence
+
+#### Scenario: One copy of the review rule
+- **WHEN** `schema.yaml` is searched, ignoring line breaks, for "Split the cell at the first `/`"
+- **THEN** there is no match, and `rules/review.md` contains it and "from these files alone in a fresh
+  session"
+
+#### Scenario: CLI accepts the folder
+- **WHEN** `openspec schemas` and `openspec validate --all` run with the `rules/` folder in place
+- **THEN** `superspec` is listed and validation reports no schema error
+
+### Requirement: Steps name the rule file in a stub
+Each step that uses a rule file SHALL carry a short stub that names the file by its full repository path,
+names this step's role in it, and says "If that file is missing, stop and report it." The question
+boundary stub SHALL replace the paragraph at the top of `proposal`, `design`, `specs`, `tasks`, `plan`,
+`apply`, `verify`, `finalize` and the top-level `apply:` block. The review stubs SHALL be in `brainstorm`
+(deciding the mode, before its hand-off sentence), at the end of `proposal`, `design`, `specs` and
+`tasks`, in `plan` as a guard before superpowers:writing-plans is invoked and before its hand-off
+paragraph, as a guard in the `apply` artifact instruction and at
+the start of pre-flight step 0 of the `apply:` block, and in finalize step 9.
+
+#### Scenario: Every step names its rule
+- **WHEN** `openspec instructions <artifact> --change <name>` is run for each of proposal, design, specs,
+  tasks, plan, verify and finalize, and `openspec instructions apply --change <name>` while a task is
+  unticked
+- **THEN** each output names `openspec/schemas/superspec/rules/question-boundary.md` and contains "If that
+  file is missing, stop and report it."
+
+#### Scenario: Brainstorm and the head review name the review rule
+- **WHEN** `openspec instructions brainstorm --change <name>` is run and finalize step 9 of `schema.yaml`
+  is read
+- **THEN** each names `openspec/schemas/superspec/rules/review.md` and contains "If that file is
+  missing, stop and report it."
+
+#### Scenario: Plan runs the guard before writing the plan
+- **WHEN** `openspec instructions plan --change <name>` is run
+- **THEN** the output names the Review guard of `openspec/schemas/superspec/rules/review.md` before it
+  names superpowers:writing-plans
+
+#### Scenario: The apply artifact names both rules
+- **WHEN** `artifacts[id=apply].instruction` and the `apply:` block of the parsed `schema.yaml` are read
+- **THEN** each names `openspec/schemas/superspec/rules/question-boundary.md` and
+  `openspec/schemas/superspec/rules/review.md`
+
+#### Scenario: Missing rule file
+- **WHEN** an agent runs a step whose stub names a rule file that does not exist in the repository
+- **THEN** the agent stops and reports the missing file instead of going on
+
+### Requirement: Docs describe the rule files
+`docs/project-layout.md` SHALL show the `rules/` folder and its two files. Docs that say the rules are in
+`schema.yaml` SHALL say they are in `schema.yaml` and `rules/`. The schema README's "Fork" section SHALL
+have a "Rule files" entry, its "Question boundary" entry SHALL name `rules/question-boundary.md`, and its
+"Templates" entry SHALL name the Review mode section of `brainstorm.md`.
+`docs/workflow-details.md` and `INTEGRATION.md` SHALL say planning artifacts are reviewed by the review
+mode, and the brainstorm sections of `docs/workflow.md` and `docs/workflow-details.md` SHALL say
+brainstorm decides the review mode.
+
+#### Scenario: Layout shows rules
+- **WHEN** `docs/project-layout.md` is read
+- **THEN** its tree and table list `rules/question-boundary.md` and `rules/review.md`
+
+#### Scenario: No doc promises a review per artifact
+- **WHEN** `docs/` and the schema folder's `.md` files are searched for "reviews it once it is written"
+- **THEN** no match remains that does not name the review mode
+
+#### Scenario: No doc says the rules are only in schema.yaml
+- **WHEN** `README.md`, `docs/workflow.md`, `docs/workflow-details.md`, `docs/workflow-mermaid.md`,
+  `openspec/schemas/superspec/README.md` and `openspec/schemas/superspec/INTEGRATION.md` are read
+- **THEN** every sentence that says where the rules live names `rules/` as well as `schema.yaml`, and
+  none says "and only there"
