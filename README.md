@@ -140,7 +140,7 @@ To use OpenSpec's own workflow for one change, start it with the `spec-driven` s
 - [`docs/project-layout.md`](docs/project-layout.md) — files Superspec adds under `openspec/`
 - [`openspec/schemas/superspec/README.md`](openspec/schemas/superspec/README.md) — purpose, usage and differences from upstream
 - [`openspec/schemas/superspec/INTEGRATION.md`](openspec/schemas/superspec/INTEGRATION.md) — where Superpowers hooks in
-- [`openspec/schemas/superspec/schema.yaml`](openspec/schemas/superspec/schema.yaml) — the rules
+- [`openspec/schemas/superspec/schema.yaml`](openspec/schemas/superspec/schema.yaml) and [`openspec/schemas/superspec/rules/`](openspec/schemas/superspec/rules/) — the rules
 - [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec) — upstream OpenSpec
 - [obra/superpowers](https://github.com/obra/superpowers) — Superpowers skills
 

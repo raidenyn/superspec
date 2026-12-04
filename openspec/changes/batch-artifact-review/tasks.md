@@ -16,8 +16,8 @@
 
 ## 4. Documentation
 
-- [ ] 4.1 `docs/workflow.md`, `docs/workflow-details.md`, `docs/workflow-mermaid.md` and root `README.md` (including its Key files entry for `schema.yaml`): rules live in `schema.yaml` and `rules/` (no "and only there"); planning artifacts are reviewed by the review mode; brainstorm decides the review mode
-- [ ] 4.2 `docs/project-layout.md` (tree and table show `rules/` and its two files), schema `README.md` (intro; Fork entries Reviews (review mode: batched or per-artifact planning review; rule in `rules/review.md`; head review in every mode; Executors entry without "the only ones"), Question boundary naming `rules/question-boundary.md`, Templates naming the Review mode section, a new "Rule files" entry) and `INTEGRATION.md` (intro: the rules are in `schema.yaml` and `rules/`; reviews bullet by review mode, rule in `rules/review.md`)
+- [x] 4.1 `docs/workflow.md`, `docs/workflow-details.md`, `docs/workflow-mermaid.md` and root `README.md` (including its Key files entry for `schema.yaml`): rules live in `schema.yaml` and `rules/` (no "and only there"); planning artifacts are reviewed by the review mode; brainstorm decides the review mode
+- [x] 4.2 `docs/project-layout.md` (tree and table show `rules/` and its two files), schema `README.md` (intro; Fork entries Reviews (review mode: batched or per-artifact planning review; rule in `rules/review.md`; head review in every mode; Executors entry without "the only ones"), Question boundary naming `rules/question-boundary.md`, Templates naming the Review mode section, a new "Rule files" entry) and `INTEGRATION.md` (intro: the rules are in `schema.yaml` and `rules/`; reviews bullet by review mode, rule in `rules/review.md`)
 
 ## 5. Proof
 

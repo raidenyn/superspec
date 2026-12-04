@@ -2,7 +2,7 @@
 
 A Superspec change moves through six phases. OpenSpec governs the artifacts and lifecycle; Superpowers supplies the execution discipline for brainstorming, planning, implementation and review.
 
-This page is the quick mental model. See [workflow details](workflow-details.md) for each step and the [flowchart](workflow-mermaid.md) for the picture. The rules are in [`schema.yaml`](../openspec/schemas/superspec/schema.yaml); where a page and the schema differ, the schema wins.
+This page is the quick mental model. See [workflow details](workflow-details.md) for each step and the [flowchart](workflow-mermaid.md) for the picture. The rules are in [`schema.yaml`](../openspec/schemas/superspec/schema.yaml) and the rule files in [`rules/`](../openspec/schemas/superspec/rules/); where a page and the schema differ, the schema wins.
 
 ## At a Glance
 
@@ -23,13 +23,13 @@ This page is the quick mental model. See [workflow details](workflow-details.md)
 
 ### 1. Brainstorm
 
-Superpowers brainstorming clarifies the idea, constraints, alternatives and trade-offs with you before OpenSpec artifacts turn the change into a contract. This is where your questions belong. A task file from an accepted feature RFC counts as the design approval.
+Superpowers brainstorming clarifies the idea, constraints, alternatives and trade-offs with you before OpenSpec artifacts turn the change into a contract. This is where your questions belong. A task file from an accepted feature RFC counts as the design approval. At its end the agent decides, by fixed criteria, whether the planning artifacts are reviewed one by one or once together at `plan`, and records it in `brainstorm.md`.
 
 Primary output: `brainstorm.md`.
 
 ### 2. Artifact Creation
 
-OpenSpec turns the brainstorm into governed artifacts, then Superpowers planning turns the coarse checklist into micro-steps.
+OpenSpec turns the brainstorm into governed artifacts, then Superpowers planning turns the coarse checklist into micro-steps. Planning artifacts are reviewed by the review mode: one by one, or once together at `plan`.
 
 Primary outputs: `proposal.md`, `design.md`, `specs/*/spec.md`, `tasks.md`, `plan.md`.
 

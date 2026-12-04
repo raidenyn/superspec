@@ -1,6 +1,6 @@
 # OpenSpec × Superpowers Integration
 
-> How the `superspec` schema, version 6, connects the two. Read it before changing the schema. The rules are in [schema.yaml](./schema.yaml).
+> How the `superspec` schema, version 6, connects the two. Read it before changing the schema. The rules are in [schema.yaml](./schema.yaml) and the rule files in [rules/](./rules/).
 
 OpenSpec governs the artifacts (what to build). Superpowers supplies the execution skills (how to build it). The integration is text only: the schema's `instruction` fields tell the agent which skill to run and what to override. Neither the skills nor the OpenSpec CLI is modified. The statements about skill behavior below were checked against Superpowers 7.0.2.
 
@@ -45,7 +45,7 @@ brainstorm   ◄── superpowers:brainstorming
 - `tasks` requires `specs` and `design`, so the artifacts the apply phase depends on include `design`.
 - `apply` is a node so that `verify` can require it; its instruction body is the top-level `apply:` block, which tracks `tasks.md`.
 - The DAG checks only that files exist. Verify outcomes, the apply and verify loop and the ship flow are rules in the instructions.
-- `proposal`, `design`, `specs`, `tasks`, `plan` and the head before ready (finalize step 9) are each reviewed by a separate reviewer, for a capped number of rounds. The rule is in the schema; the next section says how each host starts such a reviewer.
+- `proposal`, `design`, `specs`, `tasks` and `plan` are reviewed by a separate reviewer by the review mode (one by one, or once together at `plan`), and the head before ready (finalize step 9) in every mode, for a capped number of rounds. The rule is in `rules/review.md`; the next section says how each host starts such a reviewer.
 
 ## Reviewer restriction
 

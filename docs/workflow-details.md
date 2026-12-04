@@ -1,6 +1,6 @@
 # Superspec Workflow Details
 
-A Superspec change moves through **six phases** in **ten steps**. This page says what each step is for, what it produces and which system owns it. The rules each step follows are in [`schema.yaml`](../openspec/schemas/superspec/schema.yaml), and only there; where this page and the schema differ, the schema wins.
+A Superspec change moves through **six phases** in **ten steps**. This page says what each step is for, what it produces and which system owns it. The rules each step follows are in [`schema.yaml`](../openspec/schemas/superspec/schema.yaml) and the rule files in [`rules/`](../openspec/schemas/superspec/rules/); where this page and the schema differ, the schema wins.
 
 ## At a glance
 
@@ -29,7 +29,7 @@ Brainstorm is the conversation with you. Every later step decides only what the 
 
 **Why.** Once `proposal` and `specs` exist they are a contract, and everything downstream follows them. Exploring the problem first is cheaper than correcting a misframed contract.
 
-**What happens.** `superpowers:brainstorming` explores the project, asks questions, compares approaches and validates a design. The result is written into the change directory, not to `docs/superpowers/`. A task file from an accepted feature RFC counts as the design approval, so only what the policy requires is asked.
+**What happens.** `superpowers:brainstorming` explores the project, asks questions, compares approaches and validates a design. The result is written into the change directory, not to `docs/superpowers/`. A task file from an accepted feature RFC counts as the design approval, so only what the policy requires is asked. At its end the agent decides, by fixed criteria, whether the planning artifacts are reviewed one by one or once together at `plan`, and records it in `brainstorm.md`.
 
 OpenSpec's `openspec-explore` stays available for ad-hoc investigation.
 
@@ -43,7 +43,7 @@ OpenSpec's `openspec-explore` stays available for ad-hoc investigation.
 
 **What happens.** `proposal.md` extracts from the brainstorm: Why, What Changes, Capabilities (new and modified, each becoming a spec file) and Impact.
 
-A separate reviewer reviews it once it is written, for a capped number of rounds.
+A separate reviewer reviews it by the review mode: on its own once written, or, for a small change in batch mode, together with the other planning artifacts at `plan`.
 
 ### Step 3. `design`
 
@@ -51,7 +51,7 @@ A separate reviewer reviews it once it is written, for a capped number of rounds
 
 **What happens.** `design.md` records context, goals and non-goals, decisions with alternatives, and risks. It is always written; when no technical decision needs explanation, it says why.
 
-A separate reviewer reviews it once it is written, for a capped number of rounds.
+A separate reviewer reviews it by the review mode: on its own once written, or, for a small change in batch mode, together with the other planning artifacts at `plan`.
 
 ### Step 4. `specs`
 
@@ -59,7 +59,7 @@ A separate reviewer reviews it once it is written, for a capped number of rounds
 
 **What happens.** One delta spec per capability, with `ADDED`, `MODIFIED`, `REMOVED` and `RENAMED` sections. Requirements use `SHALL` or `MUST`, and each has at least one `#### Scenario:` block.
 
-A separate reviewer reviews it once it is written, for a capped number of rounds.
+A separate reviewer reviews it by the review mode: on its own once written, or, for a small change in batch mode, together with the other planning artifacts at `plan`.
 
 ### Step 5. `tasks`
 
@@ -67,7 +67,7 @@ A separate reviewer reviews it once it is written, for a capped number of rounds
 
 **What happens.** `tasks.md` groups ordered `- [ ]` tasks. It requires both `specs` and `design`.
 
-A separate reviewer reviews it once it is written, for a capped number of rounds.
+A separate reviewer reviews it by the review mode: on its own once written, or, for a small change in batch mode, together with the other planning artifacts at `plan`.
 
 ### Step 6. `plan`
 
@@ -75,7 +75,7 @@ A separate reviewer reviews it once it is written, for a capped number of rounds
 
 **What happens.** `superpowers:writing-plans` turns the tasks into micro-steps with file paths, tests and commit points, in `plan.md`. The agent then goes on to implementation.
 
-A separate reviewer reviews it once it is written, for a capped number of rounds.
+A separate reviewer reviews it by the review mode: on its own once written, or, in batch mode, together with every other planning artifact.
 
 ---
 
