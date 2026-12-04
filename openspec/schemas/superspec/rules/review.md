@@ -146,8 +146,9 @@ pull request.
 - Stop record: write `Stopped: stray write <files> by the fix of <finding> in <artifact>` under "Decided
   without you" in this change's `brainstorm.md`. `<artifact>` is the artifact under review; for a
   Batched or catch-up review it is `batched review of <files>` or `catch-up review of <files>`,
-  `<files>` being the planning files the finding names, else the files the fixer reported changing. Once
-  the owner has appended `, cleared`, go on as `openspec/schemas/superspec/rules/stop-check.md` says.
+  `<files>` being the planning files the finding names, else the files the fixer reported changing, else
+  the planning files under review. Once the owner has appended `, cleared`, go on as
+  `openspec/schemas/superspec/rules/stop-check.md` says.
 
 ## Batched review
 

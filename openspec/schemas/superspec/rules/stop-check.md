@@ -10,10 +10,11 @@ in `, cleared` means check the fix it names once against its `<artifact>`, repla
 finding, the fix (none if the owner reverted it), the stray files and the owner's call, and go on.
 
 When its `<artifact>` starts `batched review of` or `catch-up review of`, the stopped review was the
-Batched or a catch-up review of `rules/review.md`, and that review has no result line yet: when you
-replace the entry, also replace `Catch-up review: pending` with
-`Catch-up review: <rounds> rounds, <outcome>`, or add the `Batched review: <rounds> rounds, <outcome>`
-line, as its Recording section says, and replace or add its copy under "Decided without you".
+Batched or a catch-up review of `rules/review.md`, which stopped without a result line. Before you
+replace the entry, so that an interrupted clear does not run the review again, replace
+`Catch-up review: pending` with `Catch-up review: <rounds> rounds, <outcome>`, or add the
+`Batched review: <rounds> rounds, <outcome>` line, as its Recording section says, and replace or add its
+copy under "Decided without you"; leave a line that is already there.
 `<rounds>` is the cap that review used, since a fix only runs after the cap (the run mark's
 `reviewRounds`, else 5, as the Review rule takes it; the current cap if a changed run mark hides it).
 `<outcome>` is `fixed after cap`, or `owner cleared` when no fix was kept (the owner reverted it, or a

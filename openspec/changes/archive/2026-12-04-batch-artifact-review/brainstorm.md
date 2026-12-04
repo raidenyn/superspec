@@ -191,6 +191,10 @@ always on disk, also after archive and in a fresh session.
 - Head review (low findings, both fixed): the owner's later `per-artifact` request always updates the
   listed mode, also before `proposal.md` exists; `proof/check.py` says it needs PyYAML.
 
+- Head review on Fable (owner's request, at most 5 rounds; 2 low findings, both fixed after the round):
+  a stopped batched or catch-up entry always names files; clearing it writes the review's result line
+  before replacing the `Stopped:` entry.
+
 ## Open Questions
 
 - None blocking. The thresholds (2 capabilities, 8 tasks) are a first guess and can be tuned in
