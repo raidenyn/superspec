@@ -159,6 +159,13 @@ Source: criteria
   once after the cap"; recorded reviewer that cannot start; check round failing outside a clear; rule
   steps not numbered in `schema.yaml`; plan references and literals; docs checked for `, cleared`;
   Non-Goals note on the low-fix exception).
+- Apply (subagent-driven): an old stop without a stop list is cleared as before with no check round and
+  keeps its result line (added to `rules/review.md`, the review-mode-selection spec and task 2.2).
+- Apply: a finding the author rejected that the reviewer's fix did not fix is listed `open` with the
+  reason; `fixed by the reviewer` when it did (final review).
+- Apply: plan search literals treated as suggestions; Task 1 (scratch baselines, no commits) checked by
+  the controller instead of a diff review; tasks.md ticked by the controller after each task review.
+- No git identity is configured on this machine; commits use the repository's author `Shadow`.
 
 ## Open Questions
 
