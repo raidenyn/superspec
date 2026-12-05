@@ -580,8 +580,7 @@ artifacts:
            archived `brainstorm.md`; commit the fix's remaining changes (the
            fixer's listed files, the files those findings name and the stray
            files the owner keeps, less any stray file the owner drops) and the
-           archived `brainstorm.md`. Then run the check round of the Review
-           rule on that HEAD, on the reviewer the stop list records as in use,
+           archived `brainstorm.md`. If the archived `brainstorm.md` committed since `<stopped sha>` already has an outcome in place of the stop list's "awaiting the owner" marks, the check round ran clean before an interruption: do not run it again; go on with the tests and push below. Otherwise run the check round of the Review rule on that HEAD, on the reviewer the stop list records as in use,
            with the inputs and question below plus the stop list and the
            owner's call: what of the reviewer's fix the owner kept and which
            findings the owner left open. With no critical or high finding,

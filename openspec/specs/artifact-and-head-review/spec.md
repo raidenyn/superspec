@@ -351,7 +351,7 @@ When a planning review stops after the cap (a stray write or `fix failed` by the
 critical or high finding open after the check round), the author SHALL first list the stop list under
 "Decided without you" in `brainstorm.md`: one entry per critical or high finding of the last round with
 its state (`fixed by you: <files>`, with the commit for the head; `fixed by the reviewer: <files>`;
-`rejected: <reason>`, only when no reviewer fix ran; or `open`; a finding it rejected being
+or `open`; a finding it rejected being
 `fixed by the reviewer: <files>` when the reviewer's fix fixed it and otherwise `open`, with its reason
 for rejecting it), the low findings it fixed after the cap, the reviewer in use and, for
 `open after check`, the check round's critical and high findings, all marked as awaiting the owner. The
@@ -407,6 +407,12 @@ change's `brainstorm.md`, or the archived one once archived. The Planning inputs
 - **WHEN** the check round run after a cleared stray-write entry returns a high finding
 - **THEN** one edit replaces the cleared entry with its record followed by
   `Stopped: open after check <name> in <artifact>`, and the step stops
+
+#### Scenario: Interrupted after a clean check round
+- **WHEN** a cleared stray-write entry's stop list already carries the check's result in place of its
+  "awaiting the owner" marks, or its batched or catch-up result line is written, and the entry was not
+  yet replaced when the session was interrupted
+- **THEN** the next stop check does not run the check round again; it replaces the entry and goes on
 
 #### Scenario: Open after check cleared
 - **WHEN** a `Stopped: open after check …` line ends in `, cleared`
@@ -509,7 +515,7 @@ more read-only round, the check round, after the author has fixed the findings i
 reviewer's writable fix when one runs. The check round SHALL be a round in every other respect: the same
 reviewer selection, `Verdict:` line, failed-round rule, retry, fallback and stop. Its inputs SHALL be the
 caller's inputs plus each critical or high finding of the last round with its state (fixed by the author
-or the reviewer, with the files; rejected, with the reason; or open) and, as context only, the low
+or the reviewer, with the files; or open, with the reason when the author rejected it) and, as context only, the low
 findings of that round the author fixed; after a cleared stop its inputs SHALL also hold the owner's
 call (what of the reviewer's fix was kept, which findings were left open); its question SHALL be the caller's question plus whether each
 fix resolves its finding without a new defect. A new critical or high finding anywhere in the inputs

@@ -24,9 +24,13 @@ use, with the Planning inputs of the stopped step (for a batched or catch-up rev
 review), the list's findings and fixes, and the owner's call: what of the reviewer's fix the owner kept
 and which findings the owner left open. Then:
 
-- With no critical or high finding, list as step 7 says, write the batched or catch-up result line when
-  there is one, then replace the entry and go on. Listings written here are replaced or added, never
-  added twice, so that a re-run after an interruption does not repeat them.
+- With no critical or high finding, in one edit list as step 7 says, put the check's result in place of
+  the stop list's "awaiting the owner" marks and write the batched or catch-up result line when there is
+  one; then replace the entry and go on. Listings written here are replaced or added, never added twice,
+  so that a re-run after an interruption does not repeat them.
+- A cleared stray-write or `fix failed` entry whose stop list already carries the check's result in
+  place of its "awaiting the owner" marks, or whose batched or catch-up result line is already written,
+  had a clean check round before an interruption: do not run it again; replace the entry and go on.
 - With a critical or high finding, in one edit call replace the entry with its record (the finding, the
   fix, the stray files and the owner's call), put the stop list entries' owner's call in place of their
   "awaiting the owner" mark, and add the new stop's list (the check round's critical and high findings

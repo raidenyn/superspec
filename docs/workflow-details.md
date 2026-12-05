@@ -37,7 +37,7 @@ OpenSpec's `openspec-explore` stays available for ad-hoc investigation.
 
 ## Phase 2: Artifact Creation
 
-Each review of the planning artifacts runs for a capped number of rounds; after the cap the reviewer fixes a remaining critical or high finding once. If that fix makes a stray write (it changes a file it was not allowed to, or moves HEAD) or fails (`fix failed`), the step stops: you deal with the cause, append `, cleared` to the `Stopped:` entry under "Decided without you" in `brainstorm.md`, and ask the agent to go on. Clearing it runs the check round, which may stop again. Any fix made after the last round (by the agent or by the reviewer) gets this one more read-only round, the check round, and nothing is fixed after it; a critical or high finding it leaves open stops the step the same way, and you append `, cleared` to the same `Stopped:` entry. If the reviewer's model cannot run, it is retried once and then falls back to the session's own model, listed in the pull request.
+Each review of the planning artifacts runs for a capped number of rounds; after the cap the reviewer fixes a remaining critical or high finding once. If that fix makes a stray write (it changes a file it was not allowed to, or moves HEAD) or fails (`fix failed`), the step stops: you deal with the cause, append `, cleared` to the `Stopped:` entry under "Decided without you" in `brainstorm.md`, and ask the agent to go on. Clearing it runs the check round, which may stop again. Once the cap is reached with a critical or high finding, any fix made after it (by the agent or by the reviewer) gets this one more read-only round, the check round, and nothing is fixed after it; a critical or high finding it leaves open stops the step the same way, and you append `, cleared` to the new `Stopped: open after check …` entry. If the reviewer's model cannot run, it is retried once and then falls back to the session's own model, listed in the pull request.
 
 ### Step 2. `proposal`
 
@@ -142,7 +142,7 @@ A failed verification fixes the findings; it does not run the whole plan again.
 8. Mark it ready, request review and arm auto-merge.
 9. Watch until it is merged or closed.
 
-If the reviewer's fix after the cap of the head review makes a stray write, the pull request stays a draft until you deal with it, append `, cleared` to the `Head review stopped` line in its body, and then ask the agent to go on. Any fix made after the last round gets one more read-only round, the check round; a critical or high finding it leaves open also keeps the pull request a draft until you clear it the same way, and clearing a stray-write or `fix failed` stop runs the check round, which may stop again.
+If the reviewer's fix after the cap of the head review makes a stray write, the pull request stays a draft until you deal with it, append `, cleared` to the `Head review stopped` line in its body, and then ask the agent to go on. Once the cap is reached with a critical or high finding, any fix made after it gets one more read-only round, the check round; a critical or high finding it leaves open also keeps the pull request a draft until you clear it the same way, and clearing a stray-write or `fix failed` stop runs the check round, which may stop again.
 
 On the integration branch, the flow creates a `change/<change-name>` branch. If it cannot find the worktree, or the checkout has a detached HEAD, it falls back to `superpowers:finishing-a-development-branch`.
 

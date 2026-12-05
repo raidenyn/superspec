@@ -166,6 +166,10 @@ Source: criteria
 - Apply: plan search literals treated as suggestions; Task 1 (scratch baselines, no commits) checked by
   the controller instead of a diff review; tasks.md ticked by the controller after each task review.
 - No git identity is configured on this machine; commits use the repository's author `Shadow`.
+- Head review round 1: 1 high (a clean check round after a clear ran again after an interruption,
+  possibly contradicting a written result line), 5 low (docs promised a check round after any fix;
+  wrong entry named in workflow-details; a recorded fallback after a clear; the unreachable
+  `rejected: <reason>` state, removed; restart claim for per-artifact reviews); all fixed.
 
 ## Open Questions
 

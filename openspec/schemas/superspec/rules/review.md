@@ -141,9 +141,10 @@ owner's `, cleared`, and where to list: every listing this rule calls for goes t
    6 when one ran. It runs on the reviewer the cell gives, or on the fallback already in use for this
    review; after a cleared stop, on the reviewer the stop list records as in use (step 8), a recorded
    cell that cannot start being a failed round with the usual retry and fallback to the current session's
-   model. Its inputs are the caller's inputs plus each critical or high finding of the last round with
-   its state as step 8 writes it (fixed by you or by the reviewer, with the files; rejected, with the
-   reason; or open), plus, as context only, the low findings of that round you fixed; after a cleared
+   model, and a recorded fallback meaning the current session's own model, whose failure stops and asks
+   as in step 3. Its inputs are the caller's inputs plus each critical or high finding of the last round with
+   its state as step 8 writes it (fixed by you or by the reviewer, with the files; or open, with your
+   reason when you rejected it), plus, as context only, the low findings of that round you fixed; after a cleared
    stop they also hold the owner's call: what of the reviewer's fix the owner kept and which findings the
    owner left open. Its question is the caller's question plus whether each fix resolves its finding
    without a new defect. It is a full round: a new critical or high finding anywhere in the inputs counts
@@ -158,15 +159,17 @@ owner's `, cleared`, and where to list: every listing this rule calls for goes t
    with the reason `open after check <findings>`, `<findings>` being the findings' short names joined by
    `; `, with no comma; its low findings are then listed with the stop list, not marked as awaiting the
    owner. A check round that fails for good outside a cleared stop stops and asks like any failed round
-   (step 3), and a fresh session restarts the review, as for any round; after a cleared stop, the cleared
+   (step 3); a batched, catch-up or head review is then run again by its own resume rule (the Review
+   guard, finalize), while for a per-artifact planning review list the fixes after the cap as unchecked
+   under "Decided without you" before you stop; after a cleared stop, the cleared
    stop record stays as it is and the check round runs again on resume.
 8. **Stop for the owner.** On a stray write or a fix failed for good (step 6), or a critical or high
    finding open after the check round (step 7), whatever the policy says, undo nothing, retry nothing and
    do not go on. First list the stop list under "Decided without you", where the caller says: one entry
    per critical or high finding of the last round with its state, `fixed by you: <files>` (with the
-   commit, at the head), `fixed by the reviewer: <files>`, `rejected: <reason>` (only when no reviewer fix
-   ran) or `open`, a finding you rejected being `fixed by the reviewer: <files>` when the reviewer's fix
-   fixed it and otherwise `open`, with your reason for rejecting it; the low
+   commit, at the head), `fixed by the reviewer: <files>` or `open`, a finding you rejected being
+   `fixed by the reviewer: <files>` when the reviewer's fix fixed it and otherwise `open`, with your reason
+   for rejecting it; the low
    findings you fixed after the cap, as context; the reviewer in use: the cell,
    `<session model> (fallback from <cell>)`, or the session's model when there is no run mark; and, for
    an `open after check` stop, the check round's critical and high findings; all marked as awaiting the
