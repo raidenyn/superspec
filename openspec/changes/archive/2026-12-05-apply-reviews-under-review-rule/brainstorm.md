@@ -261,6 +261,15 @@ Source: criteria
     review" is in the rule only, not in spec and design; `proposal.md` does not mention the no-recipe
     exception.
 
+- Head review (finalize step 9; reviewer claude-opus-5-5, session model, no run mark; the Fable
+  instruction was for one planning review only): 1 round, clean (0 critical, 0 high, 5 low). The lows are
+  left for a follow-up, not fixed after the review: the `openai/gpt-6.2-sol` example in `rules/review.md`
+  omits `#<session effort>`; "the session's effort" is undefined when the child runs on the other host;
+  a session resumed inside `.worktrees/<change>` runs the Review guard before step 0a notes the session
+  checkout and so can miss the run mark; the `apply:` block's manual-fallback line lacks "If that file is
+  missing, stop and report it."; the round-1 low-findings sentence of the whole-branch loop reads as
+  contradictory.
+
 ## Open Questions
 
 - Whether a repository review launcher should be named by the rule (raidenyn/agentic-development-skills#145).
