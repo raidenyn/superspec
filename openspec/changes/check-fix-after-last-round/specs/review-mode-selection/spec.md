@@ -12,7 +12,8 @@ owner has cleared its `Stopped:` entry, the stop check of `rules/stop-check.md` 
 (the run mark's `reviewRounds`, else 5; the current cap if a changed run mark hides it):
 - after a cleared stray-write or `fix failed` entry, only once the check round run from the stop list has
   found no critical or high finding, with `fixed after cap`, or `owner cleared` when no fix was kept; a
-  check round that stops writes no result line;
+  check round that stops writes no result line; an entry with no stop list, written before this rule, is
+  cleared as before it, with no check round, and gets its result line as before;
 - after a cleared `open after check` entry, with `owner cleared`, running no check round.
 These lines SHALL be copied under "Decided without you". The re-check SHALL write its line every time it
 runs, and SHALL write `Catch-up review: pending` before it starts a catch-up review. When a review line

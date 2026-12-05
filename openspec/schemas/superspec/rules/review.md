@@ -70,8 +70,10 @@ record), it writes no result line; the stop check (`openspec/schemas/superspec/r
 writes it when the owner has cleared the stop: for a stray-write or `fix failed` entry, only after a clean
 check round, with `fixed after cap`, or `owner cleared` when no fix was kept; for an `open after check`
 entry, with `owner cleared` and no check round. A check round that stops again writes no result line.
-Copy each of these lines under "Decided without you" in `brainstorm.md`; when a line changes, replace its
-copy there instead of adding one.
+A stray-write or `fix failed` entry with no stop list, written before this rule, is cleared by
+`rules/stop-check.md` as before it, with no check round, and gets its result line as before. Copy each of
+these lines under "Decided without you" in `brainstorm.md`; when a line changes, replace its copy there
+instead of adding one.
 
 ## Review rule
 
@@ -171,8 +173,8 @@ owner's `, cleared`, and where to list: every listing this rule calls for goes t
    stop list when its list names the reviewer in use, which no list written before this rule does. Then
    write the caller's stop record with the reason (`stray write <files>`, `fix failed (<reason>)` or
    `open after check <findings>`), tell the owner in the task thread and end the turn. Once the owner has
-   appended `, cleared`, go on as the caller says: after a stray-write or `fix failed` stop, that includes
-   the check round (step 7), with the owner's call among its inputs.
+   appended `, cleared`, go on as the caller says: after a stray-write or `fix failed` stop, when the stop
+   has a stop list, that includes the check round (step 7), with the owner's call among its inputs.
 9. **Outcome.** The review's outcome is `clean` when it ended on a round with no critical or high finding
    (step 5); `capped` when the cap was reached, you fixed every critical or high finding of the last
    round (none open, no reviewer fix) and the check round found no critical or high finding;
