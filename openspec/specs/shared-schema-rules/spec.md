@@ -96,7 +96,7 @@ the start of pre-flight step 0 of the `apply:` block, and in finalize step 9.
 - **THEN** the agent stops and reports the missing file instead of going on
 
 ### Requirement: Docs describe the rule files
-`docs/project-layout.md` SHALL show the `rules/` folder and its three files. Docs that say the rules are in
+`docs/project-layout.md` SHALL show the `rules/` folder and its four files. Docs that say the rules are in
 `schema.yaml` SHALL say they are in `schema.yaml` and `rules/`. The schema README's "Fork" section SHALL
 have a "Rule files" entry, its "Question boundary" entry SHALL name `rules/question-boundary.md`, and its
 "Templates" entry SHALL name the Review mode section of `brainstorm.md`.
@@ -106,8 +106,8 @@ brainstorm decides the review mode.
 
 #### Scenario: Layout shows rules
 - **WHEN** `docs/project-layout.md` is read
-- **THEN** its tree and table list `rules/question-boundary.md`, `rules/review.md` and
-  `rules/stop-check.md`
+- **THEN** its tree and table list `rules/question-boundary.md`, `rules/review.md`,
+  `rules/stop-check.md` and `rules/checked-tree.md`
 
 #### Scenario: No doc promises a review per artifact
 - **WHEN** `docs/` and the schema folder's `.md` files are searched for "reviews it once it is written"

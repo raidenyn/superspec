@@ -1,0 +1,14 @@
+$ openspec schema validate superspec
+Note: Schema commands are experimental and may change.
+✓ Schema 'superspec' is valid
+
+$ openspec validate --all   # last line
+Totals: 4 passed, 0 failed (4 items)
+
+$ uvx pre-commit run --all-files   # second run (first run: trailing-whitespace fixed plan.md, outside this proof)
+check for case conflicts.................................................Passed
+check illegal windows names..........................(no files to check)Skipped
+check for merge conflicts................................................Passed
+trim trailing whitespace.................................................Passed
+mixed line ending........................................................Passed
+fix end of files.........................................................Passed
