@@ -1,0 +1,19 @@
+$ openspec instructions verify --change verify-shipped-tree   # trimmed to lines 36-52 of the output (Checked tree paragraph through the Skill-tool line)
+Checked tree: before anything below, in the apply worktree
+(`apply.md`'s `Worktree`, or the checkout holding `apply.md` when it
+no longer exists), record `git rev-parse HEAD` as `Checked head`
+and the checked tree of
+`openspec/schemas/superspec/rules/checked-tree.md`
+as `Checked tree`. If that file is missing, stop and report it.
+Commit nothing
+first: uncommitted code is a check 5 FAIL, never committed here.
+Invoke the skill and run the five checks below in the apply
+worktree only after this record, each from a command you run or a
+file you read now: a result from an earlier step, iteration or
+session does not count, the skill's report included, even when
+nothing seems to have changed. After the checks, compute the
+checked tree again; if it differs, the checks did not run on one
+tree and the Overall Decision is FAIL.
+
+Use the Skill tool to invoke **openspec-verify-change**. Where its
+report says "Ready for archive", go on to `finalize` instead; do not

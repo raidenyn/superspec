@@ -1,0 +1,51 @@
+# Recipe (rules/checked-tree.md bash block, <change-name> = c), saved as <scratch>/recipe.sh
+idx="$(git rev-parse --git-dir)/superspec-checked-tree.$$.idx"
+rm -f "$idx" "$idx.lock"
+GIT_INDEX_FILE="$idx" git read-tree HEAD &&
+GIT_INDEX_FILE="$idx" git add -A &&
+GIT_INDEX_FILE="$idx" git rm -r -q --cached --ignore-unmatch -- \
+  "openspec/changes/c/apply.md" "openspec/changes/c/verify.md" \
+  "openspec/changes/c/finalize.md" "openspec/changes/c/retrospective.md" \
+  "openspec/changes/c/brainstorm.md" &&
+GIT_INDEX_FILE="$idx" git write-tree
+rc=$?
+rm -f "$idx" "$idx.lock"
+test "$rc" -eq 0
+
+# git wrapper for case 5 (<scratch>/wrap/git, outside both repos)
+#!/bin/bash
+if [ "$1" = add ]; then exit 1; fi
+exec <real-git> "$@"
+
+# Trial run: S=<scratch>, repos <scratch>/r1 and <scratch>/r2
+### CASE 1: expected A = B, status identical before/after
+-- status before:
+ M openspec/changes/c/apply.md
+ M openspec/changes/c/brainstorm.md
+ M openspec/changes/c/tasks.md
+?? openspec/changes/c/verify.md
+exit=0 A=3d8d9ce520768136ca9e161408ac273e7dcef4e0
+-- status after:
+ M openspec/changes/c/apply.md
+ M openspec/changes/c/brainstorm.md
+ M openspec/changes/c/tasks.md
+?? openspec/changes/c/verify.md
+status identical
+exit=0 B=3d8d9ce520768136ca9e161408ac273e7dcef4e0
+RESULT: A = B (match expected)
+### CASE 2: expected C != B
+exit=0 C=cdc2503491c6798552be522a0896e8266f675ec4
+RESULT: C != B (match expected)
+### CASE 3: expected hash with uncommitted retrospective.md = C
+exit=0 D=cdc2503491c6798552be522a0896e8266f675ec4
+RESULT: D = C (match expected)
+### CASE 4: expected empty stdout, non-zero exit, no leftover idx (repo without commit)
+stdout=[] exit=1
+stderr: fatal: Not a valid object name HEAD
+leftover: none
+RESULT: match expected
+### CASE 5: expected empty stdout, non-zero exit, no leftover idx (git add fails via wrapper)
+stdout=[] exit=1
+stderr: 
+leftover: none
+RESULT: match expected
