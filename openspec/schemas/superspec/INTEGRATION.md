@@ -45,11 +45,11 @@ brainstorm   ◄── superpowers:brainstorming
 - `tasks` requires `specs` and `design`, so the artifacts the apply phase depends on include `design`.
 - `apply` is a node so that `verify` can require it; its instruction body is the top-level `apply:` block, which tracks `tasks.md`.
 - The DAG checks only that files exist. Verify outcomes, the apply and verify loop and the ship flow are rules in the instructions.
-- `proposal`, `design`, `specs`, `tasks` and `plan` are reviewed by a separate reviewer by the review mode: one by one, or once together at `plan`; when the re-check at `tasks` switches a change to per-artifact, those written so far get one catch-up review together. The head before ready (finalize step 9) is reviewed in every mode. Each review runs for a capped number of rounds. The rule is in `rules/review.md`; the next section says how each host starts such a reviewer.
+- `proposal`, `design`, `specs`, `tasks` and `plan` are reviewed by a separate reviewer by the review mode: one by one, or once together at `plan`; when the re-check at `tasks` switches a change to per-artifact, those written so far get one catch-up review together. The head before ready (finalize step 9) is reviewed in every mode. Each review runs for a capped number of rounds, then, when the cap is reached with a critical or high finding, any fix made after it gets one more read-only round, the check round. The rule is in `rules/review.md`; the next section says how each host starts such a reviewer.
 
 ## Reviewer restriction
 
-The Review rule in `rules/review.md` asks for a separate reviewer that does not edit during the review rounds, and a writable child for the one fix after the cap. The writable fix's allowed commands never include `git` commands that change the repository; whatever the host, the Review rule checks the fix for stray writes before going on. How each host starts them from inside a running session, with no restart and no file left in the worktree:
+The Review rule in `rules/review.md` asks for a separate reviewer that does not edit during the review rounds (the check round after the cap is a read-only round like the others), and a writable child for the one fix after the cap. The writable fix's allowed commands never include `git` commands that change the repository; whatever the host, the Review rule checks the fix for stray writes before going on. A critical or high finding the check round leaves open stops for the owner, who appends `, cleared` to the stop entry to go on (at the head the PR stays a draft until then); clearing a stray-write or `fix failed` stop runs the check round, which may stop again. How each host starts them from inside a running session, with no restart and no file left in the worktree:
 
 ### Claude Code
 

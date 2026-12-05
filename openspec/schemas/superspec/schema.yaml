@@ -463,8 +463,8 @@ artifacts:
         is `MERGED` or `CLOSED`, the flow is over: report and stop.
       - Head review stopped: when the feature branch's open PR body holds a
         `Head review stopped` line without `, cleared`, report it and stop
-        on every entry, before any step; the fix it left uncommitted stays
-        untouched. With a cleared one, first confirm the session checkout is
+        on every entry, before any step; any uncommitted change, the fixer's
+        or the owner's, stays untouched. With a cleared one, first confirm the session checkout is
         on the feature branch (the receipt's `Branch`); if not, that is a
         failed step: do not switch. Then go straight to step 9's guard: no
         other earlier step is run or rechecked, and the guard itself commits,
@@ -614,27 +614,78 @@ artifacts:
 
       9. **Head review.** First read the orientation section of the PR body.
          A `Head review stopped` line without `, cleared`: report it again and stop; start no
-         round. One ending in `, cleared`: start no round; take `<rounds>`,
-         `<model>` and `<stopped sha>` from it. The review's own commits may
+         round. One ending in `, cleared`: start no review round (the check
+         round of the Review rule runs after a cleared stray-write or
+         `fix failed` line, below); take `<rounds>`, `<model>`, the reason and
+         `<stopped sha>` from it, `<stopped sha>` from the last `, head ` of
+         the line. The review's own commits may
          not be pushed yet, so
          `git merge-base --is-ancestor <stopped sha> HEAD` must succeed; if it
          does not, the commit unknown here included, that is a failed step:
          change nothing, leave the line and report that this checkout lacks
-         `<stopped sha>`. Take the findings and the fixer's
-         files from the PR body's entries marked as awaiting the owner; check
-         the fix once against the worktree and the commits since
-         `<stopped sha>`; list the finding, the fix, the stray files and the
-         owner's call under "Decided without you" in the archived
-         `brainstorm.md`; commit the fix's remaining changes (the fixer's listed
-         files, the files the findings name and the stray files the owner keeps,
-         less any stray file the owner drops) and the archived `brainstorm.md`; run the tests,
-         push once (Push rule) and monitor until the ready gate holds; then
-         replace the line with `Head review: <rounds> rounds, reviewer <model>,
-         fixed after cap, head <sha>`, or `owner cleared` in place of `fixed
-         after cap` when neither the worktree nor those commits hold the fix,
-         the finding then listed as left open by the owner; list the same in the
-         PR body, the outcome replacing the "awaiting the owner" mark. The step
-         is then done.
+         `<stopped sha>`. The PR body's entries under "Decided without you"
+         marked as awaiting the owner are the stop list; the stop has one when
+         they name the reviewer in use. Listings this guard writes, in the
+         archived `brainstorm.md` and the PR body, are replaced or added, never
+         added twice, so a re-run does not repeat them. Then:
+         - A stray-write or `fix failed` line with a stop list: take the
+           findings from its `open` and `fixed by the reviewer` entries and
+           the fixer's files from it, never the files of findings you already
+           fixed and committed; check the fix once against the worktree and
+           the commits since `<stopped sha>`; list the finding, the fix, the
+           stray files and the owner's call under "Decided without you" in the
+           archived `brainstorm.md`; commit the fix's remaining changes (the
+           fixer's listed files, the files those findings name and the stray
+           files the owner keeps, less any stray file the owner drops) and the
+           archived `brainstorm.md`. The commit before the check round leaves the stop list's "awaiting the owner" marks in place. If the archived `brainstorm.md` committed since `<stopped sha>` already has `check round: clean` in place of those marks, the check round ran clean before an interruption: do not run it again; go on with the tests and push below, `<model>` being the reviewer of a committed `Reviewer for head:` listing of that check round, else the reviewer the stop list records. Otherwise run the check round of the Review rule on that HEAD, on the reviewer the stop list records as in use,
+           with the inputs and question below plus the stop list and the
+           owner's call: what of the reviewer's fix the owner kept and which
+           findings the owner left open. With no critical or high finding,
+           commit its listings, with `check round: clean` in place of the "awaiting the owner" marks in the archived `brainstorm.md`, run the tests, push
+           once (Push rule) and monitor until the ready gate holds; then
+           replace the line with `Head review: <rounds> rounds, reviewer
+           <model>, fixed after cap, head <sha>`, `<model>` being the check
+           round's reviewer, or `owner cleared` in place of `fixed after cap`
+           when neither the worktree nor those commits hold the fix, the
+           finding then listed as left open by the owner; list the same in the
+           PR body, the outcome replacing the "awaiting the owner" marks. With
+           a critical or high finding, commit and push nothing further, and in
+           one `gh pr edit <n> --body-file <file>` replace the cleared line
+           with `Head review stopped: <rounds> rounds, reviewer <model>, open after check <findings>, head <HEAD>`,
+           `<model>` being the check round's reviewer,
+           give the resolved entries the owner's call in place of their
+           "awaiting the owner" mark and add the new stop's list (the check
+           round's critical and high findings and the reviewer in use) as
+           awaiting the owner; change the archived `brainstorm.md` the same
+           way, report it to the owner in the task thread and end the turn. If
+           the check round fails for good, leave the line as it is; on resume
+           commit nothing already committed and run the check round again.
+         - An `open after check` line: run no check round. List the findings,
+           the owner's changes since `<stopped sha>`, the owner's call and any
+           uncommitted non-ignored file outside the files below (left
+           uncommitted) under "Decided without you" in the archived
+           `brainstorm.md`, with `owner cleared` in place of the "awaiting the
+           owner" marks; then commit the uncommitted changes to the files
+           named by the check round's critical and high findings and by the
+           stop list's `open` entries, and the files the owner names in their
+           call, with the archived `brainstorm.md`, and no other file (commits
+           the owner made since `<stopped sha>` stay as they are). Run the
+           tests, push once (Push rule) and monitor until the ready gate holds;
+           then replace the line with `Head review: <rounds> rounds, reviewer
+           <model>, owner cleared, head <sha>` and list the same in the PR
+           body, the outcome replacing the "awaiting the owner" marks.
+         - A stray-write or `fix failed` line without a stop list, written
+           before the check round was added: clear it as before, with no check
+           round: check the fix once, list and commit as in the first case,
+           run the tests, push once (Push rule), monitor until the ready gate
+           holds and replace the line with `Head review: <rounds> rounds,
+           reviewer <model>, fixed after cap, head <sha>`, or `owner cleared`
+           when neither the worktree nor those commits hold the fix; list
+           `Cleared stop without a stop list: no check round` under "Decided
+           without you" in the archived `brainstorm.md` (committed with the
+           fix) and in the PR body, the outcome replacing the "awaiting the
+           owner" marks.
+         The step is then done.
          With the ready gate holding, review the head: have a separate
          reviewer review it by the Review rule of
          `openspec/schemas/superspec/rules/review.md`. If that file is missing,
@@ -647,27 +698,41 @@ artifacts:
          findings name, the test directories you name, chosen from where the
          repository keeps its tests, and the non-ignored files a test run
          creates, which you name after running the tests once before the first
-         record. Stop record: commit nothing further,
+         record. Stop record: commit and push nothing further,
          keep the PR a draft, write
-         `Head review stopped: <rounds> rounds, reviewer <model>, stray write <files>, head <stopped sha>`
-         (`<stopped sha>`: the HEAD of the record taken before the fixer
-         started, so a commit by the fixer comes after it) into the
+         `Head review stopped: <rounds> rounds, reviewer <model>, <reason>, head <stopped sha>`
+         (`<reason>`: `stray write <files>`, `fix failed (<reason>)` or `open after check <findings>`;
+         `<model>`: the reviewer of the last completed round, the check
+         round included, as for the `Head review:` line;
+         `<stopped sha>`: the HEAD of the record taken before the fixer
+         started, so a commit by the fixer comes after it, or for
+         `open after check` HEAD at the check round) into the
          orientation section of the PR body, replacing any `Head review:`
-         line, and list each open finding and the files the fixer reported
-         under "Decided without you" there, marked as awaiting the owner, both
-         with one `gh pr edit <n> --body-file <file>`; once the owner has
+         line, and write the Review rule's stop list (for `open after check`
+         with the check round's critical and high findings) under "Decided
+         without you" there, marked as awaiting the owner, both
+         with one `gh pr edit <n> --body-file <file>`, then the same list in
+         the archived `brainstorm.md`; once the owner has
          appended `, cleared`, the guard at the start of this step goes on.
          Listing: under "Decided without you" in the archived `brainstorm.md`
          (commit it with the fixes) and in the PR body.
          Commit each round's fixes and listings, a fallback listing included,
-         even when there are no fixes; after the last
-         round or the reviewer's fix, run the tests and push once (Push rule),
-         then monitor until the ready gate holds again. Then write the line
+         even when there are no fixes. At the cap, commit your fixes of the
+         last round before the fixer's record is taken, and commit the fixes
+         after the cap, yours and the reviewer's once checked, with their
+         listings before the check round, so that its
+         `git diff origin/<base>...HEAD` shows them; after the check round,
+         commit its listings (its low findings, a fallback). When the review
+         ends without a stop (after a round with no critical or high finding,
+         or after the check round), run the tests and push once (Push rule),
+         then monitor until the ready gate holds again; on a stop nothing
+         further is committed or pushed. Then write the line
          `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>`
-         (`<rounds>`: completed rounds only; `<model>`: the reviewer of the
-         last completed round, written
+         (`<rounds>`: completed rounds only, the check round excluded;
+         `<model>`: the reviewer of the last completed round, the check round
+         included, written
          `<session model> (fallback from <cell>)` when that round ran on the
-         fallback; a fallback used only by the fix does not change it)
+         fallback; a fallback used only by a fix with no check round after it does not change it)
          (`<outcome>`: an outcome value of the Review rule in
          `rules/review.md`; `<sha>` the PR head) into the orientation
          section of the PR body, replacing an older one, with `gh pr edit <n> --body-file <file>`.
