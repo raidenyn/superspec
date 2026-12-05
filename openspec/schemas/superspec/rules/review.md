@@ -74,13 +74,59 @@ you" in `brainstorm.md`; when a line changes, replace its copy there instead of 
 
 Have a separate reviewer review what the calling step names; the caller gives the inputs, the question,
 the files the writable fix may change, the stop record and where to list: every listing this rule calls
-for goes there. Reviewer and round cap: when
-`$(git rev-parse --git-dir)/agent-harness/conductor-run.json` exists, read it and never write it; the
-reviewer runs on its `reviewModel` cell and the cap is its `reviewRounds`. Split the cell at the first
-`/` and the last `#` into provider instance, model id and effort. Without that file, the reviewer is a
-separate child agent on the session's own model and the cap is 5 rounds. A missing or invalid field, or
-a cell without three non-empty parts, takes its default and is listed under "Decided without you". How
-each host starts such a child, read-only for the rounds and writable for the fix, is in
+for goes there.
+
+The reviewer is the first that applies:
+
+1. The owner's instruction: a reviewer model the owner named for reviews in the task thread (outside a
+   conductor run, the session). It is a cell only when all three parts are present, else a model id,
+   alias or family name with an optional effort. A two-part value whose first part is `claudeAgent` or
+   `opencode` is a cell at the session's effort; any other model id with a `/`, such as
+   `openai/gpt-6.2-sol`, is passed to OpenCode as `-m openai/gpt-6.2-sol`. A Claude model id goes to
+   Claude Code; any other model id goes to OpenCode's provider lookup (below) when `opencode` is
+   installed, else to the session host. A family or alias name goes to its family's host the same way
+   and is passed as the alias that host accepts (Claude Code: `opus`, `sonnet`, `haiku`, `fable`, so
+   "Opus" is `--model opus`), else resolved to the newest model id of that family the host lists.
+   Without an effort it runs at the session's effort where the host exposes it, else without an effort
+   flag; an effort given is passed as is. The instruction holds for every later review of the change
+   until the owner changes it, unless the owner limited it (e.g. "for the head review"). List it once as
+   `Reviewer: <used> for <scope> (owner instruction: "<words>")`, `<used>` being what was used and
+   `<scope>` `all reviews` or the reviews it was limited to (`planning reviews`, `apply reviews`,
+   `head review`, an artifact id, or `this review` for one review); a changed instruction adds a new
+   line. A withdrawal ("go back to the default") is listed as
+   `Reviewer: default for <scope> (owner instruction: "<words>")` and leaves no owner's instruction for
+   that scope. A message that names no model or family ("use a strong model") is not used; list it once
+   as `Reviewer instruction not used: "<words>"`. When the thread is not visible (a resumed or compacted
+   session, a new session for apply), the newest such line whose scope covers the current review is the
+   owner's instruction; a `this review` line covers no later review.
+2. The run mark's cell: when `<git dir>/agent-harness/conductor-run.json` exists, read it and never write
+   it; the reviewer runs on its `reviewModel` cell. `<git dir>` is
+   `git -C <Session checkout> rev-parse --git-dir` once the change's `apply.md` records a
+   `Session checkout`, else `git rev-parse --git-dir`. Split the cell at the first `/` and the last `#`
+   into provider instance, model id and effort.
+3. A separate child agent on the session's own model.
+
+Host routing files and agent definitions (`AGENTS.md`, `CLAUDE.md`, a host's reviewer agent, a skill's
+model advice such as Superpowers' Model Selection) are not the owner's instruction and never change the
+reviewer. The round cap is the run mark's `reviewRounds`, else 5, for every review but the apply phase's
+task reviews (Apply reviews); the owner's instruction does not change it. A missing or invalid field, or
+a cell without three non-empty parts, takes its default and is listed under "Decided without you".
+
+A cell applies on every session host; never read it as not applying. Its instance names the host whose
+CLI recipe starts the child: `claudeAgent` is Claude Code
+(`claude -p --model <model id> --effort <effort>`), `opencode` is OpenCode (`-m <model id>#<effort>`; a
+model id without `/` is a model of OpenCode's own provider, `-m opencode/<model id>#<effort>`). Any
+other instance, from any session host, first that applies: a provider `opencode models` lists goes to
+OpenCode (`-m <instance>/<model id>#<effort>`); a Claude model id (one starting with `claude-`, or a
+Claude Code alias `opus`, `sonnet`, `haiku`, `fable`) goes to Claude Code with the instance dropped;
+else the one OpenCode provider whose `opencode models` lines list the model id; none or several is
+`cannot start`. On OpenCode, a run that exits non-zero with `Variant unavailable for <model>: <effort>`
+is rerun at once on the same model without `#<effort>`; that rerun is not the round's retry, and it is
+listed as `Reviewer for <step>: <model> has no variant <effort>; ran without it`. When the host's CLI is
+not installed or not allowed, or no mapping starts a child on that model, the round has failed with
+reason `cannot start`.
+
+How each host starts such a child, read-only for the rounds and writable for the fix, is in
 `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it leaves no file in the worktree.
 Where a host has no read-only restriction, trust the reviewer. In each round, give the reviewer the
 caller's inputs and ask the caller's question. It returns findings classed critical, high or low
@@ -88,24 +134,28 @@ caller's inputs and ask the caller's question. It returns findings classed criti
 the plain-text line `Verdict: <n> critical, <n> high, <n> low`, numbers filled in. A round has failed
 when the reviewer's command exits non-zero (a reviewer started without a command has no exit status),
 when the last non-empty line of its output, stdout and stderr together and ignoring Markdown emphasis,
-backticks and colour codes, is not such a verdict, or when the host cannot start a child on the cell's
-instance, model and effort (or the session's model when there is no cell). Run the reviewer command with
-the host's longest timeout set explicitly (in the background where the host allows; see
-INTEGRATION.md); a command killed by your own tool's timeout is rerun once that way, that rerun is the
-round's retry, and if it is killed too the round has failed. A failed round gives no findings, even if
-its output holds some, and does not count as a round. Retry a failed round once on the same reviewer.
-When the run mark's reviewer, unless it is already on the session's own model, fails a round and that
+backticks and colour codes, is not such a verdict, or when the host cannot start a child on the chosen
+reviewer's instance, model and effort. Run the reviewer command with the host's longest timeout set
+explicitly (in the background where the host allows; see INTEGRATION.md); a command killed by your own
+tool's timeout is rerun once that way, that rerun is the round's retry, and if it is killed too the round
+has failed. A failed round gives no findings, even if its output holds some, and does not count as a
+round. Retry a failed round once on the same reviewer.
+When the chosen reviewer, unless it is already on the session's own model, fails a round and that
 round's retry, run the rest of this review, rounds already completed still counting, on a separate child
 on the session's own model id, at the session's effort where the host exposes it (else without an effort
-flag), started by the session host's own recipe whatever the cell's instance, and list
+flag), started by the session host's own recipe whatever the chosen reviewer's instance, and list
 `Reviewer for <step>: <cell> failed (<reason>); used <session model>` under "Decided without you" with
-this review's other listings (`<step>`: the artifact id, `batched review` for the Batched review,
-`catch-up review` for a catch-up review, or `head`; `<reason>`, for the retry: `exit <code>: <line>`,
-`timeout`, `no verdict` or `cannot start`, `<line>` being, colour codes removed, the first output line
-starting with `Error`, else the first non-empty stdout line, else the first non-empty line). The next
-review starts from the cell again. When a reviewer already on the session's own model (no run mark, a
-cell that took its default or names the session's model id, or the fallback) fails a round and that
-round's retry, stop and ask in the task thread (or, outside a conductor run, the session). The writable
+this review's other listings (`<cell>`: the run mark's cell or, for an owner's instruction, the reviewer
+as used: cell, model id or host alias; `<step>`: the artifact id, `batched review` for the Batched
+review, `catch-up review` for a catch-up review, `task <N>` for a task review of the apply phase (the
+plan's task number), `whole-branch review` for the apply phase's whole-branch review and its re-reviews,
+or `head`; `<reason>`, for the retry: `exit <code>: <line>`, `timeout`, `no verdict` or `cannot start`,
+`<line>` being, colour codes removed, the first output line starting with `Error`, else the first
+non-empty stdout line, else the first non-empty line). The next review starts from the chosen reviewer
+(the owner's model, else the cell) again. When a reviewer already on the session's own model (no run
+mark, a cell that took its default, the owner's model or the cell naming the session's model id, or the
+fallback) fails a round and that round's retry, stop and ask in the task thread (or, outside a conductor
+run, the session). The writable
 fix below runs on the reviewer of the last completed round, has failed when its command exits non-zero
 or cannot start, and gets the same retry, fallback, listing and stop, under the record below: write its
 listing only after its last comparison, and when it fails for good with no stray write, stop as on a
@@ -130,6 +180,98 @@ Outcome values: `clean` when the review ended on a round with no critical or hig
 when the cap was reached and you fixed every critical or high finding of the last round, none open and
 no reviewer fix; `fixed after cap` when the reviewer made the fix after the cap; `owner cleared` when
 the owner cleared a stopped review without keeping the fix.
+
+## Apply reviews
+
+The reviews the apply phase's executor runs follow the Review rule, changed as below. Read the run mark
+from the session checkout noted in apply's pre-flight step 0a,
+`$(git -C <Session checkout> rev-parse --git-dir)/agent-harness/conductor-run.json`, not from the apply
+worktree's git dir: a worktree created in step 1 has its own git dir without the mark.
+
+Scope: under 2a (`superpowers:subagent-driven-development`) each task review, each scoped re-review of
+the task fix loop, the whole-branch review and every whole-branch re-review; under 2b
+(`superpowers:executing-plans`) the whole-branch review and its re-reviews. 2b has no task reviews. When
+apply falls back to manual implementation without an executor, the whole-branch review and its loop run
+as under 2b. If the Superpowers templates and scripts are missing too, the prompt is the head review's
+question applied to the branch, with `git diff <merge base>...HEAD` (or the fix range) given inline, and
+the round lines go under "Decided without you" in place of a ledger.
+
+Reviewer: the Review rule's choice, started as a separate child by the host's CLI read-only recipe in
+INTEGRATION.md, with the apply worktree as its working directory and the host's longest timeout. Never
+start a reviewer with the in-session subagent tool: it cannot pin a model id. The executor's Model
+Selection, a host routing file or a host's reviewer agent does not choose the reviewer; implementers keep
+the executor's Model Selection. Under 2b this child replaces `executing-plans`' self-review: write no
+`Final review: self-review (no subagent tool)` line.
+
+Prompt: the executor's own reviewer prompt body (task reviewer, re-review or code reviewer template with
+its review package and inputs), without the template's model line and Model Selection advice, plus the
+Review rule's request for the final `Verdict:` line and the class mapping below. Always give the review
+package path; the reviewer reads the diff from it, as an OpenCode read-only child has no shell for
+`git diff`. Classes: Critical, Important and Minor are critical, high and low; a task reviewer's
+spec-compliance ❌ counts as at least one high; in a re-review a NOT ADDRESSED finding keeps its original
+class and new breakage counts by its own severity; the controller grades "⚠️ Cannot verify" items as the
+executor does, a confirmed gap counting as high. The controller counts the classes from the reported
+findings by this mapping. When its count differs from the `Verdict:` line, its count decides the loop;
+the line still decides whether the round ran.
+
+Failed rounds follow the Review rule. A failed round and its retry count neither toward the Review
+rule's cap nor toward the executor's fix-loop cap or breaker. After a failed retry, the rest of that
+review (that task's reviews, or the whole-branch review and its re-reviews) runs on the session's own
+model, listed with `<step>` `task <N>`, `task <N>-<M>` for tasks the executor reviews as one unit
+(`references/batching.md`; its first and last task numbers), or `whole-branch review`. The next task's
+review starts from the chosen reviewer again. When the session's own model fails a review and its retry,
+the apply phase stops and asks, also under 2b on a host that cannot start any child. This stop is added
+to the things that stop a running plan in both executors (the "only these" lists of
+`subagent-driven-development/SKILL.md` and `executing-plans/SKILL.md`); the executor does not rule it
+away.
+
+Task reviews keep the executor's fix loop, its cap and its breaker, with fixes by its implementers. The
+Review rule's cap, its rule that you fix or reject each finding and its outcome values do not apply to
+them. Only the whole-branch loop counts against the Review rule's cap.
+
+Whole-branch loop: it overrides `final-review.md`'s "exactly one scoped re-review" and "There is no
+second fix wave", and `executing-plans`' "Do not dispatch a re-review" and "There is no second fix
+pass", and replaces their single fix wave. The whole-branch review is round 1 and each re-review a round;
+under 2a the executor's own scoped re-review is round 2. When a round has a critical or high finding, one
+fix subagent (2a) or the session (2b) fixes that round's critical and high findings under test-driven
+development; under 2a round 1's fixer gets every finding of the whole-branch review, as the executor's
+fix wave does. The next round re-reviews the range from the head the last round saw to `HEAD`, under 2a
+and 2b with `subagent-driven-development/re-review-prompt.md` and its `scripts/review-package`:
+`[BRIEF_FILE]` is `plan.md`, `[REPORT_FILE]` a fix summary the fixer writes into the plan's SDD
+workspace (the folder `subagent-driven-development/scripts/sdd-workspace plan.md` prints, in the worktree
+and ignored by git; not under `.git/`, which the reviewer may not read), and `[FINDINGS]` every finding
+the fixer was given. Any other change to the branch after the whole-branch review, except a commit
+touching only this change's folder under `openspec/changes/` (such as `tasks.md` ticks and listings), is
+re-reviewed the same way; a change that fixes no finding is reviewed with
+`requesting-code-review/code-reviewer.md` over its range. Low findings follow the executor's own
+handling: 2a fixes round 1's in its fix wave and ledgers those of later rounds as its fix loop does; 2b
+defers them. A fix of a low finding after the last round is re-reviewed like any change, those findings
+as `[FINDINGS]`, and counts as a round; one that would need a round beyond the cap is not made. Before
+the cap the controller (the 2a controller or the 2b session) commits no unreviewed fix and does not
+re-grade downward, park, decline or rule away a critical or high finding; the executor's re-grading and
+rulings apply to low findings and to findings left after the cap.
+
+The loop ends after a round with no critical or high finding, or at the cap, but never before one
+re-review of round 1's fix when round 1 has a critical or high finding: with a cap of 1 it then has 2
+rounds, and 2 is its effective cap. When round 1 has only low findings the loop ends at round 1; under 2a
+its fix wave of those is made only if the effective cap leaves a round to re-review it, else they are
+ledgered. Write each round to the executor's ledger (`progress.md` in the plan's SDD workspace) as
+`Final: round <R>/<cap>, head <sha7>, <n> critical, <n> high, <n> low`, `<cap>` being the effective cap;
+a resumed session continues the loop from the last such line. After the cap change no code: list each
+finding still critical or high as `Apply, whole-branch review: open <class>: <finding>` and go on to the
+receipt and verify; the head review sees the branch again before ready. Do not write the receipt while a
+commit after the whole-branch review is unreviewed, except after the cap and except commits of the verify
+loop after the first receipt. The executor's step that deletes the plan's workspace waits until the loop
+ends.
+
+Not used in apply: the Review rule's writable reviewer fix after the cap, its stray-write check, its stop
+record and its outcome values. Fixes are made by the executor's implementers or fix subagent, or the
+session under 2b; apply records no `Reviewer fix` and no outcome line. Code fixed for a verify FAIL
+(apply step 4) is not re-reviewed here: verify runs again and the head review covers it.
+
+Listing: under "Decided without you" in this change's `brainstorm.md` in the apply worktree; finalize
+copies it into the pull request. An owner's reviewer instruction first given at finalize is listed with
+the head review's listings.
 
 ## Planning inputs
 
