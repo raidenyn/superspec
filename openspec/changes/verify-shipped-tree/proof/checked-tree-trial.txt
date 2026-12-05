@@ -1,6 +1,7 @@
 # Checked tree trial (run by trial.sh in <scratch>, outside this repository)
 
 # Recipe: the bash block of openspec/schemas/superspec/rules/checked-tree.md, <change-name> = c, saved as <scratch>/recipe.sh
+cd "$(git rev-parse --show-toplevel)" || exit 1
 idx="$(git rev-parse --git-dir)/superspec-checked-tree.$$.idx"
 rm -f "$idx" "$idx.lock"
 GIT_INDEX_FILE="$idx" git read-tree HEAD &&
@@ -56,6 +57,10 @@ echo "### CASE 5: expected empty stdout, non-zero exit, no leftover when git add
 r "cd \$S/r1"
 r 'out=$(PATH="$S/wrap:$PATH" bash "$S/recipe.sh" 2>../err5); rc=$?; echo "stdout=[$out] rc=$rc"; echo "stderr: [$(cat ../err5)] (the wrapper exits silently)"'
 r 'echo "leftover temp files: $(leftover)"'
+echo "### CASE 6: expected the same hash as D when run from a subdirectory (the recipe's first line changes to the top level)"
+r "cd \$S/r1/openspec/changes/c"
+r 'E=$(hash); echo "rc=$? E=$E"'
+r 'cd "$S/r1" && D2=$(hash) && [ "$E" = "$D2" ] && echo "E = D: as expected" || echo "E != D: UNEXPECTED"'
 
 # Output of: bash <scratch>/trial.sh <scratch>
 $ mkdir -p $S/r1 && cd $S/r1 && git init -q
@@ -108,3 +113,9 @@ stdout=[] rc=1
 stderr: [] (the wrapper exits silently)
 $ echo "leftover temp files: $(leftover)"
 leftover temp files: 0
+### CASE 6: expected the same hash as D when run from a subdirectory (the recipe's first line changes to the top level)
+$ cd $S/r1/openspec/changes/c
+$ E=$(hash); echo "rc=$? E=$E"
+rc=0 E=cdc2503491c6798552be522a0896e8266f675ec4
+$ cd "$S/r1" && D2=$(hash) && [ "$E" = "$D2" ] && echo "E = D: as expected" || echo "E != D: UNEXPECTED"
+E = D: as expected
