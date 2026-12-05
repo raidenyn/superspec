@@ -543,7 +543,7 @@ artifacts:
          `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD`
          succeeds and, when the session checkout is not the apply worktree,
          `git -C <session checkout> rev-parse HEAD` equals
-         `git rev-parse <worktree branch>`, and, when it is the apply
+         `git -C <apply worktree> rev-parse HEAD`, and, when it is the apply
          worktree, its checked tree equals `Checked tree`.
 
       5. **Receipt.** Recommended first, skippable for a trivial fix: a short

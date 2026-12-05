@@ -183,6 +183,14 @@ Batched review: 5 rounds, capped
 - Verify: PASS_WITH_WARNINGS (behaviour scenarios read and reviewed, not run; one proof excerpt
   predates the last fix; one cosmetic line wrap).
 - Finalize: tests are `openspec validate --all` and `uvx pre-commit run --all-files`.
+- Head review (1 round, reviewer claude-opus-5-5, clean: 0 critical, 0 high, 7 low). Fixed after the round,
+  not re-reviewed: the rule file no longer says a subdirectory gives a wrong hash (the recipe changes to
+  the top level), and the change name is set once in the recipe (`c=`); verify.md's PASS and
+  PASS_WITH_WARNINGS lines no longer repeat the changed-tree cause; step 4's "Done when" compares heads
+  with `git -C <apply worktree> rev-parse HEAD`, as the Gate does; the proof's finalize excerpt is
+  recaptured from `schema.yaml` and the trial re-run on the final recipe. Left for a follow-up: a call
+  noted in step 4 after its `brainstorm.md` commit, and uncommitted session-checkout notes that make a
+  pull or fast-forward refuse; splitting the long `verify-receipt` requirements.
 
 ## Open Questions
 

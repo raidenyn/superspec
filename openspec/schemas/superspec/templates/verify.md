@@ -80,8 +80,8 @@ Scenarios in `specs/*.md`:
 
 ## Overall Decision
 
-- [ ] ✅ PASS — no CRITICAL issue, failed `openspec validate`, uncommitted code or changed checked tree, warning or unverified check; ready for the finalize artifact
-- [ ] ⚠️ PASS_WITH_WARNINGS — none of the FAIL causes or changed checked tree, but warnings or checks reported as not verified: `<list>`; ready for the finalize artifact
+- [ ] ✅ PASS — no CRITICAL issue, failed `openspec validate`, uncommitted code, changed checked tree, warning or unverified check; ready for the finalize artifact
+- [ ] ⚠️ PASS_WITH_WARNINGS — none of the FAIL causes, but warnings or checks reported as not verified: `<list>`; ready for the finalize artifact
 - [ ] ❌ FAIL — CRITICAL issue, failed `openspec validate`, uncommitted code or a checked tree that changed during the checks: `<which>`
 
 **Next step**:

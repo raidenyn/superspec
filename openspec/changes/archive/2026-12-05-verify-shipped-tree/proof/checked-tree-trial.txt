@@ -1,15 +1,14 @@
-# Checked tree trial (run by trial.sh in <scratch>, outside this repository)
+# Checked tree trial (run by trial.sh in <scratch>, outside this repository; re-run on the final recipe after the head review)
 
 # Recipe: the bash block of openspec/schemas/superspec/rules/checked-tree.md, <change-name> = c, saved as <scratch>/recipe.sh
 cd "$(git rev-parse --show-toplevel)" || exit 1
+c="openspec/changes/c"
 idx="$(git rev-parse --git-dir)/superspec-checked-tree.$$.idx"
 rm -f "$idx" "$idx.lock"
 GIT_INDEX_FILE="$idx" git read-tree HEAD &&
 GIT_INDEX_FILE="$idx" git add -A &&
 GIT_INDEX_FILE="$idx" git rm -r -q --cached --ignore-unmatch -- \
-  "openspec/changes/c/apply.md" "openspec/changes/c/verify.md" \
-  "openspec/changes/c/finalize.md" "openspec/changes/c/retrospective.md" \
-  "openspec/changes/c/brainstorm.md" &&
+  "$c/apply.md" "$c/verify.md" "$c/finalize.md" "$c/retrospective.md" "$c/brainstorm.md" &&
 GIT_INDEX_FILE="$idx" git write-tree
 rc=$?
 rm -f "$idx" "$idx.lock"
