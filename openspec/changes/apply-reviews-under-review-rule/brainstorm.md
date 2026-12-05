@@ -249,6 +249,20 @@ Source: criteria
   Added to proposal, design Decision 1, the `artifact-and-head-review` spec, tasks 2.1 and the plan; no
   new planning review.
 
+- Apply (subagent-driven-development; reviews under the pre-change schema, as plan.md says): tasks 1–4
+  reviewed per task (Task 3: one fix round for the README cap sentence); whole-branch review 0 critical,
+  2 high, 7 low, all fixed in one fix wave and re-reviewed (0 high, 1 low left).
+  - Apply, final review: on a host with no CLI recipe in `INTEGRATION.md` (e.g. Cursor), apply reviewers
+    on the session's own model use the host's in-session subagent tool, trusted, listed once; without
+    this, 2a on Cursor would stop at every task review. Spec `apply-reviews` and design Decision 2 updated.
+  - Apply, final review: an owner's two-part value is routed by the same instance order as a cell.
+  - Apply, final review, left as they are: the Review rule's fallback sentence ("started by the session
+    host's own recipe") does not point to the apply no-recipe exception; the variant rerun's "once per
+    review" is in the rule only, not in spec and design; `proposal.md` does not mention the no-recipe
+    exception.
+
 ## Open Questions
 
 - Whether a repository review launcher should be named by the rule (raidenyn/agentic-development-skills#145).
+- Planning and head reviews on a host without a CLI recipe (e.g. Cursor) still stop at `cannot start`;
+  only apply reviews got the subagent-tool exception.
