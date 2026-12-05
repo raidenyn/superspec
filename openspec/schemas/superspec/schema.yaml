@@ -597,6 +597,7 @@ artifacts:
            a critical or high finding, commit and push nothing further, and in
            one `gh pr edit <n> --body-file <file>` replace the cleared line
            with `Head review stopped: <rounds> rounds, reviewer <model>, open after check <findings>, head <HEAD>`,
+           `<model>` being the check round's reviewer,
            give the resolved entries the owner's call in place of their
            "awaiting the owner" mark and add the new stop's list (the check
            round's critical and high findings and the reviewer in use) as
