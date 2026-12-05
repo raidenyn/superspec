@@ -14,9 +14,9 @@
 
 - **Branch**: `feat/openspec-ff-issue-10`
 - **Base branch**: `main`
-- **Final state**: `pending`
-- **PR URL**: `pending`
-- **Archive**: `pending`
+- **Final state**: `pr-open`
+- **PR URL**: `https://github.com/raidenyn/superspec/pull/11`
+- **Archive**: `openspec/changes/archive/2026-12-05-verify-shipped-tree/`, specs synced: yes
 
 ---
 
