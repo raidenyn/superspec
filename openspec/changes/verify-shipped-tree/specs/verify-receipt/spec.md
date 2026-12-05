@@ -72,8 +72,10 @@ failed step whose report names both values and says to write the receipt and run
 bringing the session checkout's commits and any uncommitted notes in its `brainstorm.md` into the apply
 worktree for a head mismatch. While no `finalize.md`
 exists here or archived and the session checkout is not the apply worktree, step 4 SHALL NOT be done
-until the session checkout's HEAD equals the worktree branch's head, or, in one checkout, until its checked tree equals `Checked tree`, and a session checkout ahead of it
-SHALL be a failed step with the Gate's report. Before any test, merge or commit, step 4 SHALL check the
+until the session checkout's HEAD equals the worktree branch's head, and a session checkout ahead of
+it SHALL be a failed step with the Gate's report. While no `finalize.md` exists here or archived and the
+session checkout is the apply worktree, step 4 SHALL NOT be done until its checked tree equals
+`Checked tree`. Before any test, merge or commit, step 4 SHALL check the
 tree again: in one checkout, its checked tree against `Checked tree`; in two, whether the session
 checkout is ahead. The Gate's clean-worktree clause SHALL exempt
 `brainstorm.md` as well as `retrospective.md`. Until step 4 is done, finalize SHALL note its calls in the
