@@ -13,11 +13,12 @@ The schema folder SHALL contain `openspec/schemas/superspec/rules/question-bound
 instructions verbatim plus the record of a cleared batched or catch-up review and the handling of the
 check round and the `open after check` stop, and
 `openspec/schemas/superspec/rules/review.md`, holding the sections Review mode, Recording, Review rule,
-Planning inputs, Batched review, Re-check and Review guard. The Review rule SHALL be an ordered list of
+Apply reviews, Planning inputs, Batched review, Re-check and Review guard. The Review rule SHALL be an ordered list of
 numbered steps — reviewer and cap, a round, a failed round, fixing a round's findings, end of the rounds,
 fix after the cap, check round, stop for the owner, outcome — holding the rules of the former "Separate
-review" paragraph of the planning instructions, with the check round added, except what differs per
-caller, which the caller supplies: its opening, the inputs, the question, `<step>` in the fallback
+review" paragraph of the planning instructions, with the check round added and its reviewer choice (owner's instruction, run mark's cell,
+session's own model, and the host of a cell's instance) rewritten, except what differs per caller,
+which the caller supplies: its opening, the inputs, the question, `<step>` in the fallback
 listing, the files the writable fix may change, the stop record (which takes the stop reason
 `stray write <files>`, `fix failed (<reason>)` or `open after check <findings>`) and what follows the
 owner's `, cleared`, and the listing location. It SHALL define the outcome values `clean`, `capped`,
@@ -26,8 +27,9 @@ critical or high finding, which finalize step 9 and the planning review lines us
 be the reviewed artifacts, the change's task file when there is one, `brainstorm.md` and every artifact
 they depend on, directly or indirectly, with the question whether the change can be implemented correctly
 from these files alone in a fresh session, the listing in the change's `brainstorm.md`, the files the
-writable fix may change and the `Stopped:` record. `schema.yaml` SHALL NOT contain a full copy of any of
-these texts.
+writable fix may change and the `Stopped:` record. Apply reviews SHALL hold how the apply phase's
+executor reviews (see the `apply-reviews` capability). `schema.yaml` SHALL NOT contain a full copy of any
+of these texts.
 
 #### Scenario: One copy of the question boundary
 - **WHEN** `schema.yaml` is searched, ignoring line breaks, for "This also answers the questions and
@@ -50,6 +52,12 @@ these texts.
   `Reviewer for <step>:` listing, `fix failed (<reason>)`, `open after check` and the stray-write
   comparison
 - **THEN** none contains them, and `rules/review.md` contains each
+
+#### Scenario: Apply reviews in the rule file
+- **WHEN** `rules/review.md` is read
+- **THEN** it has an "Apply reviews" section after "Review rule" that contains "`whole-branch review`"
+  and "is round 1", and `schema.yaml`, searched ignoring line breaks, contains neither "is round 1" nor
+  "`Reviewer for <step>:`"
 
 #### Scenario: The Review rule is numbered steps
 - **WHEN** the Review rule section of `rules/review.md` is read
@@ -77,7 +85,9 @@ boundary stub SHALL replace the paragraph at the top of `proposal`, `design`, `s
 (deciding the mode, before its hand-off sentence), at the end of `proposal`, `design`, `specs` and
 `tasks`, in `plan` as a guard before superpowers:writing-plans is invoked and before its hand-off
 paragraph, as a guard in the `apply` artifact instruction and at
-the start of pre-flight step 0 of the `apply:` block, and in finalize step 9.
+the start of pre-flight step 0 of the `apply:` block, in step 2 of the `apply:` block naming the Apply
+reviews section for executors 2a and 2b (in place of "The skill reviews each task and then the whole
+branch itself, so request no extra review."), and in finalize step 9.
 
 #### Scenario: Every step names its rule
 - **WHEN** `openspec instructions <artifact> --change <name>` is run for each of proposal, design, specs,
@@ -107,6 +117,12 @@ the start of pre-flight step 0 of the `apply:` block, and in finalize step 9.
 - **THEN** each names `openspec/schemas/superspec/rules/question-boundary.md` and
   `openspec/schemas/superspec/rules/review.md`
 
+#### Scenario: The executor's reviews name the rule
+- **WHEN** the `apply:` block of `schema.yaml` is read
+- **THEN** step 2 names the Apply reviews section of `openspec/schemas/superspec/rules/review.md` for 2a
+  and for 2b, contains "If that file is missing, stop and report it.", and no longer contains "so
+  request no extra review"
+
 #### Scenario: Review stubs name the default mode
 - **WHEN** a review stub of proposal, design, specs, tasks or plan is read
 - **THEN** it says a missing or invalid Review mode entry is `per-artifact`
@@ -116,7 +132,8 @@ the start of pre-flight step 0 of the `apply:` block, and in finalize step 9.
 - **THEN** the agent stops and reports the missing file instead of going on
 
 ### Requirement: Docs describe the rule files
-`docs/project-layout.md` SHALL show the `rules/` folder and its four files. Docs that say the rules are in
+`docs/project-layout.md` SHALL show the `rules/` folder and its four files, and describe `review.md` as
+also holding the apply reviews. Docs that say the rules are in
 `schema.yaml` SHALL say they are in `schema.yaml` and `rules/`. The schema README's "Fork" section SHALL
 have a "Rule files" entry, its "Question boundary" entry SHALL name `rules/question-boundary.md`, and its
 "Templates" entry SHALL name the Review mode section of `brainstorm.md`.
@@ -128,6 +145,10 @@ brainstorm decides the review mode.
 - **WHEN** `docs/project-layout.md` is read
 - **THEN** its tree and table list `rules/question-boundary.md`, `rules/review.md`,
   `rules/stop-check.md` and `rules/checked-tree.md`
+
+#### Scenario: Layout describes apply reviews
+- **WHEN** `docs/project-layout.md` is read
+- **THEN** its description of `rules/review.md` names the apply reviews
 
 #### Scenario: No doc promises a review per artifact
 - **WHEN** `docs/` and the schema folder's `.md` files are searched for "reviews it once it is written"

@@ -1,0 +1,13 @@
+openspec/schemas/superspec/schema.yaml | expect no match | Verdict: <n> critical => NO-MATCH
+openspec/schemas/superspec/schema.yaml | expect no match | is round 1 => NO-MATCH
+openspec/schemas/superspec/schema.yaml | expect no match | `Reviewer for <step>:` => NO-MATCH
+openspec/schemas/superspec/schema.yaml | expect no match | so request no extra review => NO-MATCH
+openspec/schemas/superspec/schema.yaml | expect no match | Retry a failed round once on the same reviewer. => NO-MATCH
+openspec/schemas/superspec/schema.yaml | expect no match | fix failed (<reason>) => NO-MATCH
+openspec/schemas/superspec/schema.yaml | expect no match | Split the cell at the first `/` => NO-MATCH
+openspec/schemas/superspec/rules/review.md | expect match | Apply reviews => MATCH
+openspec/schemas/superspec/rules/review.md | expect match | `whole-branch review` => MATCH
+openspec/schemas/superspec/rules/review.md | expect match | is round 1 => MATCH
+openspec/schemas/superspec/rules/review.md | expect match | owner's instruction => MATCH
+openspec/schemas/superspec/rules/review.md | expect match | Split the cell at the first `/` => MATCH
+openspec/schemas/superspec/INTEGRATION.md | expect no match | did not exercise => NO-MATCH
