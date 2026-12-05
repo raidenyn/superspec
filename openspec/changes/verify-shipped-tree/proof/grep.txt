@@ -20,3 +20,7 @@ $ grep -n "checked-tree.md" docs/project-layout.md
 [exit 0]
 
 # Note: expected count 2 in the Task 2 plan; 3 is the accepted value (verify 1, Gate 2).
+
+$ grep -c GIT_INDEX_FILE openspec/schemas/superspec/rules/checked-tree.md
+4
+# Note: case 5 stderr is empty because the git wrapper exits 1 for add silently.
