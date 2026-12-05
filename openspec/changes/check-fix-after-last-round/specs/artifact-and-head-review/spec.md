@@ -156,7 +156,9 @@ When a planning review stops after the cap (a stray write or `fix failed` by the
 critical or high finding open after the check round), the author SHALL first list the stop list under
 "Decided without you" in `brainstorm.md`: one entry per critical or high finding of the last round with
 its state (`fixed by you: <files>`, with the commit for the head; `fixed by the reviewer: <files>`;
-`rejected: <reason>`; or `open`), the low findings it fixed after the cap, the reviewer in use and, for
+`rejected: <reason>`, only when no reviewer fix ran; or `open`; a finding it rejected being
+`fixed by the reviewer: <files>` when the reviewer's fix fixed it and otherwise `open`, with its reason
+for rejecting it), the low findings it fixed after the cap, the reviewer in use and, for
 `open after check`, the check round's critical and high findings, all marked as awaiting the owner. The
 stop list SHALL be one block directly before its `Stopped:` entry; an entry belongs to the `Stopped:`
 entry that follows it, and it SHALL name the reviewer in use. The stop of an `open after check` raised

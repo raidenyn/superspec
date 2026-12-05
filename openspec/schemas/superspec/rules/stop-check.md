@@ -8,9 +8,9 @@ Before anything else, read this change's `brainstorm.md` (the archived one once 
 under "Decided without you" starting `Stopped:` without `, cleared` means report it and stop; one ending
 in `, cleared` means check the fix it names once against its `<artifact>`, replace the entry with the
 finding, the fix (none if the owner reverted it), the stray files and the owner's call, and go on.
-That sentence applies to a stray-write or `fix failed` entry, and when the entry has a stop list the
-check round (step 7 of the Review rule) runs between the check of the fix and the replacement of the
-entry, as below.
+Its `, cleared` half applies to a stray-write or `fix failed` entry (an uncleared entry of any reason
+stops); when the entry has a stop list the check round (step 7 of the Review rule) runs between the
+check of the fix and the replacement of the entry, as below.
 
 An uncleared `Stopped:` entry wins over a cleared one: report it and stop, without running the cleared
 one's check again. When a check round after a clear has stopped with a newer entry and that one is
@@ -18,20 +18,22 @@ cleared too, process only the newer cleared entry; an older cleared entry still 
 record without running its check again.
 
 For a cleared stray-write or `fix failed` entry with a stop list (the block directly before it, which
-names the reviewer in use; step 8 of the Review rule), after the one check of the fix run that review's
+names the reviewer in use; step 8 of the Review rule), after the one check of the fix, run that review's
 check round (step 7 of the Review rule) from the stop list, on the reviewer the stop list records as in
 use, with the Planning inputs of the stopped step (for a batched or catch-up review, those of that
 review), the list's findings and fixes, and the owner's call: what of the reviewer's fix the owner kept
 and which findings the owner left open. Then:
 
 - With no critical or high finding, list as step 7 says, write the batched or catch-up result line when
-  there is one, then replace the entry and go on.
+  there is one, then replace the entry and go on. Listings written here are replaced or added, never
+  added twice, so that a re-run after an interruption does not repeat them.
 - With a critical or high finding, in one edit call replace the entry with its record (the finding, the
   fix, the stray files and the owner's call), put the stop list entries' owner's call in place of their
   "awaiting the owner" mark, and add the new stop's list (the check round's critical and high findings
   and the reviewer in use, awaiting the owner) followed by
   `Stopped: open after check <findings> in <artifact>`, `<artifact>` as the Planning inputs' Stop record
-  says (for a batched or catch-up review, the planning files the check round's findings name); if one
+  says (for a batched or catch-up review, `batched review of <files>` or `catch-up review of <files>`,
+  `<files>` being the planning files the check round's findings name, else those under review); if one
   call is not possible, add the new list and entry first.
   Write no result line, report the new entry to the owner and stop.
 - If the check round fails for good (step 3 of the Review rule), leave the entry as it is; the check

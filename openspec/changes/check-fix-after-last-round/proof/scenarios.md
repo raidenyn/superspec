@@ -27,7 +27,7 @@ the sentence that implements it. `review.md` and `stop-check.md` are under
 | Resume after the head review | schema.yaml step 9 | "Done when: a line starting `Head review: ` names the PR's current head (a `Head review stopped` line never counts)" |
 | Head review fell back | schema.yaml step 9 | "written `<session model> (fallback from <cell>)` when that round ran on the fallback" |
 | Planning stop is visible to a fresh session | stop-check.md | "Run it before anything else in the step"; "`Stopped:` without `, cleared` means report it and stop" |
-| Planning stop clears | stop-check.md | "check the fix it names once against its `<artifact>`"; "after the one check of the fix run that review's check round ... from the stop list"; "With no critical or high finding, ... replace the entry and go on" |
+| Planning stop clears | stop-check.md | "check the fix it names once against its `<artifact>`"; "after the one check of the fix, run that review's check round ... from the stop list"; "With no critical or high finding, ... replace the entry and go on" |
 | Check after a cleared stop finds a defect | stop-check.md | "in one edit call replace the entry with its record ... followed by `Stopped: open after check <findings> in <artifact>` ... report the new entry to the owner and stop" |
 | Open after check cleared | stop-check.md | "A cleared `open after check` entry runs no check round: replace the entry with the findings, any change the owner made and the owner's call, and go on"; "the same edit replaces the \"awaiting the owner\" mark" |
 | Stop from before this rule | stop-check.md | "with no stop list, written before this rule, is cleared as before it, with no check round ... list `Cleared stop without a stop list: no check round`" |
@@ -59,7 +59,7 @@ the sentence that implements it. `review.md` and `stop-check.md` are under
 | One copy of the stop check | stop-check.md | "`, cleared` means check the fix it names once against its `<artifact>`"; `schema.yaml` lacks it (search.md) |
 | Main's review rule is in the rule file | review.md steps 2, 3, 6, 8 | each string present in `review.md`, absent from the six instruction outputs (search.md) |
 | The Review rule is numbered steps | review.md Review rule | steps 1-9 labelled Reviewer and cap ... Outcome (check-review.sh (a)); every old clause mapped (clauses.md) |
-| The stop check holds the check round | stop-check.md | "That sentence applies to a stray-write or `fix failed` entry, and when the entry has a stop list the check round (step 7 of the Review rule) runs between the check of the fix and the replacement of the entry"; "A cleared `open after check` entry runs no check round" |
+| The stop check holds the check round | stop-check.md | "Its `, cleared` half applies to a stray-write or `fix failed` entry (an uncleared entry of any reason stops); when the entry has a stop list the check round (step 7 of the Review rule) runs between the check of the fix and the replacement of the entry"; "A cleared `open after check` entry runs no check round" |
 | CLI accepts the folder | (CLI) | `openspec schemas` lists `superspec (project)`; `openspec validate --all`: 4 passed, 0 failed (instructions.md, search.md) |
 
 Unmapped scenarios: none.

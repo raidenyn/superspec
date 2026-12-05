@@ -96,23 +96,24 @@ owner's `, cleared`, and where to list: every listing this rule calls for goes t
    longest timeout set explicitly (in the background where the host allows; see INTEGRATION.md).
 3. **A failed round.** A round has failed when the reviewer's command exits non-zero (a reviewer started
    without a command has no exit status), when the last non-empty line of its output, stdout and stderr
-   together and ignoring Markdown emphasis, backticks and colour codes, is not such a verdict, or when the
-   host cannot start a child on the cell's instance, model and effort (or the session's model when there
-   is no cell). A command killed by your own tool's timeout is rerun once that way, that rerun is the
-   round's retry, and if it is killed too the round has failed. A failed round gives no findings, even if
-   its output holds some, and does not count as a round. Retry a failed round once on the same reviewer.
-   When the run mark's reviewer, unless it is already on the session's own model, fails a round and that
-   round's retry, run the rest of this review, rounds already completed still counting, on a separate
-   child on the session's own model id, at the session's effort where the host exposes it (else without
-   an effort flag), started by the session host's own recipe whatever the cell's instance, and list
-   `Reviewer for <step>: <cell> failed (<reason>); used <session model>` under "Decided without you" with
-   this review's other listings (`<step>`: the artifact id, `batched review` for the Batched review,
-   `catch-up review` for a catch-up review, or `head`; `<reason>`, for the retry: `exit <code>: <line>`,
-   `timeout`, `no verdict` or `cannot start`, `<line>` being, colour codes removed, the first output line
-   starting with `Error`, else the first non-empty stdout line, else the first non-empty line). The next
-   review starts from the cell again. When a reviewer already on the session's own model (no run mark, a
-   cell that took its default or names the session's model id, or the fallback) fails a round and that
-   round's retry, stop and ask in the task thread (or, outside a conductor run, the session).
+   together and ignoring Markdown emphasis, backticks and colour codes, is not such a verdict, or when
+   the host cannot start a child on the cell's instance, model and effort (or the session's model when
+   there is no cell). A command killed by your own tool's timeout is rerun once the same way (step 2),
+   that rerun is the round's retry, and if it is killed too the round has failed. A failed round gives no
+   findings, even if its output holds some, and does not count as a round. Retry a failed round once on
+   the same reviewer. When the run mark's reviewer, unless it is already on the session's own model,
+   fails a round and that round's retry, run the rest of this review, rounds already completed still
+   counting, on a separate child on the session's own model id, at the session's effort where the host
+   exposes it (else without an effort flag), started by the session host's own recipe whatever the cell's
+   instance, and list `Reviewer for <step>: <cell> failed (<reason>); used <session model>` under
+   "Decided without you" with this review's other listings (`<step>`: the artifact id, `batched review`
+   for the Batched review, `catch-up review` for a catch-up review, or `head`; `<reason>`, for the retry:
+   `exit <code>: <line>`, `timeout`, `no verdict` or `cannot start`, `<line>` being, colour codes
+   removed, the first output line starting with `Error`, else the first non-empty stdout line, else the
+   first non-empty line). The next review starts from the cell again. When a reviewer already on the
+   session's own model (no run mark, a cell that took its default or names the session's model id, or the
+   fallback) fails a round and that round's retry, stop and ask in the task thread (or, outside a
+   conductor run, the session).
 4. **Fixing a round's findings.** Fix the findings you accept and note why you reject any critical or
    high one; the next round judges the fixes and the rejections.
 5. **End of the rounds.** The rounds end after a round with no critical or high finding, or at the cap. A
@@ -163,7 +164,9 @@ owner's `, cleared`, and where to list: every listing this rule calls for goes t
    finding open after the check round (step 7), whatever the policy says, undo nothing, retry nothing and
    do not go on. First list the stop list under "Decided without you", where the caller says: one entry
    per critical or high finding of the last round with its state, `fixed by you: <files>` (with the
-   commit, at the head), `fixed by the reviewer: <files>`, `rejected: <reason>` or `open`; the low
+   commit, at the head), `fixed by the reviewer: <files>`, `rejected: <reason>` (only when no reviewer fix
+   ran) or `open`, a finding you rejected being `fixed by the reviewer: <files>` when the reviewer's fix
+   fixed it and otherwise `open`, with your reason for rejecting it; the low
    findings you fixed after the cap, as context; the reviewer in use: the cell,
    `<session model> (fallback from <cell>)`, or the session's model when there is no run mark; and, for
    an `open after check` stop, the check round's critical and high findings; all marked as awaiting the
@@ -205,8 +208,8 @@ pull request.
   reported changing, else the planning files under review. A reader takes `<artifact>` from the last
   ` in ` of the line. Once the owner has appended `, cleared`, go on as
   `openspec/schemas/superspec/rules/stop-check.md` says, which also holds the check round that follows a
-  cleared stray-write or `fix failed` entry; for a stop cleared within the same session, run it at that
-  point.
+  cleared stray-write or `fix failed` entry; for a stop cleared within the same session, run the stop
+  check at that point.
 
 ## Batched review
 
