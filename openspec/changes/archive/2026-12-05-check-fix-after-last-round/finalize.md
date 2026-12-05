@@ -14,9 +14,9 @@
 
 - **Branch**: `feat/openspec-ff-change-8`
 - **Base branch**: `main`
-- **Final state**: `pending`
-- **PR URL**: `pending`
-- **Archive**: `pending`
+- **Final state**: `pr-open`
+- **PR URL**: `https://github.com/raidenyn/superspec/pull/13`
+- **Archive**: `openspec/changes/archive/2026-12-05-check-fix-after-last-round/`, specs synced: yes
 
 ---
 
