@@ -1,0 +1,16 @@
+$ openspec schema validate superspec
+Note: Schema commands are experimental and may change.
+✓ Schema 'superspec' is valid
+
+$ openspec schemas
+Available schemas:
+
+  spec-driven
+    Default OpenSpec workflow - proposal → specs → design → tasks
+    Artifacts: proposal → specs → design → tasks
+
+  superspec (project)
+    Spec-driven workflow integrated with Superpowers skills. brainstorm → proposal → specs → tasks → plan → apply → verify → finalize; design follows brainstorm, tasks requires it as well as specs, and it is always written. apply is both a DAG artifact (the apply.md receipt) and a top-level apply: block (the implementation instruction). finalize is the ship flow. Fork of upstream danielhanold/superspec.
+
+    Artifacts: brainstorm → proposal → design → specs → tasks → plan → apply → verify → finalize
+

@@ -1,0 +1,48 @@
+$ openspec instructions apply --change toy  (step 2, lines 93-132, and the last line)
+2. **Executor** — on Claude Code, Cursor, or OpenCode, you should
+   **always use 2a**. 2b exists only as a fallback for platforms
+   without subagent support; see the 2b section for details.
+
+   **2a. Default — subagent-driven-development**:
+
+   Use the Skill tool to invoke
+   **superpowers:subagent-driven-development** to execute
+   the plan.md micro-tasks with fresh subagents per task.
+
+   Tell the executor:
+   - Read plan.md in this change directory for micro-tasks
+   - Update tasks.md checkboxes as coarse tasks complete
+   - Work within the worktree from step 1
+   - Every plan task follows
+     **superpowers:test-driven-development**: say so in each task
+     handed to an implementer, because implementers follow it only
+     when the task says to
+
+   Reviews: the executor's task reviews, its whole-branch review and
+   every re-review follow the Apply reviews section of
+   `openspec/schemas/superspec/rules/review.md`. Tell the executor so.
+   If that file is missing, stop and report it.
+
+   **2b. Fallback — executing-plans** (use ONLY when subagent
+   support is unavailable; on Claude Code subagents are available):
+
+   Use the Skill tool to invoke
+   **superpowers:executing-plans**, with the first three points above
+   and the Reviews point of 2a (Apply reviews section of
+   `openspec/schemas/superspec/rules/review.md`. If that file is
+   missing, stop and report it.)
+   It loads **superpowers:test-driven-development** for every task and
+   ends with a whole-branch review, run as the Apply reviews section
+   says.
+
+   Override for 2a and 2b: when the executor finishes, do not run
+   **superpowers:finishing-a-development-branch**; write the receipt
+   (step 3).
+
+...
+No project context or operation guidance configured.
+
+collapsed-whitespace counts over the whole output:
+Apply reviews section of `openspec/schemas/superspec/rules/review.md` => 3
+If that file is missing, stop and report it. => 5
+Cannot apply => 0
