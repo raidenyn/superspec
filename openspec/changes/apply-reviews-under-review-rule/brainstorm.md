@@ -243,6 +243,12 @@ Source: criteria
   owner is routed as a cell; the run mark path is part of the Review rule in design Decision 1 and plan
   Task 1).
 
+- Apply, task 1.2 (trial, `host-mapping-trial.md`): OpenCode reads `#<effort>` as a model variant and
+  rejects a model without it (`Variant unavailable`); such a run is rerun at once without `#<effort>`, not
+  as the round's retry, and listed `Reviewer for <step>: <model> has no variant <effort>; ran without it`.
+  Added to proposal, design Decision 1, the `artifact-and-head-review` spec, tasks 2.1 and the plan; no
+  new planning review.
+
 ## Open Questions
 
 - Whether a repository review launcher should be named by the rule (raidenyn/agentic-development-skills#145).

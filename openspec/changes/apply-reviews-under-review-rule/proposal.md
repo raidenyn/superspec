@@ -23,9 +23,10 @@ reached verify unreviewed.
   accepts or resolved to the newest model id of that family, a Claude model (id, alias or family)
   going to Claude Code and any other bare model id to OpenCode's provider lookup when `opencode` is
   installed, else to the session host; without an effort, the
-  session's effort where the host exposes it. When the
-  instance's CLI is missing or not allowed, or no mapping starts the model, the round has failed
-  (`cannot start`), followed by the retry and the fallback, which still uses the session host's recipe. An owner-named reviewer is listed once and falls back like a cell.
+  session's effort where the host exposes it. An OpenCode
+  model without the effort's variant is rerun at once without `#<effort>` and listed (the apply-time
+  trial found that OpenCode checks variants). When the instance's CLI is missing or not allowed, or no
+  mapping starts the model, the round has failed (`cannot start`), followed by the retry and the fallback, which still uses the session host's recipe. An owner-named reviewer is listed once and falls back like a cell.
 - Reason: three different models reviewed the same kind of run depending on host files and thread
   requests.
 - Impact: non-breaking; makes the default order explicit.

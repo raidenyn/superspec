@@ -103,7 +103,11 @@ Replace the opening "Reviewer and round cap" sentences of the Review rule with:
   (`--model <model id>`); else the one
   provider whose `opencode models` lines list `<model id>` (OpenCode); none or several is
   `cannot start`. So `ollama-cloud/<model>#low` or `openai/gpt-6.2-sol#medium` run on OpenCode from a
-  Claude Code session too, not as `claude -p`. When the instance's CLI is not installed or not allowed, or no
+  Claude Code session too, not as `claude -p`.
+  On OpenCode `#<effort>` is a model variant that OpenCode checks (`host-mapping-trial.md`, cases B, A2):
+  a run that exits non-zero with `Variant unavailable for <model>: <effort>` is rerun at once on the same
+  model without `#<effort>`; that rerun is not the round's retry, and it is listed as
+  `Reviewer for <step>: <model> has no variant <effort>; ran without it`. When the instance's CLI is not installed or not allowed, or no
   mapping starts a child on that model, the round has failed with reason `cannot start`, and the retry
   and fallback follow. Reading the cell as "not applying" is not allowed. The fallback child is still
   started by the session host's own recipe.

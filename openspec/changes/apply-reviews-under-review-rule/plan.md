@@ -54,6 +54,8 @@ block and Review rule); the edited rule takes effect for later changes, not mid-
 - Open after the whole-branch cap, exactly: `Apply, whole-branch review: open <class>: <finding>`.
 - Instances: `claudeAgent` → Claude Code (`claude -p --model <model id> --effort <effort>`);
   `opencode` → OpenCode (`-m <model id>#<effort>`; a model id without `/` → `-m opencode/<model id>#<effort>`).
+  OpenCode variant: a run failing with `Variant unavailable for <model>: <effort>` is rerun at once
+  without `#<effort>`, not as the retry, listed `Reviewer for <step>: <model> has no variant <effort>; ran without it`.
   Other instances, from any session host: a provider `opencode models` lists → OpenCode; else a Claude
   model id → Claude Code, instance dropped; else the one OpenCode provider listing the model id; else
   `cannot start`.
@@ -94,7 +96,7 @@ block and Review rule); the edited rule takes effect for later changes, not mid-
 - [ ] **Step 1: Write the check** (save as a shell one-liner in the task report):
 
   ```bash
-  f=openspec/schemas/superspec/rules/review.md; for p in "## Apply reviews" "owner's instruction" "Reviewer instruction not used:" "claudeAgent" "opencode models" "task <N>" "whole-branch review" "\`whole-branch review\`" "is round 1" "only these" "re-grade downward" "git -C <Session checkout> rev-parse --git-dir" "re-review-prompt.md" "sdd-workspace" "Apply, whole-branch review: open" "Split the cell at the first \`/\`" "routing" "Reviewer: <used> for <scope> (owner instruction:" "Reviewer: default for <scope>" "Final: round <R>/<cap>" "Reviewer for <step>:" "cannot start"; do tr '\n' ' ' <"$f" | grep -qF -- "$p" || echo "MISSING: $p"; done
+  f=openspec/schemas/superspec/rules/review.md; for p in "## Apply reviews" "owner's instruction" "Reviewer instruction not used:" "claudeAgent" "opencode models" "task <N>" "whole-branch review" "\`whole-branch review\`" "is round 1" "only these" "re-grade downward" "git -C <Session checkout> rev-parse --git-dir" "re-review-prompt.md" "sdd-workspace" "Apply, whole-branch review: open" "Split the cell at the first \`/\`" "routing" "Reviewer: <used> for <scope> (owner instruction:" "Reviewer: default for <scope>" "Final: round <R>/<cap>" "Reviewer for <step>:" "cannot start" "has no variant"; do tr '\n' ' ' <"$f" | grep -qF -- "$p" || echo "MISSING: $p"; done
   ```
 - [ ] **Step 2: Run it** — Expected: a `MISSING:` line for every pattern except "Split the cell at
   the first `/`", "Reviewer for <step>:" and "cannot start", which are already there.

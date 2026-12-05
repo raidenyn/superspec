@@ -37,7 +37,10 @@ OpenCode, where a model id without `/` is a model of OpenCode's own `opencode` p
 lists it, else to Claude Code with the instance dropped for a Claude model id (one starting with `claude-`, or a Claude Code alias `opus`, `sonnet`, `haiku`, `fable`), else to the one OpenCode
 provider listing the model id; and when the instance's CLI is not installed or not allowed, or no mapping
 starts a child on that model, the round SHALL count as failed with reason `cannot start`; the cell SHALL
-NOT be treated as not applying. How each host starts that child, read-only for rounds and writable for
+NOT be treated as not applying. On OpenCode, a run that exits non-zero with
+`Variant unavailable for <model>: <effort>` SHALL be rerun at once on the same model without `#<effort>`,
+that rerun SHALL NOT be the round's retry, and it SHALL be listed as
+`Reviewer for <step>: <model> has no variant <effort>; ran without it`. How each host starts that child, read-only for rounds and writable for
 the fix, SHALL be read from the fork's `INTEGRATION.md`, and it SHALL leave no file in the worktree.
 
 #### Scenario: Run mark with two rounds
@@ -78,6 +81,12 @@ the fix, SHALL be read from the fork's `INTEGRATION.md`, and it SHALL leave no f
 - **WHEN** a Claude Code session reads the cell `opencode/openai/gpt-6.2-sol#medium`
 - **THEN** the reviewer is started by OpenCode's recipe with `-m openai/gpt-6.2-sol#medium`, not by
   `claude -p`
+
+#### Scenario: OpenCode model without the effort variant
+- **WHEN** the cell is `opencode/big-pickle#low` and OpenCode exits 1 with
+  `Error: Variant unavailable for opencode/big-pickle: low`
+- **THEN** the round is rerun at once with `-m opencode/big-pickle`, the rerun is not the round's retry,
+  and "Decided without you" lists `Reviewer for <step>: opencode/big-pickle has no variant low; ran without it`
 
 #### Scenario: OpenCode provider as instance
 - **WHEN** a Claude Code or OpenCode session reads the cell `ollama-cloud/<model>#low` and
