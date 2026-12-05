@@ -44,7 +44,7 @@ flowchart TD
 
 Archival runs inside finalization, before the pull request opens. The flow also ends if the pull request is closed, and it stops and reports when a step fails.
 
-After the round cap the reviewer may fix a serious finding itself. A stray write by that fix (another file, or a commit), in planning or in the head review, stops for the owner. Any fix made after the last round gets one more read-only round, the check round; a serious finding it leaves open stops for the owner too, and the owner appends `, cleared` to the stop entry to go on. Clearing a stray-write stop runs the check round, which may stop again.
+After the round cap the reviewer may fix a serious finding itself. A stray write by that fix (another file, or a commit), in planning or in the head review, stops for the owner. Any fix made after the last round gets one more read-only round, the check round; a serious finding it leaves open stops for the owner too (in the head review the pull request stays a draft), and the owner appends `, cleared` to the stop entry to go on. Clearing a stray-write or `fix failed` stop runs the check round, which may stop again.
 
 ## Phase summary
 

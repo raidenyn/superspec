@@ -49,7 +49,7 @@ brainstorm   ◄── superpowers:brainstorming
 
 ## Reviewer restriction
 
-The Review rule in `rules/review.md` asks for a separate reviewer that does not edit during the review rounds (the check round after the cap is a read-only round like the others), and a writable child for the one fix after the cap. The writable fix's allowed commands never include `git` commands that change the repository; whatever the host, the Review rule checks the fix for stray writes before going on. A critical or high finding the check round leaves open stops for the owner, who appends `, cleared` to the stop entry to go on. How each host starts them from inside a running session, with no restart and no file left in the worktree:
+The Review rule in `rules/review.md` asks for a separate reviewer that does not edit during the review rounds (the check round after the cap is a read-only round like the others), and a writable child for the one fix after the cap. The writable fix's allowed commands never include `git` commands that change the repository; whatever the host, the Review rule checks the fix for stray writes before going on. A critical or high finding the check round leaves open stops for the owner, who appends `, cleared` to the stop entry to go on (at the head the PR stays a draft until then); clearing a stray-write or `fix failed` stop runs the check round, which may stop again. How each host starts them from inside a running session, with no restart and no file left in the worktree:
 
 ### Claude Code
 
