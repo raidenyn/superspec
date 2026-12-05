@@ -30,8 +30,9 @@ and which findings the owner left open. Then:
   fix, the stray files and the owner's call), put the stop list entries' owner's call in place of their
   "awaiting the owner" mark, and add the new stop's list (the check round's critical and high findings
   and the reviewer in use, awaiting the owner) followed by
-  `Stopped: open after check <findings> in <artifact>`, with the same `<artifact>`; if one call is not
-  possible, add the new list and entry first.
+  `Stopped: open after check <findings> in <artifact>`, `<artifact>` as the Planning inputs' Stop record
+  says (for a batched or catch-up review, the planning files the check round's findings name); if one
+  call is not possible, add the new list and entry first.
   Write no result line, report the new entry to the owner and stop.
 - If the check round fails for good (step 3 of the Review rule), leave the entry as it is; the check
   round runs again on resume.
