@@ -280,6 +280,14 @@ Source: criteria
   1 low, left for a follow-up): the `<step>` list in the `artifact-and-head-review` spec and the Review
   rule lacks `task <N>-<M>`, which the `apply-reviews` spec and the Apply reviews section have.
 
+- Merge with main (#13, check every fix made after the review cap): `rules/review.md`'s Review rule is
+  now main's numbered steps, with this change's reviewer choice and host routing as step 1, and "the
+  chosen reviewer" in place of "the cell" in steps 3, 7 and 8; the Apply reviews section names steps 6 to 9
+  (fix after the cap, check round, stop for the owner, outcome) as not used in apply, and so does the
+  `apply-reviews` main spec. The other conflicts (`INTEGRATION.md`, schema `README.md`,
+  `docs/project-layout.md`, the `artifact-and-head-review` and `shared-schema-rules` main specs) keep both
+  sides.
+
 ## Open Questions
 
 - Whether a repository review launcher should be named by the rule (raidenyn/agentic-development-skills#145).

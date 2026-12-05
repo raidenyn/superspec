@@ -151,8 +151,8 @@ fixed for a verify FAIL SHALL NOT be re-reviewed by this loop.
   phase writes the receipt and runs verify
 
 ### Requirement: Apply reviews use no writable reviewer fix
-The Review rule's writable reviewer fix after the cap, its stray-write check, its stop record and its
-outcome values SHALL NOT apply to apply reviews; fixes SHALL be made by the executor's implementers or fix
+The Review rule's writable reviewer fix after the cap, its stray-write check, its check round, its stop
+for the owner with its stop list and stop record, and its outcome values SHALL NOT apply to apply reviews; fixes SHALL be made by the executor's implementers or fix
 subagent (or the session under 2b). Apply reviews SHALL list under "Decided without you" in the change's
 `brainstorm.md` in the apply worktree.
 
