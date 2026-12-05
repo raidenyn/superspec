@@ -827,16 +827,22 @@ apply:
          handed to an implementer, because implementers follow it only
          when the task says to
 
-       The skill reviews each task and then the whole branch itself, so
-       request no extra review.
+       Reviews: the executor's task reviews, its whole-branch review and
+       every re-review follow the Apply reviews section of
+       `openspec/schemas/superspec/rules/review.md`. Tell the executor so.
+       If that file is missing, stop and report it.
 
        **2b. Fallback — executing-plans** (use ONLY when subagent
        support is unavailable; on Claude Code subagents are available):
 
        Use the Skill tool to invoke
-       **superpowers:executing-plans**, with the first three points above.
+       **superpowers:executing-plans**, with the first three points above
+       and the Reviews point of 2a (Apply reviews section of
+       `openspec/schemas/superspec/rules/review.md`. If that file is
+       missing, stop and report it.)
        It loads **superpowers:test-driven-development** for every task and
-       ends with a whole-branch review itself.
+       ends with a whole-branch review, run as the Apply reviews section
+       says.
 
        Override for 2a and 2b: when the executor finishes, do not run
        **superpowers:finishing-a-development-branch**; write the receipt
@@ -872,4 +878,6 @@ apply:
          of continuing automatically.
 
     If any skill is unavailable, fall back to manual implementation
-    using the standard task-by-task loop from tasks.md.
+    using the standard task-by-task loop from tasks.md; its whole-branch
+    review follows the Apply reviews section of
+    `openspec/schemas/superspec/rules/review.md`.
