@@ -270,6 +270,12 @@ Source: criteria
   missing, stop and report it."; the round-1 low-findings sentence of the whole-branch loop reads as
   contradictory.
 
+- Merge with main (#11, verify checks the shipped tree; finalize monitoring rule, `git merge origin/main`):
+  conflicts in `docs/project-layout.md` and the `shared-schema-rules` main spec, resolved by keeping
+  both sides (`checked-tree.md` as the fourth rule file, and `review.md` also holding the apply reviews).
+  #11's new Gate clause (a `Checked tree` in `verify.md`) came after this change passed its Gate and was
+  archived; its `verify.md` predates it and is not redone.
+
 ## Open Questions
 
 - Whether a repository review launcher should be named by the rule (raidenyn/agentic-development-skills#145).

@@ -1,0 +1,26 @@
+$ grep -n "GIT_INDEX_FILE\|timestamp\|Verified at" openspec/schemas/superspec/schema.yaml
+[exit 1]
+
+$ grep -c "rules/checked-tree.md" openspec/schemas/superspec/schema.yaml
+3
+[exit 0]
+
+$ grep -rn "Applied at\|Verified at\|Finalized at\|HH:mm\|timestamp" openspec/schemas/superspec/templates openspec/schemas/superspec/schema.yaml
+[exit 1]
+
+$ grep -c "git log --follow --format=%cI" openspec/schemas/superspec/templates/{apply,verify,finalize}.md
+openspec/schemas/superspec/templates/finalize.md:1
+openspec/schemas/superspec/templates/apply.md:1
+openspec/schemas/superspec/templates/verify.md:1
+[exit 0]
+
+$ grep -n "checked-tree.md" docs/project-layout.md
+15:        │   ├── checked-tree.md    # the tree hash verify records and finalize's Gate compares
+38:| `openspec/schemas/superspec/rules/` | Shared rule text the steps name: `checked-tree.md` (the tree hash verify records and finalize's Gate compares), `question-boundary.md` (question boundary), `review.md` (review mode, review rule, batched review, re-check, guard) and `stop-check.md` (check for a review fix stopped for the owner). |
+[exit 0]
+
+# Note: expected count 2 in the Task 2 plan; 3 is the accepted value (verify 1, Gate 2).
+
+$ grep -c GIT_INDEX_FILE openspec/schemas/superspec/rules/checked-tree.md
+4
+# Note: case 5 stderr is empty because the git wrapper exits 1 for add silently.

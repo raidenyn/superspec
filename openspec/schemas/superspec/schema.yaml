@@ -313,12 +313,29 @@ artifacts:
       `openspec/schemas/superspec/rules/stop-check.md`. If that file is
       missing, stop and report it.
 
+      Checked tree: before anything below, in the apply worktree
+      (`apply.md`'s `Worktree`, or the checkout holding `apply.md` when it
+      no longer exists), record `git rev-parse HEAD` as `Checked head`
+      and the checked tree of
+      `openspec/schemas/superspec/rules/checked-tree.md`
+      as `Checked tree`. If that file is missing, stop and report it.
+      Commit nothing
+      first: uncommitted code is a check 5 FAIL, never committed here.
+      Invoke the skill and run the five checks below in the apply
+      worktree only after this record, each from a command you run or a
+      file you read now: a result from an earlier step, iteration or
+      session does not count, the skill's report included, even when
+      nothing seems to have changed. After the checks, compute the
+      checked tree again; if it differs, the checks did not run on one
+      tree and the Overall Decision is FAIL.
+
       Use the Skill tool to invoke **openspec-verify-change**. Where its
       report says "Ready for archive", go on to `finalize` instead; do not
       archive here. Decide the Overall Decision from its report and the
       checks below:
       - Any CRITICAL issue, a failed `openspec validate` (check 1) or
-        uncommitted code (check 5) → FAIL.
+        uncommitted code (check 5) or a checked tree that changed during
+        the checks → FAIL.
       - Otherwise, any warnings or checks reported as not verified
         → PASS_WITH_WARNINGS; record them in verify.md.
       - Otherwise → PASS.
@@ -339,9 +356,10 @@ artifacts:
       results in verify.md using the template:
 
       1. **Structural validation**: Run `openspec validate --all --json`
-         in the repository root and confirm every item returns
-         `"valid": true`. If any item fails, record the issues and
-         return to fix the underlying artifact before proceeding.
+         at the apply worktree's top level and confirm every item returns
+         `"valid": true`. Record the summary of this run. If any item
+         fails, record the issues: the Overall Decision is FAIL and the
+         apply loop fixes them.
 
       2. **Task completion**: Confirm every checkbox in tasks.md is
          `- [x]`. For any `- [ ]` remaining, document the reason
@@ -362,12 +380,12 @@ artifacts:
 
       5. **Implementation signal**: Confirm all code changes are
          committed (no unstaged files in the worktree). This change's
-         `apply.md`, `verify.md` and `tasks.md` are exempt: they are
-         committed after verify.md is written. Cite the commit range if
-         known.
+         `apply.md`, `verify.md`, `tasks.md` and `brainstorm.md` are
+         exempt: they are committed after verify.md is written. Cite the
+         commit range if known.
 
-      After writing verify.md, commit `verify.md`, `apply.md` and
-      `tasks.md` in the worktree.
+      After writing verify.md, commit `verify.md`, `apply.md`,
+      `tasks.md` and, when it changed, `brainstorm.md` in the worktree.
 
       Recommended convergence loop:
       - PASS → go on to the `finalize` artifact.
@@ -379,10 +397,14 @@ artifacts:
       - FAIL with artifact-level items (e.g. spec drift) → fix the
         offending artifact, then fix what that leaves to do in the code,
         write the receipt and verify again the same way.
+      - FAIL because the checked tree changed during the checks → find
+        and commit or revert what changed it, write the receipt (next
+        iteration), verify again.
       - Iteration > 5 → stop and report to the user.
 
       If `openspec-verify-change` skill is unavailable, fall back to
-      running the 5 checks manually and recording results in verify.md.
+      running the 5 checks manually after the record and recording
+      results in verify.md.
     requires:
       - apply
 
@@ -449,14 +471,35 @@ artifacts:
         pushes and monitors.
 
       Run steps 3 to 11 in the session checkout (`cd` there for `openspec`
-      and `gh`, or `git -C`). Stage only the paths a step names.
+      and `gh`, or `git -C`). Stage only the paths a step names. Until
+      step 4 is done, note calls under "Decided without you" in the
+      apply worktree's `brainstorm.md`, steps 1 to 3 included; later
+      calls go into the session checkout's copy, which step 5 commits.
 
       1. **Gate.** `verify.md`'s Overall Decision is PASS or
          PASS_WITH_WARNINGS, every task in `tasks.md` is `- [x]`, and, while
          no `finalize.md` exists here or archived,
-         `git -C <apply worktree> status --porcelain` prints nothing (when
-         the apply worktree exists) except an uncommitted
-         `openspec/changes/<change-name>/retrospective.md`. From step 5 on, the flow's own
+         `git -C <apply worktree> status --porcelain` prints nothing
+         except an uncommitted
+         `openspec/changes/<change-name>/retrospective.md` or
+         `openspec/changes/<change-name>/brainstorm.md`; the checked tree of
+         `openspec/schemas/superspec/rules/checked-tree.md`, computed in the
+         apply worktree (in the checkout holding `apply.md` when there is
+         none), equals `verify.md`'s `Checked tree`; and, when the session
+         checkout is not the apply worktree and
+         `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD`
+         succeeds, `git -C <session checkout> rev-parse HEAD` equals
+         `git -C <apply worktree> rev-parse HEAD`. In every clause of this
+         step, the checkout holding `apply.md` stands in for a missing apply
+         worktree; name each file the clean-worktree clause finds. The checked
+         tree is defined in `openspec/schemas/superspec/rules/checked-tree.md`.
+         If that file is missing, stop and report it. A missing or different
+         `Checked tree`, or a different head, means the tree being shipped is
+         not the one verify checked: the report gives both values and says to
+         write the receipt (next iteration) and run verify again, after
+         bringing the session checkout's commits, and any uncommitted notes in
+         its `brainstorm.md`, into the apply worktree for a different head.
+         From step 5 on, the flow's own
          uncommitted files (a receipt, a moved archive, a monitoring fix)
          may be present and are not checked. Otherwise this is a failed
          step.
@@ -481,13 +524,27 @@ artifacts:
          step. Never pull any other upstream the branch may track.
          Done when: the session checkout is on the feature branch.
 
-      4. **Merge back.** When the session checkout is the apply worktree,
-         there is nothing to merge. Otherwise run the tests in the apply
-         worktree, then in the session checkout
+      4. **Merge back.** While no `finalize.md` exists here or archived, in this order,
+         before any test or merge, first check the tree again, since step
+         3 may have switched or pulled. When the
+         session checkout is the apply worktree, its checked tree must
+         still equal `Checked tree`; otherwise, when
+         `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD`
+         succeeds and the two heads differ, the session checkout is ahead.
+         Either is a failed step, reported as the Gate reports a mismatch.
+         Then commit a changed `openspec/changes/<change-name>/brainstorm.md`
+         in the apply worktree (`docs(openspec): note finalize calls for <change-name>`);
+         it is outside the checked tree. After that, when the session checkout
+         is the apply worktree, there is nothing to merge. Otherwise run the
+         tests in the apply worktree, then in the session checkout
          `git merge --ff-only <worktree branch>`, then the tests there. A
          failing test or a refused fast-forward is a failed step.
-         Done when: `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD`
-         succeeds, or `finalize.md` exists.
+         Done when: `finalize.md` exists here or archived, or
+         `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD`
+         succeeds and, when the session checkout is not the apply worktree,
+         `git -C <session checkout> rev-parse HEAD` equals
+         `git -C <apply worktree> rev-parse HEAD`, and, when it is the apply
+         worktree, its checked tree equals `Checked tree`.
 
       5. **Receipt.** Recommended first, skippable for a trivial fix: a short
          `retrospective.md` in the change folder with Wins, Misses, Plan
@@ -504,7 +561,7 @@ artifacts:
            a failing run is a failed step
          - Next step: the template's line for the Outcome
          Commit: `git add openspec/changes/<change-name>/finalize.md` (and
-         `retrospective.md` if written), then
+         `retrospective.md` if written, and `brainstorm.md` if changed), then
          `git commit -m "docs(openspec): finalize receipt for <change-name>"`.
          Done when: `finalize.md` exists, here or archived.
 
@@ -854,7 +911,7 @@ apply:
        iteration to `1`. Overwrite the file with current state:
        worktree path, branch, `Session checkout` and `Session branch`
        (step 0), commit range, tasks completed X of Y, remaining tasks,
-       executor identity, and an ISO timestamp.
+       and executor identity.
        The receipt is the artifact that satisfies the DAG so
        `verify` becomes reachable.
 
@@ -874,6 +931,9 @@ apply:
          offending artifact (specs / design / tasks / plan), then fix
          what that leaves to do in the code, write the receipt and re-run
          verify the same way.
+       - FAIL because the checked tree changed during the checks → find
+         and commit or revert what changed it, write the receipt (step 3,
+         iteration N+1), then re-run verify.
        - Iteration > 5 → stop the loop and report to the user instead
          of continuing automatically.
 

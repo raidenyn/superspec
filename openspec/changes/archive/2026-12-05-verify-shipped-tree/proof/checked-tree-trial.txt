@@ -1,0 +1,120 @@
+# Checked tree trial (run by trial.sh in <scratch>, outside this repository; re-run on the final recipe after the head review)
+
+# Recipe: the bash block of openspec/schemas/superspec/rules/checked-tree.md, <change-name> = c, saved as <scratch>/recipe.sh
+cd "$(git rev-parse --show-toplevel)" || exit 1
+c="openspec/changes/c"
+idx="$(git rev-parse --git-dir)/superspec-checked-tree.$$.idx"
+rm -f "$idx" "$idx.lock"
+GIT_INDEX_FILE="$idx" git read-tree HEAD &&
+GIT_INDEX_FILE="$idx" git add -A &&
+GIT_INDEX_FILE="$idx" git rm -r -q --cached --ignore-unmatch -- \
+  "$c/apply.md" "$c/verify.md" "$c/finalize.md" "$c/retrospective.md" "$c/brainstorm.md" &&
+GIT_INDEX_FILE="$idx" git write-tree
+rc=$?
+rm -f "$idx" "$idx.lock"
+test "$rc" -eq 0
+
+# git wrapper for case 5 (<scratch>/wrap/git, outside both repositories)
+#!/bin/bash
+if [ "$1" = add ]; then exit 1; fi
+exec <real-git> "$@"
+
+# trial.sh
+#!/bin/bash
+S="$1"
+r(){ echo "\$ $*"; eval "$*"; }
+G='git -c user.name=x -c user.email=x@x'
+hash(){ bash "$S/recipe.sh"; }
+leftover(){ ls "$(git rev-parse --git-dir)" | grep -c '^superspec-checked-tree' ; }
+r "mkdir -p \$S/r1 && cd \$S/r1 && git init -q"
+r "pwd | sed \"s|\$S|<scratch>|\""
+r "mkdir -p openspec/changes/c; echo v1 > code.txt"
+r 'for f in tasks apply brainstorm; do echo "$f 1" > openspec/changes/c/$f.md; done'
+r "git add -A && \$G commit -q -m init"
+echo "### CASE 1: expected A = B, status identical before and after the hash, index unchanged"
+r 'echo "apply 2" >> openspec/changes/c/apply.md; echo "bs 2" >> openspec/changes/c/brainstorm.md; echo "t 2" >> openspec/changes/c/tasks.md; echo v > openspec/changes/c/verify.md'
+r 'git status --porcelain > ../st0; cat ../st0; git ls-files -s > ../ix0'
+r 'A=$(hash); echo "rc=$? A=$A"'
+r 'git status --porcelain > ../st1; git ls-files -s > ../ix1; cmp ../st0 ../st1 && cmp ../ix0 ../ix1 && echo "status and index unchanged"'
+r "git add openspec/changes/c && \$G commit -q -m c1"
+r 'B=$(hash); echo "rc=$? B=$B"'
+r '[ "$A" = "$B" ] && echo "A = B: as expected" || echo "A != B: UNEXPECTED"'
+echo "### CASE 2: expected C != B after a code commit"
+r "echo v2 > code.txt && \$G commit -q -am code"
+r 'C=$(hash); echo "rc=$? C=$C"'
+r '[ "$C" != "$B" ] && echo "C != B: as expected" || echo "C = B: UNEXPECTED"'
+echo "### CASE 3: expected D = C with an uncommitted retrospective.md"
+r 'echo r > openspec/changes/c/retrospective.md'
+r 'D=$(hash); echo "rc=$? D=$D"'
+r '[ "$D" = "$C" ] && echo "D = C: as expected" || echo "D != C: UNEXPECTED"'
+r 'echo "leftover temp files: $(leftover)"'
+echo "### CASE 4: expected empty stdout, non-zero exit, no leftover, in a repo with no commit"
+r "mkdir -p \$S/r2 && cd \$S/r2 && git init -q"
+r 'out=$(hash 2>../err4); rc=$?; echo "stdout=[$out] rc=$rc"; echo "stderr: $(cat ../err4)"'
+r 'echo "leftover temp files: $(leftover)"'
+echo "### CASE 5: expected empty stdout, non-zero exit, no leftover when git add fails mid-chain (wrapper first on PATH)"
+r "cd \$S/r1"
+r 'out=$(PATH="$S/wrap:$PATH" bash "$S/recipe.sh" 2>../err5); rc=$?; echo "stdout=[$out] rc=$rc"; echo "stderr: [$(cat ../err5)] (the wrapper exits silently)"'
+r 'echo "leftover temp files: $(leftover)"'
+echo "### CASE 6: expected the same hash as D when run from a subdirectory (the recipe's first line changes to the top level)"
+r "cd \$S/r1/openspec/changes/c"
+r 'E=$(hash); echo "rc=$? E=$E"'
+r 'cd "$S/r1" && D2=$(hash) && [ "$E" = "$D2" ] && echo "E = D: as expected" || echo "E != D: UNEXPECTED"'
+
+# Output of: bash <scratch>/trial.sh <scratch>
+$ mkdir -p $S/r1 && cd $S/r1 && git init -q
+$ pwd | sed "s|$S|<scratch>|"
+<scratch>/r1
+$ mkdir -p openspec/changes/c; echo v1 > code.txt
+$ for f in tasks apply brainstorm; do echo "$f 1" > openspec/changes/c/$f.md; done
+$ git add -A && $G commit -q -m init
+### CASE 1: expected A = B, status identical before and after the hash, index unchanged
+$ echo "apply 2" >> openspec/changes/c/apply.md; echo "bs 2" >> openspec/changes/c/brainstorm.md; echo "t 2" >> openspec/changes/c/tasks.md; echo v > openspec/changes/c/verify.md
+$ git status --porcelain > ../st0; cat ../st0; git ls-files -s > ../ix0
+ M openspec/changes/c/apply.md
+ M openspec/changes/c/brainstorm.md
+ M openspec/changes/c/tasks.md
+?? openspec/changes/c/verify.md
+$ A=$(hash); echo "rc=$? A=$A"
+rc=0 A=3d8d9ce520768136ca9e161408ac273e7dcef4e0
+$ git status --porcelain > ../st1; git ls-files -s > ../ix1; cmp ../st0 ../st1 && cmp ../ix0 ../ix1 && echo "status and index unchanged"
+status and index unchanged
+$ git add openspec/changes/c && $G commit -q -m c1
+$ B=$(hash); echo "rc=$? B=$B"
+rc=0 B=3d8d9ce520768136ca9e161408ac273e7dcef4e0
+$ [ "$A" = "$B" ] && echo "A = B: as expected" || echo "A != B: UNEXPECTED"
+A = B: as expected
+### CASE 2: expected C != B after a code commit
+$ echo v2 > code.txt && $G commit -q -am code
+$ C=$(hash); echo "rc=$? C=$C"
+rc=0 C=cdc2503491c6798552be522a0896e8266f675ec4
+$ [ "$C" != "$B" ] && echo "C != B: as expected" || echo "C = B: UNEXPECTED"
+C != B: as expected
+### CASE 3: expected D = C with an uncommitted retrospective.md
+$ echo r > openspec/changes/c/retrospective.md
+$ D=$(hash); echo "rc=$? D=$D"
+rc=0 D=cdc2503491c6798552be522a0896e8266f675ec4
+$ [ "$D" = "$C" ] && echo "D = C: as expected" || echo "D != C: UNEXPECTED"
+D = C: as expected
+$ echo "leftover temp files: $(leftover)"
+leftover temp files: 0
+### CASE 4: expected empty stdout, non-zero exit, no leftover, in a repo with no commit
+$ mkdir -p $S/r2 && cd $S/r2 && git init -q
+$ out=$(hash 2>../err4); rc=$?; echo "stdout=[$out] rc=$rc"; echo "stderr: $(cat ../err4)"
+stdout=[] rc=1
+stderr: fatal: Not a valid object name HEAD
+$ echo "leftover temp files: $(leftover)"
+leftover temp files: 0
+### CASE 5: expected empty stdout, non-zero exit, no leftover when git add fails mid-chain (wrapper first on PATH)
+$ cd $S/r1
+$ out=$(PATH="$S/wrap:$PATH" bash "$S/recipe.sh" 2>../err5); rc=$?; echo "stdout=[$out] rc=$rc"; echo "stderr: [$(cat ../err5)] (the wrapper exits silently)"
+stdout=[] rc=1
+stderr: [] (the wrapper exits silently)
+$ echo "leftover temp files: $(leftover)"
+leftover temp files: 0
+### CASE 6: expected the same hash as D when run from a subdirectory (the recipe's first line changes to the top level)
+$ cd $S/r1/openspec/changes/c
+$ E=$(hash); echo "rc=$? E=$E"
+rc=0 E=cdc2503491c6798552be522a0896e8266f675ec4
+$ cd "$S/r1" && D2=$(hash) && [ "$E" = "$D2" ] && echo "E = D: as expected" || echo "E != D: UNEXPECTED"
+E = D: as expected
