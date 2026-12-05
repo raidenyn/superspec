@@ -80,7 +80,8 @@ numbered steps.
       whatever the policy says, undo nothing, retry nothing, do not go on; first list under "Decided
       without you", where the caller lists, the stop list: one entry per critical or high finding of the
       last round, each with its state (`fixed by you: <files>` with the commit for the head,
-      `fixed by the reviewer: <files>`, `rejected: <reason>`, or `open`), the low findings you fixed after
+      `fixed by the reviewer: <files>`, `rejected: <reason>`, or `open`; a finding you rejected that the
+      reviewer's fix did not fix is `open` with the reason), the low findings you fixed after
       the cap (context), the reviewer in use (the cell, `<session model> (fallback from <cell>)`, or the
       session's model when there is no run mark), and
       for an `open after check` stop also the check round's critical and high findings, all marked as
