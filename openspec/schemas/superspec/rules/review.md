@@ -80,10 +80,11 @@ The reviewer is the first that applies:
 
 1. The owner's instruction: a reviewer model the owner named for reviews in the task thread (outside a
    conductor run, the session). It is a cell only when all three parts are present, else a model id,
-   alias or family name with an optional effort. A two-part value whose first part is `claudeAgent` or
-   `opencode` is a cell at the session's effort; any other model id with a `/`, such as
-   `openai/gpt-6.2-sol`, is passed to OpenCode as `-m openai/gpt-6.2-sol`. A Claude model id goes to
-   Claude Code; any other model id goes to OpenCode's provider lookup (below) when `opencode` is
+   alias or family name with an optional effort. A two-part value (split at the first `/`) is routed as
+   a cell at the session's effort, its first part the instance, by the same order as a cell (below:
+   `claudeAgent`, `opencode`, then any other instance); so `openai/gpt-6.2-sol` runs as
+   `-m openai/gpt-6.2-sol` when `openai` is a provider `opencode models` lists. A Claude model id without
+   a `/` goes to Claude Code; any other model id goes to OpenCode's provider lookup (below) when `opencode` is
    installed, else to the session host. A family or alias name goes to its family's host the same way
    and is passed as the alias that host accepts (Claude Code: `opus`, `sonnet`, `haiku`, `fable`, so
    "Opus" is `--model opus`), else resolved to the newest model id of that family the host lists.
@@ -121,8 +122,9 @@ OpenCode (`-m <instance>/<model id>#<effort>`); a Claude model id (one starting 
 Claude Code alias `opus`, `sonnet`, `haiku`, `fable`) goes to Claude Code with the instance dropped;
 else the one OpenCode provider whose `opencode models` lines list the model id; none or several is
 `cannot start`. On OpenCode, a run that exits non-zero with `Variant unavailable for <model>: <effort>`
-is rerun at once on the same model without `#<effort>`; that rerun is not the round's retry, and it is
-listed as `Reviewer for <step>: <model> has no variant <effort>; ran without it`. When the host's CLI is
+is rerun at once on the same model without `#<effort>`; that rerun is not the round's retry. List it
+once per review as `Reviewer for <step>: <model> has no variant <effort>; ran without it`; later rounds
+and the retry of that review start without `#<effort>`. When the host's CLI is
 not installed or not allowed, or no mapping starts a child on that model, the round has failed with
 reason `cannot start`.
 
@@ -197,8 +199,15 @@ question applied to the branch, with `git diff <merge base>...HEAD` (or the fix 
 the round lines go under "Decided without you" in place of a ledger.
 
 Reviewer: the Review rule's choice, started as a separate child by the host's CLI read-only recipe in
-INTEGRATION.md, with the apply worktree as its working directory and the host's longest timeout. Never
-start a reviewer with the in-session subagent tool: it cannot pin a model id. The executor's Model
+INTEGRATION.md, with the apply worktree as its working directory and the host's longest timeout. Do not
+start a reviewer with the in-session subagent tool: on Claude Code it cannot pin a model id, and on
+OpenCode it cannot restrict writes. The one exception: when INTEGRATION.md has no CLI recipe for the
+session host, a reviewer on the session's own model (the chosen reviewer when it is that model, and the
+fallback) is started with the host's in-session subagent tool on that model, trusted; list once per
+change under "Decided without you"
+`Reviewer for apply: <host> has no CLI recipe; used its subagent tool on <session model>`. A chosen
+reviewer on another model still goes by its instance's CLI when installed, else the round has failed
+with `cannot start` and the retry and this fallback follow. The executor's Model
 Selection, a host routing file or a host's reviewer agent does not choose the reviewer; implementers keep
 the executor's Model Selection. Under 2b this child replaces `executing-plans`' self-review: write no
 `Final review: self-review (no subagent tool)` line.
@@ -219,7 +228,7 @@ rule's cap nor toward the executor's fix-loop cap or breaker. After a failed ret
 review (that task's reviews, or the whole-branch review and its re-reviews) runs on the session's own
 model, listed with `<step>` `task <N>`, `task <N>-<M>` for tasks the executor reviews as one unit
 (`references/batching.md`; its first and last task numbers), or `whole-branch review`. The next task's
-review starts from the chosen reviewer again. When the session's own model fails a review and its retry,
+review starts from the chosen reviewer again. When the session's own model fails a round and that round's retry,
 the apply phase stops and asks, also under 2b on a host that cannot start any child. This stop is added
 to the things that stop a running plan in both executors (the "only these" lists of
 `subagent-driven-development/SKILL.md` and `executing-plans/SKILL.md`); the executor does not rule it
@@ -247,9 +256,11 @@ re-reviewed the same way; a change that fixes no finding is reviewed with
 handling: 2a fixes round 1's in its fix wave and ledgers those of later rounds as its fix loop does; 2b
 defers them. A fix of a low finding after the last round is re-reviewed like any change, those findings
 as `[FINDINGS]`, and counts as a round; one that would need a round beyond the cap is not made. Before
-the cap the controller (the 2a controller or the 2b session) commits no unreviewed fix and does not
-re-grade downward, park, decline or rule away a critical or high finding; the executor's re-grading and
-rulings apply to low findings and to findings left after the cap.
+the cap the controller (the 2a controller or the 2b session) leaves no fix unreviewed: each fix is
+committed and then re-reviewed as the next round before anything else proceeds. It does not re-grade
+downward, park, decline or rule away a critical or high finding; in this loop that replaces the Review
+rule's "note why you reject any critical or high one". The executor's re-grading and rulings apply to
+low findings and to findings left after the cap.
 
 The loop ends after a round with no critical or high finding, or at the cap, but never before one
 re-review of round 1's fix when round 1 has a critical or high finding: with a cap of 1 it then has 2

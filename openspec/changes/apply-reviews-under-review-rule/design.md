@@ -55,9 +55,10 @@ Replace the opening "Reviewer and round cap" sentences of the Review rule with:
 - **Reviewer**, first that applies:
   1. *Owner's instruction*: a reviewer model the owner named for reviews in the task thread (outside a
      conductor run, the session), as a cell (`<instance>/<model id>#<effort>`, only when all three parts
-     are present) or a model id with an optional effort (`openai/gpt-6.2-sol` is a model id, not a cell,
-     passed to OpenCode as `-m openai/gpt-6.2-sol`; a two-part value whose first part is `claudeAgent` or
-     `opencode`, such as `claudeAgent/claude-opus-5-5`, is routed as a cell at the session's effort). It holds for every later review of the change until
+     are present) or a model id with an optional effort (a two-part value, such as `claudeAgent/claude-opus-5-5` or
+     `openai/gpt-6.2-sol`, is routed by the same instance order as a cell, at the session's effort:
+     `claudeAgent`, `opencode`, then the any-instance order; `openai` is a listed OpenCode provider, so
+     `openai/gpt-6.2-sol` still runs as `-m openai/gpt-6.2-sol`). It holds for every later review of the change until
      the owner changes it, unless the owner limited it (e.g. "for the head review"). Record it once under
      "Decided without you" as `Reviewer: <used> for <scope> (owner instruction: "<words>")`, `<scope>` being `all reviews` or
      the reviews it was limited to (`planning reviews`, `apply reviews`, `head review`, an artifact id, or
@@ -134,7 +135,13 @@ Add a section after "Review rule" (before "Planning inputs"). Content:
   read-only recipe in `INTEGRATION.md` (Decision 1, Any host), with the apply worktree as its working
   directory and the host's longest timeout as the Review rule says. The executor's Model Selection, a
   host routing file or a host's reviewer agent does not choose it. The in-session subagent tool is not
-  used for reviewers: it cannot pin a model id. Under 2b this child replaces `executing-plans`' self-review
+  used for reviewers: on Claude Code it cannot pin a model id, and on OpenCode it cannot restrict writes.
+  Exception: when `INTEGRATION.md` has no CLI recipe for the session host (e.g. Cursor), a reviewer on the
+  session's own model (the chosen reviewer when it is that model, and the fallback) is started with the
+  host's in-session subagent tool on that model, trusted, and listed once per change under "Decided
+  without you" as `Reviewer for apply: <host> has no CLI recipe; used its subagent tool on <session model>`;
+  a chosen reviewer on another model still goes by its instance's CLI when installed, else `cannot start`,
+  the retry and this fallback. Under 2b this child replaces `executing-plans`' self-review
   (`Final review: self-review (no subagent tool)`); a host that cannot start any child has a failed round
   (`cannot start`), and after the retry and the fallback the run stops and asks, as the Review rule says.
 - **Prompt**: the executor's own reviewer prompt body (task reviewer, re-review or code reviewer template

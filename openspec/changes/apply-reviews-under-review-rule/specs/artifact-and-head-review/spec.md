@@ -4,8 +4,8 @@
 The review rule SHALL choose the reviewer of every review, first that applies: (1) a reviewer model the
 owner named for reviews in the task thread (outside a conductor run, the session), as a cell
 `<instance>/<model id>#<effort>` (only with all three parts) or a model id, alias or family name with
-an optional effort, a model id with `/` being passed to OpenCode as `-m <model id>` unless its first part is `claudeAgent`
-or `opencode`, which is routed as a cell at the session's effort, holding for
+an optional effort, a two-part value (split at the first `/`) being routed as a cell at the session's
+effort by the same instance order as a cell (`claudeAgent`, `opencode`, then the any-instance order), holding for
 every later review of the change until the owner changes it unless the owner limited it, an alias or
 family being passed as the alias its host accepts or resolved to the newest model id of that family the
 host lists, a Claude model going to Claude Code, and any other bare model id to OpenCode's provider lookup when

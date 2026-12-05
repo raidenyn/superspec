@@ -9,7 +9,13 @@ review SHALL run on the reviewer the Review rule chooses, reading the run mark f
 session checkout recorded in apply's pre-flight step 0a (`git -C <Session checkout> rev-parse --git-dir`),
 not from a worktree created in step 1, as a separate child started by the CLI read-only
 recipe of `INTEGRATION.md` with the apply worktree as its working directory and the host's longest
-timeout, never by the in-session subagent tool. The executor's Model Selection, a host routing file or a
+timeout, never by the in-session subagent tool, except that when `INTEGRATION.md` has no CLI recipe for
+the session host, a reviewer on the session's own model (the chosen reviewer when it is that model, and
+the fallback) SHALL be started with the host's in-session subagent tool on that model, trusted, and
+listed once per change under "Decided without you" as
+`Reviewer for apply: <host> has no CLI recipe; used its subagent tool on <session model>`; a chosen
+reviewer on another model SHALL still go by its instance's CLI when installed, else its round fails with
+`cannot start`. The executor's Model Selection, a host routing file or a
 host's reviewer agent SHALL NOT choose the reviewer. Implementers SHALL keep the executor's Model
 Selection. Under 2b the child SHALL replace the executor's self-review. When apply falls back to manual implementation without an
 executor, the whole-branch review and its loop SHALL run as under 2b. Task reviews and their scoped
@@ -42,6 +48,12 @@ apply to them. Only the whole-branch loop counts against the Review rule's cap.
 - **WHEN** the apply phase runs on 2b
 - **THEN** its whole-branch review runs on a separate child started by the host's CLI recipe, and no
   `Final review: self-review (no subagent tool)` line is written
+
+#### Scenario: Host without a CLI recipe
+- **WHEN** the apply phase runs in a Cursor session, the owner named no reviewer and there is no run mark
+- **THEN** each apply review runs on the session's own model through Cursor's in-session subagent tool,
+  trusted, and `Reviewer for apply: Cursor has no CLI recipe; used its subagent tool on <session model>`
+  is listed once under "Decided without you"
 
 ### Requirement: Apply reviewers are asked for the verdict and classes
 Each apply reviewer SHALL get the executor's own reviewer prompt body (task reviewer, re-review or code

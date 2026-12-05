@@ -93,7 +93,7 @@ A separate reviewer reviews it by the review mode: on its own once written, or, 
 
 1. The change files are committed, and the session's checkout and branch are noted.
 2. `superpowers:using-git-worktrees` isolates the work. A session that already runs in its own worktree stays there.
-3. `superpowers:subagent-driven-development` carries out the plan, one implementer per task, with a review of each task and of the whole branch. These reviews run on the reviewer the review rule chooses, not on one the executor picks, and a change made after the whole-branch review is re-reviewed before the receipt is written. Every task is told to use `superpowers:test-driven-development`. Without subagent support, `superpowers:executing-plans` runs the plan in the session.
+3. `superpowers:subagent-driven-development` carries out the plan, one implementer per task, with a review of each task and of the whole branch. Every task is told to use `superpowers:test-driven-development`. Without subagent support, `superpowers:executing-plans` runs the plan in the session. The reviews of either executor run on the reviewer the review rule chooses, not on one the executor picks, and a change made after the whole-branch review is re-reviewed before the receipt is written.
 4. The `apply.md` receipt records iteration, checkout, worktree, branch, commits and task counts.
 5. Verification follows.
 
