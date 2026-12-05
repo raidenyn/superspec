@@ -317,8 +317,9 @@ artifacts:
       (`apply.md`'s `Worktree`, or the checkout holding `apply.md` when it
       no longer exists), record `git rev-parse HEAD` as `Checked head`
       and the checked tree of
-      `openspec/schemas/superspec/rules/checked-tree.md` as `Checked
-      tree`. If that file is missing, stop and report it. Commit nothing
+      `openspec/schemas/superspec/rules/checked-tree.md`
+      as `Checked tree`. If that file is missing, stop and report it.
+      Commit nothing
       first: uncommitted code is a check 5 FAIL, never committed here.
       Invoke the skill and run the five checks below in the apply
       worktree only after this record, each from a command you run or a
@@ -524,7 +525,7 @@ artifacts:
          Done when: the session checkout is on the feature branch.
 
       4. **Merge back.** While no `finalize.md` exists, in this order,
-         before any test or merge: First check the tree again, since step
+         before any test or merge, first check the tree again, since step
          3 may have switched or pulled. When the
          session checkout is the apply worktree, its checked tree must
          still equal `Checked tree`; otherwise, when
