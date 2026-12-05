@@ -524,7 +524,7 @@ artifacts:
          step. Never pull any other upstream the branch may track.
          Done when: the session checkout is on the feature branch.
 
-      4. **Merge back.** While no `finalize.md` exists, in this order,
+      4. **Merge back.** While no `finalize.md` exists here or archived, in this order,
          before any test or merge, first check the tree again, since step
          3 may have switched or pulled. When the
          session checkout is the apply worktree, its checked tree must
@@ -539,11 +539,12 @@ artifacts:
          tests in the apply worktree, then in the session checkout
          `git merge --ff-only <worktree branch>`, then the tests there. A
          failing test or a refused fast-forward is a failed step.
-         Done when: `finalize.md` exists, or
+         Done when: `finalize.md` exists here or archived, or
          `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD`
          succeeds and, when the session checkout is not the apply worktree,
          `git -C <session checkout> rev-parse HEAD` equals
-         `git rev-parse <worktree branch>`.
+         `git rev-parse <worktree branch>`, and, when it is the apply
+         worktree, its checked tree equals `Checked tree`.
 
       5. **Receipt.** Recommended first, skippable for a trivial fix: a short
          `retrospective.md` in the change folder with Wins, Misses, Plan

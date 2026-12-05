@@ -8,9 +8,11 @@ The checked tree of a checkout for `<change-name>` is the hash this prints, run 
 shell, feed it to `bash` through a quoted heredoc) at the checkout's top level
 (`git rev-parse --show-toplevel`). It builds a temporary index, so the checkout's
 own index and working tree do not change; gitignored files are not included. A non-zero exit gives no
-checked tree.
+checked tree. Substitute the change's name for every `<change-name>` before running; a missed
+substitution or a subdirectory gives a wrong hash, which the Gate then refuses.
 
 ```bash
+cd "$(git rev-parse --show-toplevel)" || exit 1
 idx="$(git rev-parse --git-dir)/superspec-checked-tree.$$.idx"
 rm -f "$idx" "$idx.lock"
 GIT_INDEX_FILE="$idx" git read-tree HEAD &&

@@ -107,7 +107,7 @@ Once every task is ticked, the OpenSpec CLI no longer prints the `apply:` block.
 
 **Why.** Code review compares code with the plan. Verification also checks that the plan still matches the specs.
 
-**What happens.** `openspec-verify-change` reviews completeness, correctness and coherence. The schema adds checks for structural validation, task completion, spec sync state, design coherence and uncommitted code, and records PASS, PASS_WITH_WARNINGS or FAIL in `verify.md`. The checks run after `verify.md` records the tree they check.
+**What happens.** `openspec-verify-change` reviews completeness, correctness and coherence. The schema adds checks for structural validation, task completion, spec sync state, design coherence and uncommitted code, and records PASS, PASS_WITH_WARNINGS or FAIL in `verify.md`. The checks run after the tree they check is recorded; `verify.md` carries it.
 
 ### Convergence loop
 

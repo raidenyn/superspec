@@ -54,6 +54,7 @@ own index and working tree do not change; gitignored files are not included. A n
 checked tree.
 
 ```bash
+cd "$(git rev-parse --show-toplevel)" || exit 1
 idx="$(git rev-parse --git-dir)/superspec-checked-tree.$$.idx"
 rm -f "$idx" "$idx.lock"
 GIT_INDEX_FILE="$idx" git read-tree HEAD &&
@@ -143,7 +144,7 @@ the session checkout's commits, and any uncommitted notes in its
 ```
 
  In the existing clean-worktree clause, "(when the apply worktree exists)" is dropped, since the stand-in always exists.
-  Step 4's "Done when" becomes: "`finalize.md` exists, or `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD` succeeds and, when the session checkout is not the apply worktree, `git -C <session checkout> rev-parse HEAD` equals `git rev-parse <worktree branch>`."  (The ahead case is reported by step 4's opening check below.)
+  Step 4's "Done when" becomes: "`finalize.md` exists here or archived, or `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD` succeeds and, when the session checkout is not the apply worktree, `git -C <session checkout> rev-parse HEAD` equals `git rev-parse <worktree branch>`, and, when it is the apply worktree, its checked tree equals `Checked tree`."  (The ahead case is reported by step 4's opening check below.)
   Step 4 opens, while no `finalize.md` exists, in this order, before any test or merge: "First check the tree again, since step 3 may have switched or pulled. When the session checkout is the apply worktree, its checked tree must still equal `Checked tree`; otherwise, when `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD` succeeds and the two heads differ, the session checkout is ahead. Either is a failed step, reported as the Gate reports a mismatch. Then commit a changed `openspec/changes/<change-name>/brainstorm.md` in the apply worktree (`docs(openspec): note finalize calls for <change-name>`); it is outside the checked tree." The rest of step 4 (tests, `git merge --ff-only`, tests) follows unchanged.
   Next to the preamble line "Run steps 3 to 11 in the session checkout", add: "Until step 4 is done, note calls under "Decided without you" in the apply worktree's `brainstorm.md`, steps 1 to 3 included; later calls go into the session checkout's copy, which step 5 commits."
   Step 5's commit: "`git add openspec/changes/<change-name>/finalize.md` (and `retrospective.md` if written)" → "(and `retrospective.md` if written, and `brainstorm.md` if changed)".
@@ -155,7 +156,7 @@ the session checkout's commits, and any uncommitted notes in its
 - [ ] **Step 5: Check**
 
 Run: `grep -n "GIT_INDEX_FILE\|timestamp\|Verified at" openspec/schemas/superspec/schema.yaml; grep -c "rules/checked-tree.md" openspec/schemas/superspec/schema.yaml; openspec schema validate superspec`
-Expected: no lines from the first grep, count `2`, schema valid.
+Expected: no lines from the first grep, count `3` (verify 1, Gate 2), schema valid.
 
 - [ ] **Step 6: Commit**
 

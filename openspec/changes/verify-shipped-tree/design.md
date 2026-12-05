@@ -40,6 +40,7 @@ without you" in `brainstorm.md`.
 of a given checkout as:
 
 ```
+cd "$(git rev-parse --show-toplevel)" || exit 1
 idx="$(git rev-parse --git-dir)/superspec-checked-tree.$$.idx"
 rm -f "$idx" "$idx.lock"
 GIT_INDEX_FILE="$idx" git read-tree HEAD &&
@@ -115,7 +116,7 @@ checkouts, the session checkout's HEAD to equal the worktree branch's head, and 
 of it is a failed step with the Gate's report. When the session checkout is the apply worktree, step 3
 can still switch or pull in it after the Gate; so step 4 opens, while no `finalize.md` exists and before
 any test, merge or commit, with the tree checked again: in one checkout, its checked tree against
-`Checked tree`; in two, the ahead test. Only then does it commit the apply worktree's `brainstorm.md`,
+`Checked tree`; in two, the ahead test. Step 4's "Done when" in one checkout also requires the checked tree to equal `Checked tree`, so a resumed run cannot skip the recheck. Only then does it commit the apply worktree's `brainstorm.md`,
 so that commit cannot make the two checkouts diverge. Finalize notes its calls in the apply worktree's
 `brainstorm.md` until step 4 is done; the instruction says so next to "Run steps 3 to 11 in the session
 checkout", where steps 1 to 3 read it. Once `finalize.md` exists, step 5's own commit puts the
