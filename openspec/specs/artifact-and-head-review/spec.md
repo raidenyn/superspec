@@ -374,20 +374,23 @@ included (a stop made in the session and cleared mid-step: at that point). Witho
 report the line and stop; an uncleared `Stopped:` entry SHALL win over a cleared one. With `, cleared`:
 - a stray-write or `fix failed` entry: check the fix once, then run that review's check round from the
   stop list on the reviewer it records, with the Planning inputs of the stopped step (for a batched or
-  catch-up review, those of that review) and the owner's call. On a clean check, write the batched or catch-up result line when
-  there is one, then replace the entry with the finding, the fix, the stray files and the owner's call
+  catch-up review, those of that review) and the owner's call. On a clean check, in one edit list the check's findings, put `check round: clean` in place of the stop
+  list's "awaiting the owner" marks and write the batched or catch-up result line when there is one, then
+  replace the entry with the finding, the fix, the stray files and the owner's call
   (without the fix if the owner reverted it), and go on. On a check stop, in one edit call replace the
   entry with that record, the stop list entries' owner's call in place of their "awaiting the owner"
   mark, and then the new stop's list (the check round's critical and high findings, awaiting the owner)
   followed by the new `Stopped: open after check …` entry (if one call is not possible, add the new list
   and entry first), write no result line and stop. When the newer entry is later
   cleared, only it SHALL be processed; the older cleared entry SHALL be finished as its record without
-  running its check again. If the check round fails for good, the entry SHALL stay as it is and the check
-  round SHALL run again on resume.
+  running its check again. If the check round fails for good, the entry SHALL stay as it is and the check round SHALL run again on
+  resume; an entry whose stop list already carries `check round: clean`, or whose batched or catch-up
+  result line is written, SHALL NOT be checked again: it is replaced and the step goes on.
 - an `open after check` entry: run no check round, replace the entry with the findings, any change the
   owner made and the owner's call, and go on.
 Whenever the stop check resolves an entry, the same edit SHALL replace the "awaiting the owner" mark of
-each entry of that stop's list with the owner's call or the check's result. A stray-write or
+each entry of that stop's list with the owner's call or the check's result (after a clean check on a
+stray-write or `fix failed` clear, the edit before the entry's replacement does it). A stray-write or
 `fix failed` stop without a stop list, written before this rule, SHALL be cleared as before it, with no check round, listing
 `Cleared stop without a stop list: no check round` under "Decided without you". The stop check reads the
 change's `brainstorm.md`, or the archived one once archived. The Planning inputs section of
@@ -456,8 +459,12 @@ included, that is a failed step: it SHALL change nothing, leave the line and rep
   line with a new `Head review stopped … open after check …` line, give the resolved entries the owner's
   call in place of their "awaiting the owner" mark and add the new stop's list (the check round's
   critical and high findings and the reviewer in use) as awaiting the owner, with the archived
-  `brainstorm.md` updated the same way. If the check round fails for good, the cleared line SHALL stay as
-  it is; on resume the guard SHALL commit nothing already committed and run the check round again.
+  `brainstorm.md` updated the same way. If the check round fails for good, the cleared line SHALL stay as it is; on resume the guard SHALL commit
+  nothing already committed and run the check round again. The commit before the check round SHALL leave
+  the marks in place; when the archived `brainstorm.md` committed since `<stopped sha>` already has
+  `check round: clean` in place of them, the guard SHALL NOT run the check round again and SHALL go on with
+  the tests and push, `<model>` being the reviewer of a committed `Reviewer for head:` listing of that
+  check round, else the reviewer the stop list records.
 - an `open after check` line: it SHALL run no check round, SHALL commit the uncommitted changes to the
   files named by the check round's critical and high findings and by the stop list's `open` entries, and
   the files the owner names in their call, with the archived
@@ -503,6 +510,12 @@ keep the line when it rewrites the orientation section.
   reads `Head review stopped: <rounds> rounds, reviewer <model>, open after check <name>, head <HEAD>`
   with the stop list in the PR body marked as awaiting the owner
 
+#### Scenario: Interrupted after a clean check round at the head
+- **WHEN** the step 9 guard finds, on a cleared stray-write line, that the archived `brainstorm.md`
+  committed since `<stopped sha>` has `check round: clean` in place of the stop list's marks
+- **THEN** it runs no check round, runs the tests, pushes, waits for the ready gate and writes the
+  `Head review:` line naming the check round's reviewer
+
 #### Scenario: Open after check cleared at the head
 - **WHEN** a `Head review stopped: … open after check …` line ends in `, cleared`
 - **THEN** no check round runs; the owner's changes to the named files are committed with the archived
@@ -524,8 +537,11 @@ clearing a stop SHALL NOT count for the stop and SHALL be listed as already deci
 finding counts as left open by the owner when its stop-list entry is still `open`, or its reviewer fix is
 no longer there at the one check of the fix, unless the owner says they fixed it; then it SHALL be passed
 as `fixed by the owner` and judged. After a clear the check round SHALL run on the reviewer the stop list
-records; a recorded cell that cannot start SHALL be a failed round with the usual retry and fallback to
-the current session's model. It SHALL NOT count in `<rounds>`; the head review line's
+records; a recorded cell that cannot start SHALL be a failed round with the usual retry and fallback to the
+current session's model, and a recorded fallback SHALL mean the current session's own model, whose failure
+stops and asks. A check round that fails for good outside a cleared stop SHALL stop and ask; a batched,
+catch-up or head review is then run again by its own resume rule, and a per-artifact planning review
+SHALL list its fixes after the cap as unchecked under "Decided without you" before stopping. It SHALL NOT count in `<rounds>`; the head review line's
 `<model>` SHALL count it. Nothing SHALL be fixed after it. With no critical or high finding, its low
 findings SHALL be listed under "Decided without you" where the caller lists, with each post-cap finding
 and its fix, and the review SHALL end. With a critical or high finding, the review SHALL stop for the

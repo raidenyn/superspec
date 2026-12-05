@@ -170,6 +170,10 @@ Source: criteria
   possibly contradicting a written result line), 5 low (docs promised a check round after any fix;
   wrong entry named in workflow-details; a recorded fallback after a clear; the unreachable
   `rejected: <reason>` state, removed; restart claim for per-artifact reviews); all fixed.
+- Head review round 2: clean (0 critical, 0 high, 4 low). The low findings were fixed after it: the main
+  spec states the round-1 rules as SHALL; the "same edit" sentence names the clean-check exception; the
+  resume marker is the literal `check round: clean`; `<model>` after a head resume skip is defined.
+- Head review: 2 rounds, reviewer claude-opus-5-5, clean.
 
 ## Open Questions
 

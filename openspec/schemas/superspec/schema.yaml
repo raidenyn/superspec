@@ -580,12 +580,11 @@ artifacts:
            archived `brainstorm.md`; commit the fix's remaining changes (the
            fixer's listed files, the files those findings name and the stray
            files the owner keeps, less any stray file the owner drops) and the
-           archived `brainstorm.md`. If the archived `brainstorm.md` committed since `<stopped sha>` already has an outcome in place of the stop list's "awaiting the owner" marks, the check round ran clean before an interruption: do not run it again; go on with the tests and push below. Otherwise run the check round of the Review rule on that HEAD, on the reviewer the stop list records as in use,
+           archived `brainstorm.md`. The commit before the check round leaves the stop list's "awaiting the owner" marks in place. If the archived `brainstorm.md` committed since `<stopped sha>` already has `check round: clean` in place of those marks, the check round ran clean before an interruption: do not run it again; go on with the tests and push below, `<model>` being the reviewer of a committed `Reviewer for head:` listing of that check round, else the reviewer the stop list records. Otherwise run the check round of the Review rule on that HEAD, on the reviewer the stop list records as in use,
            with the inputs and question below plus the stop list and the
            owner's call: what of the reviewer's fix the owner kept and which
            findings the owner left open. With no critical or high finding,
-           commit its listings, with the outcome in place of the "awaiting the
-           owner" marks in the archived `brainstorm.md`, run the tests, push
+           commit its listings, with `check round: clean` in place of the "awaiting the owner" marks in the archived `brainstorm.md`, run the tests, push
            once (Push rule) and monitor until the ready gate holds; then
            replace the line with `Head review: <rounds> rounds, reviewer
            <model>, fixed after cap, head <sha>`, `<model>` being the check
