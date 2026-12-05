@@ -165,6 +165,25 @@ Batched review: 5 rounds, capped
 - Batched review: the Gate's guarantee covers the tree finalize starts from (steps 1–4), not the
   flow's own commits from step 5 on or the escape hatch's merge-locally.
 
+- Apply: commits use `Shadow <shadow@nagaev.me>`, set per command, on the owner's answer (no git
+  identity is configured).
+- Apply: the plan expected `rules/checked-tree.md` twice in `schema.yaml`; it is there 3 times (verify 1,
+  Gate 2) after the Fable review's added sentence.
+- Apply: an implementer's fix round ran the proof trial inside the apply worktree and made three stray
+  commits; the never-pushed branch was reset to the last good commit and the trial re-run in a scratch
+  directory.
+- Apply: pre-commit's trailing-whitespace fix to this change's `plan.md` was committed.
+- Final review (Fable, 0 critical, 1 important, 6 minor): the important one, step 4's "Done when" always
+  true in one checkout, is fixed (it now also needs the checked tree to equal `Checked tree`); the recipe
+  starts with `cd` to the top level and says to substitute `<change-name>`; step 4 says "here or
+  archived"; a docs sentence and the plan's count are corrected. Left as is (minor): notes in the apply
+  worktree's `brainstorm.md` are not committed when step 4 is already done on entry with two checkouts.
+- Final review: the spec's one-checkout step 4 condition was reworded as its own clause after the
+  re-review.
+- Verify: PASS_WITH_WARNINGS (behaviour scenarios read and reviewed, not run; one proof excerpt
+  predates the last fix; one cosmetic line wrap).
+- Finalize: tests are `openspec validate --all` and `uvx pre-commit run --all-files`.
+
 ## Open Questions
 
 - None.
