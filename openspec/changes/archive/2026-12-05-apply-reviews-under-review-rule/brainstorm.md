@@ -276,6 +276,10 @@ Source: criteria
   #11's new Gate clause (a `Checked tree` in `verify.md`) came after this change passed its Gate and was
   archived; its `verify.md` predates it and is not redone.
 
+- Head review after the merge (reviewer claude-opus-5-5, head 7ac54b6): 1 round, clean (0 critical, 0 high,
+  1 low, left for a follow-up): the `<step>` list in the `artifact-and-head-review` spec and the Review
+  rule lacks `task <N>-<M>`, which the `apply-reviews` spec and the Apply reviews section have.
+
 ## Open Questions
 
 - Whether a repository review launcher should be named by the rule (raidenyn/agentic-development-skills#145).
