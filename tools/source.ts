@@ -1,5 +1,5 @@
 import type { Dirent } from 'node:fs';
-import { readdir, readFile } from 'node:fs/promises';
+import { readdirSync, readFileSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { parse } from 'yaml';
 
@@ -78,6 +78,8 @@ export class SourceError extends Error {
 
 const WORKFLOW = 'src/workflow.yaml';
 const FRONTMATTER_FIELDS = new Set(['id', 'type']);
+/** A template ID is its emitted name: one Markdown file name, no path. */
+const TEMPLATE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*\.md$/;
 
 type Fields = Record<string, unknown>;
 
@@ -125,20 +127,20 @@ function requireStringArray(record: Fields, key: string, label: string): string[
   return [...value] as string[];
 }
 
-async function readText(path: string, label: string): Promise<string> {
+function readText(path: string, label: string): string {
   try {
-    return await readFile(path, 'utf8');
+    return readFileSync(path, 'utf8');
   } catch (error) {
     throw new SourceError(`${label}: cannot read: ${(error as Error).message}`);
   }
 }
 
 /** Every Markdown source path relative to `src/`, sorted for determinism. */
-async function sourceFiles(root: string): Promise<string[]> {
+function sourceFiles(root: string): string[] {
   const sourceRoot = join(root, 'src');
   let entries: Dirent[];
   try {
-    entries = await readdir(sourceRoot, { recursive: true, withFileTypes: true });
+    entries = readdirSync(sourceRoot, { recursive: true, withFileTypes: true });
   } catch (error) {
     throw new SourceError(`src: cannot read source root: ${(error as Error).message}`);
   }
@@ -211,14 +213,19 @@ function toUnit(path: string, data: Fields, body: string): Unit {
   if (path.startsWith('docs/') && kind !== 'doc') {
     throw new SourceError(`${path}: documentation sources must be docs`);
   }
+  if (kind === 'template' && !TEMPLATE_NAME.test(id)) {
+    throw new SourceError(
+      `${path}: template id "${id}" must be a single Markdown file name`,
+    );
+  }
 
   return { id, type: kind, path, body };
 }
 
-async function readUnits(root: string): Promise<Map<string, Unit>> {
+function readUnits(root: string): Map<string, Unit> {
   const units = new Map<string, Unit>();
-  for (const path of await sourceFiles(root)) {
-    const text = await readText(join(root, 'src', path), path);
+  for (const path of sourceFiles(root)) {
+    const text = readText(join(root, 'src', path), path);
     const { data, body } = readFrontmatter(path, text);
     const unit = toUnit(path, data, body);
     const owner = units.get(unit.id);
@@ -230,8 +237,8 @@ async function readUnits(root: string): Promise<Map<string, Unit>> {
   return units;
 }
 
-async function readWorkflow(root: string): Promise<Fields> {
-  const text = await readText(join(root, WORKFLOW), WORKFLOW);
+function readWorkflow(root: string): Fields {
+  const text = readText(join(root, WORKFLOW), WORKFLOW);
   let data: unknown;
   try {
     data = parse(text, { uniqueKeys: true });
@@ -356,6 +363,13 @@ function bindWorkflow(root: string, data: Fields, units: Map<string, Unit>): Wor
     ),
   };
 
+  const applyArtifact = artifacts.find((artifact) => artifact.id === 'apply');
+  if (applyArtifact && applyArtifact.instruction.id === applyBlock.instruction.id) {
+    throw new SourceError(
+      `${WORKFLOW}: artifact "apply" and the apply block bind the same instruction "${applyBlock.instruction.id}"`,
+    );
+  }
+
   return { name, version, description, artifacts, apply: applyBlock };
 }
 
@@ -392,9 +406,9 @@ function rootIds(workflow: Workflow, units: Map<string, Unit>): string[] {
  * units. `instruction` slots carry the source body; template slots carry the
  * template's emitted name.
  */
-export async function load(root: string): Promise<Project> {
+export function load(root: string): Project {
   const projectRoot = resolve(root);
-  const units = await readUnits(projectRoot);
-  const workflow = bindWorkflow(projectRoot, await readWorkflow(projectRoot), units);
+  const units = readUnits(projectRoot);
+  const workflow = bindWorkflow(projectRoot, readWorkflow(projectRoot), units);
   return { root: projectRoot, workflow, units, roots: rootIds(workflow, units) };
 }

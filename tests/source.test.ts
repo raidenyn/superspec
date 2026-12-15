@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { KINDS, load } from '../tools/source.ts';
+import { KINDS, load, type Project } from '../tools/source.ts';
 
 const FIXTURE = fileURLToPath(new URL('./fixtures/minimal', import.meta.url));
 
@@ -33,7 +33,7 @@ async function expectSourceError(
 ): Promise<void> {
   await withCopy(async (root) => {
     await mutate(root);
-    await assert.rejects(load(root), pattern);
+    assert.throws(() => load(root), pattern);
   });
 }
 
@@ -48,8 +48,16 @@ test('offers the authored kinds', () => {
   ]);
 });
 
-test('binds instructions to bodies and templates to names', async () => {
-  const project = await load(FIXTURE);
+test('loads sources synchronously', () => {
+  const project: Project = load(FIXTURE);
+
+  assert.ok(project.units instanceof Map);
+  assert.equal(project.workflow.name, 'SuperSpec');
+  assert.equal(project.roots.length, 10);
+});
+
+test('binds instructions to bodies and templates to names', () => {
+  const project = load(FIXTURE);
 
   assert.equal(project.workflow.name, 'SuperSpec');
   assert.equal(project.workflow.version, 6);
@@ -77,8 +85,8 @@ test('binds instructions to bodies and templates to names', async () => {
   assert.doesNotMatch(project.workflow.apply.instruction.body, /^---/);
 });
 
-test('separates the apply receipt from the implementation command', async () => {
-  const project = await load(FIXTURE);
+test('separates the apply receipt from the implementation command', () => {
+  const project = load(FIXTURE);
   const receiptArtifact = project.workflow.artifacts.find((artifact) => artifact.id === 'apply');
   assert.ok(receiptArtifact);
 
@@ -99,8 +107,8 @@ test('separates the apply receipt from the implementation command', async () => 
   assert.ok(project.roots.includes(command.id));
 });
 
-test('indexes units by id with source-relative paths and frontmatter-free bodies', async () => {
-  const project = await load(FIXTURE);
+test('indexes units by id with source-relative paths and frontmatter-free bodies', () => {
+  const project = load(FIXTURE);
 
   assert.equal(project.units.size, 18);
   for (const unit of project.units.values()) {
@@ -123,8 +131,8 @@ test('indexes units by id with source-relative paths and frontmatter-free bodies
   assert.ok(instruction.body.startsWith('Invoke **superpowers:brainstorming**'));
 });
 
-test('treats manifest instructions, entry points and docs as roots', async () => {
-  const project = await load(FIXTURE);
+test('treats manifest instructions, entry points and docs as roots', () => {
+  const project = load(FIXTURE);
 
   const expected = [
     ...project.workflow.artifacts.map((artifact) => artifact.instruction.id),
@@ -148,21 +156,64 @@ test('treats manifest instructions, entry points and docs as roots', async () =>
   }
 });
 
-test('keeps a consumer input as literal prose without packaging it', async () => {
-  const project = await load(FIXTURE);
+test('keeps a consumer input as literal prose in a runtime instruction', () => {
+  const project = load(FIXTURE);
 
-  const doc = project.units.get('guide-authoring');
-  assert.ok(doc);
-  assert.equal(doc.type, 'doc');
-  assert.equal(doc.path, 'docs/guides/authoring.md');
-  assert.match(doc.body, /`openspec\/decision-policy\.md`/);
-  assert.match(doc.body, /never copies that file/);
-  assert.ok(project.roots.includes(doc.id));
+  const brainstorm = project.workflow.artifacts.find((artifact) => artifact.id === 'brainstorm');
+  assert.ok(brainstorm);
+  assert.match(brainstorm.instruction.body, /`openspec\/decision-policy\.md`/);
+  assert.match(brainstorm.instruction.body, /Decide open questions/);
 
   for (const unit of project.units.values()) {
     assert.ok(!unit.path.startsWith('openspec/'), `${unit.path} packages a consumer file`);
     assert.ok(!unit.path.includes('decision-policy'));
+    assert.ok(!unit.id.includes('decision-policy'));
   }
+  assert.ok(!project.roots.some((id) => id.includes('decision-policy')));
+});
+
+test('rejects an apply block bound to the receipt instruction', async () => {
+  await expectSourceError(
+    async (root) => {
+      await edit(
+        join(root, 'src/workflow.yaml'),
+        '  instruction: steps/apply/command.md',
+        '  instruction: steps/apply/instruction.md',
+      );
+    },
+    /src\/workflow\.yaml: artifact "apply" and the apply block bind the same instruction "apply-instruction"/,
+  );
+});
+
+test('rejects a template name containing a path separator', async () => {
+  await expectSourceError(
+    async (root) => {
+      await edit(
+        join(root, 'src/steps/apply/template.md'),
+        'id: apply.md',
+        'id: nested/apply.md',
+      );
+    },
+    /steps\/apply\/template\.md: template id "nested\/apply\.md" must be a single Markdown file name/,
+  );
+});
+
+test('rejects a template name that traverses directories', async () => {
+  await expectSourceError(
+    async (root) => {
+      await edit(join(root, 'src/steps/apply/template.md'), 'id: apply.md', 'id: ../apply.md');
+    },
+    /steps\/apply\/template\.md: template id "\.\.\/apply\.md" must be a single Markdown file name/,
+  );
+});
+
+test('rejects a template name that is not Markdown', async () => {
+  await expectSourceError(
+    async (root) => {
+      await edit(join(root, 'src/steps/apply/template.md'), 'id: apply.md', 'id: apply.txt');
+    },
+    /steps\/apply\/template\.md: template id "apply\.txt" must be a single Markdown file name/,
+  );
 });
 
 test('rejects a source without frontmatter', async () => {
