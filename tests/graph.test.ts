@@ -603,3 +603,35 @@ test('detects duplicate colon prose that contains a placeholder', async () => {
     );
   }, /duplicate prose/);
 });
+
+test('detects duplicate colon prose with paired bold formatting', async () => {
+  await expectGraphError(async (root) => {
+    const sentence = 'Wait for <b>owner</b> approval:';
+    await edit(
+      join(root, 'src/shared/rules/question-boundary.md'),
+      'Ask the owner only for the decisions the repository policy leaves open.',
+      `Ask the owner only for the decisions the repository policy leaves open.\n\n${sentence}`,
+    );
+    await edit(
+      join(root, 'src/shared/procedures/step-entry.md'),
+      'Read the question boundary before anything else.',
+      `Read the question boundary before anything else.\n\n${sentence}`,
+    );
+  }, /duplicate prose/);
+});
+
+test('detects duplicate colon prose with paired strong formatting', async () => {
+  await expectGraphError(async (root) => {
+    const sentence = 'Do <strong>not</strong> proceed:';
+    await edit(
+      join(root, 'src/shared/rules/question-boundary.md'),
+      'Ask the owner only for the decisions the repository policy leaves open.',
+      `Ask the owner only for the decisions the repository policy leaves open.\n\n${sentence}`,
+    );
+    await edit(
+      join(root, 'src/shared/procedures/step-entry.md'),
+      'Read the question boundary before anything else.',
+      `Read the question boundary before anything else.\n\n${sentence}`,
+    );
+  }, /duplicate prose/);
+});

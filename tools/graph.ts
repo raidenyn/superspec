@@ -94,6 +94,21 @@ const FIELD_LABEL = /^[A-Z][A-Za-z0-9/_-]*(?: [A-Za-z0-9/_-]+){0,3}:$/;
 const SCENARIO_MARKER = /^(?:GIVEN|WHEN|THEN|AND):?$/i;
 const PLACEHOLDER_EVIDENCE = /<[A-Za-z][^<>\n]*>/;
 const TEMPLATE_EVIDENCE = /\{\{[^{}]*\}\}/;
+const HTML_TAG = /^<([A-Za-z][A-Za-z0-9-]*)[^<>\n]*>$/;
+/**
+ * Genuine HTML names are formatting/markup, not authoring placeholders. An
+ * unknown, unpaired tag such as `<brief description>` is a template slot.
+ */
+const HTML_TAGS: ReadonlySet<string> = new Set([
+  'a', 'abbr', 'article', 'aside', 'audio', 'b', 'blockquote', 'br', 'button',
+  'canvas', 'caption', 'cite', 'code', 'dd', 'del', 'details', 'dfn', 'div', 'dl',
+  'dt', 'em', 'embed', 'figcaption', 'figure', 'footer', 'form', 'h1', 'h2', 'h3',
+  'h4', 'h5', 'h6', 'header', 'hr', 'i', 'iframe', 'img', 'input', 'ins', 'kbd',
+  'label', 'li', 'main', 'mark', 'math', 'nav', 'object', 'ol', 'option', 'p', 'pre',
+  'q', 's', 'samp', 'section', 'select', 'small', 'source', 'span', 'strong', 'sub',
+  'summary', 'sup', 'svg', 'table', 'tbody', 'td', 'textarea', 'tfoot', 'th', 'thead',
+  'tr', 'u', 'ul', 'var', 'video',
+]);
 const EXTERNAL_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 
 type RawPoint = { line?: number; column?: number; offset?: number };
@@ -604,6 +619,19 @@ function normalizeProse(text: string): string {
   return text.replace(/\s+/g, ' ').trim();
 }
 
+function isPlaceholderHtml(value: string, htmlValues: string[]): boolean {
+  const match = HTML_TAG.exec(value);
+  if (!match) {
+    return false;
+  }
+  const tag = (match[1] ?? '').toLowerCase();
+  if (HTML_TAGS.has(tag)) {
+    return false;
+  }
+  const closing = new RegExp(`^</${tag}\\s*>$`, 'i');
+  return !htmlValues.some((candidate) => closing.test(candidate));
+}
+
 /**
  * A paragraph carries template scaffolding when it has a placeholder, an
  * include directive or an HTML comment. Evidence is required before a bare
@@ -613,18 +641,15 @@ function hasTemplateEvidence(node: MarkdownNode, rawText: string): boolean {
   if (PLACEHOLDER_EVIDENCE.test(rawText) || TEMPLATE_EVIDENCE.test(rawText)) {
     return true;
   }
-  let evidence = false;
+  const htmlValues: string[] = [];
   walk(node, (child) => {
-    if (child.type !== 'html') {
-      return;
-    }
-    const value = (child.value ?? '').trim();
-    // GFM parses unquoted placeholders such as `<brief description>` as HTML.
-    if (value.startsWith('<!--') || PLACEHOLDER_EVIDENCE.test(value)) {
-      evidence = true;
+    if (child.type === 'html') {
+      htmlValues.push((child.value ?? '').trim());
     }
   });
-  return evidence;
+  return htmlValues.some(
+    (value) => value.startsWith('<!--') || isPlaceholderHtml(value, htmlValues),
+  );
 }
 
 /**
