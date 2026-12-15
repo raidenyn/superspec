@@ -495,14 +495,17 @@ test('mode criteria, validity and the later switch have one decision owner', () 
 
   matches(mode, /The entry is valid when `Mode` is `batch` or `per-artifact`, `Source` is `criteria`, `owner \(task file\)` or `owner \(brainstorm\)`/);
   matches(mode, /Any other value, a missing or incomplete entry, or an entry with a `Re-check: switched` or `Catch-up review:` line is invalid: the mode is `per-artifact`/);
-  matches(mode, /set `Mode: per-artifact` \(keep `Source`\), add `Catch-up review: pending`, and update "Decided without you"/);
-  matches(mode, /The planning review dispatches the catch-up when `proposal.md` exists/);
-  matches(mode, /the Review guard dispatches a pending line at `plan` and at the apply phase start/);
+  matches(mode, /An owner who asks for `per-artifact` review after brainstorm gets it only while the mode is `batch`/);
+  matches(mode, /set `Mode: per-artifact` \(keep `Source`\), and, when `proposal.md` already exists, add `Catch-up review: pending` and update "Decided without you"/);
+  matches(mode, /a request before `proposal.md` exists writes no pending line/);
+  matches(mode, /A request while the mode is already `per-artifact` changes nothing and starts no catch-up/);
+  matches(mode, /Planning and the Review guard dispatch a pending line/);
   matches(mode, /List the mode and any override under "Decided without you"/);
 
-  // The later owner switch is executable in the planning review, not just described.
-  matches(planning, /When the owner asks for `per-artifact` review after brainstorm, switch with `Mode: per-artifact` \(keep `Source`\), add `Catch-up review: pending`, update the listing by the \[records reference\]/);
-  matches(planning, /run one catch-up review by the \[catch-up procedure\]/);
+  // The mutation has one owner; planning only dispatches the resulting line.
+  matches(planning, /When the Review mode entry reads `Catch-up review: pending` after a switch, run one catch-up review by the \[catch-up procedure\]/);
+  assert.doesNotMatch(prose(planning), /set `Mode: per-artifact`/);
+  assert.doesNotMatch(prose(planning), /add `Catch-up review: pending`/);
   matches(planning, /Before deciding it, follow the \[review mode rule\].*; it alone owns validity, unsupported values and the default/);
   matches(planning, /An accepted `per-artifact` entry runs this review now/);
   assert.equal(readTo('planning-review', 'mode')?.kind, 'required');

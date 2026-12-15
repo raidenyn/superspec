@@ -9,6 +9,6 @@ Decide the review mode at the end of brainstorm, once the approach is agreed, wi
 
 **Validity.** The entry is valid when `Mode` is `batch` or `per-artifact`, `Source` is `criteria`, `owner (task file)` or `owner (brainstorm)`, and, for `Source: criteria` with `Mode: batch`, all five criterion lines read `holds`. Any other value, a missing or incomplete entry, or an entry with a `Re-check: switched` or `Catch-up review:` line is invalid: the mode is `per-artifact`. With an owner source the criterion lines may be left out.
 
-An owner who asks for `per-artifact` review after brainstorm gets it: set `Mode: per-artifact` (keep `Source`), add `Catch-up review: pending`, and update "Decided without you". The planning review dispatches the catch-up when `proposal.md` exists; the Review guard dispatches a pending line at `plan` and at the apply phase start. Later artifacts are reviewed at their steps.
+An owner who asks for `per-artifact` review after brainstorm gets it only while the mode is `batch`: set `Mode: per-artifact` (keep `Source`), and, when `proposal.md` already exists, add `Catch-up review: pending` and update "Decided without you"; a request before `proposal.md` exists writes no pending line. A request while the mode is already `per-artifact` changes nothing and starts no catch-up. Planning and the Review guard dispatch a pending line; later artifacts are reviewed at their steps.
 
 List the mode and any override under "Decided without you".
