@@ -239,10 +239,10 @@ test('plan delegates guard eligibility instead of promising a batched review', (
 test('the question boundary keeps policy limits, skill pauses and listing calls', () => {
   const rule = body('question-boundary').replace(/\s+/g, ' ');
   assert.match(rule, /owner questions belong in brainstorm/);
-  assert.match(rule, /Otherwise decide only what `openspec\/decision-policy\.md` allows; ask or stop where it says/);
+  assert.match(rule, /Otherwise decide only what `openspec\/decision-policy\.md` allows; ask\/stop where it says/);
   assert.ok(rule.includes('This also answers the questions and pauses of every skill'));
   assert.match(rule, /List policy calls under "Decided without you" in `brainstorm\.md`; finalize copies them into the PR/);
-  assert.match(rule, /Move on without offering or asking/);
+  assert.match(rule, /Move on without offering\/asking/);
 });
 
 test('step entry puts the question boundary and stop check before the review call', () => {

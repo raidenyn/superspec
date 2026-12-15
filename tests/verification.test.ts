@@ -868,6 +868,10 @@ test('the later owner mode switch writes pending before the listing and keeps el
   const proposal = text.indexOf('When `proposal.md` already exists');
   const listing = text.indexOf('updating "Decided without you"', proposal);
   assert.ok(pending > proposal && listing > pending, 'pending is not written before the listing when proposal exists');
+  const catchUp = text.indexOf('run one catch-up review at once');
+  assert.ok(catchUp > listing, 'immediate catch-up happens after the listing update when proposal exists');
+  matches(mode, /If `proposal\.md` exists, then run one catch-up review at once by the catch-up procedure over the planning artifacts written so far; later artifacts are reviewed at their steps/);
+  matches(mode, /otherwise write no pending line/);
   matches(mode, /so an interruption keeps it for the guard/);
   matches(mode, /write no pending line/);
   matches(mode, /Update that listing either way, copying the pending line only with `proposal\.md`/);

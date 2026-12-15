@@ -316,7 +316,7 @@ test('every review caller owns a complete end-of-rounds decision without an unco
     matches(text, /A round with no critical or high finding ends the review `clean` with no check round, even when low findings were fixed; at the cap, follow the \[check procedure\]/);
   }
   matches(head, /a round with no critical or high finding ends review `clean` with no check round, even when low findings were fixed/);
-  matches(head, /When the cap was reached on a round with a critical or high finding, follow the \[check procedure\]/);
+  matches(head, /At a cap ending a round with a critical or high finding, follow the \[check procedure\]/);
 
   for (const id of ['planning-review', 'batch', 'catch-up', 'breakdown-review', 'head-review-entry'] as const) {
     assert.equal(readTo(id, 'check')?.kind, 'conditional', `${id} check link must be cap-only conditional`);
@@ -480,6 +480,7 @@ test('a passing re-check keeps batch while only the switch branch runs a catch-u
 
   matches(planning, /an accepted `batch` entry defers it to the `plan` step/);
   assert.equal(readTo('planning-review', 'catch-up')?.kind, 'conditional');
+  assert.equal(readTo('mode', 'catch-up'), undefined, 'mode rule must not read a procedure under the type matrix');
 });
 
 test('the guard resolves mode, catch-up and batched work through their owners', () => {
@@ -541,6 +542,10 @@ test('mode criteria, validity and the later switch have one decision owner', () 
   const pendingAt = modeText.indexOf('write `Catch-up review: pending`');
   const listingAt = modeText.indexOf('updating "Decided without you"', proposalExists);
   assert.ok(pendingAt > proposalExists && listingAt > pendingAt, 'pending precedes the listing when proposal.md exists');
+  const catchUpAt = modeText.indexOf('run one catch-up review at once');
+  assert.ok(catchUpAt > listingAt, 'the immediate catch-up follows the listing update');
+  matches(mode, /If `proposal\.md` exists, then run one catch-up review at once by the catch-up procedure over the planning artifacts written so far; later artifacts are reviewed at their steps/);
+  matches(mode, /otherwise write no pending line/);
   matches(mode, /Update that listing either way, copying the pending line only with `proposal\.md`/);
   matches(mode, /write no pending line/);
   matches(mode, /a request while already `per-artifact` changes nothing/);
@@ -548,13 +553,14 @@ test('mode criteria, validity and the later switch have one decision owner', () 
   matches(mode, /List the mode and any override under "Decided without you"/);
 
   // The mutation has one owner; planning only dispatches the resulting line.
-  matches(planning, /When the Review mode entry reads `Catch-up review: pending` after a switch, run one catch-up review by the \[catch-up procedure\]/);
+  matches(planning, /When the Review mode entry reads `Catch-up review: pending`, whether from a switch or the owner's later request, run one catch-up review by the \[catch-up procedure\]/);
   assert.doesNotMatch(prose(planning), /set `Mode: per-artifact`/);
   assert.doesNotMatch(prose(planning), /add `Catch-up review: pending`/);
   matches(planning, /Before deciding it, follow the \[review mode rule\].*; it alone owns validity, unsupported values and the default/);
   matches(planning, /An accepted `per-artifact` entry runs this review now/);
   assert.equal(readTo('planning-review', 'mode')?.kind, 'required');
   assert.equal(readTo('planning-review', 'catch-up')?.kind, 'conditional');
+  assert.equal(readTo('mode', 'catch-up'), undefined, 'mode rule must not read a procedure under the type matrix');
 });
 
 test('the entry points state their contracts and breakdown stops stay caller-owned', () => {
@@ -593,7 +599,7 @@ test('the entry points state their contracts and breakdown stops stay caller-own
   matches(head, /Run every fresh eligible round by the \[round procedure\]/);
   matches(head, /Rounds end after a round with no critical or high finding, or at cap/);
   matches(head, /a round with no critical or high finding ends review `clean` with no check round/);
-  matches(head, /When the cap was reached on a round with a critical or high finding, follow the \[check procedure\]/);
+  matches(head, /At a cap ending a round with a critical or high finding, follow the \[check procedure\]/);
   assert.equal(readTo('head-review-entry', 'round')?.kind, 'required');
   assert.equal(readTo('head-review-entry', 'check')?.kind, 'conditional');
 
