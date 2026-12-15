@@ -14,8 +14,8 @@
 
 - [x] 3.1 Migrate shared entry obligations and six planning steps. Preserve both review modes, re-check and resume ordering.
 - [x] 3.2 Extract reviewer selection and host recipes, preserving routing, restrictions and trial evidence.
-- [ ] 3.3 Extract review rounds, recording and recovery with stable caller contracts.
-- [ ] 3.4 Separate implementation and receipt instructions; preserve executor reviews, convergence, tree checks and verification records.
+- [x] 3.3 Extract review rounds, recording and recovery with stable caller contracts.
+- [x] 3.4 Separate implementation and receipt instructions; preserve executor reviews, convergence, tree checks and verification records.
 - [ ] 3.5 Migrate shipping, preserving readiness, checked-tree enforcement, head stops and safe resume.
 - [ ] 3.6 Publish human guides separately, update root navigation and preserve attribution and historical files.
 
