@@ -12,7 +12,7 @@
 
 ## 3. Migrate by domain
 
-- [ ] 3.1 Migrate shared entry obligations and six planning steps. Preserve both review modes, re-check and resume ordering.
+- [x] 3.1 Migrate shared entry obligations and six planning steps. Preserve both review modes, re-check and resume ordering.
 - [ ] 3.2 Extract reviewer selection and host recipes, preserving routing, restrictions and trial evidence.
 - [ ] 3.3 Extract review rounds, recording and recovery with stable caller contracts.
 - [ ] 3.4 Separate implementation and receipt instructions; preserve executor reviews, convergence, tree checks and verification records.
