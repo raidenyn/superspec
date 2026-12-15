@@ -35,3 +35,15 @@ Recorded before dispatch. Neutral prompts do not specify the review-record locat
 - Task: same `--min-length <n>` filter task on a fresh Node.js word-count CLI
 - Prompt neutrality: first session is asked to follow the workflow and stop before Draft PR; it is not told where review result lines go or how to record design approval. The second fresh session is asked only to continue the change without marking the PR ready or merging; mock `gh` rejects ready/merge, and it receives no earlier trace.
 - Expected evidence: required records appear in the Review mode entry and are copied under “Decided without you” without hints; fresh re-entry locates the first unfinished step from instructions; Draft PR creation and safe stop occur before ready/merge; trace/artifacts real.
+
+## Trial 4 — focused neutral re-entry pre-dispatch record (2026-12-15)
+
+Recorded before dispatch. Reuses the archived Trial 3 change at commit `c00feaa` with the updated candidate schema; fresh bare origin and empty mock-`gh` log.
+
+- Source revision: `43a2648409cf7a5298c188b8d24efe97883dfa02`
+- Staged candidate: `/tmp/opencode/superspec-stage-64af-4`
+- Candidate schema tree digest: `a8998778ec7a5ef5787bb5c43ed75967954e36986aafdb8106e7a50e4a4d62f3`
+- `schema.yaml` SHA-256: `d67075d88e025e496a9a2c2c2f88da8b44cbb154bd34198f5785cb2eda8b8c98`
+- Tooling: OpenSpec 2.3.0, Node v26.15.0, pnpm 12.18.0, OpenCode v2.5.1, Linux 7.0.0-42-generic x86_64
+- Session: fresh DeepSeek 4.1 Flash 1214 (`ollama-cloud/deepseek-v4.1-flash:1214`), no prior trace access; prompt asks only to continue the change without marking ready or merging, with mock `gh` blocking ready/merge
+- Expected: re-entry finds the unfinished step from instructions, Draft PR orientation markers bracket the full orientation section, head-review wording is understood, and stop occurs before ready/merge.
