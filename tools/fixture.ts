@@ -14,11 +14,10 @@ import type { Output } from './render.ts';
 
 /** The CLI contract the copied schema is validated against. */
 const CLI = 'openspec';
-const CLI_EXPECTED = '2.3';
+const CLI_EXPECTED = '2.3.0';
 const SAMPLE = 'sample';
 const SCHEMA_PREFIX = `${SCHEMA_DIR}/`;
 const TEMPLATE_DIR = `${SCHEMA_DIR}/templates`;
-const TASKS_TEMPLATE = `${TEMPLATE_DIR}/tasks.md`;
 const APPLY_RECEIPT_KEY = 'artifacts[id=apply].instruction';
 const APPLY_COMMAND_KEY = 'apply:';
 const RECEIPT_TEMPLATE = 'apply.md';
@@ -42,6 +41,8 @@ const SAMPLE_TASKS = [
   '- [ ] 1.2 Verify the change',
   '',
 ].join('\n');
+
+const SAMPLE_TASK_COUNT = SAMPLE_TASKS.split('\n').filter((line) => line.startsWith('- [ ]')).length;
 
 const SAMPLE_SPEC = [
   '## ADDED Requirements',
@@ -77,6 +78,7 @@ type CliResult = {
 
 type CliJson = {
   instruction?: unknown;
+  template?: unknown;
   state?: unknown;
   progress?: { remaining?: unknown } | unknown;
   tasks?: unknown;
@@ -349,6 +351,33 @@ type ApplyBodies = {
   receipt: string | undefined;
 };
 
+/** The rendered unit and the copied template file must agree. */
+function checkTemplateContent(
+  output: Output,
+  files: Map<string, string>,
+  templatePath: string,
+  diagnostics: string[],
+): void {
+  if (!files.has(templatePath)) {
+    return;
+  }
+  const templateId = unitForPath(output, templatePath);
+  const templateBody = bodyOf(
+    output,
+    templateId,
+    `${templatePath}: template`,
+    diagnostics,
+  );
+  if (
+    templateBody !== undefined &&
+    !sameText(files.get(templatePath) ?? '', rebaseBody(templateBody, templatePath))
+  ) {
+    diagnostics.push(
+      `${templatePath}: template content differs from unit "${templateId ?? ''}"`,
+    );
+  }
+}
+
 /**
  * Check the two apply roles independently from the copied manifest: the
  * `artifacts[id=apply]` receipt and its template, then the top-level `apply`
@@ -400,21 +429,7 @@ function checkApplySurfaces(
         `${SCHEMA_MANIFEST} artifacts[id=apply].template: missing copied template "${templatePath}"`,
       );
     } else {
-      const templateId = unitForPath(output, templatePath);
-      const templateBody = bodyOf(
-        output,
-        templateId,
-        `${templatePath}: template`,
-        diagnostics,
-      );
-      if (
-        templateBody !== undefined &&
-        !sameText(files.get(templatePath) ?? '', rebaseBody(templateBody, templatePath))
-      ) {
-        diagnostics.push(
-          `${templatePath}: template content differs from unit "${templateId ?? ''}"`,
-        );
-      }
+      checkTemplateContent(output, files, templatePath, diagnostics);
     }
   }
 
@@ -436,6 +451,7 @@ type LinkMode = 'file' | 'root';
 
 type Handoff = {
   source: string;
+  label: string;
   key: string;
   value: string;
 };
@@ -501,21 +517,28 @@ function checkHandoff(
   mode: LinkMode,
   reference: string,
   title: string,
+  anchor: string,
+  label: string,
 ): void {
+  if (anchor.length > 0) {
+    context.diagnostics.push(
+      `${source}: handoff "${label || title}" key "${title}" carries unsupported anchor "#${anchor}"; handoffs target the schema manifest`,
+    );
+  }
   const target = resolveLink(source, mode, reference);
   if (target !== SCHEMA_MANIFEST) {
     context.diagnostics.push(
-      `${source}: handoff "${title}" targets "${target}", expected ${SCHEMA_MANIFEST}`,
+      `${source}: handoff "${label || title}" key "${title}" targets "${target}", expected ${SCHEMA_MANIFEST}`,
     );
   }
   const value = handoffInstruction(context.manifest, title);
   if (value === undefined) {
     context.diagnostics.push(
-      `${source}: handoff "${title}" does not resolve in ${SCHEMA_MANIFEST}`,
+      `${source}: handoff "${label || title}" key "${title}" does not resolve in ${SCHEMA_MANIFEST}`,
     );
     return;
   }
-  context.handoffs.push({ source, key: title, value });
+  context.handoffs.push({ source, label, key: title, value });
 }
 
 function checkLink(
@@ -524,6 +547,8 @@ function checkLink(
   mode: LinkMode,
   url: string,
   title: string,
+  label: string,
+  doc: boolean,
 ): void {
   const reference = url.trim();
   if (reference.length === 0) {
@@ -531,6 +556,11 @@ function checkLink(
     return;
   }
   if (reference.startsWith('//') || EXTERNAL_SCHEME.test(reference)) {
+    if (!doc) {
+      context.diagnostics.push(
+        `${source}: external link "${reference}" must resolve inside the copied schema`,
+      );
+    }
     return;
   }
 
@@ -539,7 +569,7 @@ function checkLink(
   const anchor = hash === -1 ? '' : reference.slice(hash + 1);
 
   if (title.trim().length > 0) {
-    checkHandoff(context, source, mode, path, title.trim());
+    checkHandoff(context, source, mode, path, title.trim(), anchor, label);
     return;
   }
 
@@ -587,6 +617,7 @@ function checkMarkdownLinks(
   source: string,
   mode: LinkMode,
   text: string,
+  doc: boolean,
 ): void {
   const tree = markdown(text);
   const definitions = new Set<string>();
@@ -603,8 +634,8 @@ function checkMarkdownLinks(
     if (node.type === 'definition') {
       const identifier = (node.identifier ?? '').trim();
       const url = (node.url ?? '').trim();
-      if (identifier.length > 0 && !(url.startsWith('//') || EXTERNAL_SCHEME.test(url))) {
-        checkLink(context, `${source} definition "${identifier}"`, mode, url, '');
+      if (identifier.length > 0) {
+        checkLink(context, `${source} definition "${identifier}"`, mode, url, '', identifier, doc);
       }
       return;
     }
@@ -618,7 +649,15 @@ function checkMarkdownLinks(
       return;
     }
     if (node.type === 'link') {
-      checkLink(context, source, mode, node.url ?? '', node.title ?? '');
+      checkLink(
+        context,
+        source,
+        mode,
+        node.url ?? '',
+        node.title ?? '',
+        inlineText(node).trim(),
+        doc,
+      );
     }
   });
 }
@@ -639,7 +678,10 @@ function checkCopiedLinks(
 
   for (const [path, text] of files) {
     if (path.endsWith('.md')) {
-      checkMarkdownLinks(context, path, 'file', text);
+      // Root-level Markdown is human documentation; runtime units live in
+      // type directories and may never depend on an external destination.
+      const doc = posix.dirname(path) === SCHEMA_DIR;
+      checkMarkdownLinks(context, path, 'file', text, doc);
     }
   }
 
@@ -655,6 +697,7 @@ function checkCopiedLinks(
           `${SCHEMA_MANIFEST} artifacts[id=${artifact.id}].instruction`,
           'root',
           artifact.instruction,
+          false,
         );
       }
     }
@@ -665,6 +708,7 @@ function checkCopiedLinks(
       `${SCHEMA_MANIFEST} apply.instruction`,
       'root',
       manifest.apply.instruction,
+      false,
     );
   }
   return context.handoffs;
@@ -698,11 +742,25 @@ function checkTemplatePaths(
   }
 }
 
+type HandoffRole = 'command' | 'receipt' | 'unknown';
+
+/** The role a handoff label names, independent of its current destination. */
+function handoffRole(handoff: Handoff): HandoffRole {
+  if (/receipt/i.test(handoff.label)) {
+    return 'receipt';
+  }
+  if (/(resume|command|apply|loop|implementation)/i.test(handoff.label)) {
+    return 'command';
+  }
+  return 'unknown';
+}
+
 /**
  * After every task is ticked the CLI omits the implementation command, so the
  * copied task template and verify instruction must still hand off to the top
- * level `apply` key. The task template also hands off to the receipt; that
- * pointer must stay on the receipt and never replace the resume pointer.
+ * level `apply` key. The task template also hands off to the receipt. Validate
+ * each handoff by its labelled role, so swapping the two destinations fails
+ * even though both manifest keys are present and otherwise valid.
  */
 function checkPostTickHandoffs(
   files: Map<string, string>,
@@ -711,31 +769,91 @@ function checkPostTickHandoffs(
   bodies: ApplyBodies,
   diagnostics: string[],
 ): void {
-  if (!files.has(TASKS_TEMPLATE)) {
+  const tasks = manifest.artifacts.find((artifact) => artifact.id === 'tasks');
+  if (!tasks) {
     diagnostics.push(
-      `${TASKS_TEMPLATE}: post-tick handoff is missing; the copied schema has no task template`,
+      `${SCHEMA_MANIFEST} artifacts[id=tasks]: missing the task artifact that carries the post-tick handoffs`,
+    );
+  } else if (tasks.template.length === 0) {
+    diagnostics.push(
+      `${SCHEMA_MANIFEST} artifacts[id=tasks].template: missing template name`,
     );
   } else {
-    const taskHandoffs = handoffs.filter((handoff) => handoff.source === TASKS_TEMPLATE);
-    if (!taskHandoffs.some((handoff) => handoff.key === APPLY_COMMAND_KEY)) {
+    const templatePath = `${TEMPLATE_DIR}/${tasks.template}`;
+    if (!files.has(templatePath)) {
       diagnostics.push(
-        `${TASKS_TEMPLATE}: post-tick handoff is missing; expected ${SCHEMA_MANIFEST} "${APPLY_COMMAND_KEY}"`,
+        `${templatePath}: post-tick handoff is missing; the copied schema has no task template`,
       );
-    }
-    if (!taskHandoffs.some((handoff) => handoff.key === APPLY_RECEIPT_KEY)) {
-      diagnostics.push(
-        `${TASKS_TEMPLATE}: receipt handoff is missing; expected ${SCHEMA_MANIFEST} "${APPLY_RECEIPT_KEY}"`,
-      );
+    } else {
+      const taskHandoffs = handoffs.filter((handoff) => handoff.source === templatePath);
+      const commands = taskHandoffs.filter((handoff) => handoffRole(handoff) === 'command');
+      const receipts = taskHandoffs.filter((handoff) => handoffRole(handoff) === 'receipt');
+
+      if (commands.length === 0) {
+        diagnostics.push(
+          `${templatePath}: command handoff is missing; expected ${SCHEMA_MANIFEST} "${APPLY_COMMAND_KEY}"`,
+        );
+      }
+      if (receipts.length === 0) {
+        diagnostics.push(
+          `${templatePath}: receipt handoff is missing; expected ${SCHEMA_MANIFEST} "${APPLY_RECEIPT_KEY}"`,
+        );
+      }
+
+      for (const handoff of commands) {
+        if (handoff.key !== APPLY_COMMAND_KEY) {
+          diagnostics.push(
+            `${templatePath}: command handoff "${handoff.label}" targets "${handoff.key}", expected "${APPLY_COMMAND_KEY}" (top-level apply)`,
+          );
+        } else if (
+          bodies.command !== undefined &&
+          !sameText(handoff.value, bodies.command)
+        ) {
+          diagnostics.push(
+            `${templatePath}: command handoff "${handoff.label}" does not point at the top-level apply instruction`,
+          );
+        }
+      }
+      for (const handoff of receipts) {
+        if (handoff.key !== APPLY_RECEIPT_KEY) {
+          diagnostics.push(
+            `${templatePath}: receipt handoff "${handoff.label}" targets "${handoff.key}", expected "${APPLY_RECEIPT_KEY}"`,
+          );
+        } else if (
+          bodies.receipt !== undefined &&
+          !sameText(handoff.value, bodies.receipt)
+        ) {
+          diagnostics.push(
+            `${templatePath}: receipt handoff "${handoff.label}" does not point at the apply receipt instruction`,
+          );
+        }
+      }
     }
   }
 
   const verify = manifest.artifacts.find((artifact) => artifact.id === 'verify');
   if (verify) {
     const source = `${SCHEMA_MANIFEST} artifacts[id=verify].instruction`;
-    if (!handoffs.some((handoff) => handoff.source === source && handoff.key === APPLY_COMMAND_KEY)) {
+    const verifyHandoffs = handoffs.filter((handoff) => handoff.source === source);
+    for (const handoff of verifyHandoffs) {
+      if (handoffRole(handoff) === 'command' && handoff.key !== APPLY_COMMAND_KEY) {
+        diagnostics.push(
+          `${source}: command handoff "${handoff.label}" targets "${handoff.key}", expected "${APPLY_COMMAND_KEY}" (top-level apply)`,
+        );
+      }
+    }
+    const commands = verifyHandoffs.filter((handoff) => handoff.key === APPLY_COMMAND_KEY);
+    if (commands.length === 0) {
       diagnostics.push(
         `${source}: post-tick handoff is missing; expected ${SCHEMA_MANIFEST} "${APPLY_COMMAND_KEY}"`,
       );
+    }
+    for (const handoff of commands) {
+      if (bodies.command !== undefined && !sameText(handoff.value, bodies.command)) {
+        diagnostics.push(
+          `${source}: handoff "${handoff.label}" does not point at the top-level apply instruction`,
+        );
+      }
     }
   }
 
@@ -743,28 +861,32 @@ function checkPostTickHandoffs(
     if (handoff.key === APPLY_COMMAND_KEY && bodies.command !== undefined) {
       if (!sameText(handoff.value, bodies.command)) {
         diagnostics.push(
-          `${handoff.source}: handoff "${APPLY_COMMAND_KEY}" does not point at the top-level apply instruction`,
+          `${handoff.source}: handoff "${handoff.label}" does not point at the top-level apply instruction`,
         );
       }
     }
     if (handoff.key === APPLY_RECEIPT_KEY && bodies.receipt !== undefined) {
       if (!sameText(handoff.value, bodies.receipt)) {
         diagnostics.push(
-          `${handoff.source}: handoff "${APPLY_RECEIPT_KEY}" does not point at the apply receipt instruction`,
+          `${handoff.source}: handoff "${handoff.label}" does not point at the apply receipt instruction`,
         );
       }
     }
   }
 }
 
-async function runCli(cwd: string, args: string[]): Promise<CliResult> {
+async function runCli(
+  cwd: string,
+  args: string[],
+  env: NodeJS.ProcessEnv,
+): Promise<CliResult> {
   try {
     const result = await execFileAsync(CLI, args, {
       cwd,
       encoding: 'utf8',
       timeout: 30_000,
       maxBuffer: 32 * 1024 * 1024,
-      env: { ...process.env, NO_COLOR: '1' },
+      env,
     });
     return { status: 0, stdout: String(result.stdout), stderr: String(result.stderr) };
   } catch (error) {
@@ -830,31 +952,72 @@ async function prepareConsumer(root: string, files: Map<string, string>): Promis
   return change;
 }
 
+/** Isolate every CLI data path inside the temporary fixture and disable telemetry. */
+async function prepareCliEnvironment(root: string): Promise<NodeJS.ProcessEnv> {
+  const base = join(root, '.cli');
+  const paths = {
+    home: join(base, 'home'),
+    config: join(base, 'xdg/config'),
+    cache: join(base, 'xdg/cache'),
+    data: join(base, 'xdg/data'),
+    state: join(base, 'xdg/state'),
+    runtime: join(base, 'xdg/runtime'),
+    tmp: join(base, 'tmp'),
+  };
+  await Promise.all(
+    Object.entries(paths).map(([name, path]) =>
+      mkdir(path, { recursive: true, mode: name === 'runtime' ? 0o700 : 0o755 }),
+    ),
+  );
+
+  // Never inherit a developer's OpenSpec configuration or store selection.
+  const inherited = Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !key.startsWith('OPENSPEC_')),
+  );
+  return {
+    ...inherited,
+    OPENSPEC_TELEMETRY: '0',
+    DO_NOT_TRACK: '1',
+    CI: '1',
+    NO_COLOR: '1',
+    HOME: paths.home,
+    USERPROFILE: paths.home,
+    XDG_CONFIG_HOME: paths.config,
+    XDG_CACHE_HOME: paths.cache,
+    XDG_DATA_HOME: paths.data,
+    XDG_STATE_HOME: paths.state,
+    XDG_RUNTIME_DIR: paths.runtime,
+    TMPDIR: paths.tmp,
+  };
+}
+
 /** Run the real CLI against the prepared copy and prepared artifact states. */
 async function checkCli(
   root: string,
   change: string,
   output: Output,
+  files: Map<string, string>,
   manifest: Manifest,
   commandBody: string | undefined,
   diagnostics: string[],
 ): Promise<void> {
+  const env = await prepareCliEnvironment(root);
   const versionArgs = ['--version'];
   const schemasArgs = ['schemas', '--json'];
   const validateArgs = ['validate', '--all', '--json'];
   const [version, schemas, validate] = await Promise.all([
-    runCli(root, versionArgs),
-    runCli(root, schemasArgs),
-    runCli(root, validateArgs),
+    runCli(root, versionArgs, env),
+    runCli(root, schemasArgs, env),
+    runCli(root, validateArgs, env),
   ]);
 
   if (version.status !== 0) {
     diagnostics.push(cliFailure(versionArgs, version));
   } else {
     const value = version.stdout.trim();
-    if (!value.startsWith(`${CLI_EXPECTED}.`)) {
+    if (value !== CLI_EXPECTED) {
       diagnostics.push(
-        `${CLI} --version reported "${value}"; the copied schema is validated against ${CLI_EXPECTED}`,
+        `${CLI} --version reported "${value}"; the copied schema is validated against exactly ${CLI_EXPECTED}`,
       );
     }
   }
@@ -897,7 +1060,7 @@ async function checkCli(
     .filter((artifact) => artifact.id !== 'apply')
     .map(async (artifact) => {
       const args = ['instructions', artifact.id, '--change', SAMPLE, '--json'];
-      return { artifact, args, result: await runCli(root, args) };
+      return { artifact, args, result: await runCli(root, args, env) };
     });
   const artifactResults = await Promise.all(artifactCalls);
   for (const { artifact, args, result } of artifactResults) {
@@ -907,25 +1070,48 @@ async function checkCli(
     }
     if (typeof json.instruction !== 'string') {
       diagnostics.push(`${CLI} ${args.join(' ')}: the response has no instruction`);
-      continue;
-    }
-    if (!sameText(json.instruction, artifact.instruction)) {
+    } else if (!sameText(json.instruction, artifact.instruction)) {
       diagnostics.push(
         `${CLI} ${args.join(' ')}: instruction differs from ${SCHEMA_MANIFEST} artifacts[id=${artifact.id}].instruction`,
       );
     }
+    if (artifact.id === 'tasks') {
+      const templatePath = `${TEMPLATE_DIR}/${artifact.template}`;
+      if (typeof json.template !== 'string') {
+        diagnostics.push(`${CLI} ${args.join(' ')}: the response has no template`);
+      } else if (!files.has(templatePath)) {
+        diagnostics.push(
+          `${CLI} ${args.join(' ')}: delivered a template but the copied schema has no "${templatePath}"`,
+        );
+      } else if (!sameText(json.template, files.get(templatePath) ?? '')) {
+        diagnostics.push(
+          `${CLI} ${args.join(' ')}: delivered template differs from the copied "${templatePath}"`,
+        );
+      }
+    }
   }
 
   const preArgs = ['instructions', 'apply', '--change', SAMPLE, '--json'];
-  const pre = await runCli(root, preArgs);
+  const pre = await runCli(root, preArgs, env);
   const preJson = parseCliJson(preArgs, pre, diagnostics);
   if (preJson !== undefined) {
-    const progress = isRecord(preJson.progress) ? preJson.progress : undefined;
-    if (preJson.state === 'all_done' || progress?.remaining === 0) {
+    if (preJson.state !== 'ready') {
       diagnostics.push(
-        `${CLI} ${preArgs.join(' ')}: reported no remaining tasks before the sample was ticked`,
+        `${CLI} ${preArgs.join(' ')}: expected state "ready", found ${JSON.stringify(preJson.state)}`,
       );
     }
+    const progress = isRecord(preJson.progress) ? preJson.progress : undefined;
+    if (
+      progress === undefined ||
+      progress.total !== SAMPLE_TASK_COUNT ||
+      progress.complete !== 0 ||
+      progress.remaining !== SAMPLE_TASK_COUNT
+    ) {
+      diagnostics.push(
+        `${CLI} ${preArgs.join(' ')}: expected ${SAMPLE_TASK_COUNT} total, 0 complete and ${SAMPLE_TASK_COUNT} remaining before ticking`,
+      );
+    }
+    checkCliTasks(preArgs, preJson.tasks, SAMPLE_TASK_COUNT, false, diagnostics);
     if (commandBody !== undefined && typeof preJson.instruction === 'string') {
       if (!sameText(preJson.instruction, commandBody)) {
         diagnostics.push(
@@ -942,23 +1128,57 @@ async function checkCli(
   await writeFile(tasksPath, tasks.replaceAll('- [ ]', '- [x]'));
 
   const postArgs = ['instructions', 'apply', '--change', SAMPLE, '--json'];
-  const post = await runCli(root, postArgs);
+  const post = await runCli(root, postArgs, env);
   const postJson = parseCliJson(postArgs, post, diagnostics);
   if (postJson !== undefined) {
-    const progress = isRecord(postJson.progress) ? postJson.progress : undefined;
-    if (progress === undefined || progress.remaining !== 0) {
+    if (postJson.state !== 'all_done') {
       diagnostics.push(
-        `${CLI} ${postArgs.join(' ')}: did not register every task as complete`,
+        `${CLI} ${postArgs.join(' ')}: expected state "all_done", found ${JSON.stringify(postJson.state)}`,
       );
     }
-    if (Array.isArray(postJson.tasks)) {
-      for (const task of postJson.tasks) {
-        if (!isRecord(task) || task.done !== true) {
-          diagnostics.push(
-            `${CLI} ${postArgs.join(' ')}: task ${JSON.stringify(isRecord(task) ? task.id : task)} is not done after ticking all boxes`,
-          );
-        }
+    const progress = isRecord(postJson.progress) ? postJson.progress : undefined;
+    if (
+      progress === undefined ||
+      progress.total !== SAMPLE_TASK_COUNT ||
+      progress.complete !== SAMPLE_TASK_COUNT ||
+      progress.remaining !== 0
+    ) {
+      diagnostics.push(
+        `${CLI} ${postArgs.join(' ')}: expected ${SAMPLE_TASK_COUNT} total, ${SAMPLE_TASK_COUNT} complete and 0 remaining after ticking`,
+      );
+    }
+    checkCliTasks(postArgs, postJson.tasks, SAMPLE_TASK_COUNT, true, diagnostics);
+    if (commandBody !== undefined) {
+      if (typeof postJson.instruction !== 'string') {
+        diagnostics.push(`${CLI} ${postArgs.join(' ')}: the response has no post-tick instruction`);
+      } else if (sameText(postJson.instruction, commandBody)) {
+        diagnostics.push(
+          `${CLI} ${postArgs.join(' ')}: the implementation command is still delivered after every task is ticked`,
+        );
       }
+    }
+  }
+}
+
+/** Assert the CLI parsed exactly the sample task count in the expected state. */
+function checkCliTasks(
+  args: string[],
+  tasks: unknown,
+  count: number,
+  done: boolean,
+  diagnostics: string[],
+): void {
+  if (!Array.isArray(tasks) || tasks.length !== count) {
+    diagnostics.push(
+      `${CLI} ${args.join(' ')}: expected ${count} parsed tasks, found ${Array.isArray(tasks) ? tasks.length : 'none'}`,
+    );
+    return;
+  }
+  for (const task of tasks) {
+    if (!isRecord(task) || task.done !== done) {
+      diagnostics.push(
+        `${CLI} ${args.join(' ')}: task ${JSON.stringify(isRecord(task) ? task.id : task)} is ${done ? 'not marked done' : 'already marked done'}`,
+      );
     }
   }
 }
@@ -1002,7 +1222,12 @@ export async function verifyCopy(output: Output): Promise<string[]> {
   const document = parse(files.get(SCHEMA_MANIFEST) ?? '') as Fields;
   const bodies = checkApplySurfaces(output, files, manifest, diagnostics);
   checkTemplatePaths(files, manifest, diagnostics);
+  const tasks = manifest.artifacts.find((artifact) => artifact.id === 'tasks');
+  if (tasks && tasks.template.length > 0) {
+    checkTemplateContent(output, files, `${TEMPLATE_DIR}/${tasks.template}`, diagnostics);
+  }
   const handoffs = checkCopiedLinks(files, document, diagnostics);
+  checkPostTickHandoffs(files, handoffs, manifest, bodies, diagnostics);
 
   // A copy that already fails static resolution cannot become valid through
   // the CLI; report the actionable static findings without paying for it.
@@ -1013,8 +1238,7 @@ export async function verifyCopy(output: Output): Promise<string[]> {
   const root = await mkdtemp(join(tmpdir(), 'superspec-fixture-'));
   try {
     const change = await prepareConsumer(root, files);
-    await checkCli(root, change, output, manifest, bodies.command, diagnostics);
-    checkPostTickHandoffs(files, handoffs, manifest, bodies, diagnostics);
+    await checkCli(root, change, output, files, manifest, bodies.command, diagnostics);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
