@@ -9,9 +9,9 @@
 
 - **Branch**: `docs/skill-subagent-review-guidelines`
 - **Base branch**: `main`
-- **Final state**: `pending`
-- **PR URL**: `pending`
-- **Archive**: `pending`
+- **Final state**: `pr-open`
+- **PR URL**: `https://github.com/raidenyn/superspec/pull/16`
+- **Archive**: `openspec/changes/archive/2026-12-15-reviews-with-host-subagent-tool/, specs synced: yes`
 
 ---
 
