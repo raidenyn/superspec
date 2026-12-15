@@ -1,0 +1,12 @@
+---
+id: ship-resume-entry
+type: instruction
+---
+
+# Ship resume
+
+Locate the change and resume the ship flow at its first unfinished step. `superspec-reminder`, `task-run`'s apply and care routes, `repo-superspec-finalize` and `care-github` reach this operation instead of a step number.
+
+Follow the [resume procedure](../shipping/procedures/resume.md "required"). It owns the locate table, the receipt and archive state, the first unfinished step, the escape hatch and the monitoring, push, ready-gate, review and auto-merge rules after the archive. This entry adds no rule of its own.
+
+After the last task is ticked the implementation command still points at `schema.yaml`'s top-level `apply` key; this entry is never its only home.

@@ -46,8 +46,8 @@ async function copyTree(source: string, destination: string): Promise<void> {
 /**
  * Stage the test-only stand-ins first, then the real authoring sources over
  * them, so a real file always wins a path collision. The stand-ins cover only
- * the review and ship neighbours that Tasks 8–11 still own; planning files
- * come from `src/` alone.
+ * the apply, verify and ship neighbours that Tasks 10–11 still own; planning
+ * and review files come from `src/` alone.
  */
 async function createStaged(): Promise<Staged> {
   const root = await mkdtemp(join(tmpdir(), 'superspec-planning-'));
@@ -188,7 +188,9 @@ test('delegates the mode default, re-check and batched review to the review owne
   assert.match(mode, /missing or\s+invalid entry is `per-artifact`/i);
 
   const planning = body('planning-review');
-  assert.match(planning, /missing or\s+invalid entry is `per-artifact`/i);
+  assert.match(planning, /`per-artifact` runs this artifact's review now/);
+  assert.doesNotMatch(planning, /missing or\s+invalid entry is `per-artifact`/i);
+  assert.equal(readTo('planning-review', 'mode')?.kind, 'conditional');
   assert.match(planning, /Re-check/);
   assert.match(planning, /`Source: criteria`/);
   assert.match(planning, /Catch-up review: pending/);
@@ -223,7 +225,7 @@ test('plan delegates guard eligibility instead of promising a batched review', (
   assert.match(guard, /interrupted switch/);
   assert.match(guard, /pending catch-up review/);
   assert.match(guard, /Batched review/);
-  assert.match(guard, /run no review when none is due/);
+  assert.match(guard, /runs no review when none is due/);
 
   assert.match(plan, /invoke the \[planning review\][^)]*\) for step `plan`/);
   assert.match(plan, /before the hand-off below/);

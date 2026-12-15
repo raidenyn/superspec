@@ -44,8 +44,8 @@ async function copyTree(source: string, destination: string): Promise<void> {
 /**
  * Stage the test-only stand-ins first, then the real authoring sources over
  * them, so a real file wins a path collision. The stand-ins cover only the
- * review, apply, verify and ship neighbours that Tasks 9–11 still own; the
- * reviewer rule and host references come from `src/` alone.
+ * apply, verify and ship neighbours that Tasks 10–11 still own; the reviewer
+ * rule, host references and review entry point come from `src/` alone.
  */
 async function createStaged(): Promise<Staged> {
   const root = await mkdtemp(join(tmpdir(), 'superspec-routing-'));
@@ -139,11 +139,11 @@ test('stages the real reviewer rule and host references over test-only neighbour
     assert.ok(output.files.has(path), `missing emitted ${path}`);
   }
 
-  // The test-only entry point is the staging root for the not-yet-migrated
-  // review entry point; it makes the reviewer rule reachable without inventing
-  // a real caller that Task 9 owns.
+  // The real Task 9 entry point is the staging root: it makes the reviewer
+  // rule reachable without relying on a test-only caller.
   assert.equal(project.units.get('reviewer-selection')?.path, 'entrypoints/reviewer-selection.md');
   assert.equal(readTo('reviewer-selection', 'reviewer')?.kind, 'required');
+  assert.ok(output.files.has(`${SCHEMA}/entrypoints/reviewer-selection.md`));
 });
 
 test('chooses the reviewer by owner instruction, then run mark, then session model', () => {

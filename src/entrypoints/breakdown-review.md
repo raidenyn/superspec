@@ -1,0 +1,21 @@
+---
+id: breakdown-review
+type: instruction
+---
+
+# Breakdown review
+
+Run the independent review of a task list or milestone plan, with the review's rounds and findings classed critical, high or low. `rfc-breakdown` and `milestone-breakdown` reach this operation in place of a whole Review rule, and nothing is published before its result.
+
+The caller supplies:
+
+- the inputs reviewed and every artifact they depend on, directly or indirectly;
+- the question: can this work be implemented correctly from these files alone in a fresh session;
+- `<step>`, by which the listings name the review;
+- the files the writable fix may change, being the reviewed list or plan and the files a finding names;
+- the stop record and what follows the owner's `, cleared`, being the milestone plan's checks and the thread;
+- where the listings go: the milestone plan's checks in `00-plan.md` and the thread's last message.
+
+Run the rounds by the [round procedure](../review/procedures/round.md "required"); it chooses the reviewer and cap by the reviewer rule, and the [reviewer-selection entry](reviewer-selection.md) covers that choice on its own. At the end of the rounds, or at the cap, follow the [check procedure](../review/procedures/check.md "conditional"); when the review stops, follow the [stop check](../review/procedures/recovery.md "conditional"). When it ends without a stop, its outcome is the [outcomes rule](../review/rules/outcomes.md "conditional"); when it records a line, the [records reference](../review/references/records.md "conditional") gives that line in the milestone plan and the thread.
+
+This is not a change-folder planning review: it has no Review mode entry and no change `brainstorm.md` unless the caller names one, and its records go where the caller says.

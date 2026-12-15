@@ -1,0 +1,22 @@
+---
+id: records
+type: reference
+---
+
+# Review records
+
+The planning review lines and the stop record.
+
+## Planning review lines
+
+- `Re-check: holds` or `Re-check: switched (<criterion>)`, written by every Re-check. `<criterion>` is the criterion's name as in the entry without its parenthesis, e.g. `switched (Small work)`.
+- `Batched review: <rounds> rounds, <outcome>`, written when the Batched review ends.
+- `Catch-up review: pending`, written by a Re-check that switches or on the owner's later request, then `Catch-up review: <rounds> rounds, <outcome>` when the catch-up review ends.
+
+`<outcome>` is an outcome value of the Review rule, `owner cleared` included, and `<rounds>` does not count the check round. A review that stops for the owner writes no result line; the stop check writes it when the owner has cleared the stop: for a stray-write or `fix failed` entry, only after a clean check round, with `fixed after cap`, or `owner cleared` when no fix was kept; for an `open after check` entry, with `owner cleared` and no check round. A check round that stops again writes no result line. A stray-write or `fix failed` entry with no stop list, written before this rule, is cleared with no check round and gets its result line as before. Copy each line under "Decided without you" in `brainstorm.md`; when a line changes, replace its copy there instead of adding one.
+
+## Stop record
+
+Write `Stopped: <reason> in <artifact>` under "Decided without you" in the change's `brainstorm.md`, with the stop list as one block directly before it, so each entry belongs to the `Stopped:` entry that follows. `<reason>` is `stray write <files> by the fix of <finding>`, `fix failed (<reason>) by the fix of <finding>` or `open after check <findings>`. `<artifact>` is the artifact under review; for a Batched or catch-up review it is `batched review of <files>` or `catch-up review of <files>`, `<files>` being the planning files the finding names, else, for a stray write or `fix failed`, the files the fixer reported changing, else the planning files under review. Read `<artifact>` from the last ` in ` of the line.
+
+The stop list holds one entry per critical or high finding of the last round with its state: `fixed by you: <files>` (with the commit, at the head), `fixed by the reviewer: <files>` or `open`, a rejected finding being `fixed by the reviewer: <files>` when the reviewer's fix fixed it and otherwise `open`, with your reason. It also holds the low findings you fixed after the cap as context; the reviewer in use, being the chosen reviewer, `<session model> (fallback from <cell>)` or the session's model; and, for an `open after check` stop, the check round's critical and high findings. Every entry is marked as awaiting the owner. A stop has a stop list when its list names the reviewer in use, which no list written before this rule does. An `open after check` stop raised after a cleared stop lists only the check round's critical and high findings and the reviewer in use.
