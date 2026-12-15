@@ -85,8 +85,10 @@ export const CONTENT_EDGE_KINDS: ReadonlySet<EdgeKind> = new Set<EdgeKind>([
   'conditional',
 ]);
 
-const INCLUDE_PATTERN = /\{\{include:([^{}]+)\}\}/g;
-const PLACEHOLDER_PATTERN = /\{\{[^{}]*\}\}/;
+const INCLUDE_TOKEN = /\{\{\s*include\b([^{}]*)\}\}/g;
+const TEMPLATE_SYNTAX = /\{\{[^{}]*\}\}/g;
+const REFERENCE_SYNTAX = /\[([^\]]*)\]\[([^\]]*)\]/g;
+const PURE_NUMBERING = /^\d+(?:\.\d+)*\.?$/;
 const EXTERNAL_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 
 type RawPoint = { line?: number; column?: number; offset?: number };
@@ -98,6 +100,8 @@ type MarkdownNode = {
   url?: string | null;
   title?: string | null;
   alt?: string | null;
+  identifier?: string | null;
+  label?: string | null;
   children?: MarkdownNode[];
   position?: { start?: RawPoint; end?: RawPoint };
 };
@@ -130,21 +134,31 @@ function toPoint(raw: RawPoint): Point {
   };
 }
 
-/** The point `index` characters into a text node that starts at `start`. */
-function pointWithin(start: RawPoint, text: string, index: number): Point {
-  let line = start.line ?? 1;
-  let column = start.column ?? 1;
-  let offset = start.offset ?? 0;
-  for (let cursor = 0; cursor < index; cursor += 1) {
-    if (text[cursor] === '\n') {
-      line += 1;
-      column = 1;
-    } else {
-      column += 1;
+/** Offset of the first character of every physical line in `body`. */
+function sourceLineStarts(body: string): number[] {
+  const starts = [0];
+  for (let index = 0; index < body.length; index += 1) {
+    if (body[index] === '\n') {
+      starts.push(index + 1);
     }
-    offset += 1;
   }
-  return { line, column, offset };
+  return starts;
+}
+
+/** Convert an offset in the original source to a line/column point. */
+function pointAtOffset(starts: number[], offset: number): Point {
+  let low = 0;
+  let high = starts.length - 1;
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if ((starts[middle] ?? 0) <= offset) {
+      low = middle;
+    } else {
+      high = middle - 1;
+    }
+  }
+  const lineStart = starts[low] ?? 0;
+  return { line: low + 1, column: offset - lineStart + 1, offset };
 }
 
 function createContext(project: Project): Context {
@@ -230,19 +244,112 @@ function makeEdge(
   return edge;
 }
 
-function includeEdges(unit: Unit, node: MarkdownNode, context: Context): Edge[] {
+/** A definition URL that points into the source tree cannot be rebased safely. */
+function isLocalReference(url: string): boolean {
+  const trimmed = url.trim();
+  if (trimmed.length === 0 || trimmed.startsWith('#')) {
+    return false;
+  }
+  return !(trimmed.startsWith('//') || EXTERNAL_SCHEME.test(trimmed));
+}
+
+/**
+ * Reference-style links cannot be rebased with the same span as an inline
+ * link, so local definitions are rejected outright and external references are
+ * left alone. A dangling reference is still unresolved.
+ */
+function referenceDefinitions(unit: Unit, tree: MarkdownNode): Map<string, MarkdownNode> {
+  const definitions = new Map<string, MarkdownNode>();
+  walk(tree, (node) => {
+    if (node.type !== 'definition') {
+      return;
+    }
+    const identifier = (node.identifier ?? '').trim();
+    const url = (node.url ?? '').trim();
+    if (isLocalReference(url)) {
+      throw new GraphError(
+        `${unit.path}: reference-style definition "${identifier}" links to local "${url}"; use an inline link so the build can rebase it`,
+      );
+    }
+    definitions.set(identifier, node);
+  });
+  return definitions;
+}
+
+function normalizeIdentifier(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+/**
+ * Undefined full reference links (`[text][label]`) are left as literal text by
+ * Markdown; catch them so an unresolved handoff cannot disappear.
+ */
+function checkDanglingReferences(
+  unit: Unit,
+  node: MarkdownNode,
+  definitions: Map<string, MarkdownNode>,
+): void {
   const value = node.value ?? '';
-  const start = node.position?.start;
-  if (value.length === 0 || !start) {
+  for (const match of value.matchAll(REFERENCE_SYNTAX)) {
+    const index = match.index ?? 0;
+    if (index > 0 && value[index - 1] === '!') {
+      continue; // An image reference is not a runtime read.
+    }
+    const text = match[1] ?? '';
+    const label = (match[2] ?? '').trim() || text;
+    if (definitions.has(normalizeIdentifier(label))) {
+      continue;
+    }
+    throw new GraphError(`${unit.path}: unresolved reference-style link "${label}"`);
+  }
+}
+
+function includeEdges(
+  unit: Unit,
+  node: MarkdownNode,
+  context: Context,
+  starts: number[],
+): Edge[] {
+  const value = node.value ?? '';
+  const position = node.position;
+  if (value.length === 0 || !position?.start) {
     return [];
   }
 
+  const nodeStart = position.start.offset ?? 0;
+  const nodeEnd = position.end?.offset ?? unit.body.length;
+  const region = unit.body.slice(nodeStart, nodeEnd);
+  let searchFrom = 0;
+
   const edges: Edge[] = [];
-  for (const match of value.matchAll(INCLUDE_PATTERN)) {
+  for (const match of value.matchAll(INCLUDE_TOKEN)) {
     const raw = match[0] ?? '';
-    const id = (match[1] ?? '').trim();
+    const rest = match[1] ?? '';
+    const found = region.indexOf(raw, searchFrom);
+    if (found === -1) {
+      throw new GraphError(
+        `${unit.path}: include directive "${raw}" cannot be located in the source; write it as literal text`,
+      );
+    }
+    searchFrom = found + raw.length;
+
+    // An escaped directive is literal prose, not a composition request.
+    let backslashes = 0;
+    for (let cursor = found - 1; cursor >= 0 && region[cursor] === '\\'; cursor -= 1) {
+      backslashes += 1;
+    }
+    if (backslashes % 2 === 1) {
+      continue;
+    }
+
+    if (!rest.startsWith(':')) {
+      throw new GraphError(
+        `${unit.path}: malformed include directive "${raw}"; expected {{include:id}}`,
+      );
+    }
+    const id = rest.slice(1).trim();
     if (id.length === 0) {
-      throw new GraphError(`${unit.path}: empty include directive`);
+      throw new GraphError(`${unit.path}: empty include directive "${raw}"`);
     }
     const target = context.project.units.get(id);
     if (!target) {
@@ -253,15 +360,17 @@ function includeEdges(unit: Unit, node: MarkdownNode, context: Context): Edge[] 
         `${unit.path}: ${ARTICLES[unit.type]} cannot include ${ARTICLES[target.type]} "${target.id}"`,
       );
     }
-    const index = match.index ?? 0;
+
+    const startOffset = nodeStart + found;
+    const endOffset = startOffset + raw.length;
     edges.push({
       from: unit.id,
       to: target.id,
       kind: 'include',
       origin: unit.path,
       span: {
-        start: pointWithin(start, value, index),
-        end: pointWithin(start, value, index + raw.length),
+        start: pointAtOffset(starts, startOffset),
+        end: pointAtOffset(starts, endOffset),
       },
       raw,
     });
@@ -317,6 +426,11 @@ function linkEdge(unit: Unit, node: MarkdownNode, context: Context): Edge | unde
   }
 
   if (unit.type === 'doc') {
+    if (target.type !== 'doc') {
+      throw new GraphError(
+        `${unit.path}: documentation link "${url}" targets ${ARTICLES[target.type]} "${target.id}", which is not published documentation`,
+      );
+    }
     return makeEdge(unit, target, 'navigation', node, anchor);
   }
 
@@ -341,14 +455,24 @@ function linkEdge(unit: Unit, node: MarkdownNode, context: Context): Edge | unde
 }
 
 function unitEdges(unit: Unit, tree: MarkdownNode, context: Context): Edge[] {
+  const definitions = referenceDefinitions(unit, tree);
+  const starts = sourceLineStarts(unit.body);
   const edges: Edge[] = [];
   walk(tree, (node) => {
     if (node.type === 'text') {
-      edges.push(...includeEdges(unit, node, context));
+      edges.push(...includeEdges(unit, node, context, starts));
+      checkDanglingReferences(unit, node, definitions);
     } else if (node.type === 'link') {
       const edge = linkEdge(unit, node, context);
       if (edge) {
         edges.push(edge);
+      }
+    } else if (node.type === 'linkReference') {
+      const identifier = (node.identifier ?? '').trim();
+      if (!definitions.has(identifier)) {
+        throw new GraphError(
+          `${unit.path}: unresolved reference-style link "${node.label ?? identifier}"`,
+        );
       }
     }
   });
@@ -442,6 +566,19 @@ function normalizeProse(text: string): string {
   return text.replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * The authored part of a paragraph: generated includes and template
+ * placeholders are removed, but surrounding prose is compared. A paragraph
+ * that only names a generated slot (for example `1.1`) is not authored prose.
+ */
+function authoredProse(node: MarkdownNode): string {
+  const text = normalizeProse(inlineText(node).replace(TEMPLATE_SYNTAX, ' '));
+  if (text.length === 0 || PURE_NUMBERING.test(text)) {
+    return '';
+  }
+  return text;
+}
+
 function detectDuplicateProse(project: Project, trees: Map<string, MarkdownNode>): void {
   const seen = new Map<string, { path: string; line: number }>();
 
@@ -457,12 +594,7 @@ function detectDuplicateProse(project: Project, trees: Map<string, MarkdownNode>
       if (node.type !== 'paragraph') {
         return;
       }
-      const raw = inlineText(node);
-      // Generated copies and template syntax are not authored prose.
-      if (PLACEHOLDER_PATTERN.test(raw)) {
-        return;
-      }
-      const text = normalizeProse(raw);
+      const text = authoredProse(node);
       if (text.length === 0) {
         return;
       }

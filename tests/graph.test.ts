@@ -174,6 +174,77 @@ test('rejects a cycle across an include and a conditional link', async () => {
   }, /cycle/);
 });
 
+test('rejects a reference-style conditional link instead of bypassing the cycle check', async () => {
+  await expectGraphError(async (root) => {
+    await writeFile(
+      join(root, 'src/shared/procedures/cycle-a.md'),
+      '---\nid: cycle-a\ntype: procedure\n---\n\n{{include:cycle-b}}\n',
+    );
+    await writeFile(
+      join(root, 'src/shared/procedures/cycle-b.md'),
+      '---\nid: cycle-b\ntype: procedure\n---\n\n[back][a]\n\n[a]: cycle-a.md "conditional"\n',
+    );
+    await edit(
+      join(root, 'src/steps/proposal/instruction.md'),
+      '{{include:step-entry}}',
+      '{{include:step-entry}}\n\n{{include:cycle-a}}',
+    );
+  }, /reference-style definition "a" links to local/);
+});
+
+test('rejects a reference-style handoff instead of bypassing root resolution', async () => {
+  await expectGraphError(async (root) => {
+    await edit(
+      join(root, 'src/steps/tasks/template.md'),
+      '[resume](../apply/command.md)',
+      '[resume][later]',
+    );
+    await edit(
+      join(root, 'src/steps/tasks/template.md'),
+      '[reviewer](../../entrypoints/reviewer-selection.md)',
+      '[reviewer](../../entrypoints/reviewer-selection.md)\n\n[later]: ../apply/command.md',
+    );
+  }, /reference-style definition "later" links to local/);
+});
+
+test('rejects an unresolved reference-style link', async () => {
+  await expectGraphError(async (root) => {
+    await edit(
+      join(root, 'src/steps/tasks/template.md'),
+      '[resume](../apply/command.md)',
+      '[resume][later]',
+    );
+  }, /unresolved reference-style link "later"/);
+});
+
+test('derives include spans from original source coordinates', async () => {
+  await withCopy(async (root) => {
+    await edit(
+      join(root, 'src/shared/rules/mode.md'),
+      '{{include:records-reference}}',
+      'A &amp; B {{include:records-reference}}.\n\n> quoted &amp; text\n> {{include:records-reference}} and more.',
+    );
+
+    const project = load(root);
+    const graph = analyze(project);
+    const unit = project.units.get('mode-rule');
+    assert.ok(unit);
+
+    const includes = graph.edges.filter(
+      (edge) => edge.from === 'mode-rule' && edge.kind === 'include',
+    );
+    assert.equal(includes.length, 2);
+    for (const edge of includes) {
+      assert.equal(edge.raw, '{{include:records-reference}}');
+      assert.equal(unit.body.slice(edge.span.start.offset, edge.span.end.offset), edge.raw);
+    }
+
+    const firstOffset = unit.body.indexOf('{{include:records-reference}}');
+    assert.equal(includes[0]?.span.start.offset, firstOffset);
+    assert.equal(unit.body.slice(firstOffset - 10, firstOffset), 'A &amp; B ');
+  });
+});
+
 test('rejects a rule that reads a procedure', async () => {
   await expectGraphError(async (root) => {
     await edit(
@@ -212,6 +283,36 @@ test('rejects an unresolved include id', async () => {
       '{{include:missing-rule}}',
     );
   }, /unresolved include "missing-rule"/);
+});
+
+test('rejects an empty include directive', async () => {
+  await expectGraphError(async (root) => {
+    await edit(
+      join(root, 'src/steps/proposal/instruction.md'),
+      '{{include:question-boundary}}',
+      '{{include:}}',
+    );
+  }, /empty include directive/);
+});
+
+test('rejects a whitespace-only include directive', async () => {
+  await expectGraphError(async (root) => {
+    await edit(
+      join(root, 'src/steps/proposal/instruction.md'),
+      '{{include:question-boundary}}',
+      '{{include:   }}',
+    );
+  }, /empty include directive/);
+});
+
+test('rejects a malformed include directive', async () => {
+  await expectGraphError(async (root) => {
+    await edit(
+      join(root, 'src/steps/proposal/instruction.md'),
+      '{{include:question-boundary}}',
+      '{{include}}',
+    );
+  }, /malformed include directive/);
 });
 
 test('rejects an unresolved link path', async () => {
@@ -279,6 +380,26 @@ test('rejects documentation that adds a runtime obligation', async () => {
   }, /human navigation carries no execution title/);
 });
 
+test('rejects human navigation to an inclusion-only rule', async () => {
+  await expectGraphError(async (root) => {
+    await edit(
+      join(root, 'src/docs/guides/authoring.md'),
+      '[the workflow concepts](../concepts/workflow.md#gates)',
+      '[the workflow concepts](../concepts/workflow.md#gates)\n\n[the question rule](../../shared/rules/question-boundary.md)',
+    );
+  }, /which is not published documentation/);
+});
+
+test('rejects human navigation to an embedded manifest instruction', async () => {
+  await expectGraphError(async (root) => {
+    await edit(
+      join(root, 'src/docs/guides/authoring.md'),
+      '[the workflow concepts](../concepts/workflow.md#gates)',
+      '[the workflow concepts](../concepts/workflow.md#gates)\n\n[the proposal step](../../steps/proposal/instruction.md)',
+    );
+  }, /which is not published documentation/);
+});
+
 test('rejects an orphaned unit', async () => {
   await expectGraphError(async (root) => {
     await writeFile(
@@ -296,4 +417,39 @@ test('rejects identical normalized prose paragraphs across rules and procedures'
       'Ask  the owner only for the decisions the\nrepository policy leaves open.',
     );
   }, /duplicate prose/);
+});
+
+test('detects duplicate prose when the matching paragraphs also contain an include', async () => {
+  await expectGraphError(async (root) => {
+    const sentence = 'Shared review sentence {{include:records-reference}}.';
+    await edit(
+      join(root, 'src/shared/rules/question-boundary.md'),
+      'Ask the owner only for the decisions the repository policy leaves open.',
+      `Ask the owner only for the decisions the repository policy leaves open.\n\n${sentence}`,
+    );
+    await edit(
+      join(root, 'src/shared/procedures/step-entry.md'),
+      'Read the question boundary before anything else.',
+      `Read the question boundary before anything else.\n\n${sentence}`,
+    );
+  }, /duplicate prose/);
+});
+
+test('ignores repeated generated template syntax across rules and procedures', async () => {
+  await withCopy(async (root) => {
+    const placeholder = '\n\n- [ ] 1.1 <!-- Task description -->';
+    await edit(
+      join(root, 'src/shared/rules/question-boundary.md'),
+      'Ask the owner only for the decisions the repository policy leaves open.',
+      `Ask the owner only for the decisions the repository policy leaves open.${placeholder}`,
+    );
+    await edit(
+      join(root, 'src/shared/procedures/step-entry.md'),
+      'Read the question boundary before anything else.',
+      `Read the question boundary before anything else.${placeholder}`,
+    );
+
+    const graph = analyze(load(root));
+    assert.ok(graph.edges.length > 0);
+  });
 });
