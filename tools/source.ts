@@ -15,6 +15,11 @@ export const KINDS = [
 
 export type Kind = (typeof KINDS)[number];
 
+/** Published documentation only comes from these reserved source trees. */
+export const DOC_TREES = ['tutorials', 'guides', 'concepts', 'reference', 'contributing'] as const;
+
+const DOC_SOURCE = new RegExp(`^docs/(?:${DOC_TREES.join('|')})/.+`);
+
 export type Unit = {
   id: string;
   type: Kind;
@@ -212,6 +217,11 @@ function toUnit(path: string, data: Fields, body: string): Unit {
   }
   if (path.startsWith('docs/') && kind !== 'doc') {
     throw new SourceError(`${path}: documentation sources must be docs`);
+  }
+  if (kind === 'doc' && !DOC_SOURCE.test(path)) {
+    throw new SourceError(
+      `${path}: documentation sources must live under docs/{${DOC_TREES.join(',')}}/`,
+    );
   }
   if (kind === 'template' && !TEMPLATE_NAME.test(id)) {
     throw new SourceError(

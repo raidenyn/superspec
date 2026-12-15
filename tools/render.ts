@@ -1,10 +1,14 @@
 import { posix } from 'node:path';
 
+import { fromMarkdown } from 'mdast-util-from-markdown';
+import { gfmFromMarkdown } from 'mdast-util-gfm';
+import { gfm } from 'micromark-extension-gfm';
 import { stringify } from 'yaml';
 
 import type { Edge, Graph } from './graph.ts';
 import { ALLOWED_DEPENDENCIES, SCHEMA_DIR, SCHEMA_MANIFEST } from './graph.ts';
 import type { Kind, Project, Unit } from './source.ts';
+import { DOC_TREES } from './source.ts';
 
 /** Where an emitted unit is delivered. */
 export type OutputDestination =
@@ -36,9 +40,9 @@ export class RenderError extends Error {
   }
 }
 
-/** Generated schema and documentation are the only trees the build owns. */
-const OWNED_PREFIXES = [`${SCHEMA_DIR}/`, 'docs/'];
+/** Generated schema and reserved documentation trees are the only owned trees. */
 const DOC_PREFIX = 'docs/';
+const DOC_SOURCE = new RegExp(`^docs/(?:${DOC_TREES.join('|')})/.+`);
 const ENTRYPOINT_PREFIX = 'entrypoints/';
 
 const TYPE_DIRS: Partial<Record<Kind, string>> = {
@@ -66,10 +70,28 @@ function createContext(project: Project, graph: Graph): Context {
     list.push(edge);
     edges.set(edge.from, list);
   }
-  for (const list of edges.values()) {
+  for (const [id, list] of edges) {
     list.sort(byPosition);
+    assertDisjoint(project.units.get(id), list);
   }
   return { project, edges };
+}
+
+/**
+ * Includes and links are substituted by source span, so they must not nest.
+ * The graph accepts an include directive inside a link label; refuse it here
+ * rather than leaking directive text or a duplicate destination.
+ */
+function assertDisjoint(unit: Unit | undefined, edges: Edge[]): void {
+  let previous: Edge | undefined;
+  for (const edge of edges) {
+    if (previous && edge.span.start.offset < previous.span.end.offset) {
+      throw new RenderError(
+        `${unit?.path ?? edge.origin}: reference ${JSON.stringify(edge.raw)} overlaps ${JSON.stringify(previous.raw)}; includes and links must not nest`,
+      );
+    }
+    previous = edge;
+  }
 }
 
 /** Trim trailing blank lines and end a non-empty body with exactly one newline. */
@@ -88,6 +110,11 @@ function emittedPath(unit: Unit): string {
     return `${SCHEMA_DIR}/templates/${unit.id}`;
   }
   if (unit.type === 'doc') {
+    if (!DOC_SOURCE.test(unit.path)) {
+      throw new RenderError(
+        `${unit.path}: documentation sources must live under docs/{${DOC_TREES.join(',')}}/`,
+      );
+    }
     return `${DOC_PREFIX}${unit.path.slice(DOC_PREFIX.length)}`;
   }
   if (unit.type === 'instruction' && unit.path.startsWith(ENTRYPOINT_PREFIX)) {
@@ -114,13 +141,55 @@ function manifestDestination(project: Project, id: string): OutputDestination | 
   return undefined;
 }
 
-/** The link text of an authored inline link, without its brackets. */
-function linkLabel(raw: string): string {
-  const match = /^\[([^\]]*)\]/.exec(raw);
-  if (!match) {
-    throw new RenderError(`cannot read the link text of ${JSON.stringify(raw)}`);
+/** The parts of a parsed Markdown node this module reads. */
+type LabelNode = {
+  type: string;
+  children?: LabelNode[];
+  position?: {
+    start?: { offset?: number };
+    end?: { offset?: number };
+  };
+};
+
+function findLink(node: LabelNode): LabelNode | undefined {
+  if (node.type === 'link') {
+    return node;
   }
-  return match[1] ?? '';
+  for (const child of node.children ?? []) {
+    const found = findLink(child);
+    if (found) {
+      return found;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The link text of an authored inline link, taken from the parsed node's child
+ * spans so nested brackets, escapes and inline code stay intact. A regular
+ * expression would stop at the first `]`.
+ */
+function linkLabel(raw: string): string {
+  const tree = fromMarkdown(raw, {
+    extensions: [gfm()],
+    mdastExtensions: [gfmFromMarkdown()],
+  }) as unknown as LabelNode;
+  const link = findLink(tree);
+  if (!link) {
+    throw new RenderError(`cannot read the link text of ${JSON.stringify(raw)}; use an inline link`);
+  }
+  const children = link.children ?? [];
+  if (children.length === 0) {
+    return '';
+  }
+  const start = children[0]?.position?.start?.offset;
+  const end = children[children.length - 1]?.position?.end?.offset;
+  if (start === undefined || end === undefined) {
+    throw new RenderError(
+      `cannot read the link text of ${JSON.stringify(raw)}; the link has no source position`,
+    );
+  }
+  return raw.slice(start, end);
 }
 
 /** Render a target path for the delivery mode of the file it is written into. */
@@ -269,8 +338,13 @@ function detectPathCollisions(project: Project, destinations: Map<string, Output
 }
 
 function assertOwnedPath(path: string): void {
-  if (!OWNED_PREFIXES.some((prefix) => path.startsWith(prefix))) {
-    throw new RenderError(`${path}: the build only writes the generated schema and docs`);
+  const owned =
+    path.startsWith(`${SCHEMA_DIR}/`) ||
+    DOC_TREES.some((tree) => path.startsWith(`docs/${tree}/`));
+  if (!owned) {
+    throw new RenderError(
+      `${path}: the build only writes the generated schema and reserved documentation trees`,
+    );
   }
   if (posix.isAbsolute(path) || path.split('/').includes('..')) {
     throw new RenderError(`${path}: the build only writes inside the repository`);

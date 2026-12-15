@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -320,6 +320,31 @@ test('rejects documentation that is not a doc', async () => {
       await edit(join(root, 'src/docs/guides/authoring.md'), 'type: doc', 'type: rule');
     },
     /docs\/guides\/authoring\.md: documentation sources must be docs/,
+  );
+});
+
+test('rejects a doc source outside src/docs', async () => {
+  await expectSourceError(
+    async (root) => {
+      await mkdir(join(root, 'src/misc'), { recursive: true });
+      await writeFile(
+        join(root, 'src/misc/README.md'),
+        '---\nid: misplaced-doc\ntype: doc\n---\n\nRead me.\n',
+      );
+    },
+    /misc\/README\.md: documentation sources must live under docs\//,
+  );
+});
+
+test('rejects a doc source outside the reserved documentation trees', async () => {
+  await expectSourceError(
+    async (root) => {
+      await writeFile(
+        join(root, 'src/docs/notes.md'),
+        '---\nid: stray-doc\ntype: doc\n---\n\nRead me.\n',
+      );
+    },
+    /docs\/notes\.md: documentation sources must live under docs\//,
   );
 });
 

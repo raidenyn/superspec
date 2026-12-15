@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
+import { cp, mkdir, mkdtemp, readdir, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { cp, mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -32,6 +32,16 @@ function emitted(output: Output, path: string): string {
 /** Parse the generated manifest. */
 function manifest(output: Output): Record<string, unknown> {
   return parse(emitted(output, MANIFEST)) as Record<string, unknown>;
+}
+
+/** A minimal output for write-boundary tests. */
+function stubOutput(files: Record<string, string>): Output {
+  return {
+    files: new Map(Object.entries(files)),
+    bodies: new Map(),
+    reads: [],
+    destinations: new Map(),
+  };
 }
 
 /** Every file under `root`, keyed by its slash-separated relative path. */
@@ -344,11 +354,155 @@ test('rejects a content cycle introduced by an expanded body', () => {
   assert.throws(() => render(graph), /cycle after expansion: review-round -> review-round/);
 });
 
-test('refuses to stage over the project root', async () => {
+test('preserves full link labels with nested brackets, escapes and inline code', async () => {
   await withCopy(async (root) => {
-    assert.throws(() => main(['--out', root], root), /must not contain the project root/);
-    assert.ok(existsSync(join(root, 'src/workflow.yaml')));
+    await edit(
+      join(root, 'src/review/rules/mode.md'),
+      'Choose batch review only when every criterion holds.',
+      [
+        'Choose batch review only when every criterion holds.',
+        '',
+        'Read [check `items[0]` first](../../shared/references/guard-rounds.md#rounds "required").',
+        '',
+        'Read [step [1] first](../../shared/references/guard-rounds.md#rounds "required").',
+        '',
+        'Read [stop on \\] here](../../shared/references/guard-rounds.md#rounds "required").',
+      ].join('\n'),
+    );
+
+    const mode = emitted(rendered(root), 'openspec/schemas/superspec/rules/mode.md');
+    assert.ok(
+      mode.includes('[check `items[0]` first](../references/guard-rounds.md#rounds)'),
+      mode,
+    );
+    assert.ok(mode.includes('[step [1] first](../references/guard-rounds.md#rounds)'), mode);
+    assert.ok(mode.includes('[stop on \\] here](../references/guard-rounds.md#rounds)'), mode);
   });
+});
+
+test('rejects an include nested inside a link label', async () => {
+  await withCopy(async (root) => {
+    await edit(
+      join(root, 'src/steps/brainstorm/instruction.md'),
+      'Follow the [review mode]',
+      'Read [the {{include:question-boundary}} boundary](../../review/rules/mode.md "required").\n\nFollow the [review mode]',
+    );
+
+    assert.throws(
+      () => rendered(root),
+      /overlaps .*includes and links must not nest/,
+    );
+  });
+});
+
+test('rejects staging inside the checkout or containing it', async () => {
+  const outer = await mkdtemp(join(tmpdir(), 'superspec-stage-'));
+  try {
+    const project = join(outer, 'project');
+    await cp(FIXTURE, project, { recursive: true });
+
+    for (const inside of ['src', 'docs', 'openspec', '.build']) {
+      assert.throws(() => main(['--out', join(project, inside)], project), /outside the project root/);
+    }
+    assert.throws(() => main(['--out', project], project), /outside the project root/);
+    assert.throws(() => main(['--out', outer], project), /must not contain the project root/);
+
+    assert.ok(existsSync(join(project, 'src/workflow.yaml')));
+    assert.ok(existsSync(join(project, 'src/docs/guides/authoring.md')));
+    assert.ok(!existsSync(join(project, 'openspec')));
+    assert.ok(!existsSync(join(project, '.build')));
+  } finally {
+    await rm(outer, { recursive: true, force: true });
+  }
+});
+
+test('rejects staging through a symlinked parent inside the checkout', async () => {
+  const outer = await mkdtemp(join(tmpdir(), 'superspec-stage-link-'));
+  try {
+    const project = join(outer, 'project');
+    await cp(FIXTURE, project, { recursive: true });
+    await symlink(join(project, 'src'), join(outer, 'stage'));
+
+    assert.throws(
+      () => main(['--out', join(outer, 'stage', 'generated')], project),
+      /outside the project root/,
+    );
+    assert.ok(!existsSync(join(project, 'src/generated')));
+  } finally {
+    await rm(outer, { recursive: true, force: true });
+  }
+});
+
+test('rejects output outside the owned schema and documentation trees', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'superspec-owned-'));
+  try {
+    for (const path of [
+      'src/evil.md',
+      'README.md',
+      'docs/README.md',
+      'docs/notes.md',
+      'openspec/schemas/other/schema.yaml',
+    ]) {
+      assert.throws(
+        () => publish(stubOutput({ [path]: 'x\n' }), root),
+        /only writes the generated schema and reserved documentation trees/,
+      );
+    }
+    assert.deepEqual(await readdir(root), []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('preflights every output before writing', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'superspec-preflight-'));
+  try {
+    assert.throws(
+      () =>
+        publish(
+          stubOutput({
+            'openspec/schemas/superspec/rules/ok.md': 'ok\n',
+            'src/evil.md': 'evil\n',
+          }),
+          root,
+        ),
+      /only writes the generated schema and reserved documentation trees/,
+    );
+    assert.ok(!existsSync(join(root, 'openspec')));
+    assert.ok(!existsSync(join(root, 'src')));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('refuses to write through symbolic links', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'superspec-link-root-'));
+  const outside = await mkdtemp(join(tmpdir(), 'superspec-link-outside-'));
+  try {
+    await mkdir(join(root, 'docs'), { recursive: true });
+    await symlink(outside, join(root, 'docs/guides'));
+    assert.throws(
+      () => publish(stubOutput({ 'docs/guides/page.md': 'x\n' }), root),
+      /symbolic link/,
+    );
+    assert.ok(!existsSync(join(outside, 'page.md')));
+
+    await mkdir(join(root, 'openspec/schemas/superspec/rules'), { recursive: true });
+    await writeFile(join(outside, 'mode.md'), 'outside\n');
+    await symlink(join(outside, 'mode.md'), join(root, 'openspec/schemas/superspec/rules/mode.md'));
+    assert.throws(
+      () =>
+        publish(
+          stubOutput({ 'openspec/schemas/superspec/rules/mode.md': 'replacement\n' }),
+          root,
+        ),
+      /symbolic link/,
+    );
+    assert.equal(await readFile(join(outside, 'mode.md'), 'utf8'), 'outside\n');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+    await rm(outside, { recursive: true, force: true });
+  }
 });
 
 test('builds byte-identical clean staging twice', async () => {
