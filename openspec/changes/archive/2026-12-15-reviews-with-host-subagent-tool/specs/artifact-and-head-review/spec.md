@@ -57,7 +57,8 @@ child on the chosen model and effort, the round SHALL count as failed with reaso
 #### Scenario: Owner names the reviewer in the thread
 - **WHEN** the run mark names `opencode/openai/gpt-6.2-sol#medium` and the owner wrote in the task thread
   to run reviews on `claude-opus-5-5`
-- **THEN** the reviews run on `claude-opus-5-5`, the cap stays the run mark's `reviewRounds`, and
+- **THEN** the reviews run on the owner's model (the family alias `opus` where the host's tool takes
+  only aliases), the cap stays the run mark's `reviewRounds`, and
   "Decided without you" lists `Reviewer: claude-opus-5-5 for all reviews (owner instruction: "<words>")`
   once
 
