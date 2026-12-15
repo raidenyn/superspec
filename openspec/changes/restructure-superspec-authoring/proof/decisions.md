@@ -104,3 +104,16 @@ and `docs/assets/` untouched.
 - **D22** remains **pending owner approval**. The topic split uses
   `concepts/workflow.md`, `concepts/flow.md`, `reference/layout.md` and
   `reference/fork.md`; old pages are replaced/redirected only at Task 15.
+
+## Implementation status (Task 14)
+
+The owner approved the change design, proposal and specs and authorized implementation of the Superspec authoring restructuring. Historical decision rows above remain unchanged; this section records their implementation disposition for the implemented candidate (source `43a2648`, evidence `82956da`).
+
+- **Structural and simplification rows D2–D9, D21, D22, D24–D27** are implemented or covered under the approved change: the review rule is split across reachable domain owners (D2), host recipes live in the authored references (D3), human schema prose moved to authored docs (D4), the emitted domain layout and four entry points exist (D5–D6), the convergence/review/recording/head-review duplicate owners have one authored owner each (D7–D9), budgets govern the split (D21), the doc topic split is authored (D22), and the preserve/maintainer constraints D25–D27 remain in force. D24/D33 consumer-skill and consumer-contract patches remain gated behind Task 15's bridge-first release order, as recorded in those rows.
+- **D10** remains **pending explicit owner decision**: the baseline post-review HEAD ordering was preserved in the shipped head-review procedure; no mandatory re-review before recording was adopted (`tests/shipping.test.ts` pins the preserved ordering and this evidence).
+- **D19** remains **pending owner decision**: the authored installation guide and staged root README use the observed OpenSpec 2.3.0 baseline wording and do not repeat the stale 2.2.0 claim; the final supported version range wording and CI pin are recorded for owner disposition, not changed as runtime behavior.
+- **D20** template gloss: the authored spec template uses the English `must contain SHALL or MUST` wording; cosmetic owner disposition remains recorded above.
+- **D23** remains **pending owner decision**: the consumer's local Ready-gate policy (required-check gating) remains consumer-local and was not adopted into the fork; no behavioral change is made on the consumer's behalf.
+- **D28–D30** remain **pending owner decision**: the staged documentation describes the published `superspec-setup` path, the `.superspec-source.yaml` stamp/update/migrate path and the observed `--scope project` requirement without changing runtime or setup behavior.
+- **D32** post-tick pointer conflict: active post-tick implementation handoff is verified by the Task 6 tests and copy validation; the archived `tasks.md` relative closing-link depth is the accepted A5 limitation recorded in [review.md](review.md), with the residual risk limited to manually following the archived copy link.
+- **D1, D11–D18, D25–D27 and D31 preserves** were honored; no behavior outside the approved change was adopted.
