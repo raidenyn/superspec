@@ -206,7 +206,7 @@ function destinationUrl(mode: Mode, target: string, anchor?: string): string {
   return anchor === undefined || anchor.length === 0 ? url : `${url}#${anchor}`;
 }
 
-function renderLink(project: Project, edge: Edge, mode: Mode): string {
+function renderLink(project: Project, edge: Edge, mode: Mode, container: Unit): string {
   const label = linkLabel(edge.raw);
 
   if (edge.kind === 'handoff') {
@@ -217,7 +217,11 @@ function renderLink(project: Project, edge: Edge, mode: Mode): string {
     if (destination.kind === 'cli') {
       return `${label} (\`${destination.command}\`)`;
     }
-    const url = destinationUrl(mode, destination.path, edge.anchor);
+    // A template is copied into an arbitrary change directory, so its
+    // handoffs name repository-root destinations rather than paths relative
+    // to the emitted template file.
+    const handoffMode = container.type === 'template' ? ({ kind: 'cli' } as const) : mode;
+    const url = destinationUrl(handoffMode, destination.path, edge.anchor);
     if (destination.kind === 'manifest') {
       return `[${label}](${url} "${destination.key}")`;
     }
@@ -274,7 +278,7 @@ function expandUnit(
         }
         reads.push({ ...edge, from: container.id });
       }
-      out += renderLink(context.project, edge, mode);
+      out += renderLink(context.project, edge, mode, container);
     }
 
     cursor = edge.span.end.offset;

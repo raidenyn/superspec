@@ -180,14 +180,25 @@ test('serializes the manifest with both apply roles and the artifact graph', () 
   );
 });
 
-test('renders handoff destinations as manifest keys, commands and entry paths', () => {
+test('renders template handoffs from the repository root so a copied artifact resolves', () => {
   const output = rendered();
   const applyTemplate = emitted(output, 'openspec/schemas/superspec/templates/apply.md');
 
-  assert.match(applyTemplate, /\[resume\]\(\.\.\/schema\.yaml "apply:"\)/);
   assert.match(
     applyTemplate,
-    /\[receipt\]\(\.\.\/schema\.yaml "artifacts\[id=apply\]\.instruction"\)/,
+    /\[resume\]\(openspec\/schemas\/superspec\/schema\.yaml "apply:"\)/,
+  );
+  assert.match(
+    applyTemplate,
+    /\[receipt\]\(openspec\/schemas\/superspec\/schema\.yaml "artifacts\[id=apply\]\.instruction"\)/,
+  );
+  assert.doesNotMatch(applyTemplate, /\.\.\/schema\.yaml/);
+
+  // A template is copied into openspec/changes/<change>/; its destinations
+  // stay repository-root names, not paths relative to the installed template.
+  assert.equal(
+    /\[resume\]\(([^ ]+) "apply:"\)/.exec(applyTemplate)?.[1],
+    MANIFEST,
   );
 
   const brainstormTemplate = emitted(output, 'openspec/schemas/superspec/templates/brainstorm.md');

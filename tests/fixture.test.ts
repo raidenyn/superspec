@@ -427,13 +427,27 @@ test('rejects an anchor on a manifest handoff', async () => {
   const output = editFile(
     rendered(),
     APPLY_TEMPLATE,
-    '../schema.yaml "apply:"',
-    '../schema.yaml#missing "apply:"',
+    `${MANIFEST} "apply:"`,
+    `${MANIFEST}#missing "apply:"`,
   );
 
   const diagnostics = await verifyCopy(output);
 
   named(diagnostics, APPLY_TEMPLATE, /#missing/);
+});
+
+test('resolves a template handoff from the repository root, not the template file', async () => {
+  const output = mapFile(rendered(), TASKS_TEMPLATE, (text) =>
+    text.replaceAll(MANIFEST, '../schema.yaml'),
+  );
+
+  const diagnostics = await verifyCopy(output);
+
+  named(
+    diagnostics,
+    TASKS_TEMPLATE,
+    /targets "\.\.\/schema\.yaml", expected openspec\/schemas\/superspec\/schema\.yaml/,
+  );
 });
 
 test('names the source and missing key of a broken apply handoff', async () => {

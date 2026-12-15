@@ -20,4 +20,4 @@ Sections:
 
 Focus on architecture and approach, not line-by-line implementation.
 
-Review: read the Review mode entry in `brainstorm.md` by the [review mode rule](../../review/rules/mode.md "required"). A missing or invalid entry is `per-artifact`. In `per-artifact` mode, review this artifact now by the [planning review](../../review/procedures/planning.md "conditional") with the Planning inputs; this step is not done until that review has ended. In `batch` mode, do not review it here: `plan` reviews it. If a required file cannot be loaded, stop and report it.
+After writing, invoke the [planning review](../../review/procedures/planning.md "required") for step `design` and wait for its result before this step is done. The procedure owns the review mode, the review and any deferral. If a required file cannot be loaded, stop and report it.

@@ -14,4 +14,4 @@ Create the proposal document from the agreed design in `brainstorm.md`. Extract:
 
 The Capabilities section is the contract between proposal and specs: every capability listed here needs a spec file. This is a concise extraction, not a new exploration. Keep it to 1-2 pages and explain the why, not the how.
 
-Review: read the Review mode entry in `brainstorm.md` by the [review mode rule](../../review/rules/mode.md "required"). A missing or invalid entry is `per-artifact`. In `per-artifact` mode, review this artifact now by the [planning review](../../review/procedures/planning.md "conditional") with the Planning inputs; this step is not done until that review has ended. In `batch` mode, do not review it here: `plan` reviews it. If a required file cannot be loaded, stop and report it.
+After writing, invoke the [planning review](../../review/procedures/planning.md "required") for step `proposal` and wait for its result before this step is done. The procedure owns the review mode, the review and any deferral. If a required file cannot be loaded, stop and report it.

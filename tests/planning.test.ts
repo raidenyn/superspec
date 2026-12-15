@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { cp, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, posix, relative } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -44,15 +44,15 @@ async function copyTree(source: string, destination: string): Promise<void> {
 }
 
 /**
- * Stage the real authoring sources over the test-only stand-ins for the review
- * and ship neighbours that Tasks 8–11 still own. Planning files are never
- * overridden: the fixture contains only `review/` and `steps/{apply,verify,
- * finalize}`.
+ * Stage the test-only stand-ins first, then the real authoring sources over
+ * them, so a real file always wins a path collision. The stand-ins cover only
+ * the review and ship neighbours that Tasks 8–11 still own; planning files
+ * come from `src/` alone.
  */
 async function createStaged(): Promise<Staged> {
   const root = await mkdtemp(join(tmpdir(), 'superspec-planning-'));
-  await copyTree(SRC, join(root, 'src'));
   await copyTree(STANDINS, join(root, 'src'));
+  await copyTree(SRC, join(root, 'src'));
   const project = load(root);
   const graph = analyze(project);
   return { root, project, graph, output: render(graph) };
@@ -121,7 +121,8 @@ test('stages the real planning sources over test-only neighbour stand-ins', () =
   }
 
   assert.match(body('plan-instruction'), /superpowers:writing-plans/);
-  assert.match(body('plan-instruction'), /Review mode entry/);
+  assert.match(body('plan-instruction'), /planning review/);
+  assert.match(body('plan-instruction'), /review guard/);
   assert.equal(project.units.get('mode')?.path, 'review/rules/mode.md');
   assert.equal(project.units.get('stop-check')?.path, 'review/procedures/recovery.md');
 });
@@ -182,33 +183,51 @@ test('brainstorm decides the review mode without asking the owner', () => {
   assert.match(instruction, /go on to the proposal artifact, not to superpowers:writing-plans/);
 });
 
-test('a missing or invalid mode entry defaults every post-brainstorm step to per-artifact', () => {
+test('delegates the mode default, re-check and batched review to the review owners', () => {
+  const mode = body('mode');
+  assert.match(mode, /missing or\s+invalid entry is `per-artifact`/i);
+
+  const planning = body('planning-review');
+  assert.match(planning, /missing or\s+invalid entry is `per-artifact`/i);
+  assert.match(planning, /Re-check/);
+  assert.match(planning, /`Source: criteria`/);
+  assert.match(planning, /Catch-up review: pending/);
+  assert.match(planning, /switch(?:es)?/);
+  assert.match(planning, /Batched review/);
+  assert.match(planning, /per-artifact/);
+
   for (const id of POST_BRAINSTORM) {
     const instruction = body(artifact(id).instruction.id);
-    assert.match(instruction, /missing or invalid entry is `per-artifact`/i, id);
-    assert.match(instruction, /rules\/mode\.md/, id);
-    assert.equal(readTo(artifact(id).instruction.id, 'mode')?.kind, 'required', id);
+    assert.match(instruction, /invoke the \[planning review\]/, id);
+    assert.match(instruction, /wait for its result/, id);
+    assert.equal(readTo(artifact(id).instruction.id, 'planning-review')?.kind, 'required', id);
+    assert.doesNotMatch(instruction, /missing or\s+invalid entry is `per-artifact`/i, id);
+    assert.doesNotMatch(instruction, /In `batch` mode/, id);
+    assert.doesNotMatch(instruction, /catch-up review covers/, id);
   }
 });
 
-test('batch mode defers reviews to plan and re-checks at tasks', () => {
-  for (const id of ['proposal', 'design', 'specs'] as const) {
-    const instruction = body(artifact(id).instruction.id);
-    assert.match(instruction, /In `batch` mode, do not review it here: `plan` reviews it\./, id);
-    assert.equal(readTo(artifact(id).instruction.id, 'planning-review')?.kind, 'conditional', id);
-  }
-
-  const tasks = body('tasks-instruction');
-  assert.match(tasks, /`Source: criteria`/);
-  assert.match(tasks, /Re-check/);
-  assert.match(tasks, /if it switches, its catch-up review covers `tasks\.md`/);
-  assert.match(tasks, /owner source/);
-  assert.equal(readTo('tasks-instruction', 'planning-review')?.kind, 'required');
-
+test('plan delegates guard eligibility instead of promising a batched review', () => {
   const plan = body('plan-instruction');
-  assert.match(plan, /Batched review/);
-  assert.match(plan, /Finish the review before the hand-off/);
-  assert.match(plan, /record it in the Review mode entry/);
+  const guardLine = plan
+    .split('\n')
+    .find((line) => line.startsWith('Review guard:'));
+  assert.ok(guardLine, 'plan lost its review guard call');
+  assert.match(guardLine, /runs only after the stop check/);
+  assert.match(guardLine, /owns which interrupted, catch-up or batched review is due/);
+  assert.doesNotMatch(guardLine, /runs the Batched review/);
+  assert.doesNotMatch(guardLine, /finishes an interrupted switch/);
+
+  const guard = body('review-guard');
+  assert.match(guard, /Run only after the stop check/);
+  assert.match(guard, /interrupted switch/);
+  assert.match(guard, /pending catch-up review/);
+  assert.match(guard, /Batched review/);
+  assert.match(guard, /run no review when none is due/);
+
+  assert.match(plan, /invoke the \[planning review\][^)]*\) for step `plan`/);
+  assert.match(plan, /before the hand-off below/);
+  assert.ok(plan.indexOf('After writing') > plan.indexOf('superpowers:writing-plans'));
   assert.equal(readTo('plan-instruction', 'planning-review')?.kind, 'required');
 });
 
@@ -221,7 +240,7 @@ test('step entry puts the question boundary and stop check before the review cal
     assert.match(instruction, /It runs before any review guard/, id);
     if (id !== 'plan') {
       assert.ok(
-        instruction.indexOf('Stop check') < instruction.indexOf('Review:'),
+        instruction.indexOf('Stop check') < instruction.indexOf('After writing, invoke the [planning review]'),
         `${id} reviews before the stop check`,
       );
     }
@@ -232,6 +251,7 @@ test('step entry puts the question boundary and stop check before the review cal
     assert.equal(stop?.kind, 'required', id);
     assert.equal(question?.origin, 'shared/procedures/step-entry.md', id);
     assert.equal(stop?.origin, 'shared/procedures/step-entry.md', id);
+    assert.equal(readTo(instructionId, 'planning-review')?.kind, 'required', id);
   }
 
   assert.ok(!state().output.files.has(`${SCHEMA}/procedures/step-entry.md`));
@@ -254,19 +274,28 @@ test('plan runs the review guard after the stop check and before writing-plans',
   assert.ok(reads.indexOf('stop-check') < reads.indexOf('review-guard'));
 });
 
-test('plan completes an interrupted catch-up review and defers a pending stop before the guard', () => {
+test('the stop owner blocks the guard and the plan delegates the interrupted catch-up', () => {
   const plan = body('plan-instruction');
-  assert.match(plan, /finishes an interrupted switch or catch-up review/);
-  assert.match(plan, /runs the Batched review/);
-  assert.match(plan, /no review is left pending/);
+  assert.match(plan, /owns which interrupted, catch-up or batched review is due/);
   assert.match(plan, /If that file cannot be loaded, stop and report it/);
   assert.match(plan, /Stop check: before anything else in this step/);
   assert.match(plan, /It runs before any review guard/);
 
+  const stopCheck = body('stop-check');
+  assert.match(stopCheck, /Stopped:/);
+  assert.match(stopCheck, /without `, cleared` stops the step/);
+  assert.match(stopCheck, /review guard included/);
+
+  const guard = body('review-guard');
+  assert.match(guard, /Run only after the stop check/);
+  assert.match(guard, /interrupted switch/);
+  assert.match(guard, /pending catch-up review/);
+
   const stepEntry = state().project.units.get('step-entry');
   assert.match(stepEntry?.body ?? '', /review\/procedures\/recovery\.md/);
   assert.equal(readTo('plan-instruction', 'stop-check')?.kind, 'required');
-  assert.match(state().project.units.get('stop-check')?.body ?? '', /Stopped:/);
+  const reads = readsFrom('plan-instruction').map((read) => read.to);
+  assert.ok(reads.indexOf('stop-check') < reads.indexOf('review-guard'));
 });
 
 test('every planning step stops and reports a missing required file', () => {
@@ -318,7 +347,7 @@ test('templates keep the planning output slots', () => {
   assert.match(plan, /^- \[ \] \*\*Step 1:\*\*/m);
 });
 
-test('the tasks closing line hands off to the command and the receipt', () => {
+test('the copied tasks closing line hands off to repository-root command and receipt', () => {
   const tasks = emittedTemplate('tasks.md');
   const closing = tasks
     .split('\n')
@@ -328,17 +357,30 @@ test('the tasks closing line hands off to the command and the receipt', () => {
 
   assert.ok(!/^\s*-\s*\[/.test(line), 'the closing line became a checkbox');
   assert.match(line, /verify/);
-  assert.match(line, /\[[^\]]*command[^\]]*\]\(\.\.\/schema\.yaml "apply:"\)/i);
-  assert.match(line, /\[[^\]]*receipt[^\]]*\]\(\.\.\/schema\.yaml "artifacts\[id=apply\]\.instruction"\)/i);
+  assert.match(line, /\[[^\]]*command[^\]]*\]\([^)]+ "apply:"\)/i);
+  assert.match(line, /\[[^\]]*receipt[^\]]*\]\([^)]+ "artifacts\[id=apply\]\.instruction"\)/i);
+  assert.doesNotMatch(line, /\]\(\.\.\//, 'a copied artifact must not use a template-relative path');
+
+  // The same line is copied into openspec/changes/<change>/tasks.md. Delivered
+  // runtime destinations are repository-root paths, so they still resolve to
+  // the schema manifest from that change folder (not to openspec/changes/schema.yaml).
+  const command = /\[[^\]]*command[^\]]*\]\(([^ ]+) "apply:"\)/i.exec(line)?.[1];
+  const receipt = /\[[^\]]*receipt[^\]]*\]\(([^ ]+) "artifacts\[id=apply\]\.instruction"\)/i.exec(line)?.[1];
+  assert.equal(command, MANIFEST);
+  assert.equal(receipt, MANIFEST);
+  assert.equal(posix.normalize(command ?? ''), MANIFEST);
+  assert.equal(posix.normalize(receipt ?? ''), MANIFEST);
+  assert.ok(state().output.files.has(command ?? ''), 'the copied line names no emitted manifest');
+  assert.notEqual(posix.join(posix.dirname('openspec/changes/sample/tasks.md'), '../schema.yaml'), MANIFEST);
 
   const document = manifest();
   const apply = document.apply as Record<string, unknown>;
   assert.equal(typeof apply.instruction, 'string');
   assert.ok((apply.instruction as string).length > 0);
   const artifacts = document.artifacts as Array<Record<string, unknown>>;
-  const receipt = artifacts.find((entry) => entry.id === 'apply');
-  assert.equal(typeof receipt?.instruction, 'string');
-  assert.ok((receipt?.instruction as string).length > 0);
+  const receiptArtifact = artifacts.find((entry) => entry.id === 'apply');
+  assert.equal(typeof receiptArtifact?.instruction, 'string');
+  assert.ok((receiptArtifact?.instruction as string).length > 0);
 });
 
 test('stages the six planning roles within the source, pair and unit budgets', () => {

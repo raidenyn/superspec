@@ -101,48 +101,11 @@ function sameText(left: string, right: string): boolean {
 }
 
 /**
- * A rendered body carries repository-root link targets because it feeds the
- * manifest. A standalone file carries targets relative to its own directory,
- * so rebase the manifest-mode body before comparing it with the copied file.
+ * A rendered body and an emitted template both carry repository-root link
+ * targets: a template is copied into an arbitrary change directory, so its
+ * destinations are never relative to the installed template file. Compare
+ * them as they are.
  */
-function rebaseBody(text: string, filePath: string): string {
-  type Edit = { start: number; end: number; replacement: string };
-  const edits: Edit[] = [];
-  walk(markdown(text), (node) => {
-    if (node.type !== 'link') {
-      return;
-    }
-    const url = (node.url ?? '').trim();
-    if (!url.startsWith(SCHEMA_PREFIX)) {
-      return;
-    }
-    const start = node.position?.start?.offset;
-    const end = node.position?.end?.offset;
-    if (start === undefined || end === undefined) {
-      return;
-    }
-    const raw = text.slice(start, end);
-    const boundary = raw.indexOf('](');
-    if (boundary === -1) {
-      return;
-    }
-    const hash = url.indexOf('#');
-    const path = hash === -1 ? url : url.slice(0, hash);
-    const fragment = hash === -1 ? '' : url.slice(hash);
-    const urlStart = start + boundary + 2;
-    edits.push({
-      start: urlStart,
-      end: urlStart + url.length,
-      replacement: `${posix.relative(posix.dirname(filePath), path)}${fragment}`,
-    });
-  });
-
-  let out = text;
-  for (const edit of edits.sort((left, right) => right.start - left.start)) {
-    out = `${out.slice(0, edit.start)}${edit.replacement}${out.slice(edit.end)}`;
-  }
-  return out;
-}
 
 /** The parts of parsed Markdown this module reads. */
 type MarkdownNode = {
@@ -370,7 +333,7 @@ function checkTemplateContent(
   );
   if (
     templateBody !== undefined &&
-    !sameText(files.get(templatePath) ?? '', rebaseBody(templateBody, templatePath))
+    !sameText(files.get(templatePath) ?? '', templateBody)
   ) {
     diagnostics.push(
       `${templatePath}: template content differs from unit "${templateId ?? ''}"`,
@@ -680,8 +643,11 @@ function checkCopiedLinks(
     if (path.endsWith('.md')) {
       // Root-level Markdown is human documentation; runtime units live in
       // type directories and may never depend on an external destination.
+      // Templates are copied into arbitrary change directories, so their
+      // handoffs name repository-root destinations.
       const doc = posix.dirname(path) === SCHEMA_DIR;
-      checkMarkdownLinks(context, path, 'file', text, doc);
+      const mode: LinkMode = path.startsWith(`${TEMPLATE_DIR}/`) ? 'root' : 'file';
+      checkMarkdownLinks(context, path, mode, text, doc);
     }
   }
 
