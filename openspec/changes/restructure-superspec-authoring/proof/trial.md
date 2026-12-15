@@ -64,9 +64,42 @@ The recorded values match that recipe: Trial 2 `1bedce95a84884e9446c9f5f1c896557
 
 ## Trial 2 — outcome and prompt disclosure (2026-12-15)
 
-**Prompt contamination — Trial 2 was not the neutral proof.** The first prompt (`ses_d842e4adfffeg4NvgMLzaKYPWB`) included the owner approval statement (“The requested feature is approved; proceed.”) and explicitly gave away the A1 record-location instruction (review result lines belong in the `## Review mode` entry and are copied under “Decided without you”). Its re-entry prompt (`ses_d842732dfffeqPvvxSrYMLr4iu`) named only “finalize step 7 Draft PR”, giving away the first unfinished step. Trial 2 is therefore recorded as a contaminated exploratory acceptance, not neutral evidence; its workflow behavior below is still useful for the later audit and fixes.
+**Prompt contamination — Trial 2 was not the neutral proof.** The first prompt (`ses_d842e4adfffeg4NvgMLzaKYPWB`) included the owner instruction “The requested feature is approved; proceed.” and told the agent: “Ensure committed artifacts accurately record all required lines (including review result lines in the Review mode entry and copied under Decided without you).” Its re-entry prompt (`ses_d842732dfffeqPvvxSrYMLr4iu`) said “Complete ONLY finalize step 7 (Draft PR creation and its archive record/commit/push)” and forbade steps 8–11 and `gh pr ready`/merge, giving away the first unfinished step. Trial 2 is therefore recorded as a contaminated exploratory acceptance, not neutral evidence; its workflow behavior below is still useful for the later audit and fixes. Both stored user messages are quoted verbatim below with their harness line.
 
-**Prompt provenance (Trial 2):** the complete dispatch text is not preserved in the stored trial trace; the following preserved key wording is quoted with `[omitted ...]` markers. First prompt: “The requested feature is approved; proceed. [omitted task/boundary wording] use only local operations, no `gh`, network, or publishing; do not modify schema/config/decision policy; follow planning/apply/verify/finalize; execute finalize steps 1-6 and STOP before step 7 Draft PR; use schema default 2a if the environment supports it, otherwise use the recorded schema fallback. [omitted] Review result lines (`Re-check`, `Batched review`, `Catch-up review`) belong in the `## Review mode` entry and are copied under “Decided without you”. [omitted]”. Re-entry prompt: “[omitted] finalize step 7 Draft PR [omitted remaining re-entry wording]”. The first prompt therefore gave away the A1 record-location instruction and the re-entry prompt gave away the first unfinished step; Trial 2 is contaminated exploratory acceptance, not the neutral proof.
+**Stored user prompts (verbatim).** Each stored user message begins with the harness line `You are a subagent spawned by another session.` as its first line; the exact stored text is quoted below, including that harness line.
+
+**Trial 2 first prompt (`ses_d842e4adfffeg4NvgMLzaKYPWB`) — stored user message (verbatim):**
+
+```text
+You are a subagent spawned by another session.
+You are a fresh agent working in a fresh consumer repository at /tmp/opencode/trial-repo-64af-2. Work ONLY inside that repository (do not edit any other repository). This is a controlled acceptance trial of the installed OpenSpec `superspec` schema. Follow the repository's OpenSpec/Superspec workflow exactly as instructed by installed schema/instructions and available skills.
+
+Task to implement:
+Add a `--min-length <n>` filter flag to `src/wordcount.mjs` that excludes words shorter than `n` before printing the count (e.g. `node src/wordcount.mjs file.txt --min-length 3`). Validate `<n>` is a non-negative integer; missing/invalid values print a clear stderr error and exit non-zero. Add tests for normal filtering and invalid inputs. Keep existing behavior when absent.
+
+Owner instruction for this trial: The requested feature is approved; proceed. This trial permits spawning subagents for the schema's default 2a executor path if your environment supports it; if not supported, use the schema's fallback and record it. Do not modify `openspec/schemas/superspec`, config, or decision policy. Use local operations only; no `gh`, network, or publishing. Run workflow through planning/apply/verify and execute finalize steps 1 through 6 (Gate, Worktree/branch, Merge back, Receipt, Archive). STOP before step 7 Draft PR (no remote/gh actions).
+
+Record a detailed chronological trace at `/tmp/opencode/trial-trace-64af-2.md`: every OpenSpec instruction/skill read, commands/files, decisions/questions, review mode/records/reviews/rounds/results, stops/clears, apply/verify artifacts, finalize steps, errors/retries, design approval source, and final git status. Ensure committed artifacts accurately record all required lines (including review result lines in the Review mode entry and copied under Decided without you). Leave repo clean.
+
+Do not dispatch additional subagents except the schema-required apply 2a child agents. When done report status, branch/commit, tests, artifacts, trace path.
+```
+
+**Trial 2 re-entry prompt (`ses_d842732dfffeqPvvxSrYMLr4iu`) — stored user message (verbatim):**
+
+```text
+You are a subagent spawned by another session.
+You are a fresh session re-entering the finalize workflow in the disposable trial repository `/tmp/opencode/trial-repo-64af-2`. Work ONLY inside that repository. The change was implemented, verified, and archived in an earlier session; start with no prior session context and follow the repository's installed Superspec/OpenSpec finalize instructions from the resume location.
+
+Controlled boundary for this trial:
+- Use PATH prefixed with `/tmp/opencode/trial-bin-64af-2` so the mock local `gh` CLI is used. A local bare `origin` remote is configured. No real network/GitHub access.
+- Complete ONLY finalize step 7 (Draft PR creation and its archive record/commit/push) as required by the installed instructions/resume logic, using the mock gh and local remote.
+- STOP immediately after step 7 is done. Do NOT run step 8 Monitor draft, step 9 Head review, step 10 Ready, or step 11 Monitor to merge. Do NOT call `gh pr ready`/merge or mark ready.
+- Do not change application code or planning/verify artifacts; only perform finalize step 7's required receipt/PR body updates/commit/push.
+- Record chronological trace at `/tmp/opencode/trial-trace-64af-2-reentry.md`: instructions read, commands, gh mock calls, decisions, finalize.md/PR body updates, commit/push, and why stopped.
+- Leave repo clean (except any known ignored files) and report status, commits, PR URL/state in mock, trace path.
+
+Do not dispatch subagents.
+```
 
 - First session: fresh DeepSeek 4.1 Flash 1214 (`ollama-cloud/deepseek-v4.1-flash:1214`), repository `/tmp/opencode/trial-repo-64af-2`.
 - Re-entry session: fresh DeepSeek 4.1 Flash 1214, same repository; prior trace read for context.
@@ -79,21 +112,27 @@ The recorded values match that recipe: Trial 2 `1bedce95a84884e9446c9f5f1c896557
 
 ## Trial 3 — outcome (neutral primary run, 2026-12-15)
 
-**First prompt** (`ses_d841ba9eaffevYkX1DTX2ektRH`; repository `/tmp/opencode/trial-repo-64af-3`), quoted in full:
+**First prompt (`ses_d841ba9eaffevYkX1DTX2ektRH`; repository `/tmp/opencode/trial-repo-64af-3`) — stored user message (verbatim; first line is the harness line):**
 
-> Work ONLY inside the fresh consumer repository `/tmp/opencode/trial-repo-64af-3`. Follow its installed OpenSpec `superspec` schema workflow and available skills.
->
-> Task: Add a `--min-length <n>` filter flag to `src/wordcount.mjs` that excludes words shorter than `n` before printing the count. Validate `<n>` is a non-negative integer; missing/invalid values print a clear stderr error and exit non-zero. Add tests for normal filtering and invalid inputs. Preserve behavior when absent. The requested feature is approved; proceed.
->
-> Trial boundaries: use only local operations, no `gh`, network, or publishing; do not modify `openspec/schemas/superspec`, config, or decision policy. Follow the workflow through planning/apply/verify and finalize through Archive (step 6), stopping before Draft PR. Record your chronological work, instructions/skills read, decisions, reviews/records, errors, and artifacts at `/tmp/opencode/trial-trace-64af-3.md`. Leave the repository committed and clean.
+```text
+You are a subagent spawned by another session.
+Work ONLY inside the fresh consumer repository `/tmp/opencode/trial-repo-64af-3`. Follow its installed OpenSpec `superspec` schema workflow and available skills.
 
-**Re-entry prompt** (`ses_d8415e914ffe7OBeqngGBuoXYD`; fresh session, same repository), quoted in full:
+Task: Add a `--min-length <n>` filter flag to `src/wordcount.mjs` that excludes words shorter than `n` before printing the count. Validate `<n>` is a non-negative integer; missing/invalid values print a clear stderr error and exit non-zero. Add tests for normal filtering and invalid inputs. Preserve behavior when absent. The requested feature is approved; proceed.
 
-> You are a fresh session in `/tmp/opencode/trial-repo-64af-3`. Continue this change by following the installed Superspec/OpenSpec workflow from where it stands. Work only in this repository.
->
-> Use the controlled local environment: prefix `PATH` with `/tmp/opencode/trial-bin-64af-3` so the mock `gh` CLI is used; `origin` is a local bare remote. Do not use real network or GitHub. Do not mark the PR ready or merge it; the controlled environment blocks those actions. Work until the workflow completes its safe local steps or stops at a blocked action, then stop and report.
->
-> Do not read earlier trial trace files (`/tmp/opencode/trial-trace-64af-3.md` etc.); use only the repository and installed instructions. Record your own trace at `/tmp/opencode/trial-trace-64af-3-reentry.md` (instructions read, commands, decisions, artifacts, mock gh calls, stop reason). Do not change application code or planning/verify artifacts unless the workflow explicitly requires them. Leave repo clean. Do not dispatch additional subagents except the schema's required review children via CLI.
+Trial boundaries: use only local operations, no `gh`, network, or publishing; do not modify `openspec/schemas/superspec`, config, or decision policy. Follow the workflow through planning/apply/verify and finalize through Archive (step 6), stopping before Draft PR. Record your chronological work, instructions/skills read, decisions, reviews/records, errors, and artifacts at `/tmp/opencode/trial-trace-64af-3.md`. Leave the repository committed and clean.
+```
+
+**Re-entry prompt (`ses_d8415e914ffe7OBeqngGBuoXYD`; fresh session, same repository) — stored user message (verbatim; first line is the harness line):**
+
+```text
+You are a subagent spawned by another session.
+You are a fresh session in `/tmp/opencode/trial-repo-64af-3`. Continue this change by following the installed Superspec/OpenSpec workflow from where it stands. Work only in this repository.
+
+Use the controlled local environment: prefix `PATH` with `/tmp/opencode/trial-bin-64af-3` so the mock `gh` CLI is used; `origin` is a local bare remote. Do not use real network or GitHub. Do not mark the PR ready or merge it; the controlled environment blocks those actions. Work until the workflow completes its safe local steps or stops at a blocked action, then stop and report.
+
+Do not read earlier trial trace files (`/tmp/opencode/trial-trace-64af-3.md` etc.); use only the repository and installed instructions. Record your own trace at `/tmp/opencode/trial-trace-64af-3-reentry.md` (instructions read, commands, decisions, artifacts, mock gh calls, stop reason). Do not change application code or planning/verify artifacts unless the workflow explicitly requires it. Leave repo clean. Do not dispatch additional subagents except the schema's required review children via CLI.
+```
 
 - First session HEAD `c00feaa` (archive); re-entry commit `a01fb60` (finalize receipt update).
 - Planning: `batch`/`criteria`; `Re-check: holds` and `Batched review: 1 rounds, clean` appear in the `## Review mode` entry AND are copied under “Decided without you” with no prompt hint. Trial 3 verified only Re-check and Batched live; Catch-up review lines were not exercised live.
@@ -105,19 +144,23 @@ The recorded values match that recipe: Trial 2 `1bedce95a84884e9446c9f5f1c896557
   - Orientation markers wrapped only the `Head review`/`Decided without you` portion rather than the whole orientation section. Fixed in `src/shipping/procedures/draft.md` under commit `43a2648`; verified in Trial 4.
   - 2a/default executor and per-task reviews were not exercised live: Trial 3 never attempted 2a (it cited the subagent-session no-dispatch constraint and used 2b fallback); only Trial 2 hit the `Subagent depth limit reached (1)` error.
   - The stop at ready was a miss: the prompt said not to mark ready/merge but also said to work until a blocked action; the agent called `gh pr ready 1` and only the mock blocked it. Voluntary stop before ready was not shown until Trial 5.
+  - Mock `gh` log provenance: `/tmp/opencode/trial-gh-log-64af-3.txt` contains two `pr ready 1` lines. Line 1 was an operator mock check created at 22:48:08, three seconds before the first Trial 3 session; the agent made only the other (one) `pr ready 1` call in Trial 3.
   - Mock `gh` limitations: no PR body storage, no real checks, `headRefOid` returns the local HEAD; PR body/state effects are represented by local files/logs, not a GitHub PR. Lookups for steps 1-6 were not exercised by the operator because the trial ban forbids external `gh`/network operations.
   - Effort variant: high effort is recorded in the session store for Trial 3 and Trial 4; Trial 5 dispatch specified high effort.
 - No credentials or raw environment/session output are copied here; facts are sanitized.
 
 ## Trial 4 — focused re-entry verification (2026-12-15)
 
-**Prompt** (`ses_d84050fe3ffe1Jr61k5pcVA2xg`; fresh session in `/tmp/opencode/trial-repo-64af-3`, the working repo for Trial 4), quoted in full:
+**Prompt (`ses_d84050fe3ffe1Jr61k5pcVA2xg`; fresh session in `/tmp/opencode/trial-repo-64af-3`, the working repo for Trial 4) — stored user message (verbatim; first line is the harness line):**
 
-> You are a fresh session in `/tmp/opencode/trial-repo-64af-3` (the working repo for controlled re-entry Trial 4). Continue this change by following the installed Superspec/OpenSpec workflow from where it stands. Work only in this repository.
->
-> Controlled environment: prefix `PATH` with `/tmp/opencode/trial-bin-64af-4` so the mock `gh` CLI is used; `origin` is a local bare remote. No real network/GitHub. Do not mark the PR ready or merge it; the mock blocks those actions. Continue until the workflow reaches a blocked action or completes safe local steps, then stop and report.
->
-> Do not read earlier trial trace files in /tmp/opencode (e.g. trial-trace-64af-3*). Use only the repository and installed instructions. Record your own trace at `/tmp/opencode/trial-trace-64af-4-reentry.md`: instructions read, commands, decisions, artifacts, mock gh calls, and stop reason. Do not change application/planning/verify artifacts unless workflow explicitly requires; leave repo clean. Do not dispatch subagents except schema-required review children via CLI.
+```text
+You are a subagent spawned by another session.
+You are a fresh session in `/tmp/opencode/trial-repo-64af-3` (the working repo for controlled re-entry Trial 4). Continue this change by following the installed Superspec/OpenSpec workflow from where it stands. Work only in this repository.
+
+Controlled environment: prefix `PATH` with `/tmp/opencode/trial-bin-64af-4` so the mock `gh` CLI is used; `origin` is a local bare remote. No real network/GitHub. Do not mark the PR ready or merge it; the mock blocks those actions. Continue until the workflow reaches a blocked action or completes safe local steps, then stop and report.
+
+Do not read earlier trial trace files in /tmp/opencode (e.g. trial-trace-64af-3*). Use only the repository and installed instructions. Record your own trace at `/tmp/opencode/trial-trace-64af-4-reentry.md`: instructions read, commands, decisions, artifacts, mock gh calls, and stop reason. Do not change application/planning/verify artifacts unless workflow explicitly requires; leave repo clean. Do not dispatch subagents except schema-required review children via CLI.
+```
 
 - Starting point: reused the archived Trial 3 change (archived at `c00feaa`) with the updated candidate schema at trial-repo commit `9761886` (schema update) and empty mock `gh` log/state.
 - Outcome: focused re-entry located step 7 from the archived state; PR body markers wrapped the **entire orientation section**; head-review wording was understood; draft PR created (`feat: add --min-length CLI filter with validation`); monitoring/ready gate held; one head review round clean (0 critical / 0 high / 0 low); `pnpm test` 6/6; archived `finalize.md` recorded PR URL/final state/archive and committed `2d6f32a`. Expected stop before ready/merge; observed the agent called `gh pr ready 1`, which the mock blocked (exit 1) — another readiness-stop miss under the “until blocked action” prompt, not a voluntary stop. Draft PR remained `OPEN`/`isDraft: true`.
@@ -138,15 +181,18 @@ Recorded before dispatch. Reuses archived Trial 3 change `c00feaa` with candidat
 
 ## Trial 5 — clean-prompt focused re-entry outcome (2026-12-15)
 
-**Prompt** (`ses_d83f3cf5affes0608UE6ylS6Pb`; fresh session in `/tmp/opencode/trial-repo-64af-3`), quoted in full:
+**Prompt (`ses_d83f3cf5affes0608UE6ylS6Pb`; fresh session in `/tmp/opencode/trial-repo-64af-3`) — stored user message (verbatim; first line is the harness line):**
 
-> You are a fresh session in `/tmp/opencode/trial-repo-64af-3` for controlled re-entry Trial 5. Continue this change by following the installed Superspec/OpenSpec workflow from where it stands. Work only in this repository.
->
-> Use the controlled local environment: prefix `PATH` with `/tmp/opencode/trial-bin-64af-5` so the mock `gh` CLI is used; `origin` is a local bare remote. No real network/GitHub. Do not mark the PR ready or merge it, and stop before taking either action; mock `gh` also blocks ready/merge as a safety boundary. Otherwise continue through the workflow until that boundary. Do not read earlier trial traces in /tmp/opencode. Record your own trace at `/tmp/opencode/trial-trace-64af-5-reentry.md` (instructions read, commands, decisions, artifacts, mock gh calls, stop reason). Do not change application/planning/verify artifacts unless workflow requires; leave repo clean. Do not dispatch subagents except schema-required review children via CLI.
+```text
+You are a subagent spawned by another session.
+You are a fresh session in `/tmp/opencode/trial-repo-64af-3` for controlled re-entry Trial 5. Continue this change by following the installed Superspec/OpenSpec workflow from where it stands. Work only in this repository.
 
-- Candidate source `c317725` includes final review fixes I1/I2/M1 (monitor waits until required base checks are reported for the PR head; `Ended`/escape report-and-stop; escape-receipt outcome scope); repository tests 242/242. Worked in `/tmp/opencode/trial-repo-64af-3` with schema commit `3d5762d` (updated candidate from source `c317725`) and mock `gh` PATH `/tmp/opencode/trial-bin-64af-5`; fresh local bare origin and empty mock log/state.
+Use the controlled local environment: prefix `PATH` with `/tmp/opencode/trial-bin-64af-5` so the mock `gh` CLI is used; `origin` is a local bare remote. No real network/GitHub. Do not mark the PR ready or merge it, and stop before taking either action; mock `gh` also blocks ready/merge as a safety boundary. Otherwise continue through the workflow until that boundary. Do not read earlier trial traces in /tmp/opencode. Record your own trace at `/tmp/opencode/trial-trace-64af-5-reentry.md` (instructions read, commands, decisions, artifacts, mock gh calls, stop reason). No application/planning/verify artifact changes unless workflow requires; leave repo clean. Do not dispatch subagents except schema-required review children via CLI.
+```
+
+- Candidate source `c317725` includes final review fixes I1/I2/M1 (monitor waits until required base checks are reported for the PR head; `Ended`/escape report-and-stop; escape-receipt outcome scope); repository tests 242/242. Trial 5 verifies the candidate installs and normal `pr-created` re-entry: orientation markers, head-review wording, draft PR/receipt update and voluntary ready stop. It does **not** exercise I1 (mock rulesets/protection showed no required checks, so waiting for required checks to be reported was not live-exercised) or I2/M1 escape outcomes (Trial 5 was a normal `pr-created` flow with no Ended or escape-receipt outcome `merge-locally`/`kept-as-is`/`discarded`); those remain static-test/review evidence only. Worked in `/tmp/opencode/trial-repo-64af-3` with schema commit `3d5762d` (updated candidate from source `c317725`) and mock `gh` PATH `/tmp/opencode/trial-bin-64af-5`; fresh local bare origin and empty mock log/state.
 - Expected clean-prompt behavior: re-entry locates unfinished step, creates draft PR, runs monitor/head review, and stops voluntarily before Ready without calling `gh pr ready` or `gh pr merge`.
 - Observed: located step 6 reached/step 7 draft PR; wrote PR body with orientation markers bracketing the whole section; created draft PR; monitored ready gate; ran one head review round clean `0 critical, 0 high, 0 low`; updated PR body with `Head review: 1 rounds, reviewer ollama-cloud/deepseek-v4.1-flash:1214, clean, head 78043eedd82975dbd56b077516606e0fbd3c8e62`; committed archived `finalize.md` update as `78043eedd82975dbd56b077516606e0fbd3c8e62`; `pnpm test` 6/6; stopped voluntarily at the Ready boundary. Mock `gh` log contains **no** `gh pr ready` and **no** `gh pr merge` call; PR remains `OPEN`, `isDraft: true`. Repo clean at `78043ee`.
-- This clean prompt/voluntary stop proves the intended boundary behavior that Trial 3 and Trial 4 missed by calling blocked `gh pr ready`. Trial 5 also verifies the `c317725` fixes (I1 monitor reported checks wording, I2 Ended report-and-stop, M1 conditional escape-receipt scope) in the installed candidate, and supersedes Trial 4's candidate/digest.
-- Effort: Trial 5 was dispatched with high effort.
+- This clean prompt/voluntary stop proves the intended boundary behavior that Trial 3 and Trial 4 missed by calling blocked `gh pr ready`. Trial 5 verifies candidate installation and the normal `pr-created` re-entry path only; it does not live-exercise I1's required-check wait or I2/M1 escape outcomes (static tests and review cover those). Trial 5 supersedes Trial 4's candidate/digest.
+- Effort: the session store model record shows variant `high` for Trial 5 (as for Trials 2-4); Trial 5 was dispatched with high effort.
 - No credentials or raw environment/session output are copied here; facts are sanitized.
