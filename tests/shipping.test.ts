@@ -334,7 +334,7 @@ test('gate and merge refuse a changed tree in one and two checkouts and own chec
   matches(gate, /From step 5 on the flow's own uncommitted files.*may be present and are not checked; name each file the clean clause finds/);
   matches(gate, /Done when all hold, rechecked on every entry; otherwise this is a failed step/);
 
-  matches(resume, /4\. \*\*Merge back\*\*: no `finalize\.md`: before test\/merge recheck tree; one checkout = `Checked tree`; mismatch\/two checkouts \[merge\]/);
+  matches(resume, /4\. \*\*Merge back\*\*: no `finalize\.md`: before test\/merge recheck tree; one checkout: `Checked tree` equal, commit changed `brainstorm\.md` apply worktree \(`docs\(openspec\): note finalize calls for <change-name>`\), outside tree; mismatch\/two checkouts \[merge\]/);
   matches(merge, /In one checkout the session checkout is the apply worktree: recheck its \[checked tree\].*equals `Checked tree`, else failed step reported as the Gate reports a mismatch; commit a changed `openspec\/changes\/<change-name>\/brainstorm\.md` in the apply worktree \(`docs\(openspec\): note finalize calls for <change-name>`\), outside the checked tree; there is nothing to merge/);
   matches(merge, /In two, recheck tree and heads: when `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD` succeeds and the two `git rev-parse HEAD` values differ, the session checkout is ahead, a failed step before receipt creation reported as the Gate reports a mismatch with both heads and the Gate's recovery; when that ancestor check fails the session checkout is behind or diverged/);
   ordered(merge, [
@@ -348,8 +348,20 @@ test('gate and merge refuse a changed tree in one and two checkouts and own chec
   matches(merge, /Then commit a changed `openspec\/changes\/<change-name>\/brainstorm\.md` in the apply worktree \(`docs\(openspec\): note finalize calls for <change-name>`\), outside the checked tree; run the tests in the apply worktree, then `git merge --ff-only <worktree branch>` in the session checkout, then the tests there; a failing test or refused fast-forward is a failed step/);
   matches(merge, /Done when `finalize\.md` exists here or archived, or in one checkout its checked tree equals `Checked tree`, or in two the merge-base check succeeds and the session and apply-worktree heads equal/);
   const step4 = prose(resume).slice(prose(resume).indexOf('4. **Merge back**'), prose(resume).indexOf('5. **Receipt**'));
-  ordered(step4, ['before test/merge recheck tree', 'one checkout = `Checked tree`', 'mismatch/two checkouts']);
-  assert.doesNotMatch(step4, /commit changed/);
+  ordered(step4, [
+    'before test/merge recheck tree',
+    'one checkout: `Checked tree` equal',
+    'commit changed `brainstorm.md` apply worktree',
+    'mismatch/two checkouts',
+  ]);
+  assert.doesNotMatch(step4, /run the tests|git merge --ff-only/);
+  assert.equal(readTo('ship-resume', 'ship-merge')?.kind, 'conditional');
+  ordered(prose(resume), [
+    'one checkout: `Checked tree` equal',
+    'commit changed `brainstorm.md` apply worktree',
+    'mismatch/two checkouts [merge]',
+    'Commit `finalize.md`, `retrospective.md` if written, changed session `brainstorm.md`',
+  ]);
   matches(resume, /5\. \*\*Receipt\*\*:.*Commit `finalize\.md`, `retrospective\.md` if written, changed session `brainstorm\.md` \(`docs\(openspec\): finalize receipt for <change-name>`\)/);
   assert.equal(readTo('ship-resume', 'ship-gate')?.kind, 'conditional');
   assert.equal(readTo('ship-resume', 'ship-merge')?.kind, 'conditional');
@@ -533,7 +545,8 @@ test('head review links shared check and round, keeps inputs and listings, and s
     'nothing further committed or pushed',
   ]);
   matches(headReview, /a round with no critical or high finding ends review `clean` with no check round, even when low findings were fixed/);
-  matches(headReview, /At cap, every unfixed last-round critical\/high finding is open \(rejected included\); if any open, follow its fix procedure once after cap/);
+  matches(headReview, /At cap, every unfixed last-round critical\/high finding is open \(rejected included\); if any open, the check procedure runs one fix/);
+  assert.doesNotMatch(prose(headReview), /follow its fix procedure once after cap/, 'post-cap fix has one invocation owner');
   matches(headReview, /When the cap was reached on a round with a critical or high finding, follow the \[check procedure\]\(openspec\/schemas\/superspec\/procedures\/check\.md\)/);
   const mandatory = measure(state().graph, state().output).find(
     (report) => report.source === 'unit' && report.id === 'head-review-entry' && report.metric === 'unit-words',

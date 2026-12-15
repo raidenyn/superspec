@@ -216,9 +216,12 @@ test('a round asks for the verdict and hands every finding to the fix owner', ()
   matches(round, /This finding handoff does not apply to the check round/);
   matches(round, /fix the findings you accept and record why you reject any critical or high one/);
   matches(round, /the next round judges the fixes and the rejections/);
+  assert.doesNotMatch(prose(round), /the caller runs the check procedure/);
+  matches(round, /The caller owns the end-of-rounds decision and whether the check procedure runs/);
   assert.equal(readTo('round', 'fix')?.kind, 'conditional');
   assert.equal(readTo('round', 'fallback')?.kind, 'required');
   assert.equal(readTo('round', 'fallback-retry')?.kind, 'conditional');
+  assert.equal(readTo('round', 'check'), undefined);
 
   matches(fix, /Fix the findings you accept and note why you reject any critical or high one/);
 });
@@ -283,6 +286,7 @@ test('the cap converges and the four outcomes keep their check requirement', () 
   matches(check, /round with no critical or high finding ends the review with the outcome `clean`/);
   matches(check, /no check round runs, even when you fixed low findings of that round/);
   matches(check, /At the cap, every critical or high finding of the last round that you did not fix in step 4 is open, rejected ones included/);
+  matches(check, /this is the single post-cap fix invocation, no caller repeats it/);
   matches(check, /one more read-only round, the check round/);
   matches(check, /does not count in `<rounds>`/);
   matches(check, /Fix nothing after it/);
@@ -296,6 +300,41 @@ test('the cap converges and the four outcomes keep their check requirement', () 
   matches(resume, /After a cleared stop, run the check round on the reviewer the stop list records as in use/);
   matches(resume, /a recorded cell that cannot start is a failed round/);
   matches(resume, /A check round that fails for good outside a cleared stop stops and asks like any failed round/);
+});
+
+test('every review caller owns a complete end-of-rounds decision without an unconditional check read', () => {
+  const check = body('check');
+  const planning = body('planning-review');
+  const batch = body('batch');
+  const catchUp = body('catch-up');
+  const breakdown = body('breakdown-review');
+  const head = body('head-review-entry');
+
+  matches(check, /round with no critical or high finding ends the review with the outcome `clean`/);
+  matches(check, /no check round runs, even when you fixed low findings of that round/);
+  for (const text of [planning, batch, catchUp, breakdown]) {
+    matches(text, /A round with no critical or high finding ends the review `clean` with no check round, even when low findings were fixed; at the cap, follow the \[check procedure\]/);
+  }
+  matches(head, /a round with no critical or high finding ends review `clean` with no check round, even when low findings were fixed/);
+  matches(head, /When the cap was reached on a round with a critical or high finding, follow the \[check procedure\]/);
+
+  for (const id of ['planning-review', 'batch', 'catch-up', 'breakdown-review', 'head-review-entry'] as const) {
+    assert.equal(readTo(id, 'check')?.kind, 'conditional', `${id} check link must be cap-only conditional`);
+  }
+  const reports = measure(state().graph, state().output);
+  for (const id of ['plan', 'batch', 'catch-up', 'breakdown-review'] as const) {
+    const report = reports.find(
+      (candidate) =>
+        (candidate.source === 'unit' || candidate.source === 'artifact') &&
+        candidate.id === id &&
+        candidate.metric === 'unit-words',
+    );
+    assert.ok(report, `no unit-words report for ${id}`);
+    assert.equal(report.excess, 0, `${id} unit words is ${report.actual}/${report.limit}`);
+    const owner = id === 'plan' ? 'planning-review' : id;
+    assert.ok(report.contributors.some((contributor) => contributor.id === owner), `${id} mandatory budget omits ${owner}`);
+    assert.ok(!report.contributors.some((contributor) => contributor.id === 'check'), `${id} mandatory budget includes cap-only check`);
+  }
 });
 
 test('the writable fix records HEAD and compares it for stray writes', () => {

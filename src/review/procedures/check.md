@@ -11,7 +11,7 @@ Run it as the [review round](round.md "required") says, with the additions below
 
 The rounds end after a round with no critical or high finding, or at the cap. A round with no critical or high finding ends the review with the outcome `clean`, and no check round runs, even when you fixed low findings of that round.
 
-At the cap, every critical or high finding of the last round that you did not fix in step 4 is open, rejected ones included. If any is open, follow the [fix procedure](fix.md "conditional") once after the cap, then run the check round. With none open, run the check round.
+At the cap, every critical or high finding of the last round that you did not fix in step 4 is open, rejected ones included. If any is open, follow the [fix procedure](fix.md "conditional") once after the cap, then run the check round; this is the single post-cap fix invocation, no caller repeats it. With none open, run the check round.
 
 ## The check round
 

@@ -15,4 +15,4 @@ When a round has failed, or its command was killed by the calling tool's own tim
 
 ## Findings
 
-After every ordinary round with a finding, accepted or rejected, follow the [fix procedure](fix.md "conditional"): fix the findings you accept and record why you reject any critical or high one; the next round judges the fixes and the rejections. This finding handoff does not apply to the check round: the check procedure says fix nothing after it. When the rounds end, at a round with no critical or high finding or at the cap, the caller runs the check procedure.
+After every ordinary round with a finding, accepted or rejected, follow the [fix procedure](fix.md "conditional"): fix the findings you accept and record why you reject any critical or high one; the next round judges the fixes and the rejections. This finding handoff does not apply to the check round: the check procedure says fix nothing after it. The caller owns the end-of-rounds decision and whether the check procedure runs.

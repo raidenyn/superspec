@@ -396,6 +396,8 @@ test('apply reviews cover both executors and manual fallback without a writable 
   assert.equal(readTo('apply-review', 'opencode')?.kind, 'conditional');
   assert.equal(readTo('apply-review', 'outcomes')?.kind, 'conditional');
   assert.equal(readTo('apply-review', 'records')?.kind, 'conditional');
+  assert.equal(readTo('apply-review', 'check'), undefined, 'apply has no check round read');
+  assert.doesNotMatch(prose(apply), /follow the \[check procedure\]/);
 
   matches(apply, /Task reviews and their scoped re-reviews keep the executor's fix loop, its cap and its breaker/);
   matches(apply, /the cap, the finding-rejection rule and outcome values of the Review rule do not apply to them/);
