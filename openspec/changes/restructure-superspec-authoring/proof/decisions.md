@@ -93,10 +93,10 @@ Task 15 redirect/replacement dispositions while preserving `docs/superpowers/`
 and `docs/assets/` untouched.
 
 - **D19** remains **pending owner approval**. The authored installation guide
-  and staged root README state the tested OpenSpec CLI 2.3.0 (matching the
-  baseline CLI and the Task 13 CI pin) and do not repeat the stale 2.2.0
-  claim; updating the `superspec-setup` skill or other runtime wording is not
-  done here.
+  and staged root README state OpenSpec CLI 2.3.0 as observed at baseline; the
+  planned Task 13 CI pin is not described as active in the published docs, and
+  the stale 2.2.0 claim is not repeated. Updating the
+  `superspec-setup` skill or other runtime wording is not done here.
 - **D28, D29, D30** remain **pending owner approval**. The installation guide
   and staged README use the published `superspec-setup` skill, document the
   `.superspec-source.yaml` stamp/update/migrate path, and state the observed

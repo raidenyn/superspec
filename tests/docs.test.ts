@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { existsSync, readdirSync } from 'node:fs';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, posix } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -17,10 +17,67 @@ import { render, type Output } from '../tools/render.ts';
 import { load, type Project } from '../tools/source.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const CHANGE = join(ROOT, 'openspec/changes/restructure-superspec-authoring');
-const README_DRAFT = join(CHANGE, 'proof/README.md');
-const MIGRATION = join(CHANGE, 'proof/docs-migration.md');
+const CHANGE_NAME = 'restructure-superspec-authoring';
 const SCHEMA = 'openspec/schemas/superspec';
+
+/** Change folders that can hold proof files: active and archived. */
+function changeDirectories(root: string): string[] {
+  const changes = join(root, 'openspec', 'changes');
+  if (!existsSync(changes)) {
+    return [];
+  }
+  const directories: string[] = [];
+  const entries = readdirSync(changes, { withFileTypes: true });
+  const active = entries.find((entry) => entry.isDirectory() && entry.name === CHANGE_NAME);
+  if (active) {
+    directories.push(join(changes, active.name));
+  }
+  const archive = entries.find((entry) => entry.isDirectory() && entry.name === 'archive');
+  if (archive) {
+    const archived = readdirSync(join(changes, archive.name), { withFileTypes: true });
+    for (const entry of archived) {
+      if (
+        entry.isDirectory() &&
+        (entry.name === CHANGE_NAME || entry.name.endsWith(`-${CHANGE_NAME}`))
+      ) {
+        directories.push(join(changes, archive.name, entry.name));
+      }
+    }
+  }
+  return directories;
+}
+
+/** The named proof file in the active or archived change folder, if present. */
+function findProofFile(root: string, name: string): string | undefined {
+  for (const directory of changeDirectories(root)) {
+    const path = join(directory, 'proof', name);
+    if (existsSync(path)) {
+      return path;
+    }
+  }
+  return undefined;
+}
+
+/** Staged or archived proof README, else the published root README. */
+function resolveReadme(root: string): string {
+  const proof = findProofFile(root, 'README.md');
+  if (proof !== undefined) {
+    return proof;
+  }
+  const published = join(root, 'README.md');
+  assert.ok(existsSync(published), `no staged, archived or published README found under ${root}`);
+  return published;
+}
+
+/** The migration record in the active or archived change proof. */
+function resolveMigration(root: string): string {
+  const migration = findProofFile(root, 'docs-migration.md');
+  assert.ok(migration !== undefined, `no docs-migration.md found in the change proof under ${root}`);
+  return migration;
+}
+
+const README_DRAFT = resolveReadme(ROOT);
+const MIGRATION = resolveMigration(ROOT);
 
 /** Required authored documentation pages and the paths they publish to. */
 const DOCS = [
@@ -176,6 +233,68 @@ function markdownEntry(text: string, name: string): string {
   return pattern.exec(text)?.[1]?.trim() ?? '';
 }
 
+/** Resolve and anchor-check one local link into the published docs. */
+function assertLocalDocLink(
+  source: string,
+  url: string,
+  target: string,
+  anchor: string,
+  anchorCache: Map<string, Set<string>>,
+): void {
+  assert.ok(
+    target.startsWith('docs/'),
+    `${source}: link "${url}" leaves published documentation (${target})`,
+  );
+  assert.ok(
+    state().output.files.has(target),
+    `${source}: link "${url}" targets unpublished file ${target}`,
+  );
+  if (anchor.length > 0) {
+    let offered = anchorCache.get(target);
+    if (offered === undefined) {
+      offered = anchors(rendered(target));
+      anchorCache.set(target, offered);
+    }
+    assert.ok(offered.has(anchor), `${source}: anchor "#${anchor}" is missing in ${target}`);
+  }
+}
+
+test('finds staged, archived and published README and migration paths', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'superspec-docs-paths-'));
+  try {
+    const active = join(root, 'openspec/changes', CHANGE_NAME, 'proof');
+    await mkdir(active, { recursive: true });
+    const activeReadme = join(active, 'README.md');
+    const activeMigration = join(active, 'docs-migration.md');
+    await writeFile(activeReadme, 'active\n');
+    await writeFile(activeMigration, 'migration\n');
+    assert.equal(resolveReadme(root), activeReadme);
+    assert.equal(resolveMigration(root), activeMigration);
+
+    const archived = join(
+      root,
+      'openspec/changes/archive/2026-12-20-' + CHANGE_NAME,
+      'proof',
+    );
+    await mkdir(archived, { recursive: true });
+    const archivedReadme = join(archived, 'README.md');
+    const archivedMigration = join(archived, 'docs-migration.md');
+    await writeFile(archivedReadme, 'archived\n');
+    await writeFile(archivedMigration, 'migration\n');
+    await rm(join(root, 'openspec/changes', CHANGE_NAME), { recursive: true, force: true });
+    assert.equal(resolveReadme(root), archivedReadme);
+    assert.equal(resolveMigration(root), archivedMigration);
+
+    await rm(archivedReadme);
+    const published = join(root, 'README.md');
+    await writeFile(published, 'published\n');
+    assert.equal(resolveReadme(root), published);
+    assert.equal(resolveMigration(root), archivedMigration);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test('stages documentation pages under reserved doc trees and no docs-only file in the schema', () => {
   const { project, output } = state();
 
@@ -292,22 +411,7 @@ test('human documentation links and anchors resolve only to published docs', () 
         reference.length === 0
           ? source
           : posix.normalize(posix.join(posix.dirname(source), reference));
-      assert.ok(
-        target.startsWith('docs/'),
-        `${source}: link "${url}" leaves published documentation (${target})`,
-      );
-      assert.ok(
-        state().output.files.has(target),
-        `${source}: link "${url}" targets unpublished file ${target}`,
-      );
-      if (anchor.length > 0) {
-        let offered = anchorCache.get(target);
-        if (offered === undefined) {
-          offered = anchors(rendered(target));
-          anchorCache.set(target, offered);
-        }
-        assert.ok(offered.has(anchor), `${source}: anchor "#${anchor}" is missing in ${target}`);
-      }
+      assertLocalDocLink(source, url, target, anchor, anchorCache);
     }
     assert.ok(localCount > 0, `${source} has no navigation link`);
   }
@@ -365,21 +469,18 @@ test('documentation bodies, staged README and full budgets stay within limits', 
 });
 
 test('staged README links resolve to generated docs and keep install and attribution current', async () => {
-  const { output } = state();
   const draft = await readFile(README_DRAFT, 'utf8');
   const linked = new Set<string>();
+  const anchorCache = new Map<string, Set<string>>();
   for (const url of links(draft)) {
     if (isExternal(url)) {
       continue;
     }
     const hash = url.indexOf('#');
     const reference = hash === -1 ? url : url.slice(0, hash);
+    const anchor = hash === -1 ? '' : url.slice(hash + 1);
     const target = posix.normalize(reference);
-    assert.ok(
-      target.startsWith('docs/'),
-      `README link "${url}" must point into published docs`,
-    );
-    assert.ok(output.files.has(target), `README link "${url}" has no generated file ${target}`);
+    assertLocalDocLink('README', url, target, anchor, anchorCache);
     linked.add(target);
   }
   for (const required of REQUIRED_README_LINKS) {
@@ -449,6 +550,12 @@ test('rendered workflow and fork guides cover required behavior and differences'
   for (const outcome of ['`clean`', '`capped`', '`fixed after cap`', '`owner cleared`']) {
     assert.ok(workflowText.includes(outcome), `workflow guide is missing outcome ${outcome}`);
   }
+  assert.match(workflowText, /Source: criteria/, 'workflow must qualify the batch re-check');
+  assert.match(
+    workflowText,
+    /owner-selected `batch` stays/i,
+    'workflow must say owner-selected batch stays',
+  );
 
   const fork = rendered('docs/reference/fork.md');
   const forkText = prose(fork);
@@ -485,6 +592,12 @@ test('rendered workflow and fork guides cover required behavior and differences'
   assert.ok(/clean/.test(reviews) && /capped/.test(reviews), 'Reviews entry must name outcomes');
   assert.match(reviews, /check round/i);
   assert.match(reviews, /cleared/);
+  assert.match(reviews, /Source: criteria/, 'Reviews entry must qualify the batch re-check');
+  assert.match(
+    reviews,
+    /owner-selected `batch` stays/i,
+    'Reviews entry must say owner-selected batch stays',
+  );
   const owner = reviews.indexOf("owner's instruction");
   const runMark = reviews.indexOf("run mark's");
   const session = reviews.indexOf('session');
@@ -498,6 +611,41 @@ test('rendered workflow and fork guides cover required behavior and differences'
 
   assert.doesNotMatch(forkText, /the only ones/i);
   assert.doesNotMatch(forkText, /requests no extra review/i);
+
+  const tutorial = prose(rendered('docs/tutorials/first-change.md'));
+  assert.ok(tutorial.includes('openspec-apply-change'));
+  assert.ok(
+    !tutorial.includes('Ask for `openspec-continue-change` to write `verify.md`'),
+    'the tutorial must not treat verify as a separate first-time skill',
+  );
+  assert.match(
+    tutorial,
+    /verification .*automatically|automatically .*verification|runs verification/i,
+    'the tutorial must describe automatic verification after apply',
+  );
+  assert.match(tutorial, /interrupted/i, 'the tutorial must cover interrupted-run recovery');
+  assert.match(
+    tutorial,
+    /apply reviews.*no .*stop/i,
+    'the tutorial must not assign planning/head stop records to apply reviews',
+  );
+
+  const flow = prose(rendered('docs/concepts/flow.md'));
+  assert.match(flow, /6 Archival/, 'the flowchart must label archival as phase 6');
+  assert.match(flow, /normal flow/i, 'the flowchart must qualify when archival precedes the PR');
+  assert.doesNotMatch(
+    flow,
+    /Archival runs inside finalization before the pull request opens\./,
+    'the flowchart states archival order unconditionally',
+  );
+
+  const installation = prose(rendered('docs/guides/installation.md'));
+  assert.match(installation, /OpenSpec CLI 2\.3\.0/);
+  assert.doesNotMatch(
+    installation,
+    /CI pins/i,
+    'installation must not describe the planned CI pin as active',
+  );
 });
 
 test('runtime output never links to external sites or human documentation', () => {

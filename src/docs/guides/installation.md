@@ -9,7 +9,7 @@ The supported way to install and update Superspec is the `superspec-setup` skill
 
 ## Requirements
 
-- OpenSpec CLI 2.3.0 (the version this repository tests; its CI pins 2.3.0). Other versions are not checked.
+- OpenSpec CLI 2.3.0 (the version observed at baseline in this repository). Other versions are not checked.
 - Superpowers 7.0.2, installed for your agent harness.
 - GitHub CLI `gh`, signed in, for the finalize ship flow.
 

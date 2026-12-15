@@ -48,11 +48,12 @@ only and no human guide.
 ## Pending owner wording and contradictions
 
 - **D19 (pending owner approval):** the live root README and setup skill name
-  OpenSpec 2.2.0, while the baseline CLI is 2.3.0 and the Task 13 CI pins
-  2.3.0. The installation guide and staged README state the tested CLI
-  **2.3.0** and pin that version in CI wording; the 2.2.0 claim is not
-  repeated. Changing the `superspec-setup` skill or live README wording remains
-  pending the owner's version-range choice. No runtime behavior changes.
+  OpenSpec 2.2.0, while the baseline CLI is 2.3.0 and the planned Task 13 CI
+  pin is 2.3.0. The installation guide and staged README state **2.3.0** as the
+  CLI observed at baseline; the planned CI pin is not described as active, and
+  the 2.2.0 claim is not repeated. Changing the `superspec-setup`
+  skill or live README wording remains pending the owner's version-range
+  choice. No runtime behavior changes.
 - **D28 (pending owner approval):** the staged README and guide direct
   installation to the published `superspec-setup` skill instead of the stale
   "planned" statement; no runtime behavior changes.

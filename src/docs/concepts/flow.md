@@ -26,11 +26,13 @@ flowchart TD
     I --> V["4 Validation<br/>verify<br/>verify.md"]
     V -- "FAIL: fix and verify" --> I
     V -- "iteration limit" --> S(["Stop and report"])
-    V -- "PASS" --> F["5 Finalization<br/>merge back, archive<br/>draft PR, head review, ready"]
-    F --> D(["Merged or closed"])
+    V -- "PASS" --> F["5 Finalization<br/>merge back, receipt"]
+    F --> Ar["6 Archival<br/>sync specs, archive the change"]
+    Ar --> D["Draft PR · monitor · head review · ready"]
+    D --> Done(["Merged or closed"])
 ```
 
-Archival runs inside finalization before the pull request opens. A review stop (stray write, failed fix or `open after check`) stops the flow for the owner; a stopped head review keeps the pull request a draft.
+In the normal flow, archival (phase 6) runs inside finalization before the pull request opens; the escape hatch can create a pull request before archival. A review stop (stray write, failed fix or `open after check`) stops the flow for the owner; a stopped head review keeps the pull request a draft.
 
 ## Phase summary
 
