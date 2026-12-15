@@ -32,13 +32,29 @@ const APPLY_VERIFY_UNITS = [
   ['apply-executor-2a', 'steps/apply/executor-2a.md', 'procedure'],
   ['apply-executor-2b', 'steps/apply/executor-2b.md', 'procedure'],
   ['apply-receipt-step', 'steps/apply/receipt.md', 'procedure'],
+  ['apply-change-commit', 'steps/apply/change-commit.md', 'procedure'],
+  ['apply-branch-edge-cases', 'steps/apply/branch-edge-cases.md', 'procedure'],
   ['apply-review-prompt', 'steps/apply/review-prompt.md', 'procedure'],
   ['apply-review-failures', 'steps/apply/review-failures.md', 'procedure'],
   ['apply-review-branch', 'steps/apply/review-branch.md', 'procedure'],
   ['apply-review-branch-end', 'steps/apply/review-branch-end.md', 'procedure'],
   ['convergence', 'verification/procedures/convergence.md', 'procedure'],
   ['verify-checks', 'verification/procedures/checks.md', 'procedure'],
+  ['verify-fallback', 'verification/procedures/verify-fallback.md', 'procedure'],
+  ['verify-ready-finalize', 'verification/procedures/ready-finalize.md', 'procedure'],
+  ['verify-missing-apply', 'verification/procedures/missing-apply.md', 'procedure'],
   ['checked-tree', 'verification/references/checked-tree.md', 'reference'],
+] as const;
+
+const REQUIRED_ONLY_UNITS = [
+  'apply-preflight',
+  'apply-workspace',
+  'apply-receipt-step',
+  'apply-executor-instructions',
+  'apply-review-branch-end',
+  'verify-checks',
+  'convergence',
+  'checked-tree',
 ] as const;
 
 const EMITTED_PROCEDURES = [
@@ -48,12 +64,17 @@ const EMITTED_PROCEDURES = [
   'executor-2a.md',
   'executor-2b.md',
   'receipt.md',
+  'change-commit.md',
+  'branch-edge-cases.md',
   'review-prompt.md',
   'review-failures.md',
   'review-branch.md',
   'review-branch-end.md',
   'convergence.md',
   'checks.md',
+  'verify-fallback.md',
+  'ready-finalize.md',
+  'missing-apply.md',
 ] as const;
 
 type Staged = {
@@ -256,11 +277,13 @@ test('the receipt artifact is minimal while the top-level apply command owns imp
 test('apply pre-flight preserves first-match session recording, change-dir commit and branch checks', () => {
   const preflight = body('apply-preflight');
   const workspace = body('apply-workspace');
+  const changeCommit = body('apply-change-commit');
+  const branchEdge = body('apply-branch-edge-cases');
 
-  matches(preflight, /session checkout is the checkout the session started in and committed the planning files on/);
-  matches(preflight, /Before creating any worktree, note the session checkout's path and branch/);
+  matches(preflight, /session checkout is where the session started and committed the planning files/);
+  matches(preflight, /Before creating a worktree, note the session checkout's path and branch/);
   const cases = [
-    '`apply.md` already holds both fields: keep them and carry them into the new receipt',
+    '`apply.md` already holds both fields: keep them for the new receipt',
     'None is recorded and the current checkout is under `.worktrees/` on branch `<change-name>`: record the first entry of `git worktree list --porcelain` and its branch, not the current checkout',
     'Otherwise: record the current checkout and its branch',
   ];
@@ -270,29 +293,30 @@ test('apply pre-flight preserves first-match session recording, change-dir commi
   const text = prose(preflight);
   assert.ok(text.indexOf(cases[0] ?? '') < text.indexOf(cases[1] ?? ''));
   assert.ok(text.indexOf(cases[1] ?? '') < text.indexOf(cases[2] ?? ''));
-  assert.match(text, /Take the first case that applies/);
+  assert.match(text, /taking the first case that applies/);
 
   contains(preflight, 'git status --porcelain openspec/changes/<name>/');
-  contains(preflight, 'stage and commit all of it, and ONLY this change\'s directory (do NOT use `git add -A`)');
-  contains(preflight, 'git add openspec/changes/<name>/');
-  contains(preflight, 'git commit -m "docs(openspec): scaffold <name> change');
-  contains(preflight, 'Captures pre-implementation artifacts (brainstorm/proposal/ specs/tasks/plan)');
+  assert.equal(readTo('apply-preflight', 'apply-change-commit')?.kind, 'conditional');
+  contains(changeCommit, 'stage and commit all of it, and ONLY this change\'s directory (do NOT use `git add -A`)');
+  contains(changeCommit, 'git add openspec/changes/<name>/');
+  contains(changeCommit, 'git commit -m "docs(openspec): scaffold <name> change');
+  contains(changeCommit, 'Captures pre-implementation artifacts (brainstorm/proposal/ specs/tasks/plan)');
 
   contains(preflight, 'Branch checks');
-  contains(preflight, 'Recommended');
-  contains(preflight, 'feature branch (any branch that is not the project\'s integration branch');
-  contains(preflight, 'On the integration branch');
-  contains(preflight, 'finalize will create `change/<change-name>`');
-  contains(preflight, 'Detached HEAD');
-  contains(preflight, 'finalize will use its escape hatch');
-  contains(preflight, 'Proceed with apply on the detached HEAD');
+  contains(preflight, 'feature branch (not the integration branch, typically `main` or `master`) is recommended');
+  assert.equal(readTo('apply-preflight', 'apply-branch-edge-cases')?.kind, 'conditional');
+  contains(branchEdge, 'On the integration branch');
+  contains(branchEdge, 'finalize will create `change/<change-name>`');
+  contains(branchEdge, 'Detached HEAD');
+  contains(branchEdge, 'finalize will use its escape hatch');
+  contains(branchEdge, 'Proceed with apply on the detached HEAD');
 
-  assert.equal(readTo('apply-preflight', 'apply-workspace')?.kind, 'conditional');
+  assert.equal(readTo('apply-preflight', 'apply-workspace')?.kind, 'required');
   matches(workspace, /superpowers:using-git-worktrees/);
-  contains(workspace, 'Consent to create it is given');
+  contains(workspace, 'Consent is given');
   contains(workspace, 'Create it at `.worktrees/<change-name>/` on branch `<change-name>` with `git worktree add`');
-  contains(workspace, 'not a native worktree tool, so path and branch match');
-  contains(workspace, 'A session already running in its own worktree stays there and creates no second one');
+  contains(workspace, 'not a native tool, so path and branch match');
+  contains(workspace, 'A session in its own worktree stays there and creates no second');
   contains(workspace, 'A failing test baseline goes to the decision policy');
 });
 
@@ -336,14 +360,14 @@ test('both executors share task instructions and resolve apply reviews before di
   matches(command, /If any skill is unavailable, fall back to manual implementation using the standard task-by-task loop from `tasks\.md`/);
   matches(command, /whole-branch review follows the \[apply reviews procedure\]/);
   assert.equal(readTo('apply-command', 'apply-review')?.kind, 'conditional');
-  assert.equal(readTo('apply-command', 'apply-receipt-step')?.kind, 'conditional');
+  assert.equal(readTo('apply-command', 'apply-receipt-step')?.kind, 'required');
 
   const receiptStep = body('apply-receipt-step');
   matches(receiptStep, /Write `apply\.md` per `templates\/apply\.md`/);
-  matches(receiptStep, /If a previous `apply\.md` exists in the change directory, read its `Iteration:` field and increment by one; otherwise set iteration to `1`/);
-  matches(receiptStep, /Overwrite the file with current state/);
-  contains(receiptStep, 'worktree path, branch, `Session checkout` and `Session branch` (step 0), commit range, tasks completed X of Y, remaining tasks, and executor identity');
-  matches(receiptStep, /receipt is the artifact that satisfies the DAG so `verify` becomes reachable/);
+  matches(receiptStep, /If a previous `apply\.md` exists, increment its `Iteration:` by one; else set `1`/);
+  matches(receiptStep, /Overwrite with current worktree path/);
+  contains(receiptStep, 'worktree path, branch, `Session checkout`, `Session branch` (step 0), commit range, tasks completed X of Y, remaining tasks and executor identity');
+  matches(receiptStep, /receipt satisfies the DAG so `verify` becomes reachable/);
 });
 
 test('apply reviews cover both executors and manual fallback without a writable fix', () => {
@@ -493,60 +517,58 @@ test('templates keep every machine field, output slot and decision glyph', () =>
 test('verify records head and tree before the skill, runs five fresh checks and fails on drift', () => {
   const verify = body('verify-instruction');
   const checks = body('verify-checks');
+  const fallback = body('verify-fallback');
+  const readyFinalize = body('verify-ready-finalize');
+  const missingApply = body('verify-missing-apply');
 
   assert.equal(readTo('verify-instruction', 'question-boundary')?.kind, 'required');
   assert.equal(readTo('verify-instruction', 'stop-check')?.kind, 'required');
   assert.equal(readTo('verify-instruction', 'checked-tree')?.kind, 'required');
   assert.equal(readTo('verify-instruction', 'convergence')?.kind, 'required');
-  assert.equal(readTo('verify-instruction', 'verify-checks')?.kind, 'conditional');
+  assert.equal(readTo('verify-instruction', 'verify-checks')?.kind, 'required');
+  assert.equal(readTo('verify-instruction', 'verify-ready-finalize')?.kind, 'conditional');
+  assert.equal(readTo('verify-instruction', 'verify-missing-apply')?.kind, 'conditional');
+  assert.equal(readTo('verify-checks', 'verify-fallback')?.kind, 'conditional');
 
   matches(verify, /in the apply worktree \(`apply\.md`'s `Worktree`, or the checkout holding `apply\.md` when it no longer exists\)/);
   matches(verify, /record `git rev-parse HEAD` as `Checked head` and the checked tree of the \[checked-tree reference\]/);
   contains(verify, 'as `Checked tree`');
-  matches(verify, /If that or any required file cannot be loaded, stop and report it/);
-  matches(verify, /Commit nothing first: uncommitted code is a check 5 FAIL, never committed here/);
-  matches(verify, /After this record, use the Skill tool to invoke \*\*openspec-verify-change\*\* and run all five checks fresh, each from a command run or file read after the record: no earlier result or the skill's report counts/);
-  matches(verify, /Run them by the \[checks procedure\]/);
-  contains(verify, 'record them with the template');
-  matches(verify, /Afterward compute the checked tree again; if it differs, the Overall Decision is FAIL/);
+  matches(verify, /If a required file is missing, stop and report it/);
+  matches(verify, /Commit nothing first: uncommitted code is check 5 FAIL, never committed here/);
+  matches(verify, /After this record, use the Skill tool to invoke \*\*openspec-verify-change\*\* and run all five checks fresh, each from a command or file read after the record, with no earlier result or skill report counting, by the \[checks procedure\]/);
+  matches(verify, /Compute the checked tree again; if it differs, the Overall Decision is FAIL/);
   ordered(verify, [
     'record `git rev-parse HEAD` as `Checked head`',
     'After this record, use the Skill tool to invoke **openspec-verify-change**',
     'run all five checks fresh',
-    'Afterward compute the checked tree again',
+    'Compute the checked tree again',
   ]);
-  matches(verify, /Where the skill says "Ready for archive", go on to `finalize` instead; do not archive here/);
-  matches(verify, /FAIL for any CRITICAL issue, failed check, failed `openspec validate`, uncommitted code or changed checked tree/);
-  matches(verify, /PASS_WITH_WARNINGS for warnings or unverified checks, recorded in `verify\.md`; otherwise PASS/);
-  matches(verify, /`apply\.md` MUST exist first/);
-  matches(verify, /`openspec-apply-change`/);
+  matches(verify, /Do not archive here; on "Ready for archive", follow the \[finalize handoff procedure\]/);
+  matches(verify, /FAIL only for CRITICAL issues, failed `openspec validate`, uncommitted code or changed checked tree/);
+  assert.doesNotMatch(prose(verify), /failed check/, 'the FAIL causes stay the original four');
+  matches(verify, /PASS_WITH_WARNINGS for warnings or unverified checks recorded in `verify\.md`; else PASS/);
+  matches(verify, /`apply\.md` MUST exist first; when missing, follow the \[missing apply procedure\]/);
   matches(verify, /After every apply iteration verify runs/);
   matches(verify, /the \[convergence procedure\]/);
   contains(verify, 'routes the outcome');
-  matches(verify, /the loop is also in the top-level \[apply command\]/);
+  matches(verify, /[Tt]he loop is also in the top-level \[apply command\]/);
   matches(verify, /`openspec instructions apply` omits it once every task is ticked/);
   matches(verify, /Copy `Iteration:` from `apply\.md`; `verify\.md` is overwritten each run/);
-  matches(verify, /The five checks: \(1\) structural validation `openspec validate --all --json`; \(2\) task completion in `tasks\.md`; \(3\) delta spec sync state; \(4\) design\/specs coherence; \(5\) implementation signal/);
+  contains(verify, 'run all five checks fresh');
+  contains(readyFinalize, 'go on to the `finalize` artifact');
+  contains(readyFinalize, 'do not archive here');
+  contains(missingApply, '`apply.md` MUST exist before verify runs; the DAG enforces this');
+  contains(missingApply, 'run `openspec-apply-change` first');
 
-  matches(checks, /The verify step MUST perform the following checks and record results in `verify\.md` using the template/);
-  matches(checks, /1\. \*\*Structural validation\*\*: Run `openspec validate --all --json` at the apply worktree's top level and confirm every item returns `"valid": true`/);
-  matches(checks, /Record the summary of this run/);
-  matches(checks, /If any item fails, record the issues: the Overall Decision is FAIL and the apply loop fixes them/);
-  matches(checks, /2\. \*\*Task completion\*\*: Confirm every checkbox in `tasks\.md` is `- \[x\]`/);
-  matches(checks, /For any `- \[ \]` remaining, document the reason/);
-  matches(checks, /Unchecked tasks block finalize/);
-  matches(checks, /3\. \*\*Delta spec sync state\*\*: For each directory under `openspec\/changes\/<name>\/specs\/`, compare against the corresponding `openspec\/specs\/<capability>\/spec\.md`/);
-  contains(checks, '✓ Already synced');
-  contains(checks, '✗ Needs sync (list the capabilities)');
-  contains(checks, 'N/A (no delta specs produced)');
-  matches(checks, /4\. \*\*Design\/specs coherence\*\*: Spot-check that `design\.md` decisions reference or align with the requirements listed in `specs\/`/);
-  matches(checks, /Record any drift as a warning \(non-blocking\)/);
-  matches(checks, /5\. \*\*Implementation signal\*\*: Confirm all code changes are committed \(no unstaged files in the worktree\)/);
-  matches(checks, /This change's `apply\.md`, `verify\.md`, `tasks\.md` and `brainstorm\.md` are exempt/);
-  matches(checks, /Cite the commit range if known/);
-  matches(checks, /After writing `verify\.md`, commit `verify\.md`, `apply\.md`, `tasks\.md` and, when it changed, `brainstorm\.md` in the worktree/);
-  matches(checks, /verify commits no code/);
-  matches(checks, /If the `openspec-verify-change` skill is unavailable, fall back to running the five checks manually after the record and recording the results in `verify\.md`/);
+  matches(checks, /Run all five checks, recording them with the template/);
+  matches(checks, /1\. \*\*Structural validation\*\*: run `openspec validate --all --json` at the apply worktree top level; all items `"valid": true`; record summary and any failing id\/issues; else FAIL/);
+  matches(checks, /2\. \*\*Task completion\*\*: every `tasks\.md` box is `- \[x\]`; record why any `- \[ \]` remains; unchecked blocks finalize/);
+  matches(checks, /3\. \*\*Delta spec sync state\*\*: compare each `openspec\/changes\/<name>\/specs\/` capability with `openspec\/specs\/<capability>\/spec\.md`; record ✓ synced, ✗ needs sync \(list capabilities\), N\/A/);
+  matches(checks, /4\. \*\*Design\/specs coherence\*\*: spot-check `design\.md` decisions against `specs\/` requirements; record drift as a non-blocking warning/);
+  matches(checks, /5\. \*\*Implementation signal\*\*: all code committed \(no unstaged files\); `apply\.md`, `verify\.md`, `tasks\.md`, `brainstorm\.md` exempt; cite the commit range/);
+  matches(checks, /Then commit `verify\.md`, `apply\.md`, `tasks\.md` and changed `brainstorm\.md`; verify commits no code/);
+  matches(checks, /If `openspec-verify-change` is unavailable, follow the \[missing-skill fallback\]/);
+  matches(fallback, /When `openspec-verify-change` is unavailable, run the five checks manually after the record and record the results in `verify\.md`/);
 });
 
 test('the checked tree has one recipe and its bash recipe excludes only the change files', async () => {
@@ -654,10 +676,12 @@ test('one convergence owner routes verify outcomes and stops after iteration fiv
   const verify = body('verify-instruction');
   const command = body('apply-command');
 
-  matches(convergence, /PASS or PASS_WITH_WARNINGS → go on to the `finalize` artifact/);
-  matches(convergence, /FAIL with code-fixable items → fix the findings \(directly, or as new tasks\), commit, write the receipt \(next iteration\), and verify again; do not re-run the whole plan/);
-  matches(convergence, /FAIL with artifact-level items \(e\.g\. spec drift\) → fix the offending artifact \(specs, design, tasks or plan\), then what that leaves to do in the code, write the receipt and verify again the same way/);
-  matches(convergence, /FAIL because the checked tree changed during the checks → find and commit or revert what changed it, write the receipt \(next iteration\), and verify again/);
+  matches(convergence, /PASS or PASS_WITH_WARNINGS → `finalize`/);
+  matches(convergence, /FAIL code-fixable → fix the code in the apply worktree \(directly, or as new tasks placed in `tasks\.md`\), commit, write the next receipt, verify again; do not re-run the whole plan/);
+  contains(convergence, 'fix the code in the apply worktree');
+  contains(convergence, 'new tasks placed in `tasks.md`');
+  matches(convergence, /FAIL artifact-level \(e\.g\. spec drift\) → fix the artifact \(specs, design, tasks or plan\), then remaining code in the apply worktree, write the next receipt and verify again/);
+  matches(convergence, /FAIL checked tree changed → find and commit or revert what changed it in the apply worktree, write the next receipt, verify again/);
   matches(convergence, /Iteration > 5 → stop the loop and report to the user instead of continuing automatically/);
   assert.equal(readTo('verify-instruction', 'convergence')?.kind, 'required');
   assert.equal(readTo('apply-command', 'convergence')?.kind, 'required');
@@ -757,6 +781,8 @@ test('a copied apply and verification schema resolves every runtime link', async
       `${SCHEMA}/procedures/apply.md`,
       `${SCHEMA}/procedures/preflight.md`,
       `${SCHEMA}/procedures/workspace.md`,
+      `${SCHEMA}/procedures/change-commit.md`,
+      `${SCHEMA}/procedures/branch-edge-cases.md`,
       `${SCHEMA}/procedures/executor-2a.md`,
       `${SCHEMA}/procedures/executor-2b.md`,
       `${SCHEMA}/procedures/review-prompt.md`,
@@ -765,6 +791,9 @@ test('a copied apply and verification schema resolves every runtime link', async
       `${SCHEMA}/procedures/review-branch-end.md`,
       `${SCHEMA}/procedures/convergence.md`,
       `${SCHEMA}/procedures/checks.md`,
+      `${SCHEMA}/procedures/verify-fallback.md`,
+      `${SCHEMA}/procedures/ready-finalize.md`,
+      `${SCHEMA}/procedures/missing-apply.md`,
       `${SCHEMA}/references/checked-tree.md`,
     ];
     for (const source of sources) {
@@ -781,6 +810,8 @@ test('a copied apply and verification schema resolves every runtime link', async
       `${SCHEMA}/references/checked-tree.md`,
       `${SCHEMA}/procedures/convergence.md`,
       `${SCHEMA}/procedures/checks.md`,
+      `${SCHEMA}/procedures/ready-finalize.md`,
+      `${SCHEMA}/procedures/missing-apply.md`,
     ]) {
       assert.ok(
         verifyInstruction.includes(source),
@@ -817,29 +848,33 @@ test('every apply and verification source, template and conditional target stays
     }
   }
 
-  for (const id of [
-    'apply-command',
-    'apply-workspace',
-    'apply-executor-2a',
-    'apply-executor-2b',
-    'apply-receipt-step',
-    'apply-review',
-    'apply-review-prompt',
-    'apply-review-failures',
-    'apply-review-branch',
-    'apply-review-branch-end',
-    'verify-checks',
-    'convergence',
-  ]) {
+  const conditionalTargets = new Set(
+    state().graph.edges.filter((edge) => edge.kind === 'conditional').map((edge) => edge.to),
+  );
+  const roots = new Set([...conditionalTargets, 'apply-command']);
+  for (const id of roots) {
     for (const metric of ['unit-words', 'unit-hops'] as const) {
       const report = reports.find(
         (candidate) =>
           candidate.source === 'unit' && candidate.id === id && candidate.metric === metric,
       );
-      if (!report) {
-        continue;
-      }
+      assert.ok(report, `no ${metric} report for conditional target or command root ${id}`);
       assert.equal(report.excess, 0, `${id} ${metric} is ${report.actual}/${report.limit}`);
+    }
+  }
+
+  for (const id of REQUIRED_ONLY_UNITS) {
+    assert.ok(!conditionalTargets.has(id), `${id} should not be a conditional target`);
+    for (const metric of ['unit-words', 'unit-hops'] as const) {
+      const report = reports.find(
+        (candidate) =>
+          candidate.source === 'unit' && candidate.id === id && candidate.metric === metric,
+      );
+      assert.equal(
+        report,
+        undefined,
+        `${id} is required-only and must not have an independent ${metric} binding`,
+      );
     }
   }
 
