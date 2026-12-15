@@ -496,13 +496,16 @@ test('mode criteria, validity and the later switch have one decision owner', () 
   matches(mode, /The entry is valid when `Mode` is `batch` or `per-artifact`, `Source` is `criteria`, `owner \(task file\)` or `owner \(brainstorm\)`/);
   matches(mode, /Any other value, a missing or incomplete entry, or an entry with a `Re-check: switched` or `Catch-up review:` line is invalid: the mode is `per-artifact`/);
   matches(mode, /An owner who asks for `per-artifact` review after brainstorm gets it only while the mode is `batch`/);
-  matches(mode, /set `Mode: per-artifact` \(keep `Source`\) and update "Decided without you"; only when `proposal.md` already exists add `Catch-up review: pending`, and before it exists write no pending line/);
-  assert.ok(
-    prose(mode).indexOf('update "Decided without you"') < prose(mode).indexOf('only when `proposal.md` already exists'),
-    'the mode listing is updated whether or not proposal.md exists',
-  );
-  matches(mode, /before it exists write no pending line/);
-  matches(mode, /A request while the mode is already `per-artifact` changes nothing and starts no catch-up/);
+  matches(mode, /set `Mode: per-artifact` \(keep `Source`\)/);
+  matches(mode, /When `proposal\.md` already exists, write `Catch-up review: pending` before updating "Decided without you"/);
+  const modeText = prose(mode);
+  const proposalExists = modeText.indexOf('When `proposal.md` already exists');
+  const pendingAt = modeText.indexOf('write `Catch-up review: pending`');
+  const listingAt = modeText.indexOf('updating "Decided without you"', proposalExists);
+  assert.ok(pendingAt > proposalExists && listingAt > pendingAt, 'pending precedes the listing when proposal.md exists');
+  matches(mode, /Update that listing either way, copying the pending line only with `proposal\.md`/);
+  matches(mode, /write no pending line/);
+  matches(mode, /a request while already `per-artifact` changes nothing/);
   matches(mode, /Planning and the Review guard dispatch a pending line/);
   matches(mode, /List the mode and any override under "Decided without you"/);
 

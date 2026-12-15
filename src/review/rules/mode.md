@@ -5,10 +5,10 @@ type: rule
 
 # Review mode
 
-Decide the review mode at the end of brainstorm, once the approach is agreed, without asking the owner. When applying a criterion or an owner override, follow the [mode criteria and override](../references/mode-criteria.md "conditional"); it owns the five criteria and the owner source forms.
+At brainstorm's end, once the approach is agreed, decide the review mode without asking the owner; follow the [mode criteria and override](../references/mode-criteria.md "conditional") for criteria and owner sources.
 
-**Validity.** The entry is valid when `Mode` is `batch` or `per-artifact`, `Source` is `criteria`, `owner (task file)` or `owner (brainstorm)`, and, for `Source: criteria` with `Mode: batch`, all five criterion lines read `holds`. Any other value, a missing or incomplete entry, or an entry with a `Re-check: switched` or `Catch-up review:` line is invalid: the mode is `per-artifact`. With an owner source the criterion lines may be left out.
+**Validity.** The entry is valid when `Mode` is `batch` or `per-artifact`, `Source` is `criteria`, `owner (task file)` or `owner (brainstorm)`, and, for `Source: criteria` with `Mode: batch`, all five criterion lines read `holds`. Any other value, a missing or incomplete entry, or an entry with a `Re-check: switched` or `Catch-up review:` line is invalid: the mode is `per-artifact`. Owner sources may omit criterion lines.
 
-An owner who asks for `per-artifact` review after brainstorm gets it only while the mode is `batch`: set `Mode: per-artifact` (keep `Source`) and update "Decided without you"; only when `proposal.md` already exists add `Catch-up review: pending`, and before it exists write no pending line. A request while the mode is already `per-artifact` changes nothing and starts no catch-up. Planning and the Review guard dispatch a pending line; later artifacts are reviewed at their steps.
+An owner who asks for `per-artifact` review after brainstorm gets it only while the mode is `batch`: set `Mode: per-artifact` (keep `Source`), making that change and the pending line atomic where one edit allows. When `proposal.md` already exists, write `Catch-up review: pending` before updating "Decided without you", so an interruption keeps it for the guard; otherwise write no pending line. Update that listing either way, copying the pending line only with `proposal.md`; a request while already `per-artifact` changes nothing. Planning and the Review guard dispatch a pending line; later artifacts are reviewed at their steps.
 
 List the mode and any override under "Decided without you".
