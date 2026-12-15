@@ -1,6 +1,6 @@
 ## 1. Baseline
 
-- [ ] 1.1 Inventory runtime decisions, record formats, host restrictions and pinned consumer contracts. Record individual owner decisions; preserve existing behavior absent approval.
+- [x] 1.1 Inventory runtime decisions, record formats, host restrictions and pinned consumer contracts. Record individual owner decisions; preserve existing behavior absent approval.
 
 ## 2. Authoring tools
 
