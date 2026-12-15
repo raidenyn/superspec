@@ -1,5 +1,5 @@
 import { lstatSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { analyze } from './graph.ts';
@@ -52,7 +52,9 @@ function canonicalize(path: string): string {
 /** True when `child` is `parent` itself or lies below it. */
 function isWithin(parent: string, child: string): boolean {
   const path = relative(parent, child);
-  return path === '' || (!path.startsWith('..') && !isAbsolute(path));
+  // `..stage` is a file name inside `parent`, not parent traversal: only an
+  // exact `..` or a `..` segment followed by the platform separator leaves it.
+  return path === '' || (path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path));
 }
 
 function isOwnedOutput(path: string): boolean {

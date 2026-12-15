@@ -433,6 +433,37 @@ test('rejects staging through a symlinked parent inside the checkout', async () 
   }
 });
 
+test('classifies a dot-dot-prefixed sibling name as inside the project', async () => {
+  const outer = await mkdtemp(join(tmpdir(), 'superspec-stage-dotdot-'));
+  try {
+    const project = join(outer, 'project');
+    await cp(FIXTURE, project, { recursive: true });
+    const target = join(project, '..stage');
+
+    assert.throws(() => main(['--out', target], project), /outside the project root/);
+    assert.ok(!existsSync(target), 'a dot-dot-prefixed staging path was created');
+    assert.ok(existsSync(join(project, 'src/workflow.yaml')));
+  } finally {
+    await rm(outer, { recursive: true, force: true });
+  }
+});
+
+test('classifies a dot-dot-prefixed project as contained by its parent', async () => {
+  const outer = await mkdtemp(join(tmpdir(), 'superspec-stage-dotdot-'));
+  try {
+    const project = join(outer, '..checkout');
+    await cp(FIXTURE, project, { recursive: true });
+
+    assert.throws(() => main(['--out', outer], project), /must not contain the project root/);
+    assert.ok(
+      existsSync(join(project, 'src/workflow.yaml')),
+      'the parent staging rejection deleted the project',
+    );
+  } finally {
+    await rm(outer, { recursive: true, force: true });
+  }
+});
+
 test('rejects output outside the owned schema and documentation trees', async () => {
   const root = await mkdtemp(join(tmpdir(), 'superspec-owned-'));
   try {
