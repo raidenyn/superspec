@@ -831,27 +831,50 @@ function checkPostTickHandoffs(
     }
   }
 
-  const verify = manifest.artifacts.find((artifact) => artifact.id === 'verify');
+  const verifyArtifacts = manifest.artifacts.filter((artifact) => artifact.id === 'verify');
+  if (verifyArtifacts.length === 0) {
+    diagnostics.push(
+      `${SCHEMA_MANIFEST} artifacts[id=verify]: missing the verify artifact that carries the post-tick handoff`,
+    );
+  } else if (verifyArtifacts.length > 1) {
+    diagnostics.push(
+      `${SCHEMA_MANIFEST} artifacts[id=verify]: expected one verify artifact, found ${verifyArtifacts.length}`,
+    );
+  }
+  const verify = verifyArtifacts[0];
   if (verify) {
     const source = `${SCHEMA_MANIFEST} artifacts[id=verify].instruction`;
     const verifyHandoffs = handoffs.filter((handoff) => handoff.source === source);
-    for (const handoff of verifyHandoffs) {
-      if (handoffRole(handoff) === 'command' && handoff.key !== APPLY_COMMAND_KEY) {
-        diagnostics.push(
-          `${source}: command handoff "${handoff.label}" targets "${handoff.key}", expected "${APPLY_COMMAND_KEY}" (top-level apply)`,
-        );
-      }
-    }
-    const commands = verifyHandoffs.filter((handoff) => handoff.key === APPLY_COMMAND_KEY);
+    const commands = verifyHandoffs.filter((handoff) => handoffRole(handoff) === 'command');
+    const receipts = verifyHandoffs.filter((handoff) => handoffRole(handoff) === 'receipt');
+
     if (commands.length === 0) {
       diagnostics.push(
-        `${source}: post-tick handoff is missing; expected ${SCHEMA_MANIFEST} "${APPLY_COMMAND_KEY}"`,
+        `${source}: command handoff is missing; expected ${SCHEMA_MANIFEST} "${APPLY_COMMAND_KEY}"`,
       );
     }
     for (const handoff of commands) {
-      if (bodies.command !== undefined && !sameText(handoff.value, bodies.command)) {
+      if (handoff.key !== APPLY_COMMAND_KEY) {
         diagnostics.push(
-          `${source}: handoff "${handoff.label}" does not point at the top-level apply instruction`,
+          `${source}: command handoff "${handoff.label}" targets "${handoff.key}", expected "${APPLY_COMMAND_KEY}" (top-level apply)`,
+        );
+      } else if (
+        bodies.command !== undefined &&
+        !sameText(handoff.value, bodies.command)
+      ) {
+        diagnostics.push(
+          `${source}: command handoff "${handoff.label}" does not point at the top-level apply instruction`,
+        );
+      }
+    }
+    for (const handoff of receipts) {
+      if (handoff.key !== APPLY_RECEIPT_KEY) {
+        diagnostics.push(
+          `${source}: receipt handoff "${handoff.label}" targets "${handoff.key}", expected "${APPLY_RECEIPT_KEY}"`,
+        );
+      } else if (bodies.receipt !== undefined && !sameText(handoff.value, bodies.receipt)) {
+        diagnostics.push(
+          `${source}: receipt handoff "${handoff.label}" does not point at the apply receipt instruction`,
         );
       }
     }

@@ -76,6 +76,7 @@ type ManifestArtifact = {
   generates?: string;
   template?: string;
   instruction?: string;
+  requires?: string[];
 };
 
 type ManifestDocument = {
@@ -356,6 +357,42 @@ test('fails a verify handoff that points at the receipt instead of the command',
     `${MANIFEST} artifacts[id=verify].instruction`,
     /command handoff "the apply block" targets "artifacts\[id=apply\]\.instruction"/,
   );
+});
+
+test('requires a genuine command-role verify handoff, not a receipt label', async () => {
+  const output = editManifest(rendered(), (document) => {
+    const verify = document.artifacts?.find((artifact) => artifact.id === 'verify');
+    assert.ok(verify);
+    verify.instruction =
+      'Write the [receipt](openspec/schemas/superspec/schema.yaml "apply:").\n';
+  });
+
+  const diagnostics = await verifyCopy(output);
+
+  named(
+    diagnostics,
+    `${MANIFEST} artifacts[id=verify].instruction`,
+    /command handoff is missing/,
+  );
+  named(
+    diagnostics,
+    `${MANIFEST} artifacts[id=verify].instruction`,
+    /receipt handoff "receipt" targets "apply:"/,
+  );
+});
+
+test('requires the verify artifact instead of folding it into finalize', async () => {
+  const output = editManifest(rendered(), (document) => {
+    assert.ok(document.artifacts);
+    document.artifacts = document.artifacts.filter((artifact) => artifact.id !== 'verify');
+    const finalize = document.artifacts.find((artifact) => artifact.id === 'finalize');
+    assert.ok(finalize);
+    finalize.requires = ['apply'];
+  });
+
+  const diagnostics = await verifyCopy(output);
+
+  named(diagnostics, `${MANIFEST} artifacts[id=verify]`, /missing the verify artifact/);
 });
 
 test('rejects an external host recipe in a runtime schema file', async () => {
