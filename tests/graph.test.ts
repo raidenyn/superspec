@@ -217,6 +217,21 @@ test('rejects an unresolved reference-style link', async () => {
   }, /unresolved reference-style link "later"/);
 });
 
+test('rejects a reference-style definition with an empty destination', async () => {
+  await expectGraphError(async (root) => {
+    await edit(
+      join(root, 'src/steps/tasks/template.md'),
+      '[resume](../apply/command.md)',
+      '[resume][later]',
+    );
+    await edit(
+      join(root, 'src/steps/tasks/template.md'),
+      '[reviewer](../../entrypoints/reviewer-selection.md)',
+      '[reviewer](../../entrypoints/reviewer-selection.md)\n\n[later]: <>',
+    );
+  }, /reference-style definition "later" has an empty destination/);
+});
+
 test('derives include spans from original source coordinates', async () => {
   await withCopy(async (root) => {
     await edit(
@@ -313,6 +328,39 @@ test('rejects a malformed include directive', async () => {
       '{{include}}',
     );
   }, /malformed include directive/);
+});
+
+test('rejects an unterminated include directive', async () => {
+  await expectGraphError(async (root) => {
+    await edit(
+      join(root, 'src/steps/proposal/instruction.md'),
+      '{{include:question-boundary}}',
+      '{{include:records-reference}',
+    );
+  }, /malformed include directive/);
+});
+
+test('rejects a nested include directive', async () => {
+  await expectGraphError(async (root) => {
+    await edit(
+      join(root, 'src/steps/proposal/instruction.md'),
+      '{{include:question-boundary}}',
+      '{{include:missing{}}}',
+    );
+  }, /malformed include directive/);
+});
+
+test('keeps escaped include and reference syntax literal', async () => {
+  await withCopy(async (root) => {
+    await edit(
+      join(root, 'src/steps/proposal/instruction.md'),
+      'Follow the [review mode](../../shared/rules/mode.md "required").',
+      'Follow the [review mode](../../shared/rules/mode.md "required").\n\n\\{{include:missing}}\n\n\\[not a link\\]\\[example\\]',
+    );
+
+    const graph = analyze(load(root));
+    assert.ok(graph.edges.length > 0);
+  });
 });
 
 test('rejects an unresolved link path', async () => {
@@ -435,21 +483,57 @@ test('detects duplicate prose when the matching paragraphs also contain an inclu
   }, /duplicate prose/);
 });
 
-test('ignores repeated generated template syntax across rules and procedures', async () => {
+/** Append `placeholder` to a rule and a procedure and require a clean graph. */
+async function expectTemplateSyntaxHarmless(placeholder: string): Promise<void> {
   await withCopy(async (root) => {
-    const placeholder = '\n\n- [ ] 1.1 <!-- Task description -->';
     await edit(
       join(root, 'src/shared/rules/question-boundary.md'),
       'Ask the owner only for the decisions the repository policy leaves open.',
-      `Ask the owner only for the decisions the repository policy leaves open.${placeholder}`,
+      `Ask the owner only for the decisions the repository policy leaves open.\n\n${placeholder}`,
     );
     await edit(
       join(root, 'src/shared/procedures/step-entry.md'),
       'Read the question boundary before anything else.',
-      `Read the question boundary before anything else.${placeholder}`,
+      `Read the question boundary before anything else.\n\n${placeholder}`,
     );
 
     const graph = analyze(load(root));
     assert.ok(graph.edges.length > 0);
   });
+}
+
+test('ignores output-only field placeholders across rules and procedures', async () => {
+  await expectTemplateSyntaxHarmless('**Change**: `<change-name>`');
+});
+
+test('ignores output-only scenario placeholders across rules and procedures', async () => {
+  await expectTemplateSyntaxHarmless('- **WHEN** <!-- condition -->');
+});
+
+test('ignores output-only field comments across rules and procedures', async () => {
+  await expectTemplateSyntaxHarmless('**Reason**: <!-- why it is being removed -->');
+});
+
+test('ignores output-only checklist placeholders across rules and procedures', async () => {
+  await expectTemplateSyntaxHarmless('- [ ] 1.1 <!-- Task description -->');
+});
+
+test('ignores output-only iteration comments across rules and procedures', async () => {
+  await expectTemplateSyntaxHarmless('**Iteration**: <!-- number -->');
+});
+
+test('detects duplicate policy prose that contains markup and a placeholder', async () => {
+  await expectGraphError(async (root) => {
+    const policy = '**Policy**: reviewers must stop for <reason>.';
+    await edit(
+      join(root, 'src/shared/rules/question-boundary.md'),
+      'Ask the owner only for the decisions the repository policy leaves open.',
+      `Ask the owner only for the decisions the repository policy leaves open.\n\n${policy}`,
+    );
+    await edit(
+      join(root, 'src/shared/procedures/step-entry.md'),
+      'Read the question boundary before anything else.',
+      `Read the question boundary before anything else.\n\n${policy}`,
+    );
+  }, /duplicate prose/);
 });

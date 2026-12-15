@@ -85,10 +85,13 @@ export const CONTENT_EDGE_KINDS: ReadonlySet<EdgeKind> = new Set<EdgeKind>([
   'conditional',
 ]);
 
-const INCLUDE_TOKEN = /\{\{\s*include\b([^{}]*)\}\}/g;
+const INCLUDE_OPENING = /\{\{\s*include\b/g;
 const TEMPLATE_SYNTAX = /\{\{[^{}]*\}\}/g;
+const PLACEHOLDER = /<[A-Za-z][^<>\n]*>/g;
 const REFERENCE_SYNTAX = /\[([^\]]*)\]\[([^\]]*)\]/g;
 const PURE_NUMBERING = /^\d+(?:\.\d+)*\.?$/;
+const FIELD_LABEL = /^[A-Za-z][A-Za-z0-9 /_-]*:$/;
+const SCENARIO_MARKER = /^(?:GIVEN|WHEN|THEN|AND):?$/i;
 const EXTERNAL_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 
 type RawPoint = { line?: number; column?: number; offset?: number };
@@ -247,7 +250,7 @@ function makeEdge(
 /** A definition URL that points into the source tree cannot be rebased safely. */
 function isLocalReference(url: string): boolean {
   const trimmed = url.trim();
-  if (trimmed.length === 0 || trimmed.startsWith('#')) {
+  if (trimmed.startsWith('#')) {
     return false;
   }
   return !(trimmed.startsWith('//') || EXTERNAL_SCHEME.test(trimmed));
@@ -266,6 +269,11 @@ function referenceDefinitions(unit: Unit, tree: MarkdownNode): Map<string, Markd
     }
     const identifier = (node.identifier ?? '').trim();
     const url = (node.url ?? '').trim();
+    if (url.length === 0) {
+      throw new GraphError(
+        `${unit.path}: reference-style definition "${identifier}" has an empty destination; use an inline link`,
+      );
+    }
     if (isLocalReference(url)) {
       throw new GraphError(
         `${unit.path}: reference-style definition "${identifier}" links to local "${url}"; use an inline link so the build can rebase it`,
@@ -280,24 +288,45 @@ function normalizeIdentifier(value: string): string {
   return value.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
+/** True when the character at `index` is preceded by an odd number of backslashes. */
+function isEscaped(source: string, index: number): boolean {
+  let backslashes = 0;
+  for (let cursor = index - 1; cursor >= 0 && source[cursor] === '\\'; cursor -= 1) {
+    backslashes += 1;
+  }
+  return backslashes % 2 === 1;
+}
+
 /**
  * Undefined full reference links (`[text][label]`) are left as literal text by
- * Markdown; catch them so an unresolved handoff cannot disappear.
+ * Markdown; catch them so an unresolved handoff cannot disappear. The scan uses
+ * the original source so backslash escapes remain literal prose.
  */
 function checkDanglingReferences(
   unit: Unit,
   node: MarkdownNode,
   definitions: Map<string, MarkdownNode>,
 ): void {
-  const value = node.value ?? '';
-  for (const match of value.matchAll(REFERENCE_SYNTAX)) {
+  const position = node.position;
+  if (!position?.start) {
+    return;
+  }
+  const nodeStart = position.start.offset ?? 0;
+  const nodeEnd = position.end?.offset ?? unit.body.length;
+  const region = unit.body.slice(nodeStart, nodeEnd);
+
+  for (const match of region.matchAll(REFERENCE_SYNTAX)) {
     const index = match.index ?? 0;
-    if (index > 0 && value[index - 1] === '!') {
+    if (isEscaped(region, index)) {
+      continue;
+    }
+    if (index > 0 && region[index - 1] === '!') {
       continue; // An image reference is not a runtime read.
     }
     const text = match[1] ?? '';
     const label = (match[2] ?? '').trim() || text;
-    if (definitions.has(normalizeIdentifier(label))) {
+    const identifier = normalizeIdentifier(label.replace(/\\(.)/g, '$1'));
+    if (definitions.has(identifier)) {
       continue;
     }
     throw new GraphError(`${unit.path}: unresolved reference-style link "${label}"`);
@@ -319,29 +348,31 @@ function includeEdges(
   const nodeStart = position.start.offset ?? 0;
   const nodeEnd = position.end?.offset ?? unit.body.length;
   const region = unit.body.slice(nodeStart, nodeEnd);
-  let searchFrom = 0;
 
   const edges: Edge[] = [];
-  for (const match of value.matchAll(INCLUDE_TOKEN)) {
-    const raw = match[0] ?? '';
-    const rest = match[1] ?? '';
-    const found = region.indexOf(raw, searchFrom);
-    if (found === -1) {
-      throw new GraphError(
-        `${unit.path}: include directive "${raw}" cannot be located in the source; write it as literal text`,
-      );
-    }
-    searchFrom = found + raw.length;
-
-    // An escaped directive is literal prose, not a composition request.
-    let backslashes = 0;
-    for (let cursor = found - 1; cursor >= 0 && region[cursor] === '\\'; cursor -= 1) {
-      backslashes += 1;
-    }
-    if (backslashes % 2 === 1) {
+  for (const match of region.matchAll(INCLUDE_OPENING)) {
+    const openingIndex = match.index ?? 0;
+    if (isEscaped(region, openingIndex)) {
       continue;
     }
 
+    const opening = region.slice(openingIndex);
+    const closing = opening.indexOf('}}');
+    if (closing === -1) {
+      throw new GraphError(
+        `${unit.path}: malformed include directive "${opening.split('\n')[0]?.trim() ?? ''}"; expected {{include:id}}`,
+      );
+    }
+
+    const raw = opening.slice(0, closing + 2);
+    const inner = raw.slice(2, raw.length - 2);
+    const directive = /^\s*include\b([^{}]*)$/.exec(inner);
+    if (!directive) {
+      throw new GraphError(
+        `${unit.path}: malformed include directive "${raw}"; expected {{include:id}}`,
+      );
+    }
+    const rest = directive[1] ?? '';
     if (!rest.startsWith(':')) {
       throw new GraphError(
         `${unit.path}: malformed include directive "${raw}"; expected {{include:id}}`,
@@ -361,7 +392,7 @@ function includeEdges(
       );
     }
 
-    const startOffset = nodeStart + found;
+    const startOffset = nodeStart + openingIndex;
     const endOffset = startOffset + raw.length;
     edges.push({
       from: unit.id,
@@ -567,13 +598,21 @@ function normalizeProse(text: string): string {
 }
 
 /**
- * The authored part of a paragraph: generated includes and template
- * placeholders are removed, but surrounding prose is compared. A paragraph
- * that only names a generated slot (for example `1.1`) is not authored prose.
+ * The authored part of a paragraph. Generated includes, placeholders and
+ * template scaffolding (field labels, scenario markers, numbering) are
+ * removed, but prose around them is compared, so a copied policy sentence
+ * cannot hide behind a placeholder or a bold field label.
  */
 function authoredProse(node: MarkdownNode): string {
-  const text = normalizeProse(inlineText(node).replace(TEMPLATE_SYNTAX, ' '));
-  if (text.length === 0 || PURE_NUMBERING.test(text)) {
+  const text = normalizeProse(
+    inlineText(node)
+      .replace(TEMPLATE_SYNTAX, ' ')
+      .replace(PLACEHOLDER, ' '),
+  );
+  if (text.length === 0) {
+    return '';
+  }
+  if (PURE_NUMBERING.test(text) || FIELD_LABEL.test(text) || SCENARIO_MARKER.test(text)) {
     return '';
   }
   return text;
