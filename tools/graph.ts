@@ -613,13 +613,18 @@ function hasTemplateEvidence(node: MarkdownNode, rawText: string): boolean {
   if (PLACEHOLDER_EVIDENCE.test(rawText) || TEMPLATE_EVIDENCE.test(rawText)) {
     return true;
   }
-  let comment = false;
+  let evidence = false;
   walk(node, (child) => {
-    if (child.type === 'html' && (child.value ?? '').trim().startsWith('<!--')) {
-      comment = true;
+    if (child.type !== 'html') {
+      return;
+    }
+    const value = (child.value ?? '').trim();
+    // GFM parses unquoted placeholders such as `<brief description>` as HTML.
+    if (value.startsWith('<!--') || PLACEHOLDER_EVIDENCE.test(value)) {
+      evidence = true;
     }
   });
-  return comment;
+  return evidence;
 }
 
 /**

@@ -532,6 +532,30 @@ test('ignores output-only iteration comments across rules and procedures', async
   await expectTemplateSyntaxHarmless('**Iteration**: <!-- number -->');
 });
 
+test('ignores unquoted placeholder fields across rules and procedures', async () => {
+  await expectTemplateSyntaxHarmless('**Approach**: <brief description>');
+});
+
+test('ignores unquoted placeholder list fields across rules and procedures', async () => {
+  await expectTemplateSyntaxHarmless('**Pros**: <bullet points>');
+});
+
+test('detects duplicate prose containing an unquoted placeholder and authored prose', async () => {
+  await expectGraphError(async (root) => {
+    const policy = '**Approach**: <brief description> must stop now.';
+    await edit(
+      join(root, 'src/shared/rules/question-boundary.md'),
+      'Ask the owner only for the decisions the repository policy leaves open.',
+      `Ask the owner only for the decisions the repository policy leaves open.\n\n${policy}`,
+    );
+    await edit(
+      join(root, 'src/shared/procedures/step-entry.md'),
+      'Read the question boundary before anything else.',
+      `Read the question boundary before anything else.\n\n${policy}`,
+    );
+  }, /duplicate prose/);
+});
+
 test('detects duplicate policy prose that contains markup and a placeholder', async () => {
   await expectGraphError(async (root) => {
     const policy = '**Policy**: reviewers must stop for <reason>.';
