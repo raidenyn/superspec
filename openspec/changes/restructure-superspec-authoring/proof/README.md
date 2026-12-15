@@ -29,7 +29,7 @@ Start with the [first change tutorial](docs/tutorials/first-change.md), or read 
 - [First change](docs/tutorials/first-change.md)
 - [Workflow](docs/concepts/workflow.md)
 - [Sources and installed layout](docs/reference/layout.md)
-- [Fork and upstream differences](docs/reference/fork.md#reviews)
+- [Fork and upstream differences](docs/reference/fork.md)
 - [Contributing and authoring](docs/contributing/authoring.md)
 
 Published docs come from `src/docs/`. The generated `openspec/schemas/superspec/` schema is also built from `src/`; do not edit the generated schema or docs by hand.

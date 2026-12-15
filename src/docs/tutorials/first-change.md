@@ -16,7 +16,7 @@ This tutorial walks a change from idea to a merged pull request. Install Supersp
 
 ## 2. Implement and verify
 
-1. Ask for the `openspec-apply-change` skill. The agent creates an isolated worktree, implements the plan with TDD and apply reviews, and writes `apply.md`. Apply reviews keep the executor's fix loop and have no writable reviewer fix, stop record or outcome line.
+1. Ask for the `openspec-apply-change` skill. The agent creates an isolated worktree, implements the plan with TDD and apply reviews, and writes `apply.md`. Apply reviews have no writable reviewer fix, stop record or outcome line: task reviews keep the executor's fix loop; the whole-branch review re-reviews fixes up to the cap.
 2. The apply command runs verification and its convergence loop automatically: verify records `Checked tree` before its checks and writes `verify.md`; a failure returns to apply, and after five iterations the flow stops for you.
 3. If the run is interrupted, resume with the matching OpenSpec skill: `openspec-apply-change` continues implementation, and `openspec-continue-change` creates the next artifact the CLI reports (`verify.md` when absent, then `finalize.md`). Planning and head review stops keep their own `Stopped:` or `Head review stopped:` entries, handled in those sections.
 

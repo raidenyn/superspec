@@ -58,14 +58,14 @@ function findProofFile(root: string, name: string): string | undefined {
   return undefined;
 }
 
-/** Staged or archived proof README, else the published root README. */
+/** Active staged README draft, else the published root README; never an archived copy. */
 function resolveReadme(root: string): string {
-  const proof = findProofFile(root, 'README.md');
-  if (proof !== undefined) {
-    return proof;
+  const active = join(root, 'openspec', 'changes', CHANGE_NAME, 'proof', 'README.md');
+  if (existsSync(active)) {
+    return active;
   }
   const published = join(root, 'README.md');
-  assert.ok(existsSync(published), `no staged, archived or published README found under ${root}`);
+  assert.ok(existsSync(published), `no active draft or published README found under ${root}`);
   return published;
 }
 
@@ -77,7 +77,6 @@ function resolveMigration(root: string): string {
 }
 
 const README_DRAFT = resolveReadme(ROOT);
-const MIGRATION = resolveMigration(ROOT);
 
 /** Required authored documentation pages and the paths they publish to. */
 const DOCS = [
@@ -233,7 +232,31 @@ function markdownEntry(text: string, name: string): string {
   return pattern.exec(text)?.[1]?.trim() ?? '';
 }
 
-/** Resolve and anchor-check one local link into the published docs. */
+/** Resolve and anchor-check one local link against a published docs file map. */
+function assertDocTarget(
+  source: string,
+  url: string,
+  target: string,
+  anchor: string,
+  anchorCache: Map<string, Set<string>>,
+  files: Map<string, string>,
+): void {
+  assert.ok(
+    target.startsWith('docs/'),
+    `${source}: link "${url}" leaves published documentation (${target})`,
+  );
+  const text = files.get(target);
+  assert.ok(text !== undefined, `${source}: link "${url}" targets unpublished file ${target}`);
+  if (anchor.length > 0) {
+    let offered = anchorCache.get(target);
+    if (offered === undefined) {
+      offered = anchors(text);
+      anchorCache.set(target, offered);
+    }
+    assert.ok(offered.has(anchor), `${source}: anchor "#${anchor}" is missing in ${target}`);
+  }
+}
+
 function assertLocalDocLink(
   source: string,
   url: string,
@@ -241,22 +264,7 @@ function assertLocalDocLink(
   anchor: string,
   anchorCache: Map<string, Set<string>>,
 ): void {
-  assert.ok(
-    target.startsWith('docs/'),
-    `${source}: link "${url}" leaves published documentation (${target})`,
-  );
-  assert.ok(
-    state().output.files.has(target),
-    `${source}: link "${url}" targets unpublished file ${target}`,
-  );
-  if (anchor.length > 0) {
-    let offered = anchorCache.get(target);
-    if (offered === undefined) {
-      offered = anchors(rendered(target));
-      anchorCache.set(target, offered);
-    }
-    assert.ok(offered.has(anchor), `${source}: anchor "#${anchor}" is missing in ${target}`);
-  }
+  assertDocTarget(source, url, target, anchor, anchorCache, state().output.files);
 }
 
 test('finds staged, archived and published README and migration paths', async () => {
@@ -268,6 +276,8 @@ test('finds staged, archived and published README and migration paths', async ()
     const activeMigration = join(active, 'docs-migration.md');
     await writeFile(activeReadme, 'active\n');
     await writeFile(activeMigration, 'migration\n');
+    const published = join(root, 'README.md');
+    await writeFile(published, 'published\n');
     assert.equal(resolveReadme(root), activeReadme);
     assert.equal(resolveMigration(root), activeMigration);
 
@@ -282,17 +292,36 @@ test('finds staged, archived and published README and migration paths', async ()
     await writeFile(archivedReadme, 'archived\n');
     await writeFile(archivedMigration, 'migration\n');
     await rm(join(root, 'openspec/changes', CHANGE_NAME), { recursive: true, force: true });
-    assert.equal(resolveReadme(root), archivedReadme);
+    assert.equal(resolveReadme(root), published);
     assert.equal(resolveMigration(root), archivedMigration);
 
-    await rm(archivedReadme);
-    const published = join(root, 'README.md');
-    await writeFile(published, 'published\n');
-    assert.equal(resolveReadme(root), published);
+    await rm(published);
+    assert.throws(() => resolveReadme(root), /no active draft or published README/);
     assert.equal(resolveMigration(root), archivedMigration);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test('anchor validation accepts headings and rejects missing fragments in a fixture', () => {
+  const files = new Map([
+    [
+      'docs/guides/guide.md',
+      '# Guide\n\n## Reviews\n\n### Reviews\n\nText with a [link](other.md#part).\n',
+    ],
+  ]);
+  const cache = new Map<string, Set<string>>();
+  assertDocTarget('fixture', 'guide.md#reviews', 'docs/guides/guide.md', 'reviews', cache, files);
+  assertDocTarget('fixture', 'guide.md#reviews-1', 'docs/guides/guide.md', 'reviews-1', cache, files);
+  assertDocTarget('fixture', 'guide.md', 'docs/guides/guide.md', '', cache, files);
+  assert.throws(
+    () => assertDocTarget('fixture', 'guide.md#gone', 'docs/guides/guide.md', 'gone', cache, files),
+    /anchor "#gone" is missing in docs\/guides\/guide\.md/,
+  );
+  assert.throws(
+    () => assertDocTarget('fixture', 'gone.md', 'docs/guides/gone.md', '', cache, files),
+    /targets unpublished file docs\/guides\/gone\.md/,
+  );
 });
 
 test('stages documentation pages under reserved doc trees and no docs-only file in the schema', () => {
@@ -468,7 +497,7 @@ test('documentation bodies, staged README and full budgets stay within limits', 
   assert.deepEqual(diagnostics, []);
 });
 
-test('staged README links resolve to generated docs and keep install and attribution current', async () => {
+test('README links resolve to generated docs and keep install and attribution current', async () => {
   const draft = await readFile(README_DRAFT, 'utf8');
   const linked = new Set<string>();
   const anchorCache = new Map<string, Set<string>>();
@@ -629,6 +658,16 @@ test('rendered workflow and fork guides cover required behavior and differences'
     /apply reviews.*no .*stop/i,
     'the tutorial must not assign planning/head stop records to apply reviews',
   );
+  assert.match(
+    tutorial,
+    /Task reviews keep the executor's fix loop/i,
+    'the tutorial must credit task reviews with the executor fix loop',
+  );
+  assert.match(
+    tutorial,
+    /whole-branch review re-reviews fixes up to the cap/i,
+    'the tutorial must describe the whole-branch review loop',
+  );
 
   const flow = prose(rendered('docs/concepts/flow.md'));
   assert.match(flow, /6 Archival/, 'the flowchart must label archival as phase 6');
@@ -668,7 +707,7 @@ test('runtime output never links to external sites or human documentation', () =
 });
 
 test('migration record maps old pages, redirects, preserved files and pending owner wording', async () => {
-  const migration = prose(await readFile(MIGRATION, 'utf8'));
+  const migration = prose(await readFile(resolveMigration(ROOT), 'utf8'));
   for (const item of [
     'docs/workflow.md',
     'docs/workflow-details.md',

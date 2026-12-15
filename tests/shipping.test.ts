@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
@@ -15,11 +15,33 @@ import { render, type Output } from '../tools/render.ts';
 import { load, type Project } from '../tools/source.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const DECISIONS = fileURLToPath(
-  new URL('../openspec/changes/restructure-superspec-authoring/proof/decisions.md', import.meta.url),
-);
+const CHANGE_NAME = 'restructure-superspec-authoring';
 const SCHEMA = 'openspec/schemas/superspec';
 const MANIFEST = `${SCHEMA}/schema.yaml`;
+
+/** Resolve a proof file from the active change folder or its archived copy. */
+function resolveProofFile(root: string, name: string): string {
+  const changes = join(root, 'openspec', 'changes');
+  const active = join(changes, CHANGE_NAME, 'proof', name);
+  if (existsSync(active)) {
+    return active;
+  }
+  const archive = join(changes, 'archive');
+  if (existsSync(archive)) {
+    for (const entry of readdirSync(archive, { withFileTypes: true })) {
+      if (
+        entry.isDirectory() &&
+        (entry.name === CHANGE_NAME || entry.name.endsWith(`-${CHANGE_NAME}`))
+      ) {
+        const candidate = join(archive, entry.name, 'proof', name);
+        if (existsSync(candidate)) {
+          return candidate;
+        }
+      }
+    }
+  }
+  throw new Error(`missing proof file ${name} for ${CHANGE_NAME}`);
+}
 
 /** Every unit Task 11 owns, with the path and kind it is authored under. */
 const SHIPPING_UNITS = [
@@ -624,7 +646,7 @@ test('post-review HEAD movement preserves baseline ordering and the decision log
     'Task 11 must not mandate a new re-review before recording (D10 pending approval)',
   );
 
-  const decisions = await readFile(DECISIONS, 'utf8');
+  const decisions = await readFile(resolveProofFile(ROOT, 'decisions.md'), 'utf8');
   assert.ok(decisions.includes('D10'), 'D10 post-review HEAD movement row is missing');
   assert.match(decisions, /Task 11 evidence/);
   assert.match(decisions, /post-review HEAD movement/i);
@@ -805,5 +827,25 @@ test('every shipping source, required path and conditional target fits its budge
     if (report) {
       assert.equal(report.excess, 0, `${edge.to} conditional target is ${report.actual}/${report.limit}`);
     }
+  }
+});
+
+test('resolves shipping proof files in active and archived change folders', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'superspec-shipping-proof-'));
+  try {
+    const active = join(root, 'openspec/changes', CHANGE_NAME, 'proof');
+    await mkdir(active, { recursive: true });
+    const activeFile = join(active, 'decisions.md');
+    await writeFile(activeFile, 'active\n');
+    assert.equal(resolveProofFile(root, 'decisions.md'), activeFile);
+
+    const archived = join(root, 'openspec/changes/archive/2026-12-20-' + CHANGE_NAME, 'proof');
+    await mkdir(archived, { recursive: true });
+    const archivedFile = join(archived, 'decisions.md');
+    await writeFile(archivedFile, 'archived\n');
+    await rm(join(root, 'openspec/changes', CHANGE_NAME), { recursive: true, force: true });
+    assert.equal(resolveProofFile(root, 'decisions.md'), archivedFile);
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });
