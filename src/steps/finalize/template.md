@@ -5,7 +5,7 @@ type: template
 
 # Finalize Receipt
 
-> Finalize ship flow/escape hatch receipt; updated once, at its archived path
+> Finalize/escape hatch receipt; updated once, at its archived path
 > after draft PR creation, with PR URL/final state/archive.
 > Its times are those of the commits that changed it (`git log --follow --format=%cI -- <file>`).
 

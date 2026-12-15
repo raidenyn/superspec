@@ -5,7 +5,7 @@ type: procedure
 
 # Ship resume
 
-`git worktree list --porcelain` first applying row, named before step 1, checkout: `openspec/changes/archive/YYYY-MM-DD-<change-name>/` = step 6 reached, session; [escape](escape.md "conditional") re-entry; `openspec/changes/<change-name>/finalize.md` PR URL ≠ `pending` = receipt by Outcome/session; [escape](escape.md "conditional") re-entry; `openspec/changes/<change-name>/apply.md` step 4 undone = steps 1-4 apply worktree (step 4 tests session too); step 4 done = steps 5-6 session; none fails step 1.
+`git worktree list --porcelain` first applying row, named before step 1, checkout: `openspec/changes/archive/YYYY-MM-DD-<change-name>/` = step 6 reached, session; `openspec/changes/<change-name>/finalize.md` PR URL ≠ `pending` = escape receipt by Outcome, session; for Outcome `merge-locally`/`kept-as-is`/`discarded`, either existing-receipt row: [escape](escape.md "conditional") re-entry; `openspec/changes/<change-name>/apply.md` step 4 undone = steps 1-4 apply worktree (step 4 tests session too); step 4 done = steps 5-6 session; none fails step 1.
 
 See [ship terms](../references/terms.md "required"). Done when condition holds; recheck entries. Steps 3-11 session (`cd`/`git -C`), stage named paths; before step 4, note calls under "Decided without you" in apply `brainstorm.md` (steps 1-3 too), later session copy committed step 5. Before any step `Head review stopped`: [head stopped](head-stopped.md "conditional").
 

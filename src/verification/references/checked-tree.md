@@ -5,9 +5,9 @@ type: reference
 
 # Checked tree
 
-Verify records, finalize Gate compares: checkout tree without its receipts/decision log; committing them after `verify.md` changes nothing, other changes do.
+Verify records, finalize Gate compares: checkout tree without its receipts/decision log; committing them changes nothing; other changes do.
 
-Run with bash in a checkout (another shell, quoted heredoc). A non-zero exit gives no checked tree; the checkout's own index and working tree do not change; gitignored files are not included. Replace `<change-name>` with change name.
+Run bash in a checkout (another shell, quoted heredoc). A non-zero exit gives no checked tree; the checkout's own index and working tree do not change; gitignored files are not included. Replace `<change-name>` with change name.
 
 ```bash
 cd "$(git rev-parse --show-toplevel)" || exit 1
