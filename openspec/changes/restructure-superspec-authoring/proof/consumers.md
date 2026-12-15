@@ -24,7 +24,7 @@ fork cannot enumerate them, so the contract below is what any copy can rely on.
 
 ## 2. Live consumers and what each reads
 
-Fifteen live surfaces, C1–C15. "Stability" is the class of dependency: **path** = a literal
+Seventeen live surfaces, C1–C17. "Stability" is the class of dependency: **path** = a literal
 filesystem path in the copied folder; **instruction** = prose the agent must be able to find;
 **marker/field** = a machine-parsed string.
 
@@ -36,15 +36,17 @@ filesystem path in the copied folder; **instruction** = prose the agent must be 
 | C4 | `skills/superspec-setup/references/update.md` | Three-way merge of the folder file by file, excluding the stamp; added **and deleted** files count as changes; logical consistency check; report at `openspec/superspec-updates/<date>-<commit7>.md`; stamp `commit`/`installed` rewritten, `source`/`ref` kept | path, field | None mechanically; the folder's file set changes (D4, D5), which update handles as additions/deletions; a consumer local edit in a moved area becomes a contradiction to the owner (§5) |
 | C5 | `skills/superspec-setup/references/migrate.md` | Unstamped copy → the fork's `main` folder plus a new stamp; rules outside the folder listed and placed; folder equals fork plus owner-approved edits | path, field | None, but the doc must list the new file set in its report |
 | C6 | `skills/superspec-setup/references/superspec-reminder.md` and `.agents/hooked-rules/superspec-reminder.md` (line 11) | `openspec instructions <step> --change <name>`; after archive "reread `finalize` in `openspec/schemas/superspec/schema.yaml`" | path, instruction | Keep `finalize` reachable at that path, or patch the pointer to `entrypoints/ship-resume.md` (P1) |
-| C7 | `.agents/hooked-rules/repo-superspec-finalize.md` (line 7) | `openspec instructions apply --change <name>` after the last task and before `finalize.md` exists | instruction | None: the CLI must keep delivering the `apply` block while a task is unticked (D14) |
-| C8 | `src/hooked-rules/lib/stops.mts` (lines 20–23, 331–360) | `openspec/changes/<name>/apply.md` with `**Iteration**: <n>`; `verify.md` with `- [x] ❌ FAIL` / `- [x] ✅ PASS` / `- [x] ⚠️ PASS WITH WARNINGS`; no `finalize.md`; archive folder `YYYY-MM-DD-<name>/` | marker/field | Keep the receipt templates' field names and glyph lines (D18); a template rewrite that changes them disables the consumer's turn-end stop silently |
-| C9 | `src/hooked-rules/lib/head-review.mts` (32–40) and `.agents/hooked-rules/repo-head-review-ready.md` | Two `<!-- superspec:orientation -->` markers in the PR body; exactly one `Head review: … head <sha>` line between them and before `## Decided without you`; the recovery message names "the finalize head review (step 9)" | marker/field | Keep the marker and line grammar (D17); the recovery text is a consumer patch (P3) |
-| C10 | `skills/task-run/SKILL.md` (line 30 Reviewer; line 81 Apply) | "the Review rule (`openspec/schemas/superspec/rules/review.md`, step 1)"; "reread `finalize` in `openspec/schemas/superspec/schema.yaml` and resume at its first step that is not done"; `Review model`/`Review rounds` fields | path, instruction | Cite `entrypoints/reviewer-selection.md` and `entrypoints/ship-resume.md` (P1) |
-| C11 | `skills/task-run/references/care-github.md` (5, 95–96, 114, 120, 127, 161) | "finalize … steps 8 to 11 and 'Rules for steps 7 to 11'"; step 9/10/11 by number; Push/Ready-gate/Review/Auto-merge rules; `Head review:` line and arming | instruction | Replace step numbers with operation names (P3); behavior must be identical |
+| C7 | `.agents/hooked-rules/repo-superspec-finalize.md` (line 7) | `openspec instructions apply --change <name>` **after the last apply task** and before `finalize.md` exists | instruction | **Contradiction:** after the last task the CLI omits the `apply:` block (fixture: 170 lines unticked, 23 ticked, "All tracked tasks are complete."). The schema's fallbacks are the `tasks.md` closing line and the `verify` instruction, both pointing at `schema.yaml`'s top-level `apply` (D14, D32). Do not call this compatible until evidence or a bridge correction lands |
+| C8 | `src/hooked-rules/lib/stops.mts` (lines 20–23, 328–362) | Receipts only: the newest `apply.md` across searched checkouts by `**Iteration**: <n>`, `verify.md` beside it, `finalize.md` or an archived copy anywhere. Pending unless the same-iteration verify has a ticked `- [x] ❌ FAIL`; a ticked `✅ PASS`/`⚠️ PASS WITH WARNINGS` stays pending with `verify: pass`; missing or different-iteration verify stays pending with `verify: none` | marker/field | Keep `**Iteration**` and the FAIL/PASS glyph lines in the templates (D18). The predicate does **not** read `**Checked head**`/`**Checked tree**` and is a reminder, not the schema gate (D31) |
+| C9 | `src/hooked-rules/lib/head-review.mts` (63–73, 200–215, 251–297) and `.agents/hooked-rules/repo-head-review-ready.md` | PR body only: the first two `<!-- superspec:orientation -->` markers; a single `Head review: …` line between them and before `## Decided without you`; `head <sha>` last; `<sha>` must resolve and be an ancestor of the PR head. Commits after it are allowed only when exempt: a one-parent commit whose every path starts `openspec/changes/`, or a merge of the base whose tree equals `git merge-tree --write-tree` | marker/field | Keep the marker and line grammar (D17). The check is looser than the schema's step-9 done condition ("names the PR's current head"): covered descendants pass (D31). The recovery sentence naming step 9 is P8 |
+| C10 | `skills/task-run/SKILL.md` (line 30 Reviewer; line 81 Apply) | "the Review rule (`openspec/schemas/superspec/rules/review.md`, step 1)"; the owner/thread-over-sentence precedence (C16); "reread `finalize` in `openspec/schemas/superspec/schema.yaml` and resume at its first step that is not done"; `Review model`/`Review rounds` fields | path, instruction | Cite `entrypoints/reviewer-selection.md` and `entrypoints/ship-resume.md` (P1, P5); keep the precedence |
+| C11 | `skills/task-run/references/care-github.md` (5, 95–96, 114, 120, 127, 161) | "finalize … steps 8 to 11 and 'Rules for steps 7 to 11'"; step 9/10/11 by number; Push/Ready-gate/Review/Auto-merge rules; `Head review:` line and arming; the head-review recovery sentence | instruction | Replace step numbers with operation names (P3); the recovery sentence change is P8, with the consumer spec and test edits |
 | C12 | `skills/rfc-breakdown/SKILL.md` (233) and `skills/milestone-breakdown/SKILL.md` (282) | The Superspec Review rule (`openspec/schemas/superspec/rules/review.md`) with `Review rounds` rounds and findings classed critical/high/low; records go into the milestone plan and the thread | path, instruction | Cite `entrypoints/breakdown-review.md` (P4); that review is not a change-folder planning review and needs the caller slots as today |
-| C13 | `skills/project-conductor/` (`SKILL.md` 26, 42, 380; `references/run-github.md` 2033–2156; `references/onboarding-github.md` 194–221; `assets/conductor/lib/{messages,settings}.mjs`; `templates/{apply,close,planning,refresh,start}.md`) | Writes the run mark fields `reviewModel` and `reviewRounds`; emits `Review model:`/`Review rounds:` lines and `Use <cell> for review.` sentences that the schema's reviewer rule reads; refresh message updates `reviewModel` | instruction, field | None in the schema, if the reviewer rule keeps reading the thread sentence and the run mark cell at `<git dir>/agent-harness/conductor-run.json` |
-| C14 | `src/conductor/lib/{messages,settings,ready,conductor.types}.mts` (and the `assets/` copies) | Defines the board settings `reviewRounds` default 5 and the instruction sentences; writes and validates the mark fields | field | None, if the mark fields and their defaults stay as in D16 |
-| C15 | `skills/task-run/references/{item-run,close-run}.md` | A review refresh sets `reviewModel`; the next round of the breakdown's independent review runs on it; the stop text's "schema's steps" sentence | instruction | None if C12's operation keeps a review round that a refresh can retarget |
+| C13 | `skills/project-conductor/` (`SKILL.md` 26, 42, 380; `references/run-github.md` 2033–2156; `references/onboarding-github.md` 194–221; `assets/conductor/lib/{messages,settings}.mjs`; `templates/{apply,close,planning,refresh,start}.md`) | Emits the instruction fields `Review model:`/`Review rounds:` and the `Use <cell> for review.` sentence, and the refresh message's `Review model:`; resolves nothing and **writes no run mark** | instruction, field | None in the schema, if the reviewer rule reads the sentence as the owner's instruction and the mark cell as the fallback |
+| C14 | `src/conductor/lib/{messages,settings,ready,conductor.types}.mts` (and the `assets/` copies) | Defines the board settings `reviewRounds` default 5 and the instruction sentences | field | None, if the mark fields and their defaults stay as in D16 |
+| C15 | `skills/task-run/references/{item-run,close-run}.md` | A review refresh sets `reviewModel`; the next round of the breakdown's independent review runs on it (phase `plan` only); the stop text's "schema's steps" sentence | instruction | None if the breakdown review keeps a round a refresh can retarget |
+| C16 | `skills/task-run/references/run-mark.md` (5–12, 37–43) and `task-run/SKILL.md` 30, 37–42 | **Sole writer** of `<git dir>/agent-harness/conductor-run.json`: fields `reviewModel` (cell or null) and `reviewRounds`; the refresh command changes `reviewModel` only, in phase `plan` and before the plan report. Also the precedence rule: owner's thread instruction > the instruction's `Use <cell> for review.` sentence for that phase's reviews > the mark's cell > the session's model; a newer sentence replaces an older one; withdrawal lists `Reviewer: default for <scope>` | path, instruction, field | Keep the mark path and fields; the schema reviewer rule must keep reading them, and the sentence must stay the owner's instruction |
+| C17 | `src/hooked-rules/lib/children.mts` (303–321) and `children.test.mts` (63–70, 139–142) | Classifies a started child as reviewer only when Claude Code carries `-p`/`--print` with `--permission-mode plan`, or OpenCode runs `--agent` with an `OPENCODE_CONFIG_CONTENT` whose agent denies `edit`; the capture snippet shape is pinned by test | instruction | Emitted host recipes must keep those signals, or the consumer classifier and its tests change in the same release (P7, D33) |
 
 Also live but derived: `AGENTS.md` lines 46–47 (generated pointer block), `.claude-plugin/marketplace.json`
 105–107, `README.md` line 22, `opencode.json` — they describe or load the skills, not the schema.
@@ -57,15 +59,18 @@ a consumer without a path change:
 
 | Contract | Consumer | Why it matters |
 |---|---|---|
-| `<!-- superspec:orientation -->` twice, exactly | C9 | The head-review check refuses the body without two markers |
-| One `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>` line, `head` last | C9 | Record sha is taken from the last `, head `; two lines fail the check |
+| At least two `<!-- superspec:orientation -->` markers; the first two bound the record | C9 | Fewer than two is "no Head review line"; later markers do not bound it |
+| One `Head review: …` line in that section and before `## Decided without you`; `head <sha>` last | C9 | Zero or several candidate lines fail; a line without a trailing head sha fails |
+| The recorded sha resolves and is an ancestor of the PR head; commits after it pass only when exempt (single-parent, every path `openspec/changes/`; or a base merge with a clean `merge-tree`) | C9 | A covered descendant passes; a mixed commit fails ("not covered"). The schema's step 9 is stricter: its done condition names the PR's current head (D31) |
 | `## Decided without you` heading boundary | C9 | Lines after it are ignored for the record |
-| `**Iteration**: <n>` in `apply.md` | C8 | The stop predicate compares iterations; a missing line reads as 0 |
-| Overall Decision glyph lines in `verify.md` | C8 | `❌ FAIL` suppresses the stop; `✅ PASS`/`⚠️ PASS WITH WARNINGS` raise it |
-| `finalize.md` existence and archive folder naming | C8 | Ends the predicate; the date prefix is parsed |
-| `Review model:`/`Review rounds:` field lines and `Use <cell> for review.` | C13, C10 | The conductor never resolves a reviewer; the schema's reviewer rule must read the sentence as the owner's instruction, and task-run notes "In a schema whose Review rule has no owner's instruction step, follow the sentence as written" |
+| `**Iteration**: <n>` in `apply.md`, compared with `verify.md`'s | C8 | The newest apply iteration across roots competes; a missing line reads as 0 |
+| Overall Decision glyph lines in `verify.md` | C8 | A ticked `❌ FAIL` in the **same iteration** suppresses the pending change; `✅ PASS`/`⚠️ PASS WITH WARNINGS` keeps it pending with `verify: pass`; missing or stale verify keeps it pending with `verify: none` |
+| `finalize.md` or an archived copy anywhere | C8 | Either ends the predicate, in any searched root |
+| `Review model:`/`Review rounds:` fields and `Use <cell> for review.` | C13, C16 | The conductor emits them and resolves nothing; **task-run alone writes the mark**; the schema's reviewer rule reads the sentence as the owner's instruction and the mark's cell as the fallback |
+| Run mark path `<git dir>/agent-harness/conductor-run.json` and fields `reviewModel`, `reviewRounds` | C16, C10 | Apply reviews read the session checkout's git dir once `apply.md` records it, not the apply worktree's |
 | Finalize step numbers 7–11 and "Rules for steps 7 to 11" | C11 | Care routes by them; renaming steps without a patch misroutes a woken turn |
-| `openspec instructions apply` while a task is unticked | C7 | The implementation command must stay in the manifest (D14) |
+| The step-9 recovery sentence (`Recover: run the finalize head review (step 9)…`) | C9 | Pinned verbatim in `head-review.test.mts` 89–97 and the `head-review-coverage` spec 102; renaming step 9 edits both |
+| Reviewer/writer classification of a child command | C17 | `--permission-mode plan`, OpenCode edit-deny agent config and the capture snippet shape decide whether a fixer or reviewer is seen |
 | Template filenames (`spec.md` for `specs`) and `.md` outputs | C1–C5, C8 | OpenSpec copies templates by the manifest's `template` value |
 
 ## 4. What the grep found, and what it did not
@@ -79,16 +84,17 @@ git grep -nE 'superspec/|reviewModel|reviewRounds'
 - **801** hits in **208** files. Only part of that is a dependency:
   - **564** hits are `openspec/changes/**` history — earlier onboarding, migration, update
     and ship-proof runs. They must not be patched.
-  - **237** hits are outside `openspec/changes/`: **104** in 41 live skill, source and test
-    files (C1–C15), **48** in the consumer's own six schema-copy files (fork-owned
-    self-references), **32** in the consumer specs that pin the contract, **36** in past
-    `openspec/superspec-updates/` reports, and **17** in `openspec/design/archive/` history.
-  - **The two most dangerous consumer files contain none of them.** `src/hooked-rules/lib/stops.mts`
-    builds `openspec/changes/` from path segments (`['openspec', 'changes']`) and
+  - **237** hits are outside `openspec/changes/`: **104** in 39 live skill, source and test
+    files outside `openspec/` (C1–C17), **48** in the consumer's own six schema-copy files
+    (fork-owned self-references), **32** in the consumer specs that pin the contract, **36** in
+    past `openspec/superspec-updates/` reports, and **17** in `openspec/design/archive/` history.
+  - **The most dangerous consumer files contain none of them.** `src/hooked-rules/lib/stops.mts`
+    builds `openspec/changes/` from path segments (`['openspec', 'changes']`),
     `src/hooked-rules/lib/head-review.mts` parses `<!-- superspec:orientation -->` and the
-    `Head review:` grammar. Neither contains `superspec/`, `reviewModel` or `reviewRounds`,
-    so the grep reports zero hits for both while they consume the receipt fields and the PR
-    body. The omissions found by reading are §3.
+    `Head review:` grammar, and `src/hooked-rules/lib/children.mts` keys off recipe flags.
+    None contains `superspec/`, `reviewModel` or `reviewRounds`, so the grep reports zero
+    hits for them while they consume the receipt fields, the PR body and the host recipes.
+    The omissions found by reading are §3.
 - `reviewRounds` has two live roles that must not be merged: the run mark's cap (read by the
   schema) and the Project board's `reviewRounds` setting (default 5, written into the
   instruction's `Review rounds` line by the conductor and then into the mark by task-run).
@@ -96,12 +102,15 @@ git grep -nE 'superspec/|reviewModel|reviewRounds'
   field.
 - The consumer's own specs pin the same contracts and are the acceptance evidence:
   `openspec/specs/{superspec-onboarding,superspec-migration,superspec-ship-proof,task-run-thread,openspec-stop-reminder,head-review-coverage}/spec.md`.
-- The consumer's tests pin the marker, receipt, stamp, merge, run-mark and pointer
-  contracts: `tests/integrations/hooked-rules/{head-review,cli,delivery,worktree}.test.mts`,
+- The consumer's tests pin the contracts, and some pin text this restructure would change:
+  `tests/integrations/hooked-rules/{head-review,cli,delivery,worktree}.test.mts`,
   `src/hooked-rules/**/*.test.mts`, `tests/integrations/superspec-setup/{update,migrate,reminder}.test.mts`,
   `src/conductor/**/*.test.mts`, `tests/integrations/project-conductor/*.test.mts` and
-  `src/instruction-files/lib/rule-sets.test.mts`. They must pass unchanged after any
-  consumer patch.
+  `src/instruction-files/lib/rule-sets.test.mts`. They do **not** all pass unchanged: the
+  step-9 recovery sentence is asserted verbatim (`head-review.test.mts` 89–97, matched in
+  `head-review-coverage/spec.md` 102) and the reviewer classifier keys off the host recipes
+  (`children.test.mts` 63–70, 139–142). Those are coordinated changes in the consumer (P7,
+  P8), not evidence of compatibility.
 
 ## 5. Consumer local edits that a schema update must reconcile
 
@@ -132,7 +141,8 @@ The consumer's copy is not a plain mirror:
 | Folder `openspec/schemas/superspec/` and stamp keys | C1, C4, C5, consumer requirements `superspec-onboarding` and `superspec-migration` |
 | `name: SuperSpec`, `version: 6`, artifact ids, `generates`, `requires`, `apply.requires`/`tracks` | CLI delivery, consumers' pinning |
 | Every template's emitted filename (`spec.md` included) | CLI copies by manifest |
-| `apply.md` `**Iteration**`, `verify.md` `**Checked head**`/`**Checked tree**`/Overall Decision glyphs, `finalize.md` presence | C8's stop predicate reads these; finalize itself reads the receipt fields |
+| `apply.md` `**Iteration**`, `verify.md`'s same-iteration Overall Decision glyphs, `finalize.md`/archive presence | C8's stop predicate reads exactly these; `**Checked head**`/`**Checked tree**` are read by finalize's Gate instead |
+| The step-9 recovery sentence and the host-recipe classification signals | C9, C17; renaming or reshaping them edits consumer code and tests (P7, P8) |
 | `<!-- superspec:orientation -->` markers and the `Head review:` grammar | C9 |
 | Run mark path and fields `reviewModel`/`reviewRounds`; `Use <cell> for review.` sentence | C13, C10 |
 | `finalize` reachable and the `apply:` block reachable while a task is unticked | C6, C7, D14 |
@@ -148,6 +158,8 @@ The consumer's copy is not a plain mirror:
 | P4 `rules/review.md` as the breakdown review → `entrypoints/breakdown-review.md` | C12: the two breakdown skills |
 | P5 `rules/review.md` step 1 → `entrypoints/reviewer-selection.md` | C10's Reviewer rule, including the "no owner's instruction step" fallback |
 | P6 The copied folder no longer holds README/INTEGRATION | Root README link, `docs/project-layout.md`, any consumer doc link; nothing machine-read |
+| P7 Host recipes move and their text is reshaped | C17: `children.mts` and `children.test.mts` (flags and capture snippet); keep `--permission-mode plan` and the OpenCode edit-deny agent, or change classifier and tests together |
+| P8 Step 9 is renamed or restructured | C9: `head-review.mts`'s `RECOVERY` text, `head-review.test.mts` 89–97 and `openspec/specs/head-review-coverage/spec.md` 102, which quote it verbatim |
 
 The bridge must support both layouts during the window: the consumer's skills are loaded from
 its own folder while the schema copy may already be the new one. The two-layout rule is: the
@@ -155,13 +167,33 @@ patched skill cites the entry path when it exists and falls back to the baseline
 otherwise, exactly as task-run already does for a Review rule without an owner's-instruction
 step.
 
+**Coordinated downstream changes.** P3–P5 and P7–P8 change consumer text, code and specs
+together: `skills/task-run/SKILL.md`, `references/{care-github,item-run,close-run}.md`, both
+breakdown skills, the reminder template and its `.agents/hooked-rules` copy,
+`src/hooked-rules/lib/head-review.mts` with `head-review.test.mts` and
+`openspec/specs/head-review-coverage/spec.md`, and `src/hooked-rules/lib/children.mts` with
+`children.test.mts`. The consumer's tests for those files change in the same commit and run
+green there; the schema repository cannot prove them alone.
+
+### 6a. Schema obligations and consumer hook predicates are different contracts
+
+Keeping them separate is a constraint on the migration and the consumer patch:
+
+| Contract | Schema obligation | Consumer predicate | Compatibility evidence |
+|---|---|---|---|
+| Finalize pending | Verify decision PASS or PASS_WITH_WARNINGS, every task ticked, Gate's checked tree and heads, then steps 5–11 | `apply.md` present, no `finalize.md`/archive, and the newest verify either missing, of another iteration, or without a ticked FAIL (D31) | positive: apply + missing verify → pending; negative: same-iteration `❌ FAIL` → not pending; stale: verify iteration 2 vs apply 1 → still pending; pass: `✅ PASS` → pending with `verify: pass` |
+| Head review record | Step 9 done only when a `Head review:` line names the PR's current head | Single line between the first two markers before `## Decided without you`, sha an ancestor of head, commits after it exempt | positive: one line for head → allowed; negative: no line, two lines, or a mixed commit → blocked; recovery: a later change-folder-only commit still allowed, a code commit not |
+| Implementation command | `tasks.md` closing line and the verify instruction point at `schema.yaml`'s top-level `apply` when the CLI omits it | `repo-superspec-finalize` runs `openspec instructions apply` after the last task | **conflict**, D32/C7 |
+
 ## 7. Evidence to capture per consumer at cutover (Task 15)
 
 | Consumer | Evidence required |
 |---|---|
 | C1–C5 install/update/migrate | in disposable consumers, run actual onboard and stamped update against both revisions; a nonconflicting local edit survives; a clash is asked and answered; stamp `commit`/`installed` correct; rollback by restoring the previous schema commit |
-| C6, C7 pointers | a fresh change resolves `openspec instructions`, the reminder's `finalize` target resolves, and the post-tick route still finds the implementation command |
-| C8 stop predicate | with an apply receipt and a PASS verify, the turn-end stop fires; with FAIL or `finalize.md` it does not; iteration comparison unchanged |
-| C9 head-review gate | ready and merge blocked without a line for the head, allowed with one; stopped line never counts |
-| C10–C13 skills | the consumer's own test suites pass; a dry planning and care turn routes by the patched names; `reviewModel`/`reviewRounds` still reach the reviewer and cap |
+| C6, C7 pointers | a fresh change resolves `openspec instructions`; the reminder's `finalize` target resolves; the post-tick route is proven by the command output **and** the schema fallback, or by an approved bridge correction (C7 is contradictory today, D32) |
+| C8 stop predicate | positive: apply receipt, missing verify → pending; negative: same-iteration `❌ FAIL` → not pending; stale: verify of an older iteration → still pending; pass: `✅ PASS` → pending with `verify: pass`; `finalize.md` or an archived copy → not pending; `**Iteration**` and glyph lines unchanged |
+| C9 head-review gate | positive: one line naming the head → ready and merge allowed; negative: no line, two lines, or a code commit after the recorded sha → blocked; recovery: a change-folder-only descendant or a base merge is allowed; `Head review stopped` never counts |
+| C16 run mark and reviewer precedence | the mark is written only by task-run; a start instruction's sentence covers planning reviews; the owner's thread line wins over it; the refresh in phase `plan` retargets the next round; withdrawal and `none` list the default; the schema's reviewer rule reads the same cell |
+| C17 host recipe classification | emitted Claude Code review command still carries `--permission-mode plan`; emitted OpenCode review config still names an agent that denies `edit`; the capture snippet still classifies as a review child, or classifier and tests changed with it |
+| C10–C13, C15 skills | the consumer's own test suites pass; a dry planning and care turn routes by the patched names; `reviewModel`/`reviewRounds` still reach the reviewer and cap |
 | Local edit (D23) | after update, the required-only Ready gate is either still present as a local edit or adopted with the owner's answer recorded |

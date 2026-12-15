@@ -106,7 +106,7 @@ named by operation in [§7](#7-stable-entry-paths-by-operation).
 | ID | Requirement | Delta | Proposed owner | Trigger and inputs | Outcome | Stop and recovery |
 |---|---|---|---|---|---|---|
 | RM-1 | Brainstorm decides the review mode by criteria | MOD | `src/review/rules/mode.md` (criteria, no owner question); `src/steps/brainstorm/instruction.md` (call site) | Approach agreed at the end of brainstorm; inputs: capability count, spec-change class, expected task count, decision policy rows | `## Review mode` entry with `Mode:` and `Source: criteria` plus five criterion lines; `batch` only when all hold | A failed or unsure criterion → `per-artifact`; missing or unreadable policy → only the named sensitive areas apply |
-| RM-2 | The owner can override the review mode | MOD (unchanged text, owner moves) | `src/review/rules/mode.md` | Owner names `batch`/`per-artifact` in the task file or unprompted in brainstorm; later per-artifact request | `Source: owner (task file)` or `Source: owner (brainstorm)`, winning either way; later switch keeps `Source` and adds `Catch-up review: pending` | Re-check never changes an owner source; the agent never sets an override |
+| RM-2 | The owner can override the review mode | same | `src/review/rules/mode.md` | Owner names `batch`/`per-artifact` in the task file or unprompted in brainstorm; later per-artifact request | `Source: owner (task file)` or `Source: owner (brainstorm)`, winning either way; later switch keeps `Source` and adds `Catch-up review: pending` | Re-check never changes an owner source; the agent never sets an override |
 | RM-3 | The Review mode entry | same | `src/steps/brainstorm/template.md` (section shape); `src/review/rules/mode.md` (validity); `src/review/references/records.md` (later lines) | A step reads `brainstorm.md` before reviewing | Valid entry definition; mode listed under "Decided without you"; finalize copies it into the PR | No valid entry, or a `Re-check: switched`/`Catch-up review:` line → `per-artifact` whatever `Mode:` says |
 | RM-4 | Batch mode reviews all planning artifacts once in plan | same | `src/review/procedures/planning.md` (Batched review); `src/steps/plan/instruction.md` (placement before hand-off) | `batch` mode and `plan.md` written; inputs: proposal, design, specs, tasks, plan | One review with all five artifacts and the agreement question; ends before the hand-off and before `task-run`'s phase report | Planning review stop → stop check; guard runs a missing re-check first |
 | RM-5 | Batch mode is re-checked at tasks | same | `src/review/procedures/planning.md` (Re-check); `src/steps/tasks/instruction.md` | `tasks.md` written, `batch`, `Source: criteria` | `Re-check: holds`, or one edit replacing the section with `per-artifact`, the failing criterion, `Re-check: switched` and `Catch-up review: pending`, then one catch-up review | One edit not possible → write pending first, then `Mode`; a switch at apply is finished by the guard |
@@ -170,10 +170,96 @@ named by operation in [§7](#7-stable-entry-paths-by-operation).
 
 Manifest fields (`name`, `version`, `description`, artifact `id`/`generates`/`requires`/
 `description`, `apply.requires`/`tracks`) have one owner: `src/workflow.yaml`. The DAG at
-baseline is `brainstorm → {proposal, design} → specs → tasks → plan → apply → verify →
-finalize`, with `tasks` requiring both `specs` and `design`; `requires` values must be
-preserved exactly (the [verify-receipt spec](../../../specs/verify-receipt/spec.md) and CLI both
-depend on file-existence semantics).
+baseline is `brainstorm → proposal → specs → tasks → plan → apply → verify → finalize`, with
+`design` requiring `brainstorm` and `tasks` requiring both `specs` and `design`; `proposal`
+requires `brainstorm` alone and `specs` requires `proposal` alone ([schema.yaml](../../../schemas/superspec/schema.yaml)
+89–90, 135–136, 179–180, 223–225). `requires` values must be preserved exactly (the
+[verify-receipt spec](../../../specs/verify-receipt/spec.md) and CLI both depend on
+file-existence semantics).
+
+### 4.1 Operation-level inventory: recovery and selection branches
+
+The per-artifact rows above name the owners; these subordinate tables name every branch inside
+them that a migration could drop. Each is currently text in `schema.yaml` or `rules/review.md`
+and belongs to the owner in its first column.
+
+**A. Finalize: locate, steps, escape hatch.** Owner: `src/steps/finalize/instruction.md`
+(order), `src/shipping/procedures/{resume,gate,merge,archive,draft,monitor}.md`,
+`src/verification/references/checked-tree.md`.
+
+| Branch | Trigger and inputs | Outcome | Stop and recovery |
+|---|---|---|---|
+| Locate the change files | Every entry; `git worktree list --porcelain`, `apply.md`, `finalize.md`, archive folder | One of four stages: archive reached; escape-hatch receipt with a PR URL; steps 1–4 in the apply worktree; steps 5–6 in the session checkout | Nothing found → step 1 fails; name the checkout before step 1 |
+| Terms | Every entry | `apply.md` copy, worktree branch, integration branch, open PR, tests, receipt, ended, head-review-stopped | An absent or ambiguous term is resolved by the stated command, never guessed |
+| Gate (step 1) | Before any test, merge or commit; verify decision, tasks, worktree status, checked tree, heads | All clauses hold; the checkout holding `apply.md` stands in for a missing worktree; each found file named | Missing/different `Checked tree` or head → failed step names both values and says write the receipt and verify again; from step 5 the flow's own files are exempt |
+| Worktree (step 2) | Every entry | Apply worktree and branch confirmed | Not found → escape hatch; done when confirmed or a receipt exists |
+| Feature branch (step 3) | Every entry; integration branch, remote heads | Session checkout on the feature branch, created/switched, ff-only pull | Detached HEAD → escape hatch; refused pull → failed step; after a receipt the branch is its `Branch`, no switch or pull |
+| Merge back (step 4) | After step 3; checked tree or head comparison, tests both sides | Tree re-checked before any test/merge/commit, changed `brainstorm.md` committed, ff-only merge, tests in both checkouts | Mismatch reports as the Gate does; refused fast-forward or failing test → failed step; a session checkout ahead is a failed step before the receipt |
+| Receipt (step 5) | Worktree confirmed; optional retrospective; tests baseline | `finalize.md` with Outcome, Branch, base, Final state, PR URL, Archive `pending`, Worktree, Orientation, Next step; committed | A failing test run here is a failed step |
+| Archive (step 6) | Receipt exists | `openspec-archive-change` with fixed answers, validate, commit | Incomplete artifacts/tasks, sync blocker, failed sync, existing archive target → failed step, never "proceed" |
+| Draft PR (step 7) | Archived | Orientation section rewritten between the markers, PR created/updated, URL/state/archive recorded, committed and pushed | "Already exists" → reuse; missing URL, unpushed record or dirty receipt → not done |
+| Monitor (step 8) | Draft | Draft monitored by the ready gate; done when the PR is merged, closed or no longer a draft | Failing checks, conflict, unaddressed write-access comment → keep monitoring/fixing |
+| Head review (step 9) | Monitored draft | See table B | See table B |
+| Ready (step 10) | Gate holds and step 9 done | `gh pr ready`, `isDraft` false, review requested, auto-merge armed | Merged, closed or ready PR ends the step |
+| Monitor to merge (step 11) | Ready | Review and Auto-merge rules applied | Merged or closed ends |
+| Push rule | Any push in steps 7–11 | `git push -u origin <branch>`, never forced | Rejected because the remote moved → `git pull --no-rebase`, tests, push again |
+| Ready gate | Steps 8–11 | Every required base check reported for the head; then `gh pr checks` green (`no checks reported` counts as green), no conflict, no unaddressed write-access comment | `UNKNOWN` mergeable is re-read; with none required, wait two minutes after the last push — the consumer's local edit gates only on required checks (D23) |
+| Review rule | Draft and ready | Code-owner review requested once | Failure is reported and not retried in the context |
+| Auto-merge rule | Gate holds | Method chosen, `gh pr merge --auto --<method> --match-head-commit <sha>`, armed once per head | Never `--admin`, never `--delete-branch`; cannot arm → report and retry only for a new head |
+| Environment ownership | Every step | No worktree removal, no branch deletion, no checkout/pull/merge into the local integration branch | The escape hatch's merge-locally is the only exception, on the owner's answer |
+| Escape hatch: `pr-created` | No worktree or detached HEAD; PR pushed/created | Receipt with that checkout as Worktree, archive, steps 7–11 | Second entry resumes at the first step not done |
+| Escape hatch: `merge-locally` | No worktree or detached HEAD; owner answers | Receipt on the integration branch, archive, stop | Re-entry runs step 6 only; never step 3 or a PR |
+| Escape hatch: `kept-as-is` / `discarded` | Owner's request | Receipt only, stop | Ended; the change directory may be discarded when discarded |
+| Borrowed logic | Maintainers | Attribution and the upstream commit stay at the end of the instruction | Port meaningfully changed upstream behavior and update the hash |
+| Step numbering vs operations | Readers | Order is positional; the consumer routes by step number (C11, D24) | Renaming steps needs the consumer patch before release |
+
+**B. Head review and its recovery branches.** Owner: `src/shipping/procedures/head-review.md`
+(guard, ancestry, commits and record), `src/review/procedures/{fix,check,recovery,round}.md`
+(shared machinery), `src/review/references/records.md` (line grammar),
+`src/shipping/procedures/draft.md` (the line survives a rewrite).
+
+| Branch | Trigger and inputs | Outcome | Stop and recovery |
+|---|---|---|---|
+| Every entry: uncleared stop | PR body holds `Head review stopped` without `, cleared` | Report it and stop: no review round, no test, no commit, PR stays a draft | Cleared only by the owner's `, cleared` |
+| Cleared stop: branch and ancestry | Cleared line; receipt `Branch`; `<stopped sha>` from the last `, head ` | Session checkout confirmed on the feature branch; `<stopped sha>` an ancestor of HEAD | Not the receipt branch → failed step, no switch; not an ancestor, unknown commit included → failed step, nothing changed, report |
+| Cleared stray-write / `fix failed` with a stop list | Stop list in the PR body (entries awaiting the owner name the reviewer in use); findings from `open`/`fixed by the reviewer`, fixer's files | Check the fix once; commit only the fixer's listed files, the files the findings name and kept stray files, plus the archived `brainstorm.md`; run the check round on the recorded reviewer; on clean commit listings, tests, one push, wait for the gate, then `fixed after cap` or `owner cleared` | Check round finds critical/high → one `gh pr edit` writes the new stopped line, resolves the marks, adds the new list, commits/pushes nothing more; check fails for good → leave the line, re-run on resume |
+| Already-committed clean check | Archived `brainstorm.md` committed since `<stopped sha>` already has `check round: clean` in place of the marks | No check round again: tests, push, gate, record; `<model>` the reviewer of a committed `Reviewer for head:` listing of that check round, else the stop list's | A stale or missing committed listing falls back to the stop list |
+| Cleared without the fix | Stray-write stop cleared, fix absent from worktree and commits since `<stopped sha>` | Check round over the author's fixes; clean → `owner cleared`, finding listed as left open by the owner | Same check-round stop paths as above |
+| Cleared `open after check` | Stop list of the check round's findings | No check round; list findings, owner's changes and any other uncommitted file (left uncommitted); commit only named files plus archived `brainstorm.md`; tests, push, gate, record `owner cleared` | Failed step if the named files or branch are not as recorded |
+| Stop without a stop list (pre-rule) | Cleared stray-write/`fix failed` line whose list does not name the reviewer | Clear as before the rule: check the fix once, no check round; record `fixed after cap` or `owner cleared`; list `Cleared stop without a stop list: no check round` | The older behavior is kept deliberately (RM-6, AR-14) |
+| Review ends without a stop | A round with no critical/high, or a clean check round | Tests, one push (Push rule), monitor until the gate holds, then the `Head review:` line with `<sha>` the PR head | Push/Monitoring can move the head before the record: the line then attributes the review to a head with unreviewed commits (D10) |
+| Head moves after the record | A later monitor fix, merge or push | The line no longer names the current head; the ready gate and step 9's done condition demand another review | Fail-safe but after attribution (D10) |
+| Ended | PR merged, closed, or no longer draft | The head review counts as done | A `Head review stopped` line never counts |
+
+**C. Whole-branch (apply) review branches.** Owner: `src/review/procedures/apply.md`;
+shared round machinery in `src/review/procedures/round.md`.
+
+| Branch | Trigger and inputs | Outcome | Stop and recovery |
+|---|---|---|---|
+| Round 1 and re-reviews | Whole-branch review starts | Whole-branch review is round 1; every later re-review is a round; range from the head the last round saw to `HEAD` | Under 2a round 1's fix wave gets every round-1 finding |
+| Cap of one, round 1 critical/high | Cap = 1 and round 1 has a critical/high finding | One re-review of round 1's fix is mandatory: 2 rounds, effective cap 2 | The effective cap, not the configured one, is written to the ledger |
+| Round 1 only low findings | No critical/high in round 1 | Loop ends at round 1; under 2a the low-finding fix wave runs only if the effective cap leaves a re-review round, else ledgered | — |
+| Any change after the review | A commit after the whole-branch review | Re-reviewed the same way; `requesting-code-review/code-reviewer.md` for a change that fixes no finding | Exemption: a commit touching only `openspec/changes/` (ticks, listings) is not re-reviewed |
+| Ledger and resume | Every round | `Final: round <R>/<cap>, head <sha7>, <n> critical, <n> high, <n> low` in `progress.md`; a resumed session continues from the last line | Missing ledger → resume at round 1 |
+| Cap reached | An open critical/high after the cap | Change no code; list each as `Apply, whole-branch review: open <class>: <finding>`; go to receipt and verify | The head review sees the branch again before ready |
+| Receipt readiness | Before the receipt | No receipt while a commit after the whole-branch review is unreviewed | Except after the cap, and except verify-loop commits after the first receipt |
+| Fix ownership | Any round fix | Implementers, the fix subagent or (2b) the session; no writable reviewer fix, no outcome line | Task reviews keep the executor's cap and breaker |
+| Failed rounds | A failed round and its retry | Retry once, then the session's model with `task <N>`/`task <N>-<M>`/`whole-branch review`; next task starts from the chosen reviewer | Session model failing twice stops apply and asks; added to both executors' stop lists |
+| Workspace cleanup | Executor finishing | The plan's SDD workspace outlives the loop | The executor waits for the loop to end before deleting it |
+
+**D. Verify, convergence and apply branches.** Owner: `src/steps/verify/{instruction,template}.md`,
+`src/verification/procedures/convergence.md`, `src/steps/apply/{command,instruction}.md`.
+
+| Branch | Trigger and inputs | Outcome | Stop and recovery |
+|---|---|---|---|
+| Record | Verify starts in the apply worktree (receipt's `Worktree`, else the checkout holding `apply.md`) | `Checked head` and `Checked tree` recorded before the skill, nothing committed first | Missing checked-tree file → stop and report |
+| Five checks | After the record | Checks 1–5 each from a command or read after the record; earlier results never count | Any CRITICAL, failing validate, uncommitted code or changed tree → FAIL |
+| Tree re-check | After the checks | Recompute; a different hash → FAIL | Both loops send the FAIL back through apply |
+| Decision | Checks done | PASS, PASS_WITH_WARNINGS (record warnings) or FAIL | FAIL is never recorded as pass |
+| Receipts | After writing `verify.md` | Commit `verify.md`, `apply.md`, `tasks.md` and a changed `brainstorm.md`; verify records no code commit | Failing commit → failed step |
+| Convergence | Each verify outcome | PASS/PASS_WITH_WARNINGS → finalize; FAIL code-fixable → fix, receipt iteration N+1, verify; FAIL artifact-level → fix artifact then code, receipt, verify; FAIL tree changed → commit/revert, receipt, verify | Iteration > 5 → stop and report; the same owner is used by the `apply:` block's step 4 |
+| Skill unavailable | `openspec-verify-change` absent | Run the five checks manually after the record | Record the fallback |
+| Apply branches | Implementation starts | Session checkout and branch captured; worktree at `.worktrees/<name>`; 2a or 2b; receipt written; manual fallback when no executor | Failing test baseline goes to the decision policy; guard before implementing |
 
 ## 5. Rules inventory: current sections, one by one
 
@@ -209,7 +295,7 @@ once and reached from the callers in §4.
 | `templates/proposal.md` | 251 | `src/steps/proposal/template.md` | Specs reads the Capabilities section; OpenSpec validates the Why length |
 | `templates/spec.md` | 342 | `src/steps/specs/template.md` | OpenSpec validates requirement/scenario shape; verify reads deltas |
 | `templates/tasks.md` | 62 | `src/steps/tasks/template.md` | OpenSpec parses `- [ ]`; the closing line points at the `apply:` block |
-| `templates/verify.md` | 496 | `src/steps/verify/template.md` | Consumer harness reads `**Iteration**`, `**Checked head**`/`**Checked tree**` and the Overall Decision glyph lines `- [x] ✅ PASS`, `- [x] ⚠️ PASS WITH WARNINGS`, `- [x] ❌ FAIL` |
+| `templates/verify.md` | 496 | `src/steps/verify/template.md` | The consumer harness reads `**Iteration**` and the Overall Decision glyph lines (`- [x] ✅ PASS`, `- [x] ⚠️ PASS WITH WARNINGS`, `- [x] ❌ FAIL`); finalize's Gate and verify read `**Checked head**`/`**Checked tree**` |
 
 Every template keeps its current emitted filename: `specs` continues to use `spec.md`
 (design: "Map templates to existing names").
@@ -225,7 +311,7 @@ or section number.
 
 | Entry path | Operation | Who reaches it | Baseline equivalent it replaces |
 |---|---|---|---|
-| `entrypoints/reviewer-selection.md` | Choose the reviewer and cap for one review | `task-run`: its Reviewer rule cites "the Review rule, step 1"; `project-conductor` writes `reviewModel`/`reviewRounds` | `rules/review.md` step 1 |
+| `entrypoints/reviewer-selection.md` | Choose the reviewer and cap for one review | `task-run`: its Reviewer rule cites "the Review rule, step 1", reads the thread and writes the mark; `project-conductor` only emits the `Review model:`/`Review rounds:` fields and the `Use <cell> for review.` sentence | `rules/review.md` step 1 |
 | `entrypoints/breakdown-review.md` | Independent review of a task list or milestone plan, with rounds and critical/high/low classes | `rfc-breakdown`, `milestone-breakdown` | `rules/review.md` (whole file) cited by the two breakdown skills |
 | `entrypoints/head-review.md` | Review a pull request's head, record it, resume a stopped or cleared head review, and hold readiness | `finalize` step 9; `task-run` care; the `head-review` hook's recovery text | `rules/review.md` steps 1–9 plus finalize step 9 |
 | `entrypoints/ship-resume.md` | Locate the change, resume the ship flow at its first unfinished step, and run the post-archive monitoring, push, ready-gate, review and auto-merge rules | `superspec-reminder`, `task-run` apply and care, `repo-superspec-finalize`, `care-github.md` | `finalize` instruction "steps 8 to 11" and "Rules for steps 7 to 11" in `schema.yaml` |
@@ -235,6 +321,23 @@ the OpenSpec CLI delivers them by artifact id, and because `openspec instruction
 stops showing the block once every task is ticked while `tasks.md`'s closing line and the
 `verify` instruction still send readers to `schema.yaml`'s top-level `apply` key. No entry
 point may become the only home of the implementation command.
+
+**Consumer reviewer ownership.** The run mark is not written by the conductor. `task-run` is
+its only writer (`skills/task-run/references/run-mark.md`: "Only this skill writes it"),
+from the instruction's `Review model` and `Review rounds` fields, and its refresh command
+changes `reviewModel` only. The conductor emits those fields and the sentence; it resolves
+nothing. The schema's reviewer rule reads `<git dir>/agent-harness/conductor-run.json` (the
+session checkout's git dir once `apply.md` records one) for `reviewModel`/`reviewRounds`.
+Precedence, from `skills/task-run/SKILL.md`: the owner's instruction in the thread wins;
+next the instruction's `Use <cell> for review.` sentence, treated as the owner's instruction
+for that phase's reviews (`planning reviews` for the start instruction, `apply reviews, head
+review` for the apply instruction, the breakdown's independent review for the planning
+instruction); then the run mark's cell; then the session's model. A newer conductor sentence
+for the same phase replaces an older one, and the refresh is limited to phase `plan` before
+the plan report. A withdrawal is the owner's "go back to the default", listed as
+`Reviewer: default for <scope>`; `Review model: none` lists
+`Reviewer: default for planning reviews (owner instruction: "Review model: none")`. A schema
+whose Review rule has no owner's-instruction step lets the sentence stand alone.
 
 ## 8. Host restrictions and trial evidence
 
@@ -275,7 +378,7 @@ the runtime owners (pending owner approval, [decisions.md D3](decisions.md)).
   §3 or §4–§7 (the two new `authoring-*` capabilities are the build itself and belong to
   Tasks 2–6 and 12–13, not to this inventory).
 - Every file under `openspec/schemas/superspec/` at baseline is mapped: `schema.yaml` (§4
-  and §5), the four `rules/*.md` (§5), the ten `templates/*.md` (§6), `README.md` and
+  and §5), the four `rules/*.md` (§5), the nine `templates/*.md` (§6), `README.md` and
   `INTEGRATION.md` (§9).
 - `git grep -nE 'superspec/|reviewModel|reviewRounds'` in the consumer checkout returns 801
   hits in 208 files: 564 in `openspec/changes/**` history, 104 in live skill/source/test
@@ -288,6 +391,11 @@ the runtime owners (pending owner approval, [decisions.md D3](decisions.md)).
   are listed in [consumers.md §3](consumers.md).
 - The consumer copy of the schema folder is byte-identical to this checkout's folder apart
   from its stamp and one local edit to `schema.yaml` ([consumers.md §5](consumers.md)).
+- `openspec instructions apply --change sample` was run in a disposable fixture
+  (`/tmp/opencode/ticktest`, baseline schema copied, one change): with a task unticked the
+  output is 170 lines and contains the `Question boundary` stub and the `apply:` block; with
+  every task ticked it is 23 lines ending `All tracked tasks are complete.` and contains no
+  block. This is the post-tick hazard of D14 and the C7 contradiction.
 - Nothing in this inventory requires an uncommitted file, a network call, a live agent or
   a device.
 
@@ -299,3 +407,4 @@ edit earlier rows.
 | Task | Date | Revision | What was migrated | Expected vs observed | Evidence |
 |---|---|---|---|---|---|
 | 1 | 2026-12-15 | `5f3b395` | baseline, decisions and consumer inventory | recorded above | this file, [decisions.md](decisions.md), [consumers.md](consumers.md) |
+| 1 (review fixes) | 2026-12-15 | `5f3b395` | exact head-review ordering, operation-level recovery branches, reviewer ownership, hook predicates, executable consumer contracts, post-tick conflict, counts/DAG, split decisions | findings 1–8 answered in this file, [decisions.md](decisions.md) and [consumers.md](consumers.md) | same files; see the Task 1 report |
