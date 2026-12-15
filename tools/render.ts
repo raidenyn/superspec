@@ -20,11 +20,12 @@ export type OutputDestination =
 /**
  * The in-memory delivery of a project. `files` holds the exact text of every
  * owned output keyed by repository-relative path; `bodies` holds the
- * include-expanded body of every unit, with links rendered from the repository
- * root, keyed by unit ID. `reads` holds the content reads of expanded bodies,
- * attributed to the delivered unit that contains them and keeping the source
- * `origin` of the fragment that authored the reference. `destinations` holds
- * where each emitted unit is delivered.
+ * include-expanded body of every unit keyed by unit ID. Instruction bodies use
+ * repository-root links; template bodies use the links a template has once
+ * copied into an arbitrary change directory. `reads` holds the content reads of
+ * expanded bodies, attributed to the delivered unit that contains them and
+ * keeping the source `origin` of the fragment that authored the reference.
+ * `destinations` holds where each emitted unit is delivered.
  */
 export type Output = {
   files: Map<string, string>;
@@ -50,6 +51,13 @@ const TYPE_DIRS: Partial<Record<Kind, string>> = {
   procedure: 'procedures',
   reference: 'references',
 };
+
+/** A template is copied into an arbitrary change directory before it is used. */
+const COPIED_TEMPLATE_DIR = 'openspec/changes/change';
+
+function copiedTemplateMode(unit: Unit): Mode {
+  return { kind: 'file', path: `${COPIED_TEMPLATE_DIR}/${unit.id}` };
+}
 
 type Mode = { kind: 'cli' } | { kind: 'file'; path: string };
 
@@ -217,10 +225,10 @@ function renderLink(project: Project, edge: Edge, mode: Mode, container: Unit): 
     if (destination.kind === 'cli') {
       return `${label} (\`${destination.command}\`)`;
     }
-    // A template is copied into an arbitrary change directory, so its
-    // handoffs name repository-root destinations rather than paths relative
-    // to the emitted template file.
-    const handoffMode = container.type === 'template' ? ({ kind: 'cli' } as const) : mode;
+    // A template is copied into an arbitrary change directory
+    // (openspec/changes/<change>/<artifact>.md), so its handoffs are relative
+    // to that copy rather than to the installed template file.
+    const handoffMode = container.type === 'template' ? copiedTemplateMode(container) : mode;
     const url = destinationUrl(handoffMode, destination.path, edge.anchor);
     if (destination.kind === 'manifest') {
       return `[${label}](${url} "${destination.key}")`;
@@ -397,12 +405,14 @@ export function render(graph: Graph): Output {
   const { project } = graph;
   const context = createContext(project, graph);
 
-  // Expanded body of every unit, rendered as if delivered from the repository
-  // root. These bodies feed the manifest and the budget measurements.
+  // Expanded body of every unit. Instructions use repository-root links for
+  // the manifest; templates use the links they have once copied into a change
+  // directory. Both feed the budget measurements.
   const bodies = new Map<string, string>();
   for (const unit of project.units.values()) {
     const reads: Edge[] = [];
-    bodies.set(unit.id, normalize(expandUnit(context, unit.id, { kind: 'cli' }, unit, [], reads)));
+    const bodyMode: Mode = unit.type === 'template' ? copiedTemplateMode(unit) : { kind: 'cli' };
+    bodies.set(unit.id, normalize(expandUnit(context, unit.id, bodyMode, unit, [], reads)));
   }
 
   const destinations = new Map<string, OutputDestination>();

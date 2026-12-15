@@ -16,6 +16,8 @@ const FIXTURE = fileURLToPath(new URL('./fixtures/consumer', import.meta.url));
 const MANIFEST = 'openspec/schemas/superspec/schema.yaml';
 const APPLY_TEMPLATE = 'openspec/schemas/superspec/templates/apply.md';
 const TASKS_TEMPLATE = 'openspec/schemas/superspec/templates/tasks.md';
+/** A template copied to openspec/changes/sample/<artifact>.md reaches the manifest here. */
+const COPIED_DESTINATION = '../../schemas/superspec/schema.yaml';
 const ENTRYPOINT = 'openspec/schemas/superspec/entrypoints/reviewer-selection.md';
 const HOST_RECIPE = 'openspec/schemas/superspec/references/opencode.md';
 
@@ -427,8 +429,8 @@ test('rejects an anchor on a manifest handoff', async () => {
   const output = editFile(
     rendered(),
     APPLY_TEMPLATE,
-    `${MANIFEST} "apply:"`,
-    `${MANIFEST}#missing "apply:"`,
+    `${COPIED_DESTINATION} "apply:"`,
+    `${COPIED_DESTINATION}#missing "apply:"`,
   );
 
   const diagnostics = await verifyCopy(output);
@@ -436,9 +438,9 @@ test('rejects an anchor on a manifest handoff', async () => {
   named(diagnostics, APPLY_TEMPLATE, /#missing/);
 });
 
-test('resolves a template handoff from the repository root, not the template file', async () => {
+test('rejects a template handoff that assumes repository-root resolution', async () => {
   const output = mapFile(rendered(), TASKS_TEMPLATE, (text) =>
-    text.replaceAll(MANIFEST, '../schema.yaml'),
+    text.replaceAll(COPIED_DESTINATION, MANIFEST),
   );
 
   const diagnostics = await verifyCopy(output);
@@ -446,7 +448,7 @@ test('resolves a template handoff from the repository root, not the template fil
   named(
     diagnostics,
     TASKS_TEMPLATE,
-    /targets "\.\.\/schema\.yaml", expected openspec\/schemas\/superspec\/schema\.yaml/,
+    /targets "openspec\/changes\/sample\/openspec\/schemas\/superspec\/schema\.yaml"/,
   );
 });
 

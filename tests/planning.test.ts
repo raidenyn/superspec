@@ -347,7 +347,7 @@ test('templates keep the planning output slots', () => {
   assert.match(plan, /^- \[ \] \*\*Step 1:\*\*/m);
 });
 
-test('the copied tasks closing line hands off to repository-root command and receipt', () => {
+test('the copied tasks closing line resolves from the change artifact to the manifest', () => {
   const tasks = emittedTemplate('tasks.md');
   const closing = tasks
     .split('\n')
@@ -357,21 +357,29 @@ test('the copied tasks closing line hands off to repository-root command and rec
 
   assert.ok(!/^\s*-\s*\[/.test(line), 'the closing line became a checkbox');
   assert.match(line, /verify/);
+  assert.doesNotMatch(line, /\]\(\.\.\/schema\.yaml/, 'the old template-relative destination returned');
   assert.match(line, /\[[^\]]*command[^\]]*\]\([^)]+ "apply:"\)/i);
   assert.match(line, /\[[^\]]*receipt[^\]]*\]\([^)]+ "artifacts\[id=apply\]\.instruction"\)/i);
-  assert.doesNotMatch(line, /\]\(\.\.\//, 'a copied artifact must not use a template-relative path');
 
-  // The same line is copied into openspec/changes/<change>/tasks.md. Delivered
-  // runtime destinations are repository-root paths, so they still resolve to
-  // the schema manifest from that change folder (not to openspec/changes/schema.yaml).
+  // The same line is copied into openspec/changes/<change>/tasks.md. Resolve
+  // each destination from that copied artifact exactly as Markdown does.
+  const copied = 'openspec/changes/sample/tasks.md';
+  const destination = '../../schemas/superspec/schema.yaml';
   const command = /\[[^\]]*command[^\]]*\]\(([^ ]+) "apply:"\)/i.exec(line)?.[1];
   const receipt = /\[[^\]]*receipt[^\]]*\]\(([^ ]+) "artifacts\[id=apply\]\.instruction"\)/i.exec(line)?.[1];
-  assert.equal(command, MANIFEST);
-  assert.equal(receipt, MANIFEST);
-  assert.equal(posix.normalize(command ?? ''), MANIFEST);
-  assert.equal(posix.normalize(receipt ?? ''), MANIFEST);
-  assert.ok(state().output.files.has(command ?? ''), 'the copied line names no emitted manifest');
-  assert.notEqual(posix.join(posix.dirname('openspec/changes/sample/tasks.md'), '../schema.yaml'), MANIFEST);
+  const resolveFromCopy = (url: string): string =>
+    posix.normalize(posix.join(posix.dirname(copied), url));
+
+  assert.equal(command, destination);
+  assert.equal(receipt, destination);
+  assert.equal(resolveFromCopy(command ?? ''), MANIFEST);
+  assert.equal(resolveFromCopy(receipt ?? ''), MANIFEST);
+  assert.ok(state().output.files.has(resolveFromCopy(command ?? '')));
+  assert.notEqual(
+    resolveFromCopy(MANIFEST),
+    MANIFEST,
+    'a repository-root string does not resolve from the change artifact',
+  );
 
   const document = manifest();
   const apply = document.apply as Record<string, unknown>;

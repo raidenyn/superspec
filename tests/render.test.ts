@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { cp, mkdir, mkdtemp, readdir, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative, sep } from 'node:path';
+import { join, posix, relative, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -180,26 +180,30 @@ test('serializes the manifest with both apply roles and the artifact graph', () 
   );
 });
 
-test('renders template handoffs from the repository root so a copied artifact resolves', () => {
+test('renders template handoffs relative to the copied change artifact', () => {
   const output = rendered();
   const applyTemplate = emitted(output, 'openspec/schemas/superspec/templates/apply.md');
+  const destination = '../../schemas/superspec/schema.yaml';
 
   assert.match(
     applyTemplate,
-    /\[resume\]\(openspec\/schemas\/superspec\/schema\.yaml "apply:"\)/,
+    /\[resume\]\(\.\.\/\.\.\/schemas\/superspec\/schema\.yaml "apply:"\)/,
   );
   assert.match(
     applyTemplate,
-    /\[receipt\]\(openspec\/schemas\/superspec\/schema\.yaml "artifacts\[id=apply\]\.instruction"\)/,
+    /\[receipt\]\(\.\.\/\.\.\/schemas\/superspec\/schema\.yaml "artifacts\[id=apply\]\.instruction"\)/,
   );
-  assert.doesNotMatch(applyTemplate, /\.\.\/schema\.yaml/);
 
-  // A template is copied into openspec/changes/<change>/; its destinations
-  // stay repository-root names, not paths relative to the installed template.
-  assert.equal(
-    /\[resume\]\(([^ ]+) "apply:"\)/.exec(applyTemplate)?.[1],
-    MANIFEST,
-  );
+  // The template is copied to openspec/changes/<change>/apply.md. Resolve its
+  // Markdown destinations from that copy and confirm they reach the manifest.
+  const copied = 'openspec/changes/sample/apply.md';
+  const command = /\[resume\]\(([^ ]+) "apply:"\)/.exec(applyTemplate)?.[1];
+  const receipt = /\[receipt\]\(([^ ]+) "artifacts\[id=apply\]\.instruction"\)/.exec(applyTemplate)?.[1];
+  assert.equal(command, destination);
+  assert.equal(receipt, destination);
+  assert.equal(posix.normalize(posix.join(posix.dirname(copied), command ?? '')), MANIFEST);
+  assert.equal(posix.normalize(posix.join(posix.dirname(copied), receipt ?? '')), MANIFEST);
+  assert.ok(output.files.has(MANIFEST));
 
   const brainstormTemplate = emitted(output, 'openspec/schemas/superspec/templates/brainstorm.md');
   assert.match(

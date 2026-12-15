@@ -18,6 +18,8 @@ const CLI_EXPECTED = '2.3.0';
 const SAMPLE = 'sample';
 const SCHEMA_PREFIX = `${SCHEMA_DIR}/`;
 const TEMPLATE_DIR = `${SCHEMA_DIR}/templates`;
+/** A template is copied into this change directory before use. */
+const SAMPLE_CHANGE_DIR = `openspec/changes/${SAMPLE}`;
 const APPLY_RECEIPT_KEY = 'artifacts[id=apply].instruction';
 const APPLY_COMMAND_KEY = 'apply:';
 const RECEIPT_TEMPLATE = 'apply.md';
@@ -99,13 +101,6 @@ function sameText(left: string, right: string): boolean {
   return left.replace(/\r\n?/g, '\n').replace(/\n+$/, '') ===
     right.replace(/\r\n?/g, '\n').replace(/\n+$/, '');
 }
-
-/**
- * A rendered body and an emitted template both carry repository-root link
- * targets: a template is copied into an arbitrary change directory, so its
- * destinations are never relative to the installed template file. Compare
- * them as they are.
- */
 
 /** The parts of parsed Markdown this module reads. */
 type MarkdownNode = {
@@ -410,7 +405,7 @@ function checkApplySurfaces(
   return { command: commandBody, receipt: receiptBody };
 }
 
-type LinkMode = 'file' | 'root';
+type LinkMode = 'file' | 'root' | 'change';
 
 type Handoff = {
   source: string;
@@ -428,10 +423,9 @@ type LinkContext = {
 };
 
 function resolveLink(source: string, mode: LinkMode, reference: string): string {
-  const normalized =
-    mode === 'file'
-      ? posix.normalize(posix.join(posix.dirname(source), reference))
-      : posix.normalize(reference);
+  const base =
+    mode === 'file' ? posix.dirname(source) : mode === 'change' ? SAMPLE_CHANGE_DIR : '.';
+  const normalized = posix.normalize(posix.join(base, reference));
   return normalized.length > 1 ? normalized.replace(/\/+$/, '') : normalized;
 }
 
@@ -643,10 +637,10 @@ function checkCopiedLinks(
     if (path.endsWith('.md')) {
       // Root-level Markdown is human documentation; runtime units live in
       // type directories and may never depend on an external destination.
-      // Templates are copied into arbitrary change directories, so their
-      // handoffs name repository-root destinations.
+      // A template is copied into openspec/changes/<change>/ before use, so
+      // resolve its links from that copy, not from templates/.
       const doc = posix.dirname(path) === SCHEMA_DIR;
-      const mode: LinkMode = path.startsWith(`${TEMPLATE_DIR}/`) ? 'root' : 'file';
+      const mode: LinkMode = path.startsWith(`${TEMPLATE_DIR}/`) ? 'change' : 'file';
       checkMarkdownLinks(context, path, mode, text, doc);
     }
   }
