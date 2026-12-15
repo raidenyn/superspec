@@ -5,7 +5,7 @@ type: procedure
 
 # Cleared head review stop
 
-A line ending in `, cleared` starts no review round; the guard's ancestry check passed and stop-list entries await the owner.
+A line ending in `, cleared` starts no review round; guard passed branch, ancestry, stop-list checks; its listings are replaced or added, never twice.
 
 ## Stray write or fix failed with a stop list
 

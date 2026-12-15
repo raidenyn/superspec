@@ -5,8 +5,6 @@ type: procedure
 
 # Existing draft pull request
 
-Run when the feature branch already has an open PR, or `gh pr create` reports "already exists" (reuse that PR).
+Reached when the feature branch already has an open PR, or `gh pr create` reports "already exists" (reuse that PR). The draft procedure has already handled any ready-PR `gh pr ready <n> --undo` before push and written the body file.
 
-When the open PR is ready (`isDraft` false), `gh pr ready <n> --undo` first. Write the body file as the draft procedure says, keeping the existing body's text, then update the PR with `gh pr edit <n> --body-file <file>` and add `--title <title>` when its title is not a Conventional Commits title from `proposal.md`.
-
-Then set PR URL, Final state (`pr-open`, or `pr-updated` for Outcome `pr-updated`) and Archive (the archive path, whether specs were synced) in the archived `finalize.md`, commit it (`docs(openspec): record pull request for <change-name>`) and push. The draft procedure's done condition still applies; later unpushed monitoring fixes do not undo it.
+When an open PR exists, update it with `gh pr edit <n> --body-file <file>`, adding `--title <Conventional Commits title from proposal.md>` only when its current title is not Conventional Commits, keeping a valid existing title. Then apply the draft procedure's archive record, commit, push and done condition.

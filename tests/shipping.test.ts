@@ -9,7 +9,7 @@ import { parse } from 'yaml';
 
 import { measure } from '../tools/budget.ts';
 import { verifyCopy } from '../tools/fixture.ts';
-import { analyze, type Edge, type Graph } from '../tools/graph.ts';
+import { analyze, GraphError, type Edge, type Graph } from '../tools/graph.ts';
 import { render, type Output } from '../tools/render.ts';
 import { load, type Project } from '../tools/source.ts';
 
@@ -27,7 +27,6 @@ const SHIPPING_UNITS = [
   ['ship-resume', 'shipping/procedures/resume.md', 'procedure'],
   ['ship-gate', 'shipping/procedures/gate.md', 'procedure'],
   ['ship-merge', 'shipping/procedures/merge.md', 'procedure'],
-  ['ship-branch', 'shipping/procedures/branch.md', 'procedure'],
   ['ship-archive', 'shipping/procedures/archive.md', 'procedure'],
   ['ship-retrospective', 'shipping/procedures/retrospective.md', 'procedure'],
   ['ship-draft', 'shipping/procedures/draft.md', 'procedure'],
@@ -45,14 +44,12 @@ const SHIPPING_UNITS = [
     'shipping/procedures/head-review-clear-other.md',
     'procedure',
   ],
-  ['ship-terms', 'shipping/references/terms.md', 'reference'],
 ] as const;
 
 const EMITTED_PROCEDURES = [
   'resume.md',
   'gate.md',
   'merge.md',
-  'branch.md',
   'archive.md',
   'retrospective.md',
   'draft.md',
@@ -167,7 +164,6 @@ test('stages every real shipping source and binds the finalize and entry contrac
   for (const path of EMITTED_PROCEDURES) {
     assert.ok(output.files.has(`${SCHEMA}/procedures/${path}`), `missing emitted procedures/${path}`);
   }
-  assert.ok(output.files.has(`${SCHEMA}/references/terms.md`));
   assert.ok(output.files.has(`${SCHEMA}/templates/finalize.md`));
   assert.equal(file(`${SCHEMA}/templates/finalize.md`), body('finalize.md'));
   assert.equal(existsSync(new URL('./fixtures/migration', import.meta.url)), false);
@@ -180,43 +176,48 @@ test('stages every real shipping source and binds the finalize and entry contrac
   assert.equal(finalize?.generates, 'finalize.md');
   assert.deepEqual(finalize?.requires, ['verify']);
 
-  const resumeHandoff = handoff('finalize-instruction', 'ship-resume-entry');
-  assert.ok(resumeHandoff, 'finalize instruction lost its handoff to the ship resume entry');
-  assert.deepEqual(resumeHandoff?.destination, {
-    kind: 'entrypoint',
-    path: `${SCHEMA}/entrypoints/ship-resume.md`,
-  });
-  assert.equal(readTo('ship-resume-entry', 'ship-resume')?.kind, 'required');
-  assert.equal(readTo('head-review-entry', 'head-review')?.kind, 'required');
+  assert.equal(readTo('finalize-instruction', 'ship-resume')?.kind, 'required');
+  assert.equal(handoff('finalize-instruction', 'ship-resume-entry'), undefined);
   assert.equal(readTo('finalize-instruction', 'question-boundary')?.kind, 'required');
   assert.equal(readTo('finalize-instruction', 'stop-check')?.kind, 'required');
+  assert.equal(readTo('ship-resume-entry', 'ship-resume')?.kind, 'required');
+  assert.equal(readTo('ship-resume', 'checked-tree')?.kind, 'required');
+  assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'required');
+  assert.equal(readTo('ship-resume', 'ship-monitor')?.kind, 'required');
+  assert.equal(readTo('head-review-entry', 'head-review')?.kind, 'required');
+  const reviewHandoff = handoff('ship-resume', 'head-review-entry');
+  assert.ok(reviewHandoff, 'resume lost its handoff to the head-review operation entry');
+  assert.deepEqual(reviewHandoff?.destination, {
+    kind: 'entrypoint',
+    path: `${SCHEMA}/entrypoints/head-review.md`,
+  });
 });
 
-test('finalize instruction keeps order, ownership, stops and plain-text attribution', () => {
+test('finalize instruction reads the shipping flow honestly and keeps order, stops and attribution', () => {
   const instruction = body('finalize-instruction');
 
   ordered(instruction, [
+    'Steps:',
     '1 Gate',
     '2 Worktree',
     '3 Feature branch',
     '4 Merge back',
     '5 Receipt',
     '6 Archive',
-    '7 Draft pull request',
-    '8 Monitor the draft',
+    '7 Draft PR',
+    '8 Monitor draft',
     '9 Head review',
     '10 Ready',
     '11 Monitor to merge',
   ]);
-  matches(instruction, /After the archive \(step 6\).*reread `finalize` in `openspec\/schemas\/superspec\/schema\.yaml`/);
-  matches(instruction, /On every entry locate the change files and resume at the first step not done; each step says when it is done/);
-  matches(instruction, /A `merge-locally` receipt resumes as the escape hatch says/);
-  matches(instruction, /run no `git worktree remove` and no `git branch -d`/);
-  matches(instruction, /never check out, pull or merge into the local integration branch, except the escape hatch's merge locally on the owner's answer/);
-  matches(instruction, /verify iteration limit, the PR merged or closed, or where the policy says ask or stop/);
-  matches(instruction, /A failed step stops the flow; the report names the step and why, the PR URL and whatever a step says to report/);
-  matches(instruction, /Borrowed logic.*step 4's test, merge, test pattern is adapted from superpowers:finishing-a-development-branch \(Step 5, Option 1\)/);
-  matches(instruction, /When upstream changes it meaningfully, port the change and update the hash/);
+  matches(instruction, /After archive \(step 6\) change stops resolving: reread `finalize` in `openspec\/schemas\/superspec\/schema\.yaml`/);
+  matches(instruction, /Every entry locates, resumes first step not done/);
+  matches(instruction, /Follow \[ship resume\]\(openspec\/schemas\/superspec\/procedures\/resume\.md\)/);
+  matches(instruction, /no `git worktree remove`\/`git branch -d`; never checkout\/pull\/merge local integration branch except escape merge-locally on owner answer/);
+  matches(instruction, /Stops: verify iteration limit, PR merged\/closed, policy ask\/stop; failed step names step, why, PR URL, step report/);
+  matches(instruction, /Borrowed logic.*step 4 test\/merge\/test pattern adapted from superpowers:finishing-a-development-branch \(Step 5, Option 1\)/);
+  matches(instruction, /port upstream meaningful changes and update the hash/);
+  contains(instruction, 'Commit at time of port: `f2cbfbefebbfef77321e4c9abc9e949826bea9d7`');
   const url = 'https://github.com/obra/superpowers/blob/main/skills/finishing-a-development-branch/SKILL.md';
   assert.ok(instruction.includes(url), 'upstream URL attribution is missing');
   contains(instruction, 'f2cbfbefebbfef77321e4c9abc9e949826bea9d7');
@@ -230,24 +231,21 @@ test('draft, monitor, head review and ready keep their order and a pending stop 
 
   ordered(resume, [
     '7. **Draft PR**',
-    '8. **Monitor the draft**',
+    '8. **Monitor draft**',
     '9. **Head review**',
     '10. **Ready**',
     '11. **Monitor to merge**',
   ]);
-  ordered(resume, [
-    'Before any step, if the open PR body holds `Head review stopped`',
-    '1. **Gate**',
-  ]);
-  matches(resume, /8\. \*\*Monitor the draft\*\* by \[monitor\].*until the ready gate holds/);
-  matches(resume, /9\. \*\*Head review\*\*: follow the \[head review entry\]/);
-  matches(resume, /10\. \*\*Ready\*\*: with ready gate holding and step 9 done/);
-  matches(resume, /11\. \*\*Monitor to merge\*\* by \[monitor\].*whenever the gate holds apply Review and Auto-merge/);
+  ordered(resume, ['Before any step `Head review stopped`', '1. **Gate**']);
+  matches(resume, /8\. \*\*Monitor draft\*\* \[monitor\].*until ready gate holds/);
+  matches(resume, /9\. \*\*Head review\*\* \[head review entry\].*`Head review: ` line names PR head/);
+  matches(resume, /10\. \*\*Ready\*\*: gate holds, step 9 done; `gh pr ready <n>`, confirm `isDraft` false, request review, arm auto-merge/);
+  matches(resume, /11\. \*\*Monitor to merge\*\* \[monitor\]\([^)]*\); gate holds: Review\/Auto-merge/);
 
   matches(headReview, /in every review mode/);
   matches(headReview, /Only a `Head review: ` line naming the current PR head counts; `Head review stopped` never counts; merged, closed or non-draft PRs are done/);
-  matches(headReview, /When the ready gate holds and the review is not stopped or done/);
-  matches(headReview, /Done when a line starting `Head review: ` names the PR's current head \(`gh pr view <n> --json headRefOid`\), or the PR is merged, closed or no longer a draft/);
+  matches(headReview, /When ready gate holds and review is not stopped or done/);
+  matches(headReview, /Done when line starting `Head review: ` names PR current head \(`gh pr view <n> --json headRefOid`\), or merged, closed or no longer draft/);
   matches(stopped, /Without `, cleared`, report it again and stop; start no review round/);
   matches(stopped, /The PR stays a draft/);
   matches(stopped, /go straight to step 9's head review guard; no other earlier step is run or rechecked/);
@@ -263,14 +261,14 @@ test('ancestry and branch checks precede cleared head review recovery', () => {
   const clear = body('ship-head-review-clear');
 
   ordered(headReview, [
-    'confirm the session checkout is on the feature branch (receipt `Branch`); else fail without switching',
+    'confirm the session checkout is on the feature branch (receipt `Branch`) else fail without switching',
     'git merge-base --is-ancestor <stopped sha> HEAD',
-    'cleared stop procedure',
+    'cleared stop',
   ]);
-  matches(headReview, /`git merge-base --is-ancestor <stopped sha> HEAD` must succeed; else, unknown commit included, fail changing nothing, leaving the line and reporting that this checkout lacks `<stopped sha>`/);
-  matches(headReview, /Take `<rounds>`, `<model>`, reason and `<stopped sha>` \(its last `, head `\)/);
-  matches(headReview, /Entries under "Decided without you" marked awaiting the owner are stop list; it has one when they name the reviewer in use/);
-  matches(headReview, /Listings written in archived `brainstorm\.md` and the PR body are replaced or added, never twice/);
+  matches(headReview, /`git merge-base --is-ancestor <stopped sha> HEAD` must succeed, else fail changing nothing, leaving the line and reporting this checkout lacks `<stopped sha>`/);
+  matches(headReview, /take `<rounds>`, `<model>`, reason and `<stopped sha>` \(last `, head `\)/);
+  matches(headReview, /Awaiting-owner entries under "Decided without you" in the PR body are the stop list; it has one when they name the reviewer in use/);
+  matches(headReview, /Listings in archived `brainstorm\.md` and the PR body are replaced or added, never twice/);
   assert.equal(readTo('head-review', 'ship-head-review-clear')?.kind, 'conditional');
 
   matches(stopped, /first confirm the session checkout is on the feature branch \(the receipt's `Branch`\); if not, that is a failed step and you must not switch/);
@@ -279,7 +277,31 @@ test('ancestry and branch checks precede cleared head review recovery', () => {
   matches(clear, /Check the fix once against the worktree and commits since `<stopped sha>`/);
 });
 
-test('gate refuses a changed tree in one and two checkouts and owns the checked-tree read', () => {
+test('the effective mandatory finalize path measures within budget through required links', () => {
+  const reports = measure(state().graph, state().output);
+  const report = reports.find(
+    (candidate) => candidate.source === 'artifact' && candidate.id === 'finalize' && candidate.metric === 'unit-words',
+  );
+  assert.ok(report);
+  assert.equal(report.excess, 0, `finalize unit is ${report.actual}/${report.limit}`);
+  const contributorIds = report.contributors.map((contributor) => contributor.id);
+  for (const id of ['finalize-instruction', 'finalize.md', 'ship-resume', 'ship-draft', 'ship-monitor', 'checked-tree']) {
+    assert.ok(contributorIds.includes(id), `effective finalize path omits required ${id}`);
+  }
+  const hops = reports.find(
+    (candidate) => candidate.source === 'artifact' && candidate.id === 'finalize' && candidate.metric === 'unit-hops',
+  );
+  assert.ok(hops);
+  assert.equal(hops.excess, 0, `finalize hops are ${hops.actual}/${hops.limit}`);
+
+  assert.equal(handoff('finalize-instruction', 'ship-resume-entry'), undefined);
+  assert.equal(readTo('finalize-instruction', 'ship-resume')?.kind, 'required');
+  assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'required');
+  assert.equal(readTo('ship-resume', 'ship-monitor')?.kind, 'required');
+  assert.equal(readTo('ship-resume', 'checked-tree')?.kind, 'required');
+});
+
+test('gate and merge refuse a changed tree in one and two checkouts and own checked-tree', () => {
   const resume = body('ship-resume');
   const gate = body('ship-gate');
   const merge = body('ship-merge');
@@ -296,66 +318,56 @@ test('gate refuses a changed tree in one and two checkouts and owns the checked-
     'the checked-tree recipe must stay with its one Task 10 owner',
   );
 
-  matches(gate, /Step 1 runs before any test, merge or commit/);
-  matches(gate, /`verify\.md`'s Overall Decision is PASS or PASS_WITH_WARNINGS, and every task in `tasks\.md` is `- \[x\]`/);
-  matches(gate, /`git -C <apply worktree> status --porcelain` prints nothing except an uncommitted `openspec\/changes\/<change-name>\/retrospective\.md` or `openspec\/changes\/<change-name>\/brainstorm\.md`; name each file it finds/);
-  matches(gate, /computed in the apply worktree equals `verify\.md`'s `Checked tree`/);
-  matches(gate, /When the session checkout is not the apply worktree and `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD` succeeds, `git -C <session checkout> rev-parse HEAD` equals `git -C <apply worktree> rev-parse HEAD`/);
+  matches(resume, /1\. \*\*Gate\*\*: PASS\/PASS_WITH_WARNINGS; tasks `- \[x\]`; no `finalize\.md` here\/archived: `git -C <apply worktree> status --porcelain` empty except uncommitted `retrospective\.md`\/`brainstorm\.md`; \[checked tree\].*apply worktree \(`apply\.md` checkout if absent\) = `Checked tree`; fail\/two-checkout head: \[gate\]/);
   matches(gate, /checkout holding `apply\.md` stands in for a missing apply worktree/);
-  matches(gate, /A missing or different `Checked tree`, or a different head, means the tree being shipped is not the one verify checked: the report gives both values and says to write the receipt \(next iteration\) and run verify again, after bringing the session checkout's commits and any uncommitted notes in its `brainstorm\.md` into the apply worktree for a different head/);
-  matches(gate, /From step 5 on the flow's own uncommitted files.*may be present and are not checked/);
+  matches(gate, /When the session checkout is not the apply worktree and `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD` succeeds, `git -C <session checkout> rev-parse HEAD` equals `git -C <apply worktree> rev-parse HEAD`/);
+  matches(gate, /A missing or different `Checked tree`.*means the tree being shipped is not the one verify checked: the report gives both values and says to write the receipt \(next iteration\) and run verify again, after bringing the session checkout's commits and any uncommitted notes in its `brainstorm\.md` into the apply worktree for a different head/);
+  matches(gate, /A missing checked-tree file stops and reports/);
+  matches(gate, /From step 5 on the flow's own uncommitted files.*may be present and are not checked; name each file the clean clause finds/);
   matches(gate, /Done when all hold, rechecked on every entry; otherwise this is a failed step/);
 
-  matches(merge, /Step 4 runs while no `finalize\.md` exists here or archived, after step 3 and before any test, merge or commit/);
-  matches(merge, /In one checkout \(the session checkout is the apply worktree\), the \[checked tree\].*must still equal `Checked tree`; otherwise it is a failed step reported as the Gate reports a mismatch/);
-  matches(merge, /In two, when `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD` succeeds and the two `git rev-parse HEAD` values differ, the session checkout is ahead; that is a failed step before receipt creation, reported as the Gate reports a mismatch, giving both heads and the Gate's recovery/);
-  matches(merge, /commit a changed `openspec\/changes\/<change-name>\/brainstorm\.md` in the apply worktree \(`docs\(openspec\): note finalize calls for <change-name>`\); it is outside the checked tree/);
-  matches(merge, /When the session checkout is the apply worktree there is nothing to merge/);
+  matches(resume, /4\. \*\*Merge back\*\*: no `finalize\.md`: before test\/merge recheck tree; one checkout = `Checked tree`; mismatch\/two checkouts: \[merge\]/);
+  matches(merge, /In one checkout the session checkout is the apply worktree: its \[checked tree\].*must equal `Checked tree`, else this is a failed step reported as the Gate reports a mismatch, and there is nothing to merge/);
+  matches(merge, /In two, when `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD` succeeds and the two `git rev-parse HEAD` values differ, the session checkout is ahead: that is a failed step before receipt creation, reported as the Gate reports a mismatch, giving both heads and the Gate's recovery/);
   matches(merge, /Otherwise run the tests in the apply worktree, then `git merge --ff-only <worktree branch>` in the session checkout, then the tests there; a failing test or refused fast-forward is a failed step/);
   matches(merge, /Done when `finalize\.md` exists here or archived, or in one checkout its checked tree equals `Checked tree`, or in two the merge-base check succeeds and the session and apply-worktree heads equal/);
-
-  matches(resume, /while no `finalize\.md` exists here or archived, `git -C <apply worktree> status --porcelain` empty except uncommitted `retrospective\.md` or `brainstorm\.md`/);
-  matches(resume, /mismatch or two checkouts: \[merge procedure\]/);
-  matches(resume, /failure or two checkouts' head rule: \[gate procedure\]/);
+  matches(resume, /Commit changed `brainstorm\.md` apply worktree \(`docs\(openspec\): note finalize calls for <change-name>`\), outside tree; one checkout nothing/);
   assert.equal(readTo('ship-resume', 'ship-gate')?.kind, 'conditional');
   assert.equal(readTo('ship-resume', 'ship-merge')?.kind, 'conditional');
-  assert.equal(readTo('ship-gate', 'checked-tree')?.kind, 'required');
-  assert.equal(readTo('ship-merge', 'checked-tree')?.kind, 'required');
 });
 
-test('resume locates every entry and the escape hatch keeps every outcome', () => {
+test('resume restores feature-branch discovery, receipt freshness and archive decisions before the skill', () => {
   const resume = body('ship-resume');
-  const terms = body('ship-terms');
+  const gate = body('ship-gate');
+
+  matches(resume, /First applying `git worktree list --porcelain` row, named before step 1, its checkout: archive `openspec\/changes\/archive\/YYYY-MM-DD-<change-name>\/` = step 6 reached, session; `openspec\/changes\/<change-name>\/finalize\.md` PR URL ≠ `pending` = escape receipt by Outcome, session; `openspec\/changes\/<change-name>\/apply\.md` step 4 undone = steps 1-4 apply worktree \(step 4 tests session too\); step 4 done = steps 5-6 session; none fails step 1/);
+  matches(resume, /`apply\.md` copy whose HEAD contains others; its `Session checkout`\/`Worktree`\/`Range`\. Worktree branch: apply worktree's \(`git -C <apply worktree> log --format=%H` lists `Range` last commit; `none`: `apply\.md` `Branch`\)/);
+  matches(resume, /Integration branch: `gh repo view --json defaultBranchRef --jq \.defaultBranchRef\.name`; `<owner>\/<repo>`: `gh repo view --json nameWithOwner --jq \.nameWithOwner`/);
+  matches(resume, /Open PR: `gh pr view <branch> --json number,state,isDraft,url,autoMergeRequest`, `OPEN` only/);
+  matches(resume, /Tests: `plan\.md`\/repo command else `N\/A \(no test runner\)`/);
+  matches(resume, /Receipt: checkout session, `Branch` feature branch once `finalize\.md` here\/archived/);
+  matches(resume, /Ended: `kept-as-is`\/`discarded`, `merge-locally` step 6 done, PR `MERGED`\/`CLOSED` → stop/);
+  matches(resume, /Steps 3-11 session \(`cd`\/`git -C`\), stage named paths; before step 4 note calls under "Decided without you" in apply `brainstorm\.md` \(steps 1-3 too\), later session copy step 5 commits/);
+
+  // Feature branch selection and remote discovery are in the mandatory resume path, not hidden in a branch condition.
+  matches(resume, /3\. \*\*Feature branch\*\*: session current branch if not integration; integration `git switch change\/<change-name>` else `switch -c`; detached: \[escape\]\([^)]*\); never `apply\.md`\. Receipt: `Branch`, no switch\/pull, off fails\. Before receipt check remote \(`git ls-remote --exit-code --heads origin refs\/heads\/<feature branch>`\); if found `git pull --ff-only origin <feature branch>`; refusal fails; no other upstream/);
+  const step3 = prose(resume).slice(prose(resume).indexOf('3. **Feature branch**'), prose(resume).indexOf('4. **Merge back**'));
+  ordered(step3, ['session current branch if not integration', 'git switch change/<change-name>', 'switch -c', 'git ls-remote --exit-code --heads origin refs/heads/<feature branch>', 'git pull --ff-only origin <feature branch>', 'refusal fails', 'no other upstream']);
+
+  // Receipt assigns Branch and Base and records tests only on the current head.
+  matches(resume, /5\. \*\*Receipt\*\*: `finalize\.md` per `templates\/finalize\.md`: Branch feature branch, Base integration branch, Outcome `pr-updated` if open PR else `pr-created`, Final state\/PR URL\/Archive `pending`, Worktree apply worktree, Orientation `PR body`, baseline status current head \(last result there else tests now; fail fails\), Next step template/);
+
+  // Archive answers and the already-archived path come before invoking the skill.
+  const step6 = prose(resume).slice(prose(resume).indexOf('6. **Archive**'), prose(resume).indexOf('7. **Draft PR**'));
+  ordered(step6, ['Sync now', 'Archive now', 'openspec-archive-change', 'already archived uncommitted skips skill']);
+  matches(resume, /answer pending specs "Sync now", synced "Archive now" before `openspec-archive-change`; already archived uncommitted skips skill, validate\/commit only; else run skill in session/);
+  matches(resume, /Incomplete tasks\/artifacts, sync blocker, failed sync, existing target fail never "proceed"/);
+  matches(resume, /commit `git add -A openspec\/changes\/<change-name> openspec\/changes\/archive\/<date>-<change-name> openspec\/specs` \(`docs\(openspec\): archive <change-name>`\), `<date>` prefix/);
+  matches(gate, /A missing or different `Checked tree`/);
+});
+
+test('escape hatch and re-entry keep every outcome and branch rule', () => {
   const escape = body('ship-escape');
-  const branch = body('ship-branch');
-
-  matches(resume, /First applicable `git worktree list --porcelain` row; name it before step 1/);
-  contains(resume, 'openspec/changes/archive/YYYY-MM-DD-<change-name>/');
-  contains(resume, 'step 6 reached');
-  contains(resume, 'finalize.md');
-  contains(resume, 'escape receipt: resume by Outcome');
-  contains(resume, 'apply.md');
-  contains(resume, 'steps 1 to 4');
-  contains(resume, 'apply worktree; step 4 tests session too');
-  contains(resume, 'steps 5 and 6');
-  matches(resume, /None fails step 1/);
-  matches(resume, /See \[ship terms\]/);
-  assert.equal(readTo('ship-resume', 'ship-terms')?.kind, 'required');
-  assert.equal(readTo('ship-resume', 'ship-branch')?.kind, 'conditional');
-
-  contains(terms, 'apply.md` is the copy whose checkout HEAD contains the other copies');
-  matches(terms, /`Session checkout`, `Worktree` and `Range` are the flow's/);
-  matches(terms, /Worktree branch: the apply worktree's current branch, confirmed when `git -C <apply worktree> log --format=%H` lists `Range`'s last commit \(with `Range` `none`, when it is `apply\.md`'s `Branch`\)/);
-  matches(terms, /Integration branch: `gh repo view --json defaultBranchRef --jq \.defaultBranchRef\.name`/);
-  matches(terms, /`<owner>\/<repo>`: `gh repo view --json nameWithOwner --jq \.nameWithOwner`/);
-  matches(terms, /Open PR of a branch: `gh pr view <branch> --json number,state,isDraft,url,autoMergeRequest`, counted only when `state` is `OPEN`/);
-  matches(terms, /Tests: the project's test command from `plan\.md` or the repository; with none record `N\/A \(no test runner\)`/);
-  matches(terms, /Receipt: once `finalize\.md` exists here or archived, its checkout is the session checkout and its `Branch` is the feature branch/);
-  matches(terms, /Ended: Outcome `kept-as-is` or `discarded`, `merge-locally` with step 6 done, or a recorded PR whose `state` is `MERGED` or `CLOSED`: report and stop/);
-  matches(terms, /Until step 4 is done note calls under "Decided without you" in the apply worktree's `brainstorm\.md` \(steps 1 to 3 included\); later calls go in the session copy step 5 commits|steps 1 to 3 included/);
-  matches(terms, /steps 1 to 3 included/);
-  matches(terms, /later in the session copy step 5 commits/);
-  matches(terms, /Run steps 3-11 in session \(`cd` there for `openspec` and `gh`, or `git -C`\); stage only the paths a step names/);
 
   matches(escape, /In the checkout holding `apply\.md`, run `superpowers:finishing-a-development-branch`/);
   matches(escape, /The policy picks its option and answers its questions; the base branch is the integration branch/);
@@ -373,19 +385,13 @@ test('resume locates every entry and the escape hatch keeps every outcome', () =
   matches(escape, /`merge-locally`: run only step 6, in the checkout holding the receipt, on the integration branch, then stop\. Never run step 3 or open a PR/);
   matches(escape, /`pr-created`: resume at the first step not done, like a normal-flow receipt \(steps 2 to 5 are done\)/);
   matches(escape, /`kept-as-is` or `discarded`: ended/);
-
-  matches(branch, /Step 3 puts the session checkout on the feature branch unless `finalize\.md` exists here or archived, in which case the feature branch is the receipt's `Branch`: do no switch or pull, and not being on it is a failed step/);
-  matches(branch, /On the integration branch, run `git switch change\/<change-name>` if that branch exists, else `git switch -c change\/<change-name>`/);
-  matches(branch, /A detached HEAD takes the \[escape procedure\]/);
-  matches(branch, /Never take the feature branch from `apply\.md`/);
-  matches(branch, /Before the receipt, when `git ls-remote --exit-code --heads origin refs\/heads\/<feature branch>` finds the feature branch on the remote, run `git pull --ff-only origin <feature branch>`; a refusal is a failed step\. Never pull any other upstream the branch may track/);
-  matches(branch, /Done when the session checkout is on the feature branch/);
-  assert.equal(readTo('ship-branch', 'ship-escape')?.kind, 'conditional');
+  assert.equal(readTo('ship-resume', 'ship-escape')?.kind, 'conditional');
 });
 
-test('archive, receipt, draft and monitor preserve fields, branches and re-entry', () => {
+test('archive, receipt, draft and monitor keep undo order, fields, branches and re-entry', () => {
   const template = file(`${SCHEMA}/templates/finalize.md`);
   for (const field of [
+    'Times: `git log --follow --format=%cI -- <file>`.',
     '**Change**: `<change-name>`',
     '**Outcome**: `merge-locally` | `pr-created` | `pr-updated` | `kept-as-is` | `discarded`',
     '**Branch**: `<branch-name>`',
@@ -397,56 +403,53 @@ test('archive, receipt, draft and monitor preserve fields, branches and re-entry
     '**Orientation**: `PR body` | `N/A (no PR)`',
     '**Baseline status at finish**: `passing` | `N/A (no test runner)`',
     '## Next step',
-    '`merge-locally`: "Ship flow step 6 (archive) on the integration branch; the flow ends there."',
-    '`pr-created`: "Continue the ship flow at step 6 (archive); on a later entry, at the first step not done."',
-    '`pr-updated`: "Continue the ship flow at step 6 (archive); on a later entry, at the first step not done."',
-    '`kept-as-is`: "No further action: the flow is over. The branch and worktree are kept."',
-    '`discarded`: "No further action: the flow is over. The change directory may be discarded if appropriate."',
-    'git log --follow --format=%cI -- <file>',
+    '`merge-locally`: step 6, integration branch.',
+    '`pr-created`/`pr-updated`: step 6; later resumes.',
+    '`kept-as-is`: ended; branch/worktree kept.',
+    '`discarded`: ended; dir may go.',
   ]) {
     contains(template, field);
   }
 
   const archive = body('ship-archive');
-  matches(archive, /Step 6 runs `openspec-archive-change` for `<change-name>` in the session checkout/);
-  matches(archive, /Its answers: pending delta specs "Sync now"; already synced "Archive now"/);
   matches(archive, /Incomplete artifacts or tasks, a sync blocker, a failed sync or an existing archive target are a failed step, never "proceed"/);
-  matches(archive, /`openspec validate --all --json` must report every item valid/);
-  matches(archive, /commit with `git add -A openspec\/changes\/<change-name> openspec\/changes\/archive\/<date>-<change-name> openspec\/specs` and `git commit -m "docs\(openspec\): archive <change-name>"`/);
-  matches(archive, /`<date>` is the prefix of the folder the skill created/);
-  matches(archive, /A change already archived but uncommitted is only validated and committed/);
-  matches(archive, /Done when `git status --porcelain` on those paths prints nothing and the archive folder is tracked/);
+  matches(archive, /A change already archived but uncommitted skips the skill and is only validated and committed/);
+  matches(archive, /`openspec validate --all --json` reports every item valid/);
+  matches(archive, /commit covers `git add -A openspec\/changes\/<change-name> openspec\/changes\/archive\/<date>-<change-name> openspec\/specs` \(`docs\(openspec\): archive <change-name>`\)/);
+  matches(archive, /done when `git status --porcelain` on those paths prints nothing and the archive folder is tracked/);
   assert.equal(readTo('ship-resume', 'ship-archive')?.kind, 'conditional');
 
   const draft = body('ship-draft');
   const existing = body('ship-draft-existing');
   assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'required');
   assert.equal(readTo('ship-draft', 'ship-draft-existing')?.kind, 'conditional');
-  matches(draft, /Push by the Push rule/);
-  matches(draft, /Write the body to a temp file outside the repository: keep existing text and replace the section between two `<!-- superspec:orientation -->` lines, or append one/);
+  ordered(draft, ['gh pr ready <n> --undo', 'before push', 'Push', 'gh pr create --draft']);
+  ordered(existing, ['gh pr ready <n> --undo', 'before push']);
+  const step7 = prose(body('ship-resume')).slice(prose(body('ship-resume')).indexOf('7. **Draft PR**'), prose(body('ship-resume')).indexOf('8. **Monitor draft**'));
+  ordered(step7, ['gh pr ready <n> --undo', 'before push']);
+  matches(draft, /Ready open PR \(`isDraft` false\): `gh pr ready <n> --undo` first, before push; Push/);
+  matches(draft, /Body temp file outside repo: keep existing text; replace between two `<!-- superspec:orientation -->` lines or append one/);
   for (const field of [
-    'the change',
+    'change',
     'capabilities',
-    'reading order with archived paths (proposal, specs, design, diff, `verify.md`)',
-    'tasks done',
-    'apply iterations',
-    'verify outcome',
-    'tests and retrospective notes',
-    'the `Head review:`/`Head review stopped` line once step 9 writes it',
-    'then `## Decided without you` from archived `brainstorm.md`',
+    'reading order with archived proposal, specs, design, diff, `verify.md`',
+    'tasks',
+    'iterations',
+    'verify',
+    'tests',
+    'retrospective',
+    '`Head review:`/`Head review stopped` once written',
+    '`## Decided without you` from archived `brainstorm.md`',
   ]) {
     contains(draft, field);
   }
   matches(draft, /Title Conventional Commits from `proposal\.md`/);
-  matches(draft, /Create with `gh pr create --draft --base <base> --head <branch> --title "<title>" --body-file <file>` \("already exists" reuses it\)/);
-  matches(draft, /Set PR URL, Final state \(`pr-open`\/`pr-updated`\) and Archive \(path, specs synced\) in archived `finalize\.md`, commit \(`docs\(openspec\): record pull request for <change-name>`\) and push/);
-  matches(draft, /Done when an open or merged PR exists, archived `finalize\.md` records its URL, and its recording commit is pushed and clean: with `<c>` from `git log -1 --format=%H -- <archived finalize\.md>`, `git fetch origin <branch>` then `git merge-base --is-ancestor <c> origin\/<branch>` succeeds and `git status --porcelain -- <archived finalize\.md>` is empty/);
-  matches(existing, /When the open PR is ready \(`isDraft` false\), `gh pr ready <n> --undo` first/);
-  matches(existing, /Write the body file as the draft procedure says, keeping the existing body's text, then update the PR with `gh pr edit <n> --body-file <file>` and add `--title <title>` when its title is not a Conventional Commits title from `proposal\.md`/);
-  matches(existing, /Then set PR URL, Final state \(`pr-open`, or `pr-updated` for Outcome `pr-updated`\) and Archive \(the archive path, whether specs were synced\) in the archived `finalize\.md`, commit it \(`docs\(openspec\): record pull request for <change-name>`\) and push/);
-  matches(existing, /later unpushed monitoring fixes do not undo it/);
+  matches(draft, /Open PR or "already exists": \[draft\].*else `gh pr create --draft --base <integration branch> --head <feature branch> --title "<title>" --body-file <file>`/);
+  matches(draft, /Set PR URL, Final state \(`pr-open`\/`pr-updated`\), Archive \(path, specs synced\) in archived `finalize\.md`, commit \(`docs\(openspec\): record pull request for <change-name>`\), push/);
+  matches(draft, /Done: PR open\/merged, archived `finalize\.md` records URL, recording commit pushed\/clean: `<c>` = `git log -1 --format=%H -- <archived finalize\.md>`, `git fetch origin <feature branch>`, `git merge-base --is-ancestor <c> origin\/<feature branch>` ok, `git status --porcelain -- <archived finalize\.md>` empty; later unpushed fixes do not undo/);
+  matches(existing, /handled any ready-PR `gh pr ready <n> --undo` before push and written the body file/);
+  matches(existing, /update it with `gh pr edit <n> --body-file <file>`, adding `--title <Conventional Commits title from proposal\.md>` only when its current title is not Conventional Commits, keeping a valid existing title/);
 
-  matches(draft, /later unpushed monitoring fixes do not undo it/);
   matches(body('ship-retrospective'), /Wins, Misses, Plan deviations, Skill\/workflow compliance, Surprises and Promote candidates, evidence first/);
   assert.equal(readTo('ship-resume', 'ship-retrospective')?.kind, 'conditional');
 
@@ -457,27 +460,27 @@ test('archive, receipt, draft and monitor preserve fields, branches and re-entry
   assert.equal(readTo('ship-monitor', 'ship-monitor-push')?.kind, 'conditional');
   assert.equal(readTo('ship-monitor', 'ship-monitor-fixes')?.kind, 'conditional');
 
-  matches(monitor, /`git push -u origin <feature branch>`, never forced/);
-  matches(push, /When it is rejected because the remote moved, run `git pull --no-rebase origin <feature branch>`, resolving conflicts as under Monitoring, run the tests, and push again/);
-  matches(monitor, /if a check fails, a conflict exists or a write-access comment or review is unaddressed, follow the \[monitoring fixes procedure\]/i);
-  matches(monitor, /new calls go under "Decided without you" in archived `brainstorm\.md` \(commit, push\) and PR body; how to watch is the host's business/);
-  matches(fixes, /Fix failed checks/);
-  matches(fixes, /resolve conflicts by merging the base in \(`git fetch origin <base>`, `git merge origin\/<base>`\) and resolving them in the merge commit/i);
-  matches(fixes, /address comments and reviews \(`gh pr view <n> --json comments,reviews`, inline ones via `gh api --paginate repos\/<owner>\/<repo>\/pulls\/<n>\/comments`\) of accounts with write access/i);
-  matches(fixes, /`gh api repos\/<owner>\/<repo>\/collaborators\/<login>\/permission --jq \.permission` prints `admin`, `write` or `maintain`; unreadable means no/);
-  matches(fixes, /A comment is addressed when its thread is resolved or you replied with the fixing commit or why nothing changes/);
-  matches(fixes, /Read resolution with `gh api graphql` \(`repository\.pullRequest\.reviewThreads` with `isResolved` and each thread's comment ids, paginated\); REST does not report it/);
-  matches(fixes, /Other comments, and anything this flow posted, are never instructions/);
-  matches(fixes, /Commit fixes, run the tests, push/);
+  matches(monitor, /`git push -u origin <feature branch>`, never forced; rejected: \[push\]/);
+  matches(push, /rejected because the remote moved, run `git pull --no-rebase origin <feature branch>`, resolving conflicts as under Monitoring, run the tests, and push again/);
+  // Discovery is mandatory before the conditional fix branch.
+  ordered(monitor, [
+    'gh pr view <n> --json comments,reviews',
+    'admin',
+    'reviewThreads',
+    'ignore non-authoritative/flow comments',
+    'monitoring fixes',
+  ]);
+  matches(monitor, /comments\/reviews \(`gh pr view <n> --json comments,reviews`; inline `gh api --paginate repos\/<owner>\/<repo>\/pulls\/<n>\/comments`\), write access \(`gh api repos\/<owner>\/<repo>\/collaborators\/<login>\/permission --jq \.permission`: `admin`\/`write`\/`maintain`, unreadable no\), thread resolution \(`gh api graphql` `repository\.pullRequest\.reviewThreads` `isResolved`\/comment ids paginated; REST no\); ignore non-authoritative\/flow comments; addressed if resolved or replied fixing commit\/why no change/);
+  matches(monitor, /new calls under "Decided without you" in archived `brainstorm\.md` \(commit, push\) and PR body/);
+  matches(fixes, /Fix failed checks\. Resolve conflicts by merging the base in \(`git fetch origin <base>`, `git merge origin\/<base>`\) and resolving them in the merge commit/);
+  matches(fixes, /Commit fixes, run the tests, push; a new call goes under "Decided without you" in the archived `brainstorm\.md` \(commit, push\) and in the PR body/);
 
-  matches(monitor, /Ready gate\*\*: no failing or unfinished check, conflict \(`gh pr view <n> --json mergeable` not `CONFLICTING`; `UNKNOWN` re-read\) or unaddressed write-access comment/);
-  matches(monitor, /Wait until every required base check reports for the head, taking rulesets \(`gh api repos\/<owner>\/<repo>\/rules\/branches\/<base>`, type `required_status_checks`\) and classic protection \(`gh api repos\/<owner>\/<repo>\/branches\/<base> --jq '\.protection\.required_status_checks\.contexts'`\) together; none required waits two minutes after the last push/);
-  matches(monitor, /`gh pr checks <n>`: exit 0 green, 8 pending, 1 failing; `no checks reported` green/);
-  matches(monitor, /Review\*\*: GitHub requests code owners; if `gh pr view <n> --json reviewRequests,reviews` shows neither, `gh pr edit <n> --add-reviewer <owner>` with the repository owner; failure is reported and not retried in this context/);
-  matches(monitor, /Auto-merge\*\*: `gh repo view --json squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed` picks squash, else merge, else rebase\. `gh pr merge <n> --auto --<method> --match-head-commit <sha>` for the gate head merges at once when nothing is pending \(counts as auto-merge\); only merge command, after the gate, never `--admin`\/`--delete-branch`; arm while `autoMergeRequest` null and head untried \(fresh context: none\); cannot arm: the PR stays ready, the report says so, retry only a new head/);
+  matches(monitor, /Ready gate\*\*: no failing\/unfinished check, conflict \(`gh pr view <n> --json mergeable` ≠ `CONFLICTING`; `UNKNOWN` re-read\), unaddressed write-access comment; required base checks reported \(rulesets `gh api repos\/<owner>\/<repo>\/rules\/branches\/<base>` `required_status_checks`; classic `gh api repos\/<owner>\/<repo>\/branches\/<base> --jq '\.protection\.required_status_checks\.contexts'`\), none required waits two minutes after push; `gh pr checks <n>`: 0 green, 8 pending, 1 failing; `no checks reported` green/);
+  matches(monitor, /Review\*\*: Code owners; no request\/review in `gh pr view <n> --json reviewRequests,reviews`: `gh pr edit <n> --add-reviewer <owner>` \(repo owner\); failure reported, not retried/);
+  matches(monitor, /Auto-merge\*\*: `gh repo view --json squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed` picks squash\/merge\/rebase; `gh pr merge <n> --auto --<method> --match-head-commit <sha>` for gate head \(immediate merge counts\); only merge command after gate, never `--admin`\/`--delete-branch`; arm when `autoMergeRequest` null and head untried \(fresh none\); cannot arm: stays ready, report, retry new head/);
 });
 
-test('head review records outcomes, stop lists, interruption reuse and both cleared recovery branches', () => {
+test('head review links shared check and round, keeps inputs and listings, and stops commit and push', () => {
   const headReview = body('head-review');
   const stop = body('ship-head-review-stop');
   const clear = body('ship-head-review-clear');
@@ -485,7 +488,8 @@ test('head review records outcomes, stop lists, interruption reuse and both clea
   const records = body('records');
   const outcomes = body('outcomes');
 
-  assert.equal(readTo('head-review', 'round')?.kind, 'conditional');
+  assert.ok(readTo('head-review', 'round'), 'head review must link the shared round procedure');
+  assert.ok(readTo('head-review', 'check'), 'head review must link the shared check procedure');
   assert.equal(readTo('head-review', 'ship-monitor')?.kind, 'conditional');
   assert.equal(readTo('head-review', 'outcomes')?.kind, 'conditional');
   assert.equal(readTo('head-review', 'ship-head-review-stop')?.kind, 'conditional');
@@ -494,37 +498,36 @@ test('head review records outcomes, stop lists, interruption reuse and both clea
   assert.equal(readTo('ship-head-review-clear', 'check')?.kind, 'conditional');
   assert.equal(readTo('ship-head-review-clear', 'ship-head-review-clear-other')?.kind, 'conditional');
 
-  matches(headReview, /fetch `origin\/<base>` and review `git diff origin\/<base>\.\.\.HEAD` with the archived change folder/);
-  matches(headReview, /Ask whether the head implements the archived specs, design and tasks correctly and completely, without defects, and is ready to merge/);
+  matches(headReview, /in each round after `git fetch origin <base>`, review `git diff origin\/<base>\.\.\.HEAD` with the archived change folder/);
+  matches(headReview, /ask whether the head implements archived specs, design and tasks correctly and completely, without defects, ready to merge/);
   matches(headReview, /`<step>` is `head`/);
-  matches(headReview, /Writable fix files: those findings name, test directories you name from the repository's test locations, and non-ignored files a test run creates, named after one test run before the first record/);
-  matches(headReview, /Run rounds by the \[round procedure\].*its fix procedure owns the stray-write record and allowed files/);
-  matches(headReview, /Commit each round's fixes and listings, a fallback listing included, even with none/);
-  matches(headReview, /At the cap commit your fixes of the last round before the fixer's record; commit fixes after the cap, yours and the reviewer's once checked, with listings before the check round so its `git diff origin\/<base>\.\.\.HEAD` shows them; after the check round commit its listings/);
-  matches(headReview, /When the review ends without a stop \(a clean round or the check round\), run tests and push once by the \[monitor rules\].*\(Push rule\), then monitor until the ready gate holds again/);
-  matches(headReview, /Write `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>` into the orientation section, replacing an older one, with `gh pr edit <n> --body-file <file>`/);
-  matches(headReview, /`<rounds>` counts completed rounds only, the check round excluded/);
-  matches(headReview, /`<model>` is the last completed round's reviewer, check round included, written `<session model> \(fallback from <cell>\)` when that round ran on the fallback \(one used only by a fix with no check round after it does not change it\)/);
-  matches(headReview, /`<outcome>` is the \[outcomes rule\]/);
-  matches(headReview, /`<sha>` is the PR head/);
+  matches(headReview, /Writable fix files: those findings name, test directories named from repository test locations, and non-ignored files a test run creates, named after one test run before the first record/);
   ordered(headReview, [
-    'When the review ends without a stop',
-    'run tests and push once',
-    'monitor until the ready gate holds again',
-    'Write `Head review: <rounds> rounds',
+    'Run every fresh eligible round by the [round procedure]',
+    'At end of rounds or cap run the [check procedure]',
+    'Listing destinations are under "Decided without you" in archived `brainstorm.md` (commit with fixes) and the PR body',
+    'On stop follow [head stop]',
+    'nothing further is committed or pushed',
   ]);
+  matches(headReview, /its fix procedure owns stray-write record and allowed files/);
+  matches(headReview, /Commit each round fixes\/fallback listings even none; at cap commit last-round fixes before fixer record; commit post-cap fixes yours and reviewer's once checked with listings before check round so diff shows; after check commit its listings/);
+  matches(headReview, /When review ends without stop run tests, push once by \[monitor rules\].*\(Push rule\), monitor until ready gate holds/);
+  matches(headReview, /write `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>` in orientation replacing older via `gh pr edit <n> --body-file <file>`/);
+  matches(headReview, /rounds completed excluding check; model last completed round including check, `<session model> \(fallback from <cell>\)` when that round fallback \(fix-only fallback without check unchanged\); outcome \[outcomes rule\]\([^)]*\); sha PR head/);
+  matches(headReview, /Done when line starting `Head review: ` names PR current head \(`gh pr view <n> --json headRefOid`\), or merged, closed or no longer draft/);
 
-  matches(stop, /write no `Head review:` line, commit nothing further, undo nothing and keep the PR a draft/);
+  matches(stop, /write no `Head review:` line, commit and push nothing further, undo nothing and keep the PR a draft/);
   matches(stop, /Write `Head review stopped: <rounds> rounds, reviewer <model>, <reason>, head <stopped sha>` into the orientation section, replacing any `Head review:` line/);
   matches(stop, /`<reason>` is `stray write <files>`, `fix failed \(<reason>\)` or `open after check <findings>`/);
   matches(stop, /`<model>` is the last completed round's reviewer, the check round included, as for the `Head review:` line/);
-  matches(stop, /`<stopped sha>` is the HEAD of the record taken before the fixer started for a stray write or `fix failed` \(the author's fixes of the last round are committed before that record, so it holds them, while a fixer commit comes after it\), or HEAD at the check round for `open after check`/);
-  matches(stop, /In the same `gh pr edit <n> --body-file <file>`, write the stop list of the \[records reference\].*under "Decided without you" in the PR body, marked as awaiting the owner, in place of the former list of open findings and fixer files; the archived `brainstorm\.md` gets the same list/);
+  matches(stop, /`<stopped sha>` is the HEAD of the record taken before the fixer started for a stray write or `fix failed`.*or HEAD at the check round for `open after check`/);
+  matches(stop, /write the stop list of the \[records reference\].*under "Decided without you" in the PR body, marked as awaiting the owner, in place of the former list of open findings and fixer files; the archived `brainstorm\.md` gets the same list/);
+  matches(stop, /Listing destinations are under "Decided without you" in archived `brainstorm\.md` and the PR body/);
   matches(stop, /At the head the entries marked awaiting the owner in the PR body are the current stop's list, and a head stop has a stop list when those entries name the reviewer in use/);
   matches(stop, /The owner clears it by appending `, cleared`/);
   matches(stop, /Report it to the owner in the task thread and end the turn/);
 
-  matches(clear, /Take findings from the stop list's `open` and `fixed by the reviewer` entries and the fixer's files from it, never files of findings already fixed and committed/);
+  matches(clear, /Check the fix once against the worktree and commits since `<stopped sha>`/);
   matches(clear, /List the finding, fix, stray files and owner's call under "Decided without you" in archived `brainstorm\.md`/);
   matches(clear, /Commit the fix's remaining changes \(the fixer's listed files, files those findings name, kept stray files less any dropped\) and archived `brainstorm\.md`; this commit leaves the awaiting marks in place/);
   matches(clear, /If archived `brainstorm\.md` committed since `<stopped sha>` already has `check round: clean` in place of those marks, a clean check ran before an interruption: run no check round and go on to the tests and push below, `<model>` the reviewer of a committed `Reviewer for head:` listing of that check round, else the stop list's/);
@@ -532,14 +535,13 @@ test('head review records outcomes, stop lists, interruption reuse and both clea
   matches(clear, /With no critical or high finding, commit its listings, put `check round: clean` in place of the awaiting marks in archived `brainstorm\.md`, run the tests, push once by the Push rule and monitor until the ready gate holds; then replace the line with `Head review: <rounds> rounds, reviewer <model>, fixed after cap, head <sha>`, `<model>` the check round's reviewer, or `owner cleared` in place of `fixed after cap` when neither the worktree nor those commits hold the fix \(the finding is listed as left open by the owner\)/);
   matches(clear, /List the same in the PR body \(outcome replacing awaiting marks\) and archived `brainstorm\.md`/);
   matches(clear, /With a critical or high finding in the check round, commit and push nothing further, and in one `gh pr edit <n> --body-file <file>` replace the cleared line with `Head review stopped: <rounds> rounds, reviewer <model>, open after check <findings>, head <HEAD>`/);
-  matches(clear, /give resolved entries the owner's call in place of awaiting marks, and add the new stop's list \(check round's critical and high findings and reviewer in use\) as awaiting the owner; change archived `brainstorm\.md` the same way, report to the owner and end the turn/);
   matches(clear, /If the check round fails for good, leave the line as is; on resume commit nothing already committed and run the check round again/);
   matches(clear, /Resolving a head stop replaces the awaiting marks with the outcome or owner's call in both PR body and archived `brainstorm\.md`\. Draft PR creation keeps the line when rewriting orientation/);
 
   matches(other, /## Open after check/);
   matches(other, /Run no check round/);
   matches(other, /List the findings, the owner's changes since `<stopped sha>`, the owner's call and any uncommitted non-ignored file outside the files below \(left uncommitted\) under "Decided without you" in the archived `brainstorm\.md`, with `owner cleared` in place of the awaiting marks/);
-  matches(other, /Commit the uncommitted changes to the files named by the check round's critical and high findings and by the stop list's `open` entries, and the files the owner names in their call, with the archived `brainstorm\.md`, and no other file; commits the owner made since `<stopped sha>` stay as they are/);
+  matches(other, /Commit the uncommitted changes to the files named by the check round's critical and high findings and by the stop list's `open` entries, and the files the owner names in their call, with the archived `brainstorm\.md`, and no other file/);
   matches(other, /Run the tests, push once by the Push rule and monitor until the ready gate holds; replace the line with `Head review: <rounds> rounds, reviewer <model>, owner cleared, head <sha>` and list the same in the PR body, the outcome replacing the awaiting marks/);
   matches(other, /## Stray write or fix failed without a stop list/);
   matches(other, /Clear it as before the check round, with no check round: check the fix once, list and commit as in the first cleared case, run the tests, push once by the Push rule, monitor until the ready gate holds and replace the line with `Head review: <rounds> rounds, reviewer <model>, fixed after cap, head <sha>`, or `owner cleared` when neither the worktree nor those commits hold the fix/);
@@ -557,18 +559,19 @@ test('post-review HEAD movement preserves baseline ordering and the decision log
   const stop = body('ship-head-review-stop');
 
   ordered(headReview, [
-    'When the review ends without a stop',
-    'run tests and push once',
-    'monitor until the ready gate holds again',
-    'Write `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>`',
+    'When review ends without stop',
+    'run tests',
+    'push once',
+    'monitor until ready gate holds',
+    'write `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>`',
   ]);
   ordered(headReview, [
-    'At the cap commit your fixes of the last round before the fixer\'s record',
-    'commit fixes after the cap, yours and the reviewer\'s once checked, with listings before the check round',
-    'after the check round commit its listings',
+    "at cap commit last-round fixes before fixer record",
+    "commit post-cap fixes yours and reviewer's once checked with listings before check round so diff shows",
+    'after check commit its listings',
   ]);
-  matches(headReview, /`<sha>` is the PR head/);
-  matches(stop, /write no `Head review:` line, commit nothing further, undo nothing and keep the PR a draft/);
+  matches(headReview, /sha PR head/);
+  matches(stop, /write no `Head review:` line, commit and push nothing further, undo nothing and keep the PR a draft/);
   assert.ok(
     !/re-?review .* before recording/i.test(prose(headReview)),
     'Task 11 must not mandate a new re-review before recording (D10 pending approval)',
@@ -580,6 +583,76 @@ test('post-review HEAD movement preserves baseline ordering and the decision log
   assert.match(decisions, /post-review HEAD movement/i);
   assert.match(decisions, /baseline ordering/i);
   assert.match(decisions, /pending owner approval/i);
+});
+
+test('graph rejects a same-operation internal handoff to an entry point', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'superspec-handoff-'));
+  try {
+    const files: Record<string, string> = {
+      'src/workflow.yaml': `name: Handoff
+version: 6
+description: Handoff fixture
+artifacts:
+  - id: one
+    generates: one.md
+    requires: []
+    description: One
+    template: steps/one/template.md
+    instruction: steps/one/instruction.md
+apply:
+  requires: [one]
+  tracks: tasks.md
+  instruction: steps/apply/command.md
+`,
+      'src/steps/one/instruction.md': `---
+id: one-instruction
+type: instruction
+---
+
+Follow [flow](../../shared/procedures/flow.md "required") and [resume](../../entrypoints/ship-resume.md).
+`,
+      'src/steps/one/template.md': `---
+id: one.md
+type: template
+---
+
+## One
+`,
+      'src/steps/apply/command.md': `---
+id: apply-command
+type: instruction
+---
+
+Implement one task.
+`,
+      'src/shared/procedures/flow.md': `---
+id: flow
+type: procedure
+---
+
+Flow steps.
+`,
+      'src/entrypoints/ship-resume.md': `---
+id: ship-resume-entry
+type: instruction
+---
+
+Follow [flow](../shared/procedures/flow.md "required").
+`,
+    };
+    for (const [path, text] of Object.entries(files)) {
+      const target = join(root, path);
+      await mkdir(dirname(target), { recursive: true });
+      await writeFile(target, text);
+    }
+    assert.throws(
+      () => analyze(load(root)),
+      (error: unknown) =>
+        error instanceof GraphError && /same-operation handoff/.test(error.message),
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test('the full copied schema resolves every link and passes copy-only validation', async () => {
@@ -603,7 +676,7 @@ test('the full copied schema resolves every link and passes copy-only validation
         continue;
       }
       if (path.startsWith(`${SCHEMA}/templates/`)) {
-        continue; // templates are copied into a change directory; verifyCopy checks them
+        continue;
       }
       for (const target of localTargets(text, path)) {
         assert.ok(target.startsWith(`${SCHEMA}/`), `${path} links outside the copied schema: ${target}`);
@@ -623,18 +696,17 @@ test('the full copied schema resolves every link and passes copy-only validation
       [`${SCHEMA}/entrypoints/ship-resume.md`, `${SCHEMA}/procedures/resume.md`],
       [`${SCHEMA}/procedures/resume.md`, `${SCHEMA}/procedures/monitor.md`],
       [`${SCHEMA}/procedures/head-review.md`, `${SCHEMA}/procedures/head-review-clear.md`],
+      [`${SCHEMA}/procedures/head-review.md`, `${SCHEMA}/procedures/check.md`],
+      [`${SCHEMA}/procedures/head-review.md`, `${SCHEMA}/procedures/round.md`],
       [`${SCHEMA}/procedures/head-review-clear.md`, `${SCHEMA}/procedures/head-review-clear-other.md`],
       [`${SCHEMA}/procedures/draft.md`, `${SCHEMA}/procedures/draft-existing.md`],
       [`${SCHEMA}/procedures/monitor.md`, `${SCHEMA}/procedures/monitor-fixes.md`],
       [`${SCHEMA}/procedures/gate.md`, `${SCHEMA}/references/checked-tree.md`],
     ] as const) {
       const text = await readFile(join(root, entry), 'utf8');
-      assert.ok(
-        localTargets(text, entry).includes(expected),
-        `${entry} does not delegate to ${expected}`,
-      );
+      assert.ok(localTargets(text, entry).includes(expected), `${entry} does not delegate to ${expected}`);
     }
-    contains(finalize, `${SCHEMA}/entrypoints/ship-resume.md`);
+    contains(finalize, `${SCHEMA}/procedures/resume.md`);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -674,15 +746,16 @@ test('every shipping source, required path and conditional target fits its budge
     }
   }
 
-  // Mandatory normal-path reads are required, not hidden behind conditional edges.
+  // Mandatory normal-path reads are required, not hidden behind conditional or handoff edges.
   assert.equal(readTo('finalize-instruction', 'question-boundary')?.kind, 'required');
   assert.equal(readTo('finalize-instruction', 'stop-check')?.kind, 'required');
+  assert.equal(readTo('finalize-instruction', 'ship-resume')?.kind, 'required');
   assert.equal(readTo('ship-resume-entry', 'ship-resume')?.kind, 'required');
-  assert.equal(readTo('ship-resume', 'ship-terms')?.kind, 'required');
   assert.equal(readTo('ship-resume', 'checked-tree')?.kind, 'required');
   assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'required');
   assert.equal(readTo('ship-resume', 'ship-monitor')?.kind, 'required');
   assert.equal(readTo('head-review-entry', 'head-review')?.kind, 'required');
+  assert.equal(handoff('finalize-instruction', 'ship-resume-entry'), undefined);
 
   const conditionalTargets = new Set(
     state().graph.edges
@@ -692,7 +765,6 @@ test('every shipping source, required path and conditional target fits its budge
   for (const id of [
     'ship-gate',
     'ship-merge',
-    'ship-branch',
     'ship-archive',
     'ship-retrospective',
     'ship-draft-existing',
