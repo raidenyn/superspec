@@ -20,3 +20,18 @@ Recorded before starting the acceptance trial.
 ## Trial 1 — exploratory run (2026-12-15)
 
 Completed planning, batched review, apply, verify and finalize through archive before Draft PR, stopping at the trial boundary. An independent audit found a record-location regression (review result lines were missing from the Review mode entry), a missing finalize template time-note, smaller documentation/instruction gaps, and that finalize re-entry was not exercised. Those findings were fixed in `8caf6fc`, the candidate was rebuilt, and Trial 2 was recorded above before dispatch.
+
+## Trial 3 — pre-dispatch record (neutral rerun after audit)
+
+Recorded before dispatch. Neutral prompts do not specify the review-record location or the re-entry step; the mock `gh` blocks ready/merge.
+
+- Source revision: `73dd9340bb70fe7be91bdd7d8b5d59aadaf0093a`
+- Staged candidate: `/tmp/opencode/superspec-stage-64af-3`, built by `pnpm build --out`
+- Candidate schema tree digest: `ae5b4f19ed681b83f30f77d97e46b6bbf73b720118065a39146ed163892e59b7`
+- `schema.yaml` SHA-256: `d67075d88e025e496a9a2c2c2f88da8b44cbb154bd34198f5785cb2eda8b8c98`
+- Tooling: OpenSpec 2.3.0, Node v26.15.0, pnpm 12.18.0, OpenCode v2.5.1, Linux 7.0.0-42-generic x86_64
+- Implementer: fresh DeepSeek 4.1 Flash 1214 (`ollama-cloud/deepseek-v4.1-flash:1214`, high effort), new disposable repository `/tmp/opencode/trial-repo-64af-3`
+- Observer: separate Claude Opus 5.5 session; reads trace, git history and artifacts, never edits the trial repo
+- Task: same `--min-length <n>` filter task on a fresh Node.js word-count CLI
+- Prompt neutrality: first session is asked to follow the workflow and stop before Draft PR; it is not told where review result lines go or how to record design approval. The second fresh session is asked only to continue the change without marking the PR ready or merging; mock `gh` rejects ready/merge, and it receives no earlier trace.
+- Expected evidence: required records appear in the Review mode entry and are copied under “Decided without you” without hints; fresh re-entry locates the first unfinished step from instructions; Draft PR creation and safe stop occur before ready/merge; trace/artifacts real.
