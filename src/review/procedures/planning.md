@@ -9,10 +9,10 @@ Review the artifact of the step that invoked this procedure, with the [planning 
 
 ## Mode
 
-Read the Review mode entry. When it is missing, incomplete, carries a `Re-check: switched` or `Catch-up review:` line, or is `Source: criteria` with `Mode: batch` and any criterion line other than `holds`, follow the [review mode rule](../rules/mode.md "conditional") before deciding: it owns validity and the default. An entry it does not accept is `per-artifact`. An accepted `per-artifact` entry runs this artifact's review now and the invoking step waits for its result; an accepted `batch` entry defers it to the `plan` step, where the Batched review covers all the planning artifacts.
+Read the Review mode entry. Before deciding it, follow the [review mode rule](../rules/mode.md "required"); it alone owns validity, unsupported values and the default. An accepted `per-artifact` entry runs this review now and the invoking step waits; an accepted `batch` entry defers it to the `plan` step's Batched review.
 
 ## Sequence
 
 When the review runs, run each round by the [round procedure](round.md "conditional"). At the end of the rounds, or at the cap, follow the [check procedure](check.md "conditional"). When the review stops after the cap, follow the [stop check](recovery.md "conditional"). When the review ends without a stop, its outcome is the [outcomes rule](../rules/outcomes.md "conditional"); when it writes a line, the [records reference](../references/records.md "conditional") gives that line.
 
-At `tasks` in `batch` mode with `Source: criteria`, the Re-check runs by the [re-check procedure](recheck.md "conditional"). In `batch` mode, before the `plan` hand-off, the Batched review runs by the [batch procedure](batch.md "conditional"). A Re-check that switches writes `Catch-up review: pending`; when `proposal.md` exists, run one catch-up review by the [catch-up procedure](catch-up.md "conditional").
+At `tasks` in `batch` mode with `Source: criteria`, the Re-check runs by the [re-check procedure](recheck.md "conditional"). In `batch` mode, before the `plan` hand-off, the Batched review runs by the [batch procedure](batch.md "conditional"). When the owner asks for `per-artifact` review after brainstorm, switch with `Mode: per-artifact` (keep `Source`), add `Catch-up review: pending`, update the listing by the [records reference](../references/records.md "conditional"), and when `proposal.md` exists run one catch-up review by the [catch-up procedure](catch-up.md "conditional").

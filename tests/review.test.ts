@@ -17,6 +17,7 @@ const SCHEMA = 'openspec/schemas/superspec';
 /** Every unit Task 9 owns, with the path and kind it is authored under. */
 const REVIEW_UNITS = [
   ['mode', 'review/rules/mode.md', 'rule'],
+  ['mode-criteria', 'review/references/mode-criteria.md', 'reference'],
   ['outcomes', 'review/rules/outcomes.md', 'rule'],
   ['planning-review', 'review/procedures/planning.md', 'procedure'],
   ['planning-inputs', 'review/references/planning-inputs.md', 'reference'],
@@ -164,6 +165,7 @@ test('stages every real review source and the four stable entry points', () => {
 
   for (const path of [
     'rules/mode.md',
+    'references/mode-criteria.md',
     'rules/outcomes.md',
     'procedures/planning.md',
     'procedures/guard.md',
@@ -198,6 +200,8 @@ test('stages every real review source and the four stable entry points', () => {
     assert.equal(readTo(`${artifact}-instruction`, 'planning-review')?.kind, 'required', artifact);
   }
   assert.equal(readTo('planning-review', 'planning-inputs')?.kind, 'required');
+  assert.equal(readTo('planning-review', 'mode')?.kind, 'required');
+  assert.equal(readTo('review-guard', 'mode')?.kind, 'required');
   assert.equal(readTo('plan-instruction', 'review-guard')?.kind, 'required');
   assert.equal(readTo('plan-instruction', 'stop-check')?.kind, 'required');
 });
@@ -211,6 +215,7 @@ test('a round asks for the verdict and hands every finding to the fix owner', ()
   contains(round, 'Critical, Important and Minor');
   matches(round, /Before deciding that a round ran, apply the \[failed round definition\]/);
   matches(round, /After every ordinary round with a finding, accepted or rejected, follow the \[fix procedure\]/);
+  matches(round, /When a round has failed, or its command was killed by the calling tool's own timeout, follow the \[retry and fallback\]/);
   matches(round, /This finding handoff does not apply to the check round/);
   matches(round, /fix the findings you accept and record why you reject any critical or high one/);
   matches(round, /the next round judges the fixes and the rejections/);
@@ -232,6 +237,8 @@ test('a failed round is defined before success and then retried and replaced', (
   matches(fallback, /zero exit with a malformed or missing verdict is a failed round/);
   matches(fallback, /failed round gives no findings/);
   matches(retry, /When a round has failed, retry it once on the same reviewer/);
+  matches(retry, /is rerun once the same way; that rerun is the round's retry/);
+  assert.doesNotMatch(prose(retry), /retry twice|second retry/);
   matches(retry, /A command killed by the calling tool's own timeout is rerun once the same way/);
   matches(retry, /that rerun is the round's retry/);
   matches(retry, /killed too, the round has failed/);
@@ -384,6 +391,8 @@ test('planning inputs and the review records have one owner and one listing loca
   matches(inputs, /`batched review of <files>` or `catch-up review of <files>`/);
   matches(inputs, /takes `<artifact>` from the last ` in ` of the line/);
   assert.equal(readTo('planning-review', 'planning-inputs')?.kind, 'required');
+  assert.equal(readTo('planning-review', 'mode')?.kind, 'required');
+  assert.equal(readTo('review-guard', 'mode')?.kind, 'required');
   assert.doesNotMatch(prose(planning), /the change's input \(the task file/, 'inputs have one owner');
 
   contains(records, 'Re-check: holds');
@@ -440,7 +449,7 @@ test('the guard resolves mode, catch-up and batched work through their owners', 
 
   matches(guard, /Run only after the stop check/);
   matches(guard, /An uncleared `Stopped:` entry stops the step before the guard/);
-  matches(guard, /When it is missing, incomplete, carries a `Re-check: switched` or `Catch-up review:` line, or is `Source: criteria` with `Mode: batch` and any criterion line other than `holds`, follow the \[review mode rule\]/);
+  matches(guard, /Before deciding it, follow the \[review mode rule\].*; it alone owns validity, unsupported values and the default/);
   matches(guard, /Finish an interrupted switch/);
   matches(guard, /pending catch-up review/);
   matches(guard, /run it by the \[catch-up procedure\]/);
@@ -458,42 +467,46 @@ test('the guard resolves mode, catch-up and batched work through their owners', 
   for (let index = 1; index < order.length; index += 1) {
     assert.ok((order[index] ?? -1) > (order[index - 1] ?? -1), 'guard steps are out of order');
   }
-  assert.equal(readTo('review-guard', 'mode')?.kind, 'conditional');
+  assert.equal(readTo('review-guard', 'mode')?.kind, 'required');
   assert.equal(readTo('review-guard', 'catch-up')?.kind, 'conditional');
   assert.equal(readTo('review-guard', 'batch')?.kind, 'conditional');
   assert.equal(readTo('review-guard', 'recheck')?.kind, 'conditional');
 });
 
-test('mode criteria, resumed validity and the later switch have owners', () => {
+test('mode criteria, validity and the later switch have one decision owner', () => {
   const mode = body('mode');
+  const criteria = body('mode-criteria');
   const planning = body('planning-review');
 
-  matches(mode, /`batch` only when every criterion below holds/);
-  matches(mode, /A criterion that fails, or that you cannot settle, makes it `per-artifact`/);
+  matches(criteria, /`batch` only when every criterion below holds/);
+  matches(criteria, /A criterion that fails, or that you cannot settle, makes it `per-artifact`/);
   for (const criterion of ['Scope', 'No breaking spec change', 'No migration', 'Small work', 'No sensitive area']) {
-    contains(mode, criterion);
+    contains(criteria, criterion);
   }
-  matches(mode, /2 or fewer capabilities touched/);
-  matches(mode, /8 or fewer `- \[ \]` checkboxes/);
-  matches(mode, /rows that start "In a conductor run:".*do not count/s);
-  matches(mode, /Without a readable policy, only the named areas apply/);
-  matches(mode, /that mode wins over the criteria in either direction/);
-  matches(mode, /`Source: owner \(task file\)` or `Source: owner \(brainstorm\)`/);
-  matches(mode, /The Re-check does not change it/);
-  matches(mode, /Never set an override yourself/);
-  matches(mode, /set `Mode: per-artifact` \(keep `Source`\)/);
-  matches(mode, /add `Catch-up review: pending`/);
-  matches(mode, /the planning review dispatches the catch-up by its catch-up procedure, `procedures\/catch-up\.md`/);
-  matches(mode, /the Review guard dispatches a pending `Catch-up review:` line at `plan` and at the apply phase start/);
-  matches(mode, /The entry is valid when `Mode` and `Source` each carry one of their values/);
-  matches(mode, /A change whose `brainstorm.md` has no valid entry is `per-artifact`/);
-  matches(mode, /an entry with a `Re-check: switched` or `Catch-up review:` line, whatever `Mode:` says/);
-  matches(mode, /List the mode, and the override when there is one, under "Decided without you"/);
-  matches(mode, /Decide it yourself: do not ask the owner which mode to use/);
+  matches(criteria, /2 or fewer capabilities touched/);
+  matches(criteria, /8 or fewer `- \[ \]` checkboxes/);
+  matches(criteria, /rows that start "In a conductor run:".*do not count/s);
+  matches(criteria, /Without a readable policy, only the named areas apply/);
+  matches(criteria, /that mode wins over the criteria in either direction/);
+  matches(criteria, /`Source: owner \(task file\)` or `Source: owner \(brainstorm\)`/);
+  matches(criteria, /The Re-check does not change it/);
+  matches(criteria, /Never set an override yourself/);
+  assert.equal(readTo('mode', 'mode-criteria')?.kind, 'conditional');
 
-  matches(planning, /When it is missing, incomplete, carries a `Re-check: switched` or `Catch-up review:` line, or is `Source: criteria` with `Mode: batch` and any criterion line other than `holds`, follow the \[review mode rule\].* before deciding/);
-  matches(planning, /An entry it does not accept is `per-artifact`/);
-  assert.equal(readTo('planning-review', 'mode')?.kind, 'conditional');
+  matches(mode, /The entry is valid when `Mode` is `batch` or `per-artifact`, `Source` is `criteria`, `owner \(task file\)` or `owner \(brainstorm\)`/);
+  matches(mode, /Any other value, a missing or incomplete entry, or an entry with a `Re-check: switched` or `Catch-up review:` line is invalid: the mode is `per-artifact`/);
+  matches(mode, /set `Mode: per-artifact` \(keep `Source`\), add `Catch-up review: pending`, and update "Decided without you"/);
+  matches(mode, /The planning review dispatches the catch-up when `proposal.md` exists/);
+  matches(mode, /the Review guard dispatches a pending line at `plan` and at the apply phase start/);
+  matches(mode, /List the mode and any override under "Decided without you"/);
+
+  // The later owner switch is executable in the planning review, not just described.
+  matches(planning, /When the owner asks for `per-artifact` review after brainstorm, switch with `Mode: per-artifact` \(keep `Source`\), add `Catch-up review: pending`, update the listing by the \[records reference\]/);
+  matches(planning, /run one catch-up review by the \[catch-up procedure\]/);
+  matches(planning, /Before deciding it, follow the \[review mode rule\].*; it alone owns validity, unsupported values and the default/);
+  matches(planning, /An accepted `per-artifact` entry runs this review now/);
+  assert.equal(readTo('planning-review', 'mode')?.kind, 'required');
+  assert.equal(readTo('planning-review', 'catch-up')?.kind, 'conditional');
 });
 
 test('the entry points state their contracts and breakdown stops stay caller-owned', () => {
@@ -644,7 +657,7 @@ test('keeps one owner for the verdict, the retry, the stray-write record and the
   const record = all.filter((text) => text.includes('git status --porcelain -z --untracked-files=all'));
   assert.deepEqual(record, [body('fix')]);
 
-  assert.doesNotMatch(prose(body('round')), /Retry a failed round once|killed by the calling tool/);
+  assert.doesNotMatch(prose(body('round')), /retry it once|the round's retry/);
   assert.doesNotMatch(prose(body('round')), /When a round has failed, retry it once/);
   assert.doesNotMatch(prose(body('stop-check')), /Cleared stop without a stop list|open after check .*replace/);
   assert.doesNotMatch(prose(body('records')), /only after a clean check round/);

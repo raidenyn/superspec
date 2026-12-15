@@ -185,12 +185,12 @@ test('brainstorm decides the review mode without asking the owner', () => {
 
 test('delegates the mode default, re-check and batched review to the review owners', () => {
   const mode = body('mode');
-  assert.match(mode, /missing or\s+invalid entry is `per-artifact`/i);
+  assert.match(mode, /Any other value, a missing or incomplete entry, or an entry with a `Re-check: switched` or `Catch-up review:` line is invalid: the mode is `per-artifact`/);
 
   const planning = body('planning-review');
-  assert.match(planning, /An accepted `per-artifact` entry runs this artifact's review now/);
+  assert.match(planning, /An accepted `per-artifact` entry runs this review now/);
   assert.doesNotMatch(planning, /missing or\s+invalid entry is `per-artifact`/i);
-  assert.equal(readTo('planning-review', 'mode')?.kind, 'conditional');
+  assert.equal(readTo('planning-review', 'mode')?.kind, 'required');
   assert.match(planning, /Re-check/);
   assert.match(planning, /`Source: criteria`/);
   assert.match(planning, /Catch-up review: pending/);
