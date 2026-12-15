@@ -1,0 +1,87 @@
+name: SuperSpec
+version: 6
+description: >
+  Spec-driven workflow integrated with Superpowers skills.
+  brainstorm → proposal → specs → tasks → plan → apply → verify → finalize;
+  design follows brainstorm, tasks requires it as well as specs, and it is
+  always written. apply is both a DAG artifact (the apply.md receipt) and a
+  top-level apply: block (the implementation instruction). finalize is the
+  ship flow. Fork of upstream danielhanold/superspec.
+
+artifacts:
+  - id: brainstorm
+    generates: brainstorm.md
+    description: Collaborative design exploration using Superpowers brainstorming
+    template: steps/brainstorm/template.md
+    instruction: steps/brainstorm/instruction.md
+    requires: []
+
+  - id: proposal
+    generates: proposal.md
+    description: Initial proposal document outlining the change
+    template: steps/proposal/template.md
+    instruction: steps/proposal/instruction.md
+    requires:
+      - brainstorm
+
+  - id: design
+    generates: design.md
+    description: Technical design document with implementation details
+    template: steps/design/template.md
+    instruction: steps/design/instruction.md
+    requires:
+      - brainstorm
+
+  - id: specs
+    generates: "specs/**/*.md"
+    description: Detailed specifications for the change
+    template: steps/specs/template.md
+    instruction: steps/specs/instruction.md
+    requires:
+      - proposal
+
+  - id: tasks
+    generates: tasks.md
+    description: Implementation checklist with trackable tasks
+    template: steps/tasks/template.md
+    instruction: steps/tasks/instruction.md
+    requires:
+      - specs
+      - design
+
+  - id: plan
+    generates: plan.md
+    description: Micro-task implementation plan using Superpowers writing-plans
+    template: steps/plan/template.md
+    instruction: steps/plan/instruction.md
+    requires:
+      - tasks
+
+  - id: apply
+    generates: apply.md
+    description: Implementation receipt confirming the apply phase completed
+    template: steps/apply/template.md
+    instruction: steps/apply/instruction.md
+    requires:
+      - plan
+
+  - id: verify
+    generates: verify.md
+    description: Post-implementation verification against specs, design, and tasks
+    template: steps/verify/template.md
+    instruction: steps/verify/instruction.md
+    requires:
+      - apply
+
+  - id: finalize
+    generates: finalize.md
+    description: Ship flow that merges the apply worktree back, writes the receipt, archives the change and carries a draft pull request through checks, review and auto-merge to merge
+    template: steps/finalize/template.md
+    instruction: steps/finalize/instruction.md
+    requires:
+      - verify
+
+apply:
+  requires: [plan]
+  tracks: tasks.md
+  instruction: steps/apply/command.md

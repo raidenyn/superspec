@@ -1,0 +1,62 @@
+---
+id: brainstorm.md
+type: template
+---
+
+## Design Summary
+
+<!-- Validated design from brainstorming session -->
+
+## Alternatives Considered
+
+<!--
+Per openspec/config.yaml brainstorm rule: must cover 2-3 alternatives with trade-off analysis.
+
+### Alternative A: <Name>
+- **Approach**: <brief description>
+- **Pros**: <bullet points>
+- **Cons**: <bullet points>
+- **Why not chosen**: <gap compared to Agreed Approach>
+
+### Alternative B: <Name>
+- **Approach**:
+- **Pros**:
+- **Cons**:
+- **Why not chosen**:
+
+### Alternative C: <Name> (optional)
+- **Approach**:
+- **Pros**:
+- **Cons**:
+- **Why not chosen**:
+-->
+
+## Agreed Approach
+
+<!-- The chosen approach and rationale — reference one of the alternatives above and explain why it won -->
+
+## Key Decisions
+
+<!-- Decisions made during brainstorming -->
+
+## Review mode
+
+<!--
+Decided at the end of brainstorm by openspec/schemas/superspec/rules/mode.md.
+Mode: batch | per-artifact
+Source: criteria | owner (task file) | owner (brainstorm)
+- Scope (2 or fewer capabilities): holds | fails | unsure — <reason>
+- No breaking spec change: holds | fails | unsure — <reason>
+- No migration: holds | fails | unsure — <reason>
+- Small work (8 or fewer checkboxes): holds | fails | unsure — <reason>
+- No sensitive area: holds | fails | unsure — <reason>
+Later steps add Re-check, Batched review and Catch-up review lines.
+-->
+
+## Decided without you
+
+<!-- Calls the decision policy says to list here; later steps add to it -->
+
+## Open Questions
+
+<!-- Any remaining questions to resolve -->
