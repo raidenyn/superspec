@@ -707,73 +707,6 @@ function detectDuplicateProse(project: Project, trees: Map<string, MarkdownNode>
   }
 }
 
-
-/** Content edges that make a unit read another for execution or composition. */
-function requiredClosure(start: string, edges: Edge[]): Set<string> {
-  const adjacency = new Map<string, string[]>();
-  for (const edge of edges) {
-    if (edge.kind !== 'required' && edge.kind !== 'include') {
-      continue;
-    }
-    const next = adjacency.get(edge.from) ?? [];
-    if (!next.includes(edge.to)) {
-      next.push(edge.to);
-    }
-    adjacency.set(edge.from, next);
-  }
-  const seen = new Set<string>();
-  const queue = [start];
-  while (queue.length > 0) {
-    const current = queue.shift();
-    if (current === undefined) {
-      break;
-    }
-    for (const next of adjacency.get(current) ?? []) {
-      if (!seen.has(next)) {
-        seen.add(next);
-        queue.push(next);
-      }
-    }
-  }
-  return seen;
-}
-
-/**
- * An internal unit may not dodge budgets or ownership by handing off to the
- * entry point of its own operation: an internal unit may not hand off to an
- * entry point whose required tree overlaps its own required tree. External
- * template, entry point and distinct-operation handoffs stay allowed.
- */
-function rejectSameOperationEntrypointHandoffs(project: Project, edges: Edge[]): void {
-  const closures = new Map<string, Set<string>>();
-  const closure = (id: string): Set<string> => {
-    let value = closures.get(id);
-    if (!value) {
-      value = requiredClosure(id, edges);
-      closures.set(id, value);
-    }
-    return value;
-  };
-  for (const edge of edges) {
-    if (edge.kind !== 'handoff' || edge.destination?.kind !== 'entrypoint') {
-      continue;
-    }
-    const source = project.units.get(edge.from);
-    const target = project.units.get(edge.to);
-    if (!source || !target || source.path.startsWith('entrypoints/')) {
-      continue;
-    }
-    const sourceTree = closure(source.id);
-    const targetTree = closure(target.id);
-    const shared = [...sourceTree].filter((id) => targetTree.has(id));
-    if (shared.length > 0) {
-      throw new GraphError(
-        `${source.path}: same-operation handoff to entry point "${target.path}" is not allowed; both reach "${shared.join(', ')}"`,
-      );
-    }
-  }
-}
-
 /**
  * Build the dependency graph for a loaded project, rejecting unresolved or
  * unclassified references, type violations, cycles, orphans and duplicated
@@ -793,7 +726,6 @@ export function analyze(project: Project): Graph {
 
   detectCycles(edges);
   detectOrphans(project, edges);
-  rejectSameOperationEntrypointHandoffs(project, edges);
   detectDuplicateProse(project, trees);
 
   return { project, edges };

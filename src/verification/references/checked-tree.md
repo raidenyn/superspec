@@ -5,9 +5,11 @@ type: reference
 
 # Checked tree
 
-Verify records, finalize Gate compares: checkout tree for `<change-name>` without the change's receipts/decision log, so committing them after `verify.md` is written does not change it; any other change does.
+Verify records, finalize Gate compares: checkout tree for `<change-name>` without its receipts/decision log; committing them after `verify.md` changes nothing, any other change does.
 
-Run by bash from a checkout directory (another shell, quoted heredoc). A non-zero exit gives no checked tree; the checkout's own index and working tree do not change; gitignored files are not included. ```bash
+Run by bash from a checkout directory (another shell, quoted heredoc). A non-zero exit gives no checked tree; the checkout's own index and working tree do not change; gitignored files are not included. Replace `<change-name>` with change name.
+
+```bash
 cd "$(git rev-parse --show-toplevel)" || exit 1
 c="openspec/changes/<change-name>"
 idx="$(git rev-parse --git-dir)/superspec-checked-tree.$$.idx"
@@ -22,4 +24,4 @@ rm -f "$idx" "$idx.lock"
 test "$rc" -eq 0
 ```
 
-Left out: receipts/decision log. `tasks.md` stays in: ticks at verify stay in, committing them keeps the hash; new tasks need new verify.
+`tasks.md` stays in (ticks stay at verify); new tasks need new verify.
