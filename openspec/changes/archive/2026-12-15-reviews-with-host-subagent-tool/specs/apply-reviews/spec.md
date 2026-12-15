@@ -64,8 +64,8 @@ apply to them. Only the whole-branch loop counts against the Review rule's cap.
 #### Scenario: Whole-branch review on the owner's model
 - **WHEN** `brainstorm.md` lists `Reviewer: claude-fable-5-2 for all reviews (owner instruction: "<words>")` and 2a reaches its
   whole-branch review
-- **THEN** the whole-branch review runs on `claude-fable-5-2`, not on the model the executor's Model
-  Selection would pick
+- **THEN** the whole-branch review runs on the owner's model (the family alias `fable` where the host's
+  tool takes only aliases), not on the model the executor's Model Selection would pick
 
 #### Scenario: Run mark found from a new worktree
 - **WHEN** apply step 1 created `.worktrees/<change-name>/` and the run mark lives in the session

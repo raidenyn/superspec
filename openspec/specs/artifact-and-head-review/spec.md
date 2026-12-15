@@ -176,7 +176,8 @@ child on the chosen model and effort, the round SHALL count as failed with reaso
 #### Scenario: Resumed session reads the record
 - **WHEN** a new session starts the apply phase and `brainstorm.md` lists
   `Reviewer: claude-opus-5-5 for all reviews (owner instruction: "<words>")`
-- **THEN** its reviews run on `claude-opus-5-5`
+- **THEN** its reviews run on the recorded model (the family alias `opus` where the host's tool takes only
+  aliases)
 
 #### Scenario: Routing file names another reviewer
 - **WHEN** the run mark names `claudeAgent/claude-opus-5-5#medium`, the session runs on Claude Code and
@@ -340,7 +341,7 @@ the step whatever the decision policy says, and nothing SHALL be undone automati
 - **THEN** the check reports `specs/x/spec.md` as a stray write and the step does not go on
 
 #### Scenario: Failed attempt writes a stray file
-- **WHEN** the fixer's first attempt changes a file the prompt did not allow and exits non-zero
+- **WHEN** the fixer's first attempt changes a file the prompt did not allow and its call fails
 - **THEN** the comparison after that attempt reports the stray write, the fix is not retried and the step does not go on
 
 #### Scenario: Fix fails for good

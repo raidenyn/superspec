@@ -17,7 +17,7 @@ Apply reviews, Planning inputs, Batched review, Re-check and Review guard. The R
 numbered steps — reviewer and cap, a round, a failed round, fixing a round's findings, end of the rounds,
 fix after the cap, check round, stop for the owner, outcome — holding the rules of the former "Separate
 review" paragraph of the planning instructions, with the check round added and its reviewer choice (owner's instruction, run mark's cell,
-session's own model, and the host of a cell's instance) rewritten, except what differs per caller,
+session's own model) rewritten, except what differs per caller,
 which the caller supplies: its opening, the inputs, the question, `<step>` in the fallback
 listing, the files the writable fix may change, the stop record (which takes the stop reason
 `stray write <files>`, `fix failed (<reason>)` or `open after check <findings>`) and what follows the

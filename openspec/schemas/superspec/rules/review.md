@@ -129,10 +129,11 @@ owner's `, cleared`, and where to list: every listing this rule calls for goes t
 
    The reviewer is trusted: the tool is used as it is even where it cannot pin a model id or restrict
    writes.
-2. **A round.** In each round, give the reviewer the caller's inputs and ask the caller's question. It
-   returns findings classed critical, high or low (Superpowers' code reviewer's Critical, Important and
-   Minor), and is asked to end its final message with the plain-text line
-   `Verdict: <n> critical, <n> high, <n> low`, numbers filled in. Wait for the tool call to return.
+2. **A round.** In each round, give the reviewer the caller's inputs and ask the caller's question. Tell
+   the reviewer not to edit files, commit or change the repository. It returns findings classed critical,
+   high or low (Superpowers' code reviewer's Critical, Important and Minor), and is asked to end its
+   final message with the plain-text line `Verdict: <n> critical, <n> high, <n> low`, numbers filled in.
+   Run the reviewer in the foreground where the host's tool can; wait for the child's final message.
 3. **A failed round.** A round has failed when the tool call fails, when the child's last non-empty
    output line, ignoring Markdown emphasis, backticks and colour codes, is not such a verdict, or when
    the host's in-session subagent tool cannot start a child on the chosen reviewer's model and effort
@@ -248,9 +249,9 @@ question applied to the branch, with `git diff <merge base>...HEAD` (or the fix 
 the round lines go under "Decided without you" in place of a ledger.
 
 Reviewer: the Review rule's choice, started as a separate child with the session host's in-session
-subagent tool, with the apply worktree as its working directory. The reviewer is trusted: the tool is
-used as it is even though on Claude Code it cannot pin a model id and on OpenCode it cannot restrict
-writes. A chosen model the tool cannot start makes the round fail with `cannot start`, and the retry and
+subagent tool, with the apply worktree as its working directory. The reviewer is trusted; name the apply
+worktree's absolute path in its prompt, because a host's subagent tool may have no working-directory
+setting. A chosen model the tool cannot start makes the round fail with `cannot start`, and the retry and
 fallback follow. The executor's Model Selection, a host routing file or a host's reviewer agent does not
 choose the reviewer; implementers keep the executor's Model Selection. Under 2b this child replaces
 `executing-plans`' self-review: write no `Final review: self-review (no subagent tool)` line.
