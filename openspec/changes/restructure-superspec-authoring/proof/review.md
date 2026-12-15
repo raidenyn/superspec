@@ -1,85 +1,116 @@
 # Independent review and acceptance audit record
 
-Independent reviewer: Claude Opus 5.5 sessions separate from the implementer and observer; reviews compare emitted instructions, host recipes, conditional reads, artifacts and sanitized trial traces with [baseline.md](baseline.md), [trial.md](trial.md) and [decisions.md](decisions.md). The reviewer does not edit the trial repository. Evidence is sanitized; no raw session/environment transcript, environment dump or credential is copied here.
+Independent reviewer: Claude Opus 5.5 sessions separate from the implementer. The trial trace files are authored by the implementer agent; the observer/auditor sessions read the sanitized traces, git history, mock `gh` logs/state and artifacts without editing the trial repository, and independently compared delivered instructions, host recipes, conditional reads and record formats with [baseline.md](baseline.md), [trial.md](trial.md) and [decisions.md](decisions.md). Evidence is sanitized; no raw session/environment transcript, environment dump or credential is copied here.
 
-## Task 1 — baseline inventory comparison
+## Task 1 — baseline comparison
 
-The Task 1 inventory in [baseline.md](baseline.md) records the source revisions, measured distribution cost, all 35 requirements, 9 artifacts plus the implementation command, operation branches, stable entry paths and consumer contracts. The independent comparison checked that the staged candidate's emitted instructions, host recipes, conditional reads and record formats could be traced to that inventory, and logged missing or contradictory obligations for the later trials and audits. This inventory remains the comparison baseline for the trial rounds below.
+The Task 1 inventory in [baseline.md](baseline.md) records the source revisions, measured costs, 35 requirements, 9 artifacts plus the implementation command, operation branches, stable entry paths and consumer contracts. The independent comparison covered each artifact, both host recipes, conditional reads and the record formats:
+
+| Area | Baseline contract / requirement | Final candidate comparison | Residual / finding |
+|---|---|---|---|
+| `brainstorm` | Decide review mode without asking; write criteria entry and listing; hand off to proposal | `src/steps/brainstorm/{instruction,template}.md`, `src/review/rules/mode.md`, `src/review/references/mode-criteria.md`; Trial 3 neutral run recorded `batch`/`criteria`; tests pass | Pass |
+| `proposal` | DAG after brainstorm; question boundary then stop check; per-artifact review or batch deferral | `src/steps/proposal/*`, shared `step-entry`, `review/procedures/planning.md`; Trials 1–3 recorded deferral/review as applicable; tests pass | Pass |
+| `design` | Always written after brainstorm; same entry/review rules | `src/steps/design/*`; tests pass; Trial 3 wrote design and deferred review under batch | Pass |
+| `specs` | Delta ADDED/MODIFIED/REMOVED/RENAMED; requirement/WHEN-THEN scenario shape; MODIFIED full content; avoid should/may | `src/steps/specs/{instruction,template}.md`; A7 restored full-content and language points in `8caf6fc`; tests pass | Pass |
+| `tasks` | Checkbox task list and closing route to `apply:`/receipt; Re-check in batch criteria | `src/steps/tasks/*`, `recheck.md`; Trial 3 recorded Re-check and closing route; tests/copy validation pass | Archived `tasks.md` closing-link depth accepted limitation A5 (controller-accepted, awaiting owner confirmation) |
+| `plan` | Stop check → review guard → `writing-plans`; Batched review before hand-off | `src/steps/plan/*`, `guard.md`, `batch.md`; Trials 1–3 recorded guard/batched review; tests pass | Pass |
+| `apply` artifact (receipt) | Minimal `apply.md` receipt, iteration increment, DAG reachability | `src/steps/apply/{instruction,template}.md`, `receipt.md`; Trials 1–3 wrote/committed receipt; tests pass | Pass |
+| `apply:` implementation command | Top-level command, preflight/workspace, executors 2a/2b, receipt/verify/convergence; reachable after last tick | `src/steps/apply/command.md` and procedures; Trials 1–3 implemented and ran verify; active post-tick handoff tests and copy validation pass | Static/review only for 2a/default executor and per-task reviews; live trials used 2b fallback |
+| `verify` | Record checked head/tree before skill; five fresh checks; checked tree drift FAIL; convergence | `src/steps/verify/*`, `verification/procedures/*`, `checked-tree.md`; Trials 2 and 3 recorded checked trees `d457fb…` / `b3cda9…` and PASS; tests pass | Verify FAIL live path not exercised |
+| `finalize` | Gate, worktree, feature branch, merge-back, receipt, archive, draft PR, monitor, head review, ready, merge | `src/steps/finalize/*`, `src/shipping/procedures/*`; Trials 2–5 exercised re-entry/draft/head review/archive/receipt; Trial 5 clean; tests pass | Mock `gh` limits; ready-stop misses in Trials 3/4; later/post-ready paths live-unexercised |
+| Claude Code host recipe | Restriction `none, trusted`, read-only/writable command, SIGKILL containment exception, effort mapping, failure visibility | `src/review/references/claude-code.md`, `failure.md`, `selection.md`; graph/copy/unit tests pass and dated trial provenance retained | Not live-run in Task 14 trials (review children ran OpenCode CLI) |
+| OpenCode host recipe | Hard-block restriction, standalone read-only/writable narrowed fixer, denied subagents, failure/capture/fallback | `src/review/references/opencode.md`, `failure.md`; read-only reviewer children ran live in Trials 2–5; tests pass | Writable fixer recipe not live-exercised |
+| Conditional reads | Required/conditional links, missing-file stops, no cycle hiding, hop/budget limits, copy validation | `tools/graph.ts`, `render.ts`, `check.ts`, `fixture.ts`; graph/copy tests, `verifyCopy` 0 diagnostics, budget tests pass | Pass |
+| Record formats | Review mode entry + “Decided without you” copies, Re-check/Batched/Catch-up lines, stop record/list, head-review lines, receipt templates | `records.md`, `recovery.md`, templates; Trial 3 verified Re-check/Batched entry+copy unprompted; Trial 5 head-review line; I1/I2/M1 fixed in `c317725` | Catch-up, stop/clear, check round not live-exercised; Trial 3 verified only Re-check/Batched live |
+
+Result: the final candidate passes the Task 1 contract comparison with the residual items listed above. The final review caught monitor ready-gate wording, Ended stop wording and escape-receipt scope issues; I1/I2/M1 were fixed in `c317725` and verified by tests 242/242 and Trial 5. A5 remains a controller-accepted limitation pending owner confirmation, and 2a plus the unexercised paths below remain owner-visible gaps.
 
 ## Task 14 trials and audit rounds
 
 ### Trial 1 — exploratory run audit (fixed in `8caf6fc`)
 
-Trial 1 completed the workflow through archive before Draft PR and exposed record/instruction regressions. Independent audit findings and dispositions:
+Trial 1 had no pre-dispatch record: exploratory baseline revision `29c1c6d`, no digest recorded (retrospective recomputation of the old staging directory is recorded in [trial.md](trial.md), not as pre-dispatch evidence). It completed the workflow through archive before Draft PR and exposed record/instruction regressions. Independent audit findings and dispositions:
 
-- **A1 (High) — review result line location lost.** Fixed in `8caf6fc`: `Re-check`, `Batched review` and `Catch-up review` lines are written in the `## Review mode` entry of `brainstorm.md` and copied under “Decided without you”; wording and tests cover `records.md`, `batch.md`, `catch-up.md`, `recheck.md`, `guard.md`, `mode.md`, `clear-result.md` and the brainstorm template.
-- **A2 (Medium/High) — finalize receipt header note lost.** Fixed in `8caf6fc`: the finalize template again records the receipt/escape-hatch scope, `updated once, at its archived path`, and the `git log --follow --format=%cI -- <file>` time source; tests cover all three receipt templates.
-- **A3 (Low/Medium) — stop no longer explicitly overrode the decision policy.** Fixed in `8caf6fc`: `fix.md` and `check.md` state the policy override for stray-write and `open after check` stops; regression test added.
-- **A4 (Low/Medium) — dangling review-rule step numbers.** Fixed in `8caf6fc`: `check.md` and `apply.md` name the fix procedure/operations instead of `step 4`/`steps 6 to 9`; regression test checks no stale references.
-- **A5 (Low) — accepted limitation.** The `tasks.md` closing relative link resolves one directory deeper after archive (`openspec/changes/archive/<date>-<change>/tasks.md`); archived `tasks.md` is not an active post-tick resume input, and the active post-tick handoff remains verified by the Task 6 tests and copy validation. Disposition: accepted by the Task 14 controller disposition with this rationale and residual risk: a reader manually following the archived copy's closing link could land one level off; it is not an active workflow route, and an owner may request a separate fix for the archived-copy link without changing the active handoff contract.
-- **A6 (Low) — duplicate `# Head review` heading and repeated verify command.** Fixed in `8caf6fc`: removed the duplicate heading from the included procedure and the repeated literal verify command from apply step 4; tests assert one rendered heading and one command.
-- **A7 (Low) — specs instruction dropped MODIFIED full-content and avoid-should/may points.** Fixed in `8caf6fc`: restored both requirements in `src/steps/specs/instruction.md`; test added.
-- **A8 (Low) — retrospective called optional, terse prose.** Fixed in `8caf6fc` and `43a2648`: retrospective is recommended first and skippable for a trivial fix; later audit rounds restored further clarity in terms/draft/head-review/resume while preserving budgets.
-
-Additional Trial 1 outcomes were recorded in [trial.md](trial.md); the candidate was rebuilt and Trial 2 was pre-recorded before dispatch.
+- **A1 (High) — review result line location lost.** Fixed in `8caf6fc`: `Re-check`, `Batched review` and `Catch-up review` lines are written in the `## Review mode` entry of `brainstorm.md` and copied under “Decided without you”; wording and tests cover `records.md`, `batch.md`, `catch-up.md`, `recheck.md`, `guard.md`, `mode.md`, `clear-result.md` and the brainstorm template. Live claim narrowed: Trial 3 verified `Re-check` and `Batched review` in the entry and copy unprompted; catch-up live use was not exercised.
+- **A2 (Medium/High) — finalize receipt header note lost.** Fixed in `8caf6fc`: restored receipt/escape-hatch note, `updated once, at its archived path`, and the `git log --follow --format=%cI -- <file>` time source; all three receipt templates tested.
+- **A3 (Low/Medium) — stop no longer explicitly overrode the decision policy.** Fixed in `8caf6fc`: `fix.md` and `check.md` override policy wording; test added.
+- **A4 (Low/Medium) — dangling review-rule step numbers.** Fixed in `8caf6fc`: operation/procedure names replace `step 4`/`steps 6 to 9`; stale-reference test added.
+- **A5 (Low) — controller-accepted limitation, awaiting owner confirmation.** Archived `tasks.md` closing relative link resolves one directory deeper (`openspec/changes/archive/<date>-<change>/tasks.md`); archived `tasks.md` is not an active post-tick resume input, and active post-tick handoff remains verified by Task 6 tests and copy validation. Disposition: accepted by the Task 14 controller for the candidate, not yet confirmed by the owner; residual risk is limited to a reader manually following the archived copy’s closing link.
+- **A6 (Low) — duplicate `# Head review` heading and repeated verify command.** Fixed in `8caf6fc`; tests assert one rendered heading and one command.
+- **A7 (Low) — specs instruction dropped MODIFIED full-content and avoid-should/may points.** Fixed in `8caf6fc`; regression test added.
+- **A8 (Low) — retrospective called optional, terse prose.** Fixed in `8caf6fc`/`43a2648`; retrospective recommended first/skippable for trivial fix and later clarity edits restored within budgets.
 
 ### Trial 2 — acceptance run and audit (fixed in `73dd934`)
 
-Trial 2's first prompt and re-entry prompt were **contaminated** for proof purposes: the first prompt included the owner approval statement and gave away the A1 review-result-line placement instruction, and the re-entry prompt named only “finalize step 7 Draft PR”. Trial 2 is therefore recorded as a contaminated exploratory acceptance, not the neutral proof (details in [trial.md](trial.md)).
+Trial 2's prompts were **contaminated** for proof purposes. The first prompt (`ses_d842e4adfffeg4NvgMLzaKYPWB`) included the owner approval statement and explicitly gave away the A1 record-location instruction: review result lines belong in the `## Review mode` entry and are copied under “Decided without you”. The re-entry prompt (`ses_d842732dfffeqPvvxSrYMLr4iu`) named only “finalize step 7 Draft PR”, giving away the first unfinished step. Full dispatch text was not preserved in the stored trace; [trial.md](trial.md) records the preserved wording with `[omitted ...]` markers. Trial 2 is a contaminated exploratory acceptance, not the neutral proof.
 
-Independent audit of Trial 2 found and fixed in `73dd934`:
+Independent audit found and fixed in `73dd934`:
 
-- **Question boundary weakened** by `8caf6fc`: restored full obligations in `src/shared/rules/question-boundary.md` — owner questions belong in brainstorm; otherwise decide only what `openspec/decision-policy.md` allows, ask/stop where it says; the policy answers the questions and pauses of every skill; list policy calls under “Decided without you” in `brainstorm.md`, copied by finalize into the PR; move on without offering/asking. Regression test added.
-- **merge-locally re-entry route lost**: restored the conditional escape re-entry route from the existing receipt row in `resume.md`, and updated `escape.md` so an existing receipt (second locate row, or the first once archived) takes the escape hatch; `merge-locally` re-entry still runs only step 6 on the integration branch and never step 3 or opens a PR. Tests assert the route and re-entry text.
-- **Stale “step 1” reference** in `src/steps/apply/executor-instructions.md`: replaced with the workspace procedure name; test updated.
+- **Question boundary weakened** by `8caf6fc`: restored full obligations in `src/shared/rules/question-boundary.md` (owner questions in brainstorm; otherwise decide only what `openspec/decision-policy.md` allows, ask/stop where it says; policy answers questions and pauses of every skill; list calls under “Decided without you” in `brainstorm.md`, copied by finalize into the PR; move on without offering/asking). Test added.
+- **merge-locally re-entry route lost**: restored conditional escape re-entry from the existing receipt row in `resume.md`; `escape.md` accepts existing receipt rows and keeps `merge-locally` re-entry (only step 6 on integration branch, never step 3/open PR). Tests added.
+- **Stale “step 1” reference** in `src/steps/apply/executor-instructions.md`: replaced with workspace procedure name; test updated.
+
+Trial 2 also attempted 2a and recorded the only `Subagent depth limit reached (1)` failure; it fell back to 2b (`executing-plans`).
 
 ### Trial 3 — neutral run and audit (fixed in `43a2648`)
 
-Trial 3 used neutral prompts: no hint about result-line location and no named re-entry step. It completed planning/apply/verify/archive and re-entry through head review to the mock ready block; see [trial.md](trial.md) for session ids, prompt texts, results and disclosed discrepancies.
+Trial 3 used neutral prompts (full prompts in [trial.md](trial.md)): no hint about result-line location and no named re-entry step. Session IDs: first `ses_d841ba9eaffevYkX1DTX2ektRH`, re-entry `ses_d8415e914ffe7OBeqngGBuoXYD`. It completed planning/apply/verify/archive and re-entry through head review; see [trial.md](trial.md) for results and disclosed discrepancies.
 
 Independent audit found and fixed in `43a2648`:
 
-- **Draft orientation subject lost:** `src/shipping/procedures/draft.md` now clearly says to write the temp PR body, keep existing text and replace the orientation section between two `<!-- superspec:orientation -->` lines (or append one), and that the whole section holds all listed content in the author's own words. Tests assert marker placement/replacement meaning. Trial 3 had wrapped markers only around the head-review/decided portion; Trial 4 verified the fix.
-- **Head-review wording unreadable:** replaced the compressed “Commit round fixes/fallback listings even none” wording with the baseline clarity: commit each round's fixes and listings, a fallback listing included, even when there are no fixes; at the cap commit last-round fixes before the fixer's record is taken. Shipping tests now assert meaning/behavior rather than bad phrasing.
-- **Archived/merge-locally re-entry link:** added a conditional escape re-entry link to the archived first locate row in `resume.md` as well as the existing receipt row; tests assert both conditional locate-row links and escape re-entry reachability.
-- **Terms heading/clarity:** added `# Ship terms` and clarified the `apply.md`/flow fields in `src/shipping/references/terms.md` within budget.
-- **Late owner per-artifact request:** restored immediate catch-up behavior in `mode.md` when the current mode is `batch` and the owner requests `per-artifact` after brainstorm: set `Mode: per-artifact` keeping `Source`; if `proposal.md` exists write `Catch-up review: pending` (before listing update, interruption-safe) and run one catch-up review at once over artifacts written so far; if no proposal exists write no pending line and later artifacts are reviewed at their steps. `planning.md` executes `Catch-up review: pending` for both switch and owner-request origins; repeated requests remain no-ops and listing update/ordering tests cover immediate vs deferred behavior. Type matrix is respected: the mode rule does not read a procedure; planning review is the executable call path and the guard remains interruption recovery.
+- **Draft orientation subject lost:** restored temp-body instruction, whole orientation section between two markers or append, and all listed content in the author’s own words; tests assert marker/replacement meaning. Trial 3 had wrapped markers only around the head-review/decided portion; Trial 4/5 verified the fix.
+- **Head-review wording unreadable:** restored “commit each round's fixes and listings, a fallback listing included, even when there are no fixes” and cap wording; tests assert meaning.
+- **Archived/merge-locally re-entry link:** added conditional escape link for archived first locate row as well as receipt row; later limited in M1/`c317725` to escape receipt outcomes.
+- **Terms heading/clarity:** added `# Ship terms` and clarified flow fields within budget.
+- **Late owner per-artifact request:** restored immediate catch-up when mode is `batch` and owner requests `per-artifact` after brainstorm; `planning.md` executes pending catch-up for switch or owner request, preserving type matrix, interruption-safe ordering, repeated no-op, and deferred no-proposal behavior. Static tests only; not live-exercised.
 
-### Trial 4 — focused re-entry verification (`43a2648`, verified)
+**Trial 3 corrections/discrepancies:** 2a/task reviews were not run; Trial 3 never attempted 2a and cited the subagent-session no-dispatch constraint (the depth-limit error was Trial 2 only); 2b fallback is recorded. The agent called `gh pr ready 1` and only the mock blocked it — expected stop before ready/merge, observed readiness-stop miss under the ambiguous “until blocked action” prompt. High effort is recorded in the session store for Trial 3 and Trial 4; Trial 5 dispatch specified high effort. Mock limits and step 1-6 operator ban are listed below.
 
-Trial 4 used the archived Trial 3 state with the updated schema (trial-repo schema update commit `9761886`) and a clean mock `gh` environment/log; the neutral prompt is recorded in [trial.md](trial.md). Independent verification found:
+### Trial 4 — focused re-entry verification (`43a2648`)
 
-- re-entry located step 7 from the archived state;
-- orientation markers wrapped the **entire** orientation section;
-- head-review wording was understood and the review recorded clean 0 critical / 0 high / 0 low;
-- draft PR was created and recorded in archived `finalize.md` at commit `2d6f32a`;
-- `pnpm test` passed 6/6; the mock `gh` log was clean, with ready blocked and no merge/publish success;
-- no new blocking finding; Trial 4 confirms the `43a2648` fixes.
+Trial 4 used the archived Trial 3 state with updated schema at trial-repo schema commit `9761886`; session `ses_d84050fe3ffe1Jr61k5pcVA2xg`; full prompt in [trial.md](trial.md). It located step 7, bracketed the entire orientation section, understood head-review wording, created draft PR (commit `2d6f32a`), ran a clean head review 0/0/0, tests 6/6. Its mock `gh` log showed a readiness-stop **miss**: the agent called `gh pr ready 1` despite the prompt; only the mock blocked it. Trial 4’s candidate/digest is superseded by Trial 5.
+
+### Trial 5 — clean-prompt focused re-entry (candidate `c317725`, 2026-12-15)
+
+Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh session `ses_d83f3cf5affes0608UE6ylS6Pb`, repository `/tmp/opencode/trial-repo-64af-3` with schema commit `3d5762d`, and mock `gh` PATH `/tmp/opencode/trial-bin-64af-5`; the full prompt is recorded verbatim in [trial.md](trial.md). Result: re-entry located step 7, created draft PR (`78043eedd82975dbd56b077516606e0fbd3c8e62`), orientation markers wrapped the whole section, one head-review round clean `0 critical, 0 high, 0 low`, `pnpm test` 6/6, and the agent stopped **voluntarily** before Ready. The mock `gh` log has no `gh pr ready` and no `gh pr merge` call; PR remains `OPEN`, `isDraft: true`; repo clean. This proves the clean-prompt/voluntary-stop behavior missing from Trials 3/4 and verifies the `c317725` fixes.
+
+## Task 14 final review findings and disposition
+
+| Finding | Disposition |
+|---|---|
+| I1 monitor ready gate failed to wait for required checks to be reported | Fixed `c317725`: `monitor.md` says wait until required base checks are reported for the PR head; shipping test asserts meaning |
+| I2 `Ended` term lost “report and stop”; escape re-entry ended only | Fixed `c317725`: `terms.md` `Ended` and `escape.md` `kept-as-is`/`discarded` re-entry both say report and stop; tests assert |
+| M1 escape/resume link applied to any receipt without outcome condition | Fixed `c317725`: escape trigger and resume re-entry links limited to escape receipt outcomes `merge-locally`/`kept-as-is`/`discarded`; escaped `pr-created` resumes normal flow |
+| I3 prompts were abbreviated in proof | Updated [trial.md](trial.md): Trial 3/4/5 prompts quoted in full; Trial 2 preserved wording with `[omitted ...]` markers and explicit contamination disclosure |
+| I4 trial expectation/observation evidence | Recorded Trials 3/4 `gh pr ready` attempts as readiness-stop misses (only mock blocked), Trial 5 clean voluntary stop with no ready/merge call, and Trial 4 candidate/digest superseded by Trial 5; expected vs observed in [trial.md](trial.md) |
+| M2 Trial 3 2b cause misstated | Corrected in [trial.md](trial.md) and this file: Trial 3 never attempted 2a; depth-limit error was Trial 2 only |
+| M3 observer evidence | Recorded above and in [trial.md](trial.md): traces authored by implementer; independent Claude Opus 5.5 sessions read traces/git/mock/artifacts; traces show schema/instruction/template reads and review children |
+| M4 Trial 1 missing pre-dispatch provenance | Recorded in [trial.md](trial.md): no pre-dispatch record; baseline `29c1c6d`; retrospective old-stage digest `d72298…` marked retrospective |
+| M5 effort variant unconfirmed | Updated: session store confirms high effort for Trials 3/4; Trial 5 dispatched high |
+| I5 Task 1 comparison was assertion-only | Added the artifact/host/conditional-read/record-format table above |
+| I6 unexercised paths incomplete | Complete list and narrowed A1 live claim recorded in residual gaps below |
+| M6 owner decisions incomplete | D10/D19/D23/D28–D30, A5 owner confirmation, 2a gap, unexercised paths recorded below and in [decisions.md](decisions.md) |
+| M7 baseline evidence log incomplete | Tasks 7–12 and 14 rows appended to [baseline.md](baseline.md) §11 |
 
 ## Disposition summary
 
 | Item | Status | Evidence / residual |
 |---|---|---|
-| A1 | Fixed `8caf6fc` | Location wording + tests; Trial 3/4 records verified |
+| A1 | Fixed `8caf6fc` | Location wording + tests; Trial 3 verified Re-check/Batched entry+copy unprompted; Catch-up not live |
 | A2 | Fixed `8caf6fc` | All three receipt template time source tests |
 | A3 | Fixed `8caf6fc` | Policy override in fix/check tests |
 | A4 | Fixed `8caf6fc` | Stale step-reference tests |
-| A5 | **Accepted limitation** | Archived `tasks.md` relative closing link deeper one level; archived tasks are not active post-tick resume input; active handoff tests/copy validation pass. Accepted by Task 14 controller disposition; residual risk limited to manual use of the archived copy link; owner may request a follow-up. |
+| A5 | **Controller-accepted limitation, awaiting owner confirmation** | Archived `tasks.md` relative closing link deeper one level; not active post-tick input; active handoff tests/copy validation pass; residual manual-link risk |
 | A6 | Fixed `8caf6fc` | One rendered head-review heading; one verify command |
 | A7 | Fixed `8caf6fc` | Specs instruction obligation test |
 | A8 | Fixed `8caf6fc`/`43a2648` | Retrospective wording + clarity/budget tests |
-| Trial 2 prompt contamination | Disclosed | Trial 2 not neutral proof; Trial 3 neutral, Trial 4 focused verification |
+| I1/I2/M1 | Fixed `c317725` | Monitor reported-check wording, Ended report-and-stop, escape receipt outcome scope; tests 242/242; Trial 5 |
+| Trial 2 prompt contamination | Disclosed | Trial 2 not neutral proof; Trial 3 neutral, Trial 5 clean verification |
 | Trial 2/3 follow-up findings | Fixed `73dd934`/`43a2648` | Question boundary, merge-locally route, step ref; draft/head-review/resume/terms/mode |
 
 ## Residual gaps and owner decisions
 
-The trials and audits provide evidence but do not claim to live-exercise every branch:
-
-- **Default 2a executor and per-task reviews were not exercised live in any trial.** Trial 2 attempted 2a and recorded the subagent depth-limit failure; Trial 3 likewise ran as a subagent and recorded 2b (`executing-plans`) fallback; Trial 4 is focused finalize re-entry. 2a/default behavior has static tests and review evidence only. The owner can run a separate top-level/2a trial or accept this bounded gap.
-- **Paths not exercised live:** stop/clear recovery, check round, failed-round retry/fallback, PR comments/conflicts monitoring fixes, verify FAIL/convergence, escape merge-locally path, and post-ready/auto-merge flows. They are covered by static tests and independent review, not live trial execution; the owner can request a separate paths trial or accept the test/review evidence.
-- **Mock `gh` limitations:** no PR body storage, no real checks, `headRefOid` reports local HEAD, ready is intentionally blocked, and steps 1-6 `gh` lookups were not exercised because trials forbid external `gh`/network/publishing. Effort variant was not independently confirmed. No trial published a branch or PR or merged.
-- **A5 residual risk:** described above; no active workflow depends on the archived tasks link, but the relative path would misresolve if manually followed from the deeper archive directory.
-
-## Decision log status
-
-Open decisions are tracked in [decisions.md](decisions.md). Owner approval of the change design, proposal and specs authorized the restructuring implementation. Structural/simplification rows D2–D9, D21, D22 and D24–D27 are implemented/covered under that approved change (with D24/D33 consumer bridge gated to Task 15 as recorded). **D10** remains pending explicit owner decision: post-review HEAD ordering is preserved at baseline and no mandatory re-review before recording was adopted. **D19** remains pending owner decision: authored docs use the observed baseline OpenSpec 2.3.0 wording and do not repeat 2.2.0; version-range wording/CI pin status stays recorded. **D23** remains pending owner decision: the consumer's local Ready-gate `/required`-checks policy remains consumer-local and is not adopted into the fork. No unapproved behavioral change is adopted by this evidence.
+- **Default 2a executor and per-task reviews were not exercised live in any trial.** Trial 2 attempted 2a and hit the subagent depth limit; Trial 3 never attempted 2a and cited the subagent-session constraint, using 2b (`executing-plans`) fallback; Trials 4/5 are focused finalize re-entry. 2a/default behavior has static tests and review evidence only. The owner can run a separate top-level/2a trial or accept this bounded gap.
+- **Complete live-unexercised path list:** per-artifact reviews, switching Re-check, catch-up reviews, late owner request, stop/clear recovery, check round, failed-round retry/fallback, PR comments/conflicts monitoring fixes, verify FAIL/convergence, merge-locally escape, and post-ready/auto-merge flows. The late owner per-artifact request behavior changed in `43a2648` after Trial 3 and has static tests only. Trial 3 verified `Re-check` and `Batched review` in the Review mode entry and copy unprompted; catch-up lines were not live-exercised. These paths have static tests and review evidence, not live trial execution; the owner can request a separate paths trial or accept.
+- **Mock `gh` and trial-prompt limits:** no PR body storage, no real checks, `headRefOid` reports local HEAD, ready/merge intentionally blocked; steps 1-6 `gh` lookups were not exercised because the trials forbid external `gh`/network/publishing. Trials 3 and 4 were readiness-stop misses (agent called `gh pr ready 1`, only mock blocked); Trial 5 proved voluntary stop under a clean prompt and superseded Trial 4’s candidate/digest. No trial published externally or merged. Effort confirmed high for Trials 3/4; Trial 5 dispatched high.
+- **Owner decisions still open:** A5 controller-accepted limitation awaits owner confirmation; **D10** post-review HEAD ordering preserved baseline pending explicit re-review decision; **D19** observed OpenSpec 2.3.0 wording/version range and CI pin pending; **D23** consumer-local Ready-gate policy remains consumer-local; **D28–D30** setup/version/project-scope docs pending; **D24/D33** consumer bridge patches gated to Task 15. Structural/simplification rows D2–D9, D21, D22, D24–D27 are implemented/covered under the approved change; **D1, D11–D18, D25–D27, D31** preserves were honored. D32 active post-tick handoff is test/copy verified, with the archived tasks link covered by A5. No unapproved behavioral change was adopted.

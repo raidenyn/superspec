@@ -117,3 +117,19 @@ The owner approved the change design, proposal and specs and authorized implemen
 - **D28–D30** remain **pending owner decision**: the staged documentation describes the published `superspec-setup` path, the `.superspec-source.yaml` stamp/update/migrate path and the observed `--scope project` requirement without changing runtime or setup behavior.
 - **D32** post-tick pointer conflict: active post-tick implementation handoff is verified by the Task 6 tests and copy validation; the archived `tasks.md` relative closing-link depth is the accepted A5 limitation recorded in [review.md](review.md), with the residual risk limited to manually following the archived copy link.
 - **D1, D11–D18, D25–D27 and D31 preserves** were honored; no behavior outside the approved change was adopted.
+
+## Task 14 final review status (2026-12-15)
+
+The final source review findings I1/I2/M1 were fixed in commit `c317725` (monitor ready-gate waits until required base checks are reported for the PR head; `Ended` term and escape `kept-as-is`/`discarded` re-entry report and stop; escape/resume re-entry is limited to escape receipt outcomes `merge-locally`/`kept-as-is`/`discarded`, while escaped `pr-created` resumes as normal flow). Tests pass 242/242, budgets pass, and Trial 5 (`ses_d83f3cf5affes0608UE6ylS6Pb`, candidate `c317725`, schema commit `3d5762d`) completed clean re-entry with voluntary stop before Ready and no `gh pr ready`/`gh pr merge` call. Trial 2 prompt contamination, Trial 3/4 readiness-stop misses, Trial 4 candidate supersession, and Trial 5 clean prompt/stop are recorded in [trial.md](trial.md) and [review.md](review.md).
+
+Owner-confirm items remain open where the historical rows say pending or where this evidence records a bounded gap:
+
+- **A5** (archived `tasks.md` relative closing link one level deeper) is **controller-accepted for the candidate and awaits owner confirmation**, with the residual risk limited to a reader manually following the archived copy link; active post-tick handoff is test/copy verified.
+- **D10** remains pending owner decision: post-review HEAD ordering is preserved at baseline and no mandatory re-review before recording was adopted.
+- **D19** remains pending owner decision: authored docs use observed OpenSpec 2.3.0 wording/version range; no runtime version change adopted.
+- **D23** remains pending owner decision: the consumer-local Ready-gate required-check policy remains consumer-local.
+- **D28–D30** remain pending owner decision: staged docs describe the published setup/stamp/project-scope behavior without runtime change.
+- **D24/D33** consumer bridge patches remain gated to Task 15's bridge-first release order.
+- **2a/default executor and per-task reviews** were not live-exercised in any trial (Trial 2 attempted 2a and hit the subagent depth limit; Trial 3 chose 2b without attempting 2a; Trials 4/5 are focused finalize re-entry); static tests/review cover them. The live-unexercised path list is recorded in [review.md](review.md) (per-artifact reviews, switching Re-check, catch-up reviews, late owner request, stop/clear, check round, failed retry/fallback, comments/conflicts, verify FAIL, merge-locally escape, post-ready/auto-merge).
+
+No unapproved behavioral change is adopted by this final evidence; no credentials or raw environment/session dumps are recorded.
