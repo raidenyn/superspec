@@ -1,0 +1,301 @@
+# Baseline inventory — Superspec authoring restructuring
+
+Baseline for [plan.md](../plan.md) Task 1 (1.1). It records the revisions, the measured
+cost of the current distribution, and a complete logical inventory of every existing
+capability requirement, schema instruction, rule, template, host restriction, trial and
+document, each mapped to its proposed authored owner. Nothing here changes behavior: the
+[decision log](decisions.md) holds every proposed simplification or conflict resolution and
+none is approved yet. [Consumer contracts](consumers.md) holds the external dependencies.
+
+Append evidence to this file as each migration task (7–12) lands; do not rewrite the
+baseline.
+
+## 1. Recorded revisions and environment
+
+| Item | Value |
+|---|---|
+| Checkout | this worktree, branch `docs/review-skill-format` |
+| `git rev-parse HEAD` | `5f3b39567a8e3d0dda613fd9848b069a88f178c0` (`docs(openspec): scaffold restructure-superspec-authoring change`) |
+| `openspec --version` | `2.3.0` |
+| Schema | `name: SuperSpec`, `version: 6`, folder `openspec/schemas/superspec/` |
+| `openspec list --specs` | `apply-reviews` 5 requirements, `artifact-and-head-review` 16, `review-mode-selection` 7, `shared-schema-rules` 3, `verify-receipt` 4 (35 total) |
+| `openspec list` | one change: `restructure-superspec-authoring`, 0/15 tasks at baseline |
+| Consumer checkout | `/home/dev/repos/agentic-development-skills` (read-only for this task) |
+| Consumer revision | `ab476ab686308dccf6e4a3cd86de64bcab4f25f6` — `feat(project-conductor): run the board from the tick (#193)`, 2026-12-15 16:25:25 +0700 |
+| Consumer install stamp | `openspec/schemas/superspec/.superspec-source.yaml`: `source: https://github.com/raidenyn/superspec`, `ref: main`, `commit: 80a310b4d1df3e68cf3d3daa8e852de1a24ea928`, `installed: 2026-12-05` |
+| Consumer update reports | `openspec/superspec-updates/2026-12-02-1469308.md`, `2026-12-03-d8c3247.md`, `2026-12-04-749ba1c.md`, `2026-12-05-80a310b.md` |
+| Consumer machine | OpenSpec CLI 2.3.0, git, `gh`; the repository runs `superspec-setup` with the hooked-rules handler |
+
+The consumer copy at stamp commit `80a310b…` differs from this checkout's schema folder in
+exactly one file and one way: a **local edit to `schema.yaml`** that gates only on required
+checks (`gh pr checks --required`, "with none required, no check gates the PR"), carried by
+`19b38300` (`fix(task-run): wait for subagents and the pull request by ending the turn (#154)`).
+Apart from `.superspec-source.yaml` and that edit, the consumer copy is byte-identical to
+`openspec/schemas/superspec/` at this baseline (`diff -r`). See
+[consumers.md §5](consumers.md#5-consumer-local-edits-that-a-schema-update-must-reconcile).
+
+Tooling the migration will add (Tasks 2 and 13) is absent at baseline: no `package.json`,
+`pnpm-lock.yaml`, `tsconfig.json`, `tools/`, `tests/`, `src/` or `.github/workflows/`. The
+only existing hook configuration is `.pre-commit-config.yaml` with the generic
+pre-commit-hooks repository and no Superspec hook.
+
+## 2. Measured cost of the current distribution
+
+Whitespace-separated words and physical lines, source including frontmatter (none of these
+files has frontmatter at baseline). This measures the problem the change removes: the two
+files the proposal names, `finalize` and `rules/review.md`, and no pass/fail limit on any
+body.
+
+| Distribution file | Words | Lines |
+|---|---:|---:|
+| `schema.yaml` (whole) | 7,524 | 1,008 |
+| — `brainstorm` instruction | 223 | — |
+| — `proposal` instruction | 259 | — |
+| — `design` instruction | 273 | — |
+| — `specs` instruction | 286 | — |
+| — `tasks` instruction | 288 | — |
+| — `plan` instruction | 258 | — |
+| — `apply` artifact instruction | 134 | — |
+| — `verify` instruction | 725 | — |
+| — `finalize` instruction | **4,079** | — |
+| — top-level `apply:` block instruction | 917 | — |
+| `rules/review.md` | **5,579** | 420 |
+| `rules/stop-check.md` | 942 | 67 |
+| `rules/question-boundary.md` | 105 | 12 |
+| `rules/checked-tree.md` | 243 | 32 |
+| `README.md` (schema) | 1,331 | 81 |
+| `INTEGRATION.md` (schema) | 2,323 | 138 |
+| `templates/apply.md` | 150 | 39 |
+| `templates/brainstorm.md` | 238 | 57 |
+| `templates/design.md` | 49 | 19 |
+| `templates/finalize.md` | 253 | 49 |
+| `templates/plan.md` | 57 | 17 |
+| `templates/proposal.md` | 251 | 50 |
+| `templates/spec.md` | 342 | 74 |
+| `templates/tasks.md` | 62 | 11 |
+| `templates/verify.md` | 496 | 96 |
+| Repository `README.md` | 1,072 | 157 |
+| `docs/workflow.md` | — | 70 |
+| `docs/workflow-details.md` | 1,921 | 178 |
+| `docs/workflow-mermaid.md` | — | 64 |
+| `docs/project-layout.md` | — | 48 |
+
+Only `finalize` and `rules/review.md` exceed the target body budget of 500 words by an order
+of magnitude; the `verify` instruction (725 words), the `apply:` block (917) and
+`rules/stop-check.md` (942) exceed it too. Every one of these must be split by domain, not
+copied into one smaller file.
+
+## 3. Requirement inventory: 35 requirements, proposed owners
+
+`Delta` is what `openspec/changes/restructure-superspec-authoring/specs/` does to the
+requirement: **MOD** = rewritten by the change, **same** = text unchanged, only its owned
+location moves. Owned locations are the target sources from [design.md](../design.md); the
+migration tasks that create them are named in [plan.md](../plan.md). Stable entry points are
+named by operation in [§7](#7-stable-entry-paths-by-operation).
+
+### 3.1 `shared-schema-rules` (3)
+
+| ID | Requirement | Delta | Proposed owner | Trigger and inputs | Outcome | Stop and recovery |
+|---|---|---|---|---|---|---|
+| SH-1 | Shared instruction text lives in rule files | MOD | `src/shared/rules/question-boundary.md`; `src/review/rules/{mode,reviewer,outcomes}.md`; `src/review/procedures/{planning,guard,round,fix,check,recovery,apply}.md`; `src/review/references/{records,claude-code,opencode}.md`; `src/shared/procedures/step-entry.md`; callers in `src/steps/*` and `src/entrypoints/*` | A caller names a shared unit; inputs are the caller's slots: question, step id, writable scope, stop record, clearance continuation, listing destination | One delivered copy of each decision; generated repetitions only from composition | A named unit is missing → stop and report the file (`step-entry`). Build time: ownership, cycle and duplicate-prose checks |
+| SH-2 | Steps name the rule file in a stub | MOD | `src/shared/procedures/step-entry.md` (order and stub shape) plus every `src/steps/<step>/instruction.md` and `src/entrypoints/*.md` | Each step after brainstorm; brainstorm's review-mode call; plan and apply guards | Question boundary, then stop check, then any review guard, then the step's work; review calls at their defined position | Missing or invalid Review mode entry → `per-artifact`; missing shared unit → stop naming it; a resuming step runs the stop check before the guard |
+| SH-3 | Docs describe the rule files | MOD | `src/docs/reference/layout.md`, `src/docs/concepts/workflow.md`, `src/docs/reference/fork.md`, `src/docs/contributing/authoring.md`; hand-authored root `README.md` | A maintainer or reader looks for where a decision lives | Readers locate question boundary, stops, review responsibilities (apply included), mode selection and checked tree without historical documents | Stale guide → `pnpm check` fails; rebuild removes only reserved doc trees |
+
+### 3.2 `review-mode-selection` (7)
+
+| ID | Requirement | Delta | Proposed owner | Trigger and inputs | Outcome | Stop and recovery |
+|---|---|---|---|---|---|---|
+| RM-1 | Brainstorm decides the review mode by criteria | MOD | `src/review/rules/mode.md` (criteria, no owner question); `src/steps/brainstorm/instruction.md` (call site) | Approach agreed at the end of brainstorm; inputs: capability count, spec-change class, expected task count, decision policy rows | `## Review mode` entry with `Mode:` and `Source: criteria` plus five criterion lines; `batch` only when all hold | A failed or unsure criterion → `per-artifact`; missing or unreadable policy → only the named sensitive areas apply |
+| RM-2 | The owner can override the review mode | MOD (unchanged text, owner moves) | `src/review/rules/mode.md` | Owner names `batch`/`per-artifact` in the task file or unprompted in brainstorm; later per-artifact request | `Source: owner (task file)` or `Source: owner (brainstorm)`, winning either way; later switch keeps `Source` and adds `Catch-up review: pending` | Re-check never changes an owner source; the agent never sets an override |
+| RM-3 | The Review mode entry | same | `src/steps/brainstorm/template.md` (section shape); `src/review/rules/mode.md` (validity); `src/review/references/records.md` (later lines) | A step reads `brainstorm.md` before reviewing | Valid entry definition; mode listed under "Decided without you"; finalize copies it into the PR | No valid entry, or a `Re-check: switched`/`Catch-up review:` line → `per-artifact` whatever `Mode:` says |
+| RM-4 | Batch mode reviews all planning artifacts once in plan | same | `src/review/procedures/planning.md` (Batched review); `src/steps/plan/instruction.md` (placement before hand-off) | `batch` mode and `plan.md` written; inputs: proposal, design, specs, tasks, plan | One review with all five artifacts and the agreement question; ends before the hand-off and before `task-run`'s phase report | Planning review stop → stop check; guard runs a missing re-check first |
+| RM-5 | Batch mode is re-checked at tasks | same | `src/review/procedures/planning.md` (Re-check); `src/steps/tasks/instruction.md` | `tasks.md` written, `batch`, `Source: criteria` | `Re-check: holds`, or one edit replacing the section with `per-artifact`, the failing criterion, `Re-check: switched` and `Catch-up review: pending`, then one catch-up review | One edit not possible → write pending first, then `Mode`; a switch at apply is finished by the guard |
+| RM-6 | Batched and catch-up reviews are recorded | MOD | `src/review/references/records.md`; `src/review/rules/mode.md`; `src/review/procedures/recovery.md` (result line after a cleared stop); `src/review/procedures/guard.md` | A batched or catch-up review ends, or a stop for it is cleared | `Batched review:`/`Catch-up review:` lines with the four outcome values; copies under "Decided without you" replaced, never added | A stopped review writes no result line; a stop with no stop list is cleared by the pre-rule path; a stopped check writes none |
+| RM-7 | A review guard resumes interrupted reviews | MOD | `src/review/procedures/guard.md`; call sites in `src/steps/plan/instruction.md`, `src/steps/apply/instruction.md`, `src/steps/apply/command.md` (pre-flight) | Entry to plan before `superpowers:writing-plans`; start of apply; after the stop check | Four ordered steps (finish a switch, run the re-check, run a pending catch-up, run the batched review); apply implements only after it | An uncleared `Stopped:` entry wins and stops before the guard; an interrupted per-artifact plan review is deliberately not resumed |
+
+### 3.3 `artifact-and-head-review` (16)
+
+| ID | Requirement | Delta | Proposed owner | Trigger and inputs | Outcome | Stop and recovery |
+|---|---|---|---|---|---|---|
+| AR-1 | Planning artifacts are reviewed by a separate reviewer | MOD | `src/review/procedures/planning.md`; review calls in `src/steps/{proposal,design,specs,tasks,plan}/instruction.md` | Each planning artifact written; the change's mode from `brainstorm.md` | Per-artifact: reviewed in its step; batch: reviewed once in plan; each call names its role | Missing mode → `per-artifact`; a review stop → stop check and `Stopped:` record |
+| AR-2 | The head is reviewed before the pull request is marked ready | MOD | `src/shipping/procedures/head-review.md` (review); `src/shipping/procedures/monitor.md` (ready-gate ordering); `src/steps/finalize/instruction.md` (step order) | Draft monitored until the ready gate holds, in every mode | Head review of `git diff origin/<base>...HEAD` with the archived folder, then Ready | Not ready while the gate fails; stopped head review keeps the PR a draft |
+| AR-3 | The head review is recorded and resumable | MOD | `src/shipping/procedures/head-review.md`; `src/review/references/records.md` (line grammar); `src/shipping/procedures/draft.md` (orientation section) | Each head-review round, fix, push and gate re-wait | `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>` in the orientation section; ordering preserved whatever the numbering | Only a `Head review:` line for the current head counts; `Head review stopped` never does; merged/closed/ready PRs are done |
+| AR-4 | Reviewer and round cap come from the run mark or defaults | MOD | `src/review/rules/reviewer.md`; `src/review/references/records.md` (listing forms); `src/review/references/{claude-code,opencode}.md` (cell→host mapping) | Every review; inputs: owner's thread instruction, `<git dir>/agent-harness/conductor-run.json` (`reviewModel`, `reviewRounds`), session model | Reviewer order owner → run mark cell → session model; cap `reviewRounds` else 5; listings for fallbacks and withdrawals | Missing/invalid field or a cell without three parts → default plus listing; a routing file never chooses the reviewer; `cannot start` fails the round |
+| AR-5 | Rounds end on no open critical or high finding | same | `src/review/procedures/round.md` | A round's findings | `clean` when a round has no critical or high finding, even with low fixes; otherwise at the cap every unfixed critical/high is open | Open findings at the cap → fix-after-cap path (AR-6), not an outcome line |
+| AR-6 | The reviewer fixes once after the cap | same | `src/review/procedures/fix.md` | Cap reached with an open critical/high finding; inputs: allowed files from the caller | One writable reviewer run fixing the open findings, files listed; then one check of the fix | Stray write or `fix failed` → AR-14 stop record with `stray write <files>` / `fix failed (<reason>)` |
+| AR-7 | Review rounds run read-only where the host allows | MOD | `src/review/references/claude-code.md`, `src/review/references/opencode.md`; `src/review/procedures/round.md` (exit status and verdict rule) | A round or a fix starts on a host | Per-host read-only restriction ("none, trusted" included), failure visibility, exit-status/`Verdict:` rule, instance-to-host mapping with dated trials | Host cannot start a child → failed round with `cannot start`; unconfirmed effort → pass it and go on |
+| AR-8 | The fork lists the reviews as a difference from upstream | MOD | `src/docs/reference/fork.md` | The published fork guide is read | Entries for reviews, reviewer order, apply reviews; Executors entry no longer exclusive; schema name, folder and `version: 6` unchanged | Not applicable; guide content is checked by the docs test (Task 12) |
+| AR-9 | A round without a verdict has failed | MOD | `src/review/procedures/round.md` (single statement; `schema.yaml` must not repeat it) | A reviewer command returns | Failed round definition: non-zero exit, last non-empty line not a `Verdict:`, or cannot start; timeout kill is not failure but a retry | One retry on the same reviewer, then fallback (AR-10); killed again → failed |
+| AR-10 | An unavailable reviewer is retried once, then replaced by the session's model | same | `src/review/procedures/round.md` | A failed round and its retry | Rest of that review on the session's model, completed rounds kept, one listing per review | Reviewer already on the session model and failing twice → stop and ask in the thread |
+| AR-11 | The writable fix leaves nothing running after it returns | MOD | `src/review/references/claude-code.md`, `src/review/references/opencode.md`; trial provenance retained in those references | A writable fix is started and returns, normally or killed | Documented containment per host, including the Claude Code SIGKILL exception and what the stray-write check cannot see | Where no containment exists, the recipe says so; the stray-write check remains the guard for earlier writes |
+| AR-12 | The OpenCode fixer is narrowed | MOD | `src/review/references/opencode.md` | The OpenCode writable fix runs | Deny-all map with `read`, `glob`, `grep`, `edit` and only needed `bash`; subagents denied; `--standalone`; plugin-tool and redirection limits stated | A refused command ends the attempt; a host trial that ignores command patterns is documented and tests run by the author |
+| AR-13 | The reviewer's fix is checked for stray writes | MOD | `src/review/procedures/fix.md` (record, compare, allowed files); `src/review/procedures/planning.md` and `src/shipping/procedures/head-review.md` (caller slots) | A writable fix is about to start and after each attempt returns | Record of HEAD, porcelain entries and hashes, compared with the pre-attempt record; gitignored files out of scope | Moved HEAD or a disallowed change → stray write, stop whatever the policy says, undo nothing; a failed fix with no stray write → `fix failed (<reason>)` |
+| AR-14 | A planning stop is recorded and cleared by the owner | MOD | `src/review/procedures/recovery.md` (record, clear, check-round handling); `src/review/procedures/planning.md` (stop-list and record slots); `src/review/references/records.md`; `src/shared/procedures/step-entry.md` (stop check invoked first) | A review stops after the cap; a later step reads `brainstorm.md` | Stop list before a `Stopped:` line, owner's `, cleared`, check round for a stray-write/`fix failed` entry, no check round for `open after check`, pre-rule entries cleared as before | Uncleared entry wins and stops; a stopped check leaves the entry for resume; a resolved entry is replaced in one edit |
+| AR-15 | A stopped head review blocks ready until the owner clears it | MOD | `src/shipping/procedures/head-review.md` (guard, ancestry check, clear paths); `src/shipping/procedures/draft.md` (line survives rewrites); `src/review/references/records.md` | Every finalize entry; an uncleared or cleared `Head review stopped` line | No `Head review:` line and no readiness until cleared; ancestry confirmed; on clear commit only the named files, check round, tests, one push, gate, then the record line | Not on the receipt's branch → failed step, no switch; `<stopped sha>` not an ancestor → failed step, nothing changed; check round fails for good → line stays |
+| AR-16 | Any fix after the cap gets one check round | same | `src/review/procedures/check.md` | Cap reached with a critical/high finding; inputs: caller's inputs, last round's findings with state, owner's call after a clear | One read-only round over the fixes; clean → review ends with the outcome; critical/high → `open after check <findings>` stop | A failed check for good → stop and ask; after a cleared stop the check runs again on resume |
+
+### 3.4 `apply-reviews` (5)
+
+| ID | Requirement | Delta | Proposed owner | Trigger and inputs | Outcome | Stop and recovery |
+|---|---|---|---|---|---|---|
+| AP-1 | Apply reviews follow the Review rule's reviewer choice | MOD | `src/review/procedures/apply.md`; call sites in `src/steps/apply/instruction.md` and `src/steps/apply/command.md` (pre-flight and executor step) | Either executor runs, or apply falls back to manual implementation; inputs: run mark from the session checkout's git dir, apply worktree, host recipes | Task reviews and their scoped re-reviews (2a), the whole-branch review and re-reviews (2a/2b), each on the Review rule's reviewer by the host's CLI recipe | No CLI recipe for the session host → session model through the in-session subagent tool, listed once per change; a chosen reviewer on another model with no installed CLI → `cannot start` |
+| AP-2 | Apply reviewers are asked for the verdict and classes | same | `src/review/procedures/apply.md` | A round starts | Executor prompt body without its model line, plus the `Verdict:` request and the Critical/Important/Minor → critical/high/low mapping; controller count decides the loop | The `Verdict:` line decides only whether the round ran; a failed round is not clean |
+| AP-3 | Failed apply reviews are retried, replaced and listed | same | `src/review/procedures/apply.md`; `src/review/procedures/round.md` | A failed round and its retry | Rest of that review on the session model with `task <N>`, `task <N>-<M>` or `whole-branch review`; next task starts from the chosen reviewer again | Session model fails twice → apply stops and asks; the stop is added to both executors' "only these" stop lists |
+| AP-4 | Changes after the whole-branch review are re-reviewed before the receipt | same | `src/review/procedures/apply.md` | Any branch change after the whole-branch review | Whole-branch review is round 1, each re-review a round, fix before the next round; ledger line `Final: round <R>/<cap>, head <sha7>, …`; receipt waits for reviewed commits | Cap reached → list remaining critical/high and go to receipt and verify; the head review sees the branch again |
+| AP-5 | Apply reviews use no writable reviewer fix | same | `src/review/procedures/apply.md` | Any apply review | No Review-rule steps 6–9: fixes by implementers, fix subagent or (2b) the session; no `Reviewer fix`, no outcome line; verify FAIL code is not re-reviewed here | Task reviews keep the executor's cap and breaker; only the whole-branch loop counts against the Review rule's cap |
+
+### 3.5 `verify-receipt` (4)
+
+| ID | Requirement | Delta | Proposed owner | Trigger and inputs | Outcome | Stop and recovery |
+|---|---|---|---|---|---|---|
+| VR-1 | The checked tree is defined once | MOD | `src/verification/references/checked-tree.md`; named by `src/steps/verify/instruction.md` and `src/shipping/procedures/gate.md`/`merge.md` | Verify records it; finalize's Gate and merge back compare it | One bash recipe (temporary index under the git dir, `read-tree`, `add -A`, `rm --cached` of the five excluded files, `write-tree`) with no copy in `schema.yaml` | A failed chained command prints no hash and exits non-zero; a changed tree is a Gate failure or a FAIL decision |
+| VR-2 | Verify runs its checks on the recorded tree | MOD | `src/steps/verify/{instruction,template}.md`; `src/verification/procedures/convergence.md` (loop owner) | Verify starts in the apply worktree; inputs: apply receipt, tasks, specs, design | `Checked head` and `Checked tree` recorded before the skill, five checks run after it, tree recomputed; PASS/PASS_WITH_WARNINGS/FAIL decision | A tree that changed → FAIL, both loops send it back through apply; iteration > 5 → stop and report; no commit of code by verify |
+| VR-3 | The finalize Gate ships only the checked tree | MOD | `src/shipping/procedures/{gate,merge}.md`; escape-hatch paths in `src/shipping/procedures/resume.md` | Finalize entry before `finalize.md` exists, here or archived | Gate compares the checked tree and, in two checkouts, the heads; merge back re-checks before any test, merge or commit; clean-worktree exemption names each file found | Missing or different `Checked tree`/head → failed step naming both values and saying to write the receipt and verify again; session checkout ahead → failed step before receipt |
+| VR-4 | Receipts carry no typed times | same | `src/steps/{apply,finalize,verify}/template.md` | A receipt is written or updated | No typed timestamp fields; times come from `git log --follow --format=%cI` | Not applicable, but the harness reads `apply.md`'s `**Iteration**` (see [consumers.md](consumers.md)) |
+
+## 4. Schema instruction inventory: 9 artifacts plus the implementation command
+
+| Artifact id | `generates` | Words | Proposed owner | Trigger | Inputs | Outcome | Stop and recovery |
+|---|---|---|---:|---|---|---|---|
+| `brainstorm` | `brainstorm.md` | 223 | `src/steps/brainstorm/instruction.md` | `openspec-new-change`, `openspec-ff-change` | Idea, task file from an RFC, decision policy, review-mode criteria | `brainstorm.md` with the agreed design and the Review mode entry | Missing review rule → stop and report; no mode question to the owner |
+| `proposal` | `proposal.md` | 259 | `src/steps/proposal/instruction.md` | `openspec-continue-change` | `brainstorm.md` | `proposal.md` with Why, What Changes, Capabilities, Impact | Stop check first; per-artifact review or deferral to plan |
+| `design` | `design.md` | 273 | `src/steps/design/instruction.md` | continue-change | `brainstorm.md`, existing `design.md` | `design.md` (always written) | Same as proposal; a missing rule file stops the step |
+| `specs` | `specs/**/*.md` | 286 | `src/steps/specs/instruction.md` + `src/steps/specs/template.md` | continue-change | proposal capabilities, existing `openspec/specs/` | delta spec files with ADDED/MODIFIED/REMOVED/RENAMED | Same; malformed scenarios are an OpenSpec validation failure |
+| `tasks` | `tasks.md` | 288 | `src/steps/tasks/instruction.md` + template | continue-change | specs, design | checkbox task list plus the closing line pointing at the `apply:` block | Re-check may switch mode; review stops handled by the stop check |
+| `plan` | `plan.md` | 258 | `src/steps/plan/instruction.md` + template | continue-change | tasks, design | micro-task plan; batched review when in batch mode | Guard before writing; stop check before the guard; review before hand-off |
+| `apply` (artifact) | `apply.md` | 134 | `src/steps/apply/instruction.md` | `openspec-apply-change` | plan, tasks | the `apply.md` receipt; the implementation command lives in the top-level block | Guard before implementing; a lost top-level block is the post-tick hazard (see [decisions.md](decisions.md)) |
+| `verify` | `verify.md` | 725 | `src/steps/verify/instruction.md` + template; `src/verification/procedures/convergence.md` | continue-change or a re-run after apply | apply receipt, tasks, specs, design, checked tree | `verify.md` with `Checked head`, `Checked tree` and the Overall Decision | Any FAIL path sends the work back through apply; skill unavailable → the five checks run manually after the record |
+| `finalize` | `finalize.md` | 4,079 | `src/steps/finalize/instruction.md` + template; procedures under `src/shipping/procedures/`; recovery under `src/review/procedures/`; tree under `src/verification/` | continue-change; every re-entry | apply and verify receipts, tasks, branch and PR state, archived folder | receipt, archive, draft PR, monitored head, record, ready, merge | Failed step stops and names the step; uncleared head stop blocks ready; missing rule or tree file stops and reports |
+| `apply:` block (implementation command) | — (`tracks: tasks.md`) | 917 | `src/steps/apply/command.md`; session-checkout and receipt steps in `src/steps/apply/instruction.md` and template; executor reviews in `src/review/procedures/apply.md`; convergence in `src/verification/procedures/convergence.md` | `openspec instructions apply` while a task is unticked; the `tasks.md` closing line and the `verify` instruction after the last tick | plan, tasks, decision policy, run mark | isolated worktree, executor run, receipt, verify loop | Guard before implementing; a failing test baseline goes to the policy; iteration > 5 stops; **the command must stay reachable after the last tick** (task closing line and verify point at `schema.yaml`'s top-level `apply` key) |
+
+Manifest fields (`name`, `version`, `description`, artifact `id`/`generates`/`requires`/
+`description`, `apply.requires`/`tracks`) have one owner: `src/workflow.yaml`. The DAG at
+baseline is `brainstorm → {proposal, design} → specs → tasks → plan → apply → verify →
+finalize`, with `tasks` requiring both `specs` and `design`; `requires` values must be
+preserved exactly (the [verify-receipt spec](../../../specs/verify-receipt/spec.md) and CLI both
+depend on file-existence semantics).
+
+## 5. Rules inventory: current sections, one by one
+
+`rules/review.md` (420 lines) has eight sections. No section may be dropped; each is owned
+once and reached from the callers in §4.
+
+| Current section (lines) | Content | Proposed owner |
+|---|---|---|
+| Review mode (6–54) | Criteria, owner override, entry shape and validity, listing | `src/review/rules/mode.md`; entry shape in `src/steps/brainstorm/template.md` |
+| Recording (56–76) | `Re-check:`, `Batched review:`, `Catch-up review:` lines, the two outcome values after a cleared stop, copies under "Decided without you" | `src/review/references/records.md` |
+| Review rule (78–240) | Step 1 reviewer and cap; step 2 a round; step 3 a failed round; step 4 fixing findings; step 5 end of rounds; step 6 fix after the cap; step 7 check round; step 8 stop for the owner; step 9 outcome | `src/review/rules/reviewer.md` (1), `src/review/procedures/round.md` (2–3), `src/review/procedures/fix.md` (4, 6), `src/review/procedures/check.md` (5, 7), `src/review/procedures/recovery.md` (8), `src/review/rules/outcomes.md` (9) |
+| Apply reviews (242–342) | Scope, reviewer, prompt and classes, failed rounds, task caps, whole-branch loop and ledger, exclusions, listing | `src/review/procedures/apply.md` |
+| Planning inputs (344–367) | Reviewed set, question, listing location, writable scope, stop record | `src/review/procedures/planning.md` |
+| Batched review (369–375) | Batch-mode single review and its placement | `src/review/procedures/planning.md` |
+| Re-check (377–392) | Re-check at tasks and the switch | `src/review/procedures/planning.md` |
+| Review guard (394–420) | Four ordered resume steps | `src/review/procedures/guard.md` |
+
+| Current rule file | Proposed owner | Notes |
+|---|---|---|
+| `rules/stop-check.md` (67 lines) | `src/review/procedures/recovery.md`; invoked through `src/shared/procedures/step-entry.md` | Holds the cleared-stop/check-round rules now; the Review rule's step 7/8 stay separate owners and the stop check refers to them by operation |
+| `rules/question-boundary.md` (12 lines) | `src/shared/rules/question-boundary.md` | One paragraph; no change in wording unless the owner approves |
+| `rules/checked-tree.md` (32 lines) | `src/verification/references/checked-tree.md` | The bash recipe, the five excluded files, the `tasks.md` note (ticks stay in) |
+
+## 6. Templates inventory and their machine consumers
+
+| Template | Words | Proposed owner | Machine consumers of its shape |
+|---|---:|---|---|
+| `templates/apply.md` | 150 | `src/steps/apply/template.md` | Consumer harness reads `**Iteration**` and the file's presence; finalize reads `Session checkout`, `Worktree`, `Range`, `Branch` |
+| `templates/brainstorm.md` | 238 | `src/steps/brainstorm/template.md` | Every later step reads `## Review mode`; finalize copies `## Decided without you` into the PR |
+| `templates/design.md` | 49 | `src/steps/design/template.md` | Verify check 4 reads the Decisions section |
+| `templates/finalize.md` | 253 | `src/steps/finalize/template.md` | Finalize reads `Outcome`, `Branch`, `Base branch`, `PR URL`, `Archive`, `Orientation`, `Worktree`; the consumer harness reads only its presence |
+| `templates/plan.md` | 57 | `src/steps/plan/template.md` | Executors read the task/step shape |
+| `templates/proposal.md` | 251 | `src/steps/proposal/template.md` | Specs reads the Capabilities section; OpenSpec validates the Why length |
+| `templates/spec.md` | 342 | `src/steps/specs/template.md` | OpenSpec validates requirement/scenario shape; verify reads deltas |
+| `templates/tasks.md` | 62 | `src/steps/tasks/template.md` | OpenSpec parses `- [ ]`; the closing line points at the `apply:` block |
+| `templates/verify.md` | 496 | `src/steps/verify/template.md` | Consumer harness reads `**Iteration**`, `**Checked head**`/`**Checked tree**` and the Overall Decision glyph lines `- [x] ✅ PASS`, `- [x] ⚠️ PASS WITH WARNINGS`, `- [x] ❌ FAIL` |
+
+Every template keeps its current emitted filename: `specs` continues to use `spec.md`
+(design: "Map templates to existing names").
+
+## 7. Stable entry paths by operation
+
+The design leaves open "which external operations need entry points; derive them from the
+consumer inventory." The inventory ([consumers.md](consumers.md)) yields three operations
+that a consumer reaches outside `openspec instructions`, plus one in-schema operation that
+consumers name directly instead of relying on a step number. Paths below are emitted under
+`openspec/schemas/superspec/entrypoints/`; they are named by operation, never by step number
+or section number.
+
+| Entry path | Operation | Who reaches it | Baseline equivalent it replaces |
+|---|---|---|---|
+| `entrypoints/reviewer-selection.md` | Choose the reviewer and cap for one review | `task-run`: its Reviewer rule cites "the Review rule, step 1"; `project-conductor` writes `reviewModel`/`reviewRounds` | `rules/review.md` step 1 |
+| `entrypoints/breakdown-review.md` | Independent review of a task list or milestone plan, with rounds and critical/high/low classes | `rfc-breakdown`, `milestone-breakdown` | `rules/review.md` (whole file) cited by the two breakdown skills |
+| `entrypoints/head-review.md` | Review a pull request's head, record it, resume a stopped or cleared head review, and hold readiness | `finalize` step 9; `task-run` care; the `head-review` hook's recovery text | `rules/review.md` steps 1–9 plus finalize step 9 |
+| `entrypoints/ship-resume.md` | Locate the change, resume the ship flow at its first unfinished step, and run the post-archive monitoring, push, ready-gate, review and auto-merge rules | `superspec-reminder`, `task-run` apply and care, `repo-superspec-finalize`, `care-github.md` | `finalize` instruction "steps 8 to 11" and "Rules for steps 7 to 11" in `schema.yaml` |
+
+The `apply:` block and the `finalize` instruction themselves stay in `schema.yaml` because
+the OpenSpec CLI delivers them by artifact id, and because `openspec instructions apply`
+stops showing the block once every task is ticked while `tasks.md`'s closing line and the
+`verify` instruction still send readers to `schema.yaml`'s top-level `apply` key. No entry
+point may become the only home of the implementation command.
+
+## 8. Host restrictions and trial evidence
+
+| Item | Baseline location | Proposed owner | Trial evidence |
+|---|---|---|---|
+| Claude Code restriction and recipes; SIGKILL exception; model/effort mapping; needs | `INTEGRATION.md` § Claude Code (54–61) | `src/review/references/claude-code.md` | `openspec/changes/archive/2026-12-02-review-artifacts-and-head/reviewer-restriction-trial.md`; `…/2026-12-04-contain-opencode-writable-fix/writable-fix-trial.md` |
+| OpenCode read-only hard block, writable fixer map, `--standalone`, variant fallback, plugins, needs | `INTEGRATION.md` § OpenCode (63–75) | `src/review/references/opencode.md` | `…/2026-12-04-contain-opencode-writable-fix/writable-fix-trial.md`; `…/2026-12-05-apply-reviews-under-review-rule/host-mapping-trial.md` |
+| Instance-to-host table with the dated trial (2026-12-05, Linux, Claude Code 2.1.332, OpenCode v2.4.3) | `INTEGRATION.md` § Instance to host (79–93) | `src/review/references/{claude-code,opencode}.md` (a row per host where it belongs) and `src/review/rules/reviewer.md` (the order) | same host-mapping trial |
+| Failed-round visibility per host (2026-12-03) and the capture snippet with `PIPESTATUS`, timeouts and fallback | `INTEGRATION.md` § Failed round (95–126) | `src/review/references/{claude-code,opencode}.md`; the rule that reads them in `src/review/procedures/round.md` | `…/2026-12-03-review-model-unavailable/reviewer-failure-trial.md` |
+| Post-cap writable-fix containment; OpenCode narrowing; "cannot confirm" items | `INTEGRATION.md`; `rules/review.md` step 1 and step 6 | `src/review/references/{claude-code,opencode}.md`; `src/review/procedures/fix.md` | `…/2026-12-04-contain-opencode-writable-fix/writable-fix-trial.md` |
+
+The `artifact-and-head-review` requirements bind these to dated trials and to "cannot
+confirm" where a value was not exercised. The migration must keep, per host, the restriction
+found, the failure visibility, the model/effort mapping, the trial date and versions, and
+the "cannot confirm" wording. `INTEGRATION.md` keeps only the human rationale and points at
+the runtime owners (pending owner approval, [decisions.md D3](decisions.md)).
+
+## 9. Documentation inventory
+
+| Baseline file | Proposed owner | Notes |
+|---|---|---|
+| `README.md` (root) | hand-authored, shortened (`src/docs` does not generate it) | Must keep the project description, install pointer, quick start, further reading and credits; see [decisions.md](decisions.md) for the version and setup-skill contradictions |
+| `docs/workflow.md` (70 lines) | `src/docs/concepts/workflow.md` | Phase table and mental model; both review modes stated |
+| `docs/workflow-details.md` (178 lines) | split across `src/docs/concepts/workflow.md`, `src/docs/reference/layout.md`, `src/docs/reference/fork.md` | The ten-step narrative exceeds budgets; the per-step obligations belong to the runtime owners, the page keeps the narrative |
+| `docs/workflow-mermaid.md` (64 lines) | `src/docs/concepts/workflow.md` (or a `concepts/flow.md` if budgets require) | Flowchart only |
+| `docs/project-layout.md` (48 lines) | `src/docs/reference/layout.md` | Must list the emitted layout, not `src/` |
+| `openspec/schemas/superspec/README.md` (1,331 words) | `src/docs/reference/fork.md` (purpose and fork differences) and `src/docs/reference/layout.md` (usage) | Requirement AR-8 names "the published fork guide"; the emitted schema folder stops holding it (pending owner approval, [decisions.md D4](decisions.md)) |
+| `openspec/schemas/superspec/INTEGRATION.md` (2,323 words) | `src/docs/reference/fork.md` (integration rationale, touch points, borrowed logic) and the two host references (restrictions) | Its "the rules win" claim conflicts with `rules/review.md` deferring to it for recipes; see D3 |
+| `docs/superpowers/plans/*`, `docs/superpowers/specs/*` (6 files) | preserved in place | Historical; the target build must not own `docs/superpowers/` |
+| `docs/assets/*` (9 images) | preserved in place | Referenced by the root README; outside reserved doc trees |
+| `src/docs/tutorials/first-change.md`, `src/docs/guides/installation.md`, `src/docs/contributing/authoring.md` | new | First change, installation/update pointer, authoring targets for maintainers |
+
+## 10. Completeness checks performed
+
+- `openspec list --specs` reports 5 specs, 35 requirements; §3 maps 35 rows (5+16+7+3+4).
+  Every requirement has an owner; every delta in
+  `openspec/changes/restructure-superspec-authoring/specs/` maps to at least one owner in
+  §3 or §4–§7 (the two new `authoring-*` capabilities are the build itself and belong to
+  Tasks 2–6 and 12–13, not to this inventory).
+- Every file under `openspec/schemas/superspec/` at baseline is mapped: `schema.yaml` (§4
+  and §5), the four `rules/*.md` (§5), the ten `templates/*.md` (§6), `README.md` and
+  `INTEGRATION.md` (§9).
+- `git grep -nE 'superspec/|reviewModel|reviewRounds'` in the consumer checkout returns 801
+  hits in 208 files: 564 in `openspec/changes/**` history, 104 in live skill/source/test
+  files (C1–C15), 48 in the consumer's own schema copy, 32 in consumer specs, 36 in past
+  update reports and 17 in design archive. Archived consumer changes and
+  `openspec/design/archive` are history and must not be patched. The grep misses
+  dependencies that name no path (the PR-body marker, the `Head review:` grammar, the receipt
+  fields and check glyphs, the step numbers, the `Use <cell> for review.` sentence); the two
+  hook files that hold them return zero hits. They were found by reading the live files and
+  are listed in [consumers.md §3](consumers.md).
+- The consumer copy of the schema folder is byte-identical to this checkout's folder apart
+  from its stamp and one local edit to `schema.yaml` ([consumers.md §5](consumers.md)).
+- Nothing in this inventory requires an uncommitted file, a network call, a live agent or
+  a device.
+
+## 11. Migration evidence log
+
+Append one row per migration task (7–12) and per review/trial task (14) when it lands. Do not
+edit earlier rows.
+
+| Task | Date | Revision | What was migrated | Expected vs observed | Evidence |
+|---|---|---|---|---|---|
+| 1 | 2026-12-15 | `5f3b395` | baseline, decisions and consumer inventory | recorded above | this file, [decisions.md](decisions.md), [consumers.md](consumers.md) |
