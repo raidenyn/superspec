@@ -86,15 +86,13 @@ owner's `, cleared`, and where to list: every listing this rule calls for goes t
    1. The owner's instruction: a reviewer model the owner named for reviews in the task thread (outside a
       conductor run, the session). It is a cell only when all three parts are present, else a model id,
       alias or family name with an optional effort. A two-part value (split at the first `/`) is routed as
-      a cell at the session's effort, its first part the instance, by the same order as a cell (below:
-      `claudeAgent`, `opencode`, then any other instance); so `openai/gpt-6.2-sol` runs as
-      `-m openai/gpt-6.2-sol` when `openai` is a provider `opencode models` lists. A Claude model id without
-      a `/` goes to Claude Code; any other model id goes to OpenCode's provider lookup (below) when `opencode` is
-      installed, else to the session host. A family or alias name goes to its family's host the same way
-      and is passed as the alias that host accepts (Claude Code: `opus`, `sonnet`, `haiku`, `fable`, so
-      "Opus" is `--model opus`), else resolved to the newest model id of that family the host lists.
-      Without an effort it runs at the session's effort where the host exposes it, else without an effort
-      flag; an effort given is passed as is. The instruction holds for every later review of the change
+      a cell at the session's effort, its first part the instance; so `openai/gpt-6.2-sol` runs as
+      `openai/gpt-6.2-sol`. The model and effort are passed in the form the session host's in-session
+      subagent tool takes (below): a Claude model id runs under its family's alias on Claude Code and a
+      family or alias name goes as that alias (so "Opus" is `opus`); on OpenCode a model id goes as
+      `<provider>/<model>` and a family or alias name must resolve to a model the host lists. Without an
+      effort it runs at the session's effort where the host exposes it, else without an effort flag; an
+      effort given is passed as is. The instruction holds for every later review of the change
       until the owner changes it, unless the owner limited it (e.g. "for the head review"). List it once as
       `Reviewer: <used> for <scope> (owner instruction: "<words>")`, `<used>` being what was used and
       `<scope>` `all reviews` or the reviews it was limited to (`planning reviews`, `apply reviews`,
@@ -118,49 +116,43 @@ owner's `, cleared`, and where to list: every listing this rule calls for goes t
    task reviews (Apply reviews); the owner's instruction does not change it. A missing or invalid field, or
    a cell without three non-empty parts, takes its default and is listed under "Decided without you".
 
-   A cell applies on every session host; never read it as not applying. Its instance names the host whose
-   CLI recipe starts the child: `claudeAgent` is Claude Code
-   (`claude -p --model <model id> --effort <effort>`), `opencode` is OpenCode (`-m <model id>#<effort>`; a
-   model id without `/` is a model of OpenCode's own provider, `-m opencode/<model id>#<effort>`). Any
-   other instance, from any session host, first that applies: a provider `opencode models` lists goes to
-   OpenCode (`-m <instance>/<model id>#<effort>`); a Claude model id (one starting with `claude-`, or a
-   Claude Code alias `opus`, `sonnet`, `haiku`, `fable`) goes to Claude Code with the instance dropped;
-   else the one OpenCode provider whose `opencode models` lines list the model id; none or several is
-   `cannot start`. On OpenCode, a run that exits non-zero with `Variant unavailable for <model>: <effort>`
-   is rerun at once on the same model without `#<effort>`; that rerun is not the round's retry. List it
-   once per review as `Reviewer for <step>: <model> has no variant <effort>; ran without it`; later rounds
-   and the retry of that review start without `#<effort>`. When the host's CLI is
-   not installed or not allowed, or no mapping starts a child on that model, the round has failed with
-   reason `cannot start`.
+   A cell applies on every session host; never read it as not applying. The session host's in-session
+   subagent tool starts the child. Pass its model and effort in the form that tool takes: on Claude Code
+   only the family aliases `opus`, `sonnet`, `haiku` and `fable` with an optional effort, so a Claude
+   model id (starting with `claude-`) runs under its family's alias and another model cannot be started;
+   on OpenCode a model id goes as `<provider>/<model>#<variant>`, the cell's instance being the provider
+   when the model id has no `/`, and a call the tool rejects for a missing variant is rerun at once on
+   the same model without `#<effort>`; that rerun is not the round's retry. List it once per review as
+   `Reviewer for <step>: <model> has no variant <effort>; ran without it`; later rounds and the retry of
+   that review start without `#<effort>`. When the tool cannot start a child on the chosen model and
+   effort, the round has failed with reason `cannot start`.
 
-   How each host starts such a child, read-only for the rounds and writable for the fix, is in
-   `openspec/schemas/superspec/INTEGRATION.md` (Reviewer restriction); it leaves no file in the worktree.
-   Where a host has no read-only restriction, trust the reviewer.
+   The reviewer is trusted: the tool is used as it is even where it cannot pin a model id or restrict
+   writes.
 2. **A round.** In each round, give the reviewer the caller's inputs and ask the caller's question. It
    returns findings classed critical, high or low (Superpowers' code reviewer's Critical, Important and
    Minor), and is asked to end its final message with the plain-text line
-   `Verdict: <n> critical, <n> high, <n> low`, numbers filled in. Run the reviewer command with the host's
-   longest timeout set explicitly (in the background where the host allows; see INTEGRATION.md).
-3. **A failed round.** A round has failed when the reviewer's command exits non-zero (a reviewer started
-   without a command has no exit status), when the last non-empty line of its output, stdout and stderr
-   together and ignoring Markdown emphasis, backticks and colour codes, is not such a verdict, or when
-   the host cannot start a child on the chosen reviewer's instance, model and effort (or the session's
-   model when the reviewer is the session's own). A command killed by your own tool's timeout is rerun once the same way (step 2),
-   that rerun is the round's retry, and if it is killed too the round has failed. A failed round gives no
+   `Verdict: <n> critical, <n> high, <n> low`, numbers filled in. Wait for the tool call to return.
+3. **A failed round.** A round has failed when the tool call fails, when the child's last non-empty
+   output line, ignoring Markdown emphasis, backticks and colour codes, is not such a verdict, or when
+   the host's in-session subagent tool cannot start a child on the chosen reviewer's model and effort
+   (or the session's model when the reviewer is the session's own). A call killed by the host's time
+   limit is rerun once the same way (step 2), that rerun is the round's retry, and if it is killed too
+   the round has failed. A failed round gives no
    findings, even if its output holds some, and does not count as a round. Retry a failed round once on
    the same reviewer. When the chosen reviewer, unless it is already on the session's own model,
    fails a round and that round's retry, run the rest of this review, rounds already completed still
    counting, on a separate child on the session's own model id, at the session's effort where the host
-   exposes it (else without an effort flag), started by the session host's own recipe whatever the chosen
-   reviewer's instance (for the apply phase on a host without a CLI recipe, see Apply reviews), and list `Reviewer for <step>: <cell> failed (<reason>); used <session model>` under
+   exposes it (else without an effort flag), started with the session host's in-session subagent tool
+   whatever the chosen reviewer's model, and list `Reviewer for <step>: <cell> failed (<reason>); used <session model>` under
    "Decided without you" with this review's other listings (`<cell>`: the run mark's cell or, for an
    owner's instruction, the reviewer as used: cell, model id or host alias; `<step>`: the artifact id,
    `batched review` for the Batched review, `catch-up review` for a catch-up review, `task <N>` for a task
    review of the apply phase (the plan's task number; `task <N>-<M>` for tasks reviewed as one unit),
    `whole-branch review` for the apply phase's whole-branch review and its re-reviews, or `head`; `<reason>`, for the retry:
-   `exit <code>: <line>`, `timeout`, `no verdict` or `cannot start`, `<line>` being, colour codes
-   removed, the first output line starting with `Error`, else the first non-empty stdout line, else the
-   first non-empty line). The next review starts from the chosen reviewer (the owner's model, else the cell)
+   `error: <line>`, `timeout`, `no verdict` or `cannot start`, `<line>` being, colour codes
+   removed, the first line of the tool error or of the output starting with `Error`, else the first
+   non-empty line). The next review starts from the chosen reviewer (the owner's model, else the cell)
    again. When a reviewer already on the session's own model (no run mark, a cell that took its default,
    the owner's model or the cell naming the session's model id, or the fallback) fails a round and that round's retry, stop and ask in the task thread (or, outside a
    conductor run, the session).
@@ -171,8 +163,9 @@ owner's `, cleared`, and where to list: every listing this rule calls for goes t
    runs, even when you fixed low findings of that round. At the cap, every critical or high finding of
    the last round that you did not fix in step 4 is open, rejected ones included. If any is open, go to
    step 6; otherwise go to step 7.
-6. **Fix after the cap.** Start the reviewer of the last completed round once more, writable, by the
-   host's writable recipe, to fix the open findings, asking it to list the files it changed and naming in
+6. **Fix after the cap.** Start the reviewer of the last completed round once more, allowed to edit,
+   with the session host's in-session subagent tool (trusted), to fix the open findings, asking it to
+   list the files it changed and naming in
    its prompt the files it may change: the files the caller allows. At the head, commit your fixes of the
    last round first, so that the record below holds them. Before its first attempt, and again after each
    attempt returns, failed ones included, record `git rev-parse HEAD`, the entries of
@@ -180,7 +173,7 @@ owner's `, cleared`, and where to list: every listing this rule calls for goes t
    list (`deleted` for a deleted one), in the session or under `$(git rev-parse --git-dir)`, never in the
    worktree. A moved HEAD, or a file whose entry or hash changed and that the prompt did not allow, is a
    stray write, each record being compared with the one taken before the first attempt; gitignored files
-   are not checked. The fix has failed when its command exits non-zero or cannot start, and gets the same
+   are not checked. The fix has failed when its call fails or cannot start, and gets the same
    retry, fallback and listing as a round (step 3), under that record: write its listing only after its
    last comparison. On a stray write, retry nothing and go to step 8 with the reason
    `stray write <files>`. When the fix fails for good with no stray write, stop as on a stray write (step
@@ -254,25 +247,19 @@ as under 2b. If the Superpowers templates and scripts are missing too, the promp
 question applied to the branch, with `git diff <merge base>...HEAD` (or the fix range) given inline, and
 the round lines go under "Decided without you" in place of a ledger.
 
-Reviewer: the Review rule's choice, started as a separate child by the host's CLI read-only recipe in
-INTEGRATION.md, with the apply worktree as its working directory and the host's longest timeout. Do not
-start a reviewer with the in-session subagent tool: on Claude Code it cannot pin a model id, and on
-OpenCode it cannot restrict writes. The one exception: when INTEGRATION.md has no CLI recipe for the
-session host, a reviewer on the session's own model (the chosen reviewer when it is that model, and the
-fallback) is started with the host's in-session subagent tool on that model, trusted; list once per
-change under "Decided without you"
-`Reviewer for apply: <host> has no CLI recipe; used its subagent tool on <session model>`. A chosen
-reviewer on another model still goes by its instance's CLI when installed, else the round has failed
-with `cannot start` and the retry and this fallback follow. The executor's Model
-Selection, a host routing file or a host's reviewer agent does not choose the reviewer; implementers keep
-the executor's Model Selection. Under 2b this child replaces `executing-plans`' self-review: write no
-`Final review: self-review (no subagent tool)` line.
+Reviewer: the Review rule's choice, started as a separate child with the session host's in-session
+subagent tool, with the apply worktree as its working directory. The reviewer is trusted: the tool is
+used as it is even though on Claude Code it cannot pin a model id and on OpenCode it cannot restrict
+writes. A chosen model the tool cannot start makes the round fail with `cannot start`, and the retry and
+fallback follow. The executor's Model Selection, a host routing file or a host's reviewer agent does not
+choose the reviewer; implementers keep the executor's Model Selection. Under 2b this child replaces
+`executing-plans`' self-review: write no `Final review: self-review (no subagent tool)` line.
 
 Prompt: the executor's own reviewer prompt body (task reviewer, re-review or code reviewer template with
 its review package and inputs), without the template's model line and Model Selection advice, plus the
 Review rule's request for the final `Verdict:` line and the class mapping below. Always give the review
-package path; the reviewer reads the diff from it, as an OpenCode read-only child has no shell for
-`git diff`. Classes: Critical, Important and Minor are critical, high and low; a task reviewer's
+package path; the reviewer reads the diff from it. Classes: Critical, Important and Minor are critical,
+high and low; a task reviewer's
 spec-compliance ❌ counts as at least one high; in a re-review a NOT ADDRESSED finding keeps its original
 class and new breakage counts by its own severity; the controller grades "⚠️ Cannot verify" items as the
 executor does, a confirmed gap counting as high. The controller counts the classes from the reported
