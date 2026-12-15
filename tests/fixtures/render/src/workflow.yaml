@@ -1,0 +1,33 @@
+name: SuperSpec
+version: 6
+description: >
+  Fixture workflow for the render tests. It binds two planning steps, both
+  apply roles, two external entry points and shared units that are only ever
+  included, so rendered output can be checked without publishing it.
+
+artifacts:
+  - id: brainstorm
+    generates: brainstorm.md
+    requires: []
+    description: Collaborative design exploration
+    template: steps/brainstorm/template.md
+    instruction: steps/brainstorm/instruction.md
+
+  - id: specs
+    generates: specs/**/*.md
+    requires: [brainstorm]
+    description: Specification deltas
+    template: steps/specs/template.md
+    instruction: steps/specs/instruction.md
+
+  - id: apply
+    generates: apply.md
+    requires: [specs]
+    description: Implementation receipt
+    template: steps/apply/template.md
+    instruction: steps/apply/instruction.md
+
+apply:
+  requires: [specs]
+  tracks: tasks.md
+  instruction: steps/apply/command.md
