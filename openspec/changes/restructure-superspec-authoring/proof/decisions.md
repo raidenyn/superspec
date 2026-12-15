@@ -45,6 +45,19 @@ Append new rows with the next free ID when a migration finds another one.
 | D32 | contradiction | The post-tick pointer runs a command that omits its content | `repo-superspec-finalize` says to run `openspec instructions apply` after the last task; the CLI then prints only "All tracked tasks are complete." and no `apply:` block (fixture: 170 lines while unticked, 23 when ticked). The schema's fallbacks are the `tasks.md` closing line and the `verify` instruction pointing at `schema.yaml` → record the conflict; C7 is not compatible until evidence shows the block or an approved bridge correction lands | A consumer follows C7 and gets an instruction-less answer | C7, D14, [baseline §4.1](baseline.md#41-operation-level-inventory-recovery-and-selection-branches), schema 343–350 | pending owner approval / evidence |
 | D33 | consumer patch | Executable consumer contracts pin recipe and recovery text | `children.mts` classifies a child as a reviewer only for Claude Code `--permission-mode plan` or an OpenCode agent config with edit deny, and its tests pin the capture snippet; `head-review.test.mts` and the `head-review-coverage` spec pin the step-9 recovery sentence verbatim → moving host recipes or renaming step 9 requires coordinated consumer spec and test changes (P7, P8), not "tests unchanged" | The restructure cannot land these changes and keep the consumer green without editing it | `src/hooked-rules/lib/children.mts` 303–321, `children.test.mts` 63–70 and 139–142, `head-review.test.mts` 89–97, `head-review-coverage/spec.md` 102 | pending owner approval; bridge-first |
 
+## Task 11 evidence — post-review HEAD movement (D10)
+
+**D10 disposition remains unchanged:** pending owner approval; Task 11 preserved the baseline behavior without adding a mandatory re-review before recording.
+
+The shipped instructions retain the baseline ordering in `src/shipping/procedures/head-review.md` (rendered at `openspec/schemas/superspec/procedures/head-review.md`):
+
+1. The review ends without a stop (a clean round or the check round).
+2. The author runs the tests and pushes once by the Push rule (`src/shipping/procedures/monitor.md`).
+3. Monitoring runs until the ready gate holds again; that loop's own fixes, conflict merge commits and pushes can move the PR head after the review.
+4. Only then is `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>` written to the PR orientation section, with `<sha>` the PR head at that moment.
+
+Thus a push pull-merge or monitoring fix can still move `HEAD` between the reviewed head and the recorded `<sha>`, and the record can attribute the review to commits the reviewer did not see; the done condition still requires the line to name the current PR head, so a later move forces another review, as at baseline. This is fail-safe for readiness but not for attribution; a mandatory re-review before recording remains a separate unapproved proposal under D10. `tests/shipping.test.ts` asserts this retained ordering, the absence of a mandated re-review before recording, and this evidence entry.
+
 ## Rows that need an explicit owner answer before a migration depends on them
 
 The following order is the one the migration hits; each answer is recorded in place with the

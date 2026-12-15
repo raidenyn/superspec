@@ -11,7 +11,6 @@ import { render, type Output } from '../tools/render.ts';
 import { load, type Project } from '../tools/source.ts';
 
 const SRC = fileURLToPath(new URL('../src', import.meta.url));
-const STANDINS = fileURLToPath(new URL('./fixtures/migration/src', import.meta.url));
 const SCHEMA = 'openspec/schemas/superspec';
 const REVIEWER = `${SCHEMA}/rules/reviewer.md`;
 const DIRECT_REFERENCES = ['selection', 'claude-code', 'opencode', 'failure'].map(
@@ -42,14 +41,11 @@ async function copyTree(source: string, destination: string): Promise<void> {
 }
 
 /**
- * Stage the test-only stand-ins first, then the real authoring sources over
- * them, so a real file wins a path collision. The stand-ins cover only the
- * apply, verify and ship neighbours that Tasks 10–11 still own; the reviewer
- * rule, host references and review entry point come from `src/` alone.
+ * Stage the full real authoring sources. All steps and procedures are migrated,
+ * so no test-only stand-ins remain.
  */
 async function createStaged(): Promise<Staged> {
   const root = await mkdtemp(join(tmpdir(), 'superspec-routing-'));
-  await copyTree(STANDINS, join(root, 'src'));
   await copyTree(SRC, join(root, 'src'));
   const project = load(root);
   const graph = analyze(project);
@@ -116,7 +112,7 @@ function localTargets(text: string, source: string): string[] {
   return targets;
 }
 
-test('stages the real reviewer rule and host references over test-only neighbours', () => {
+test('stages the real reviewer rule and host references in the full source tree', () => {
   const { project, output } = state();
 
   const units = [

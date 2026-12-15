@@ -13,7 +13,6 @@ import { render, type Output } from '../tools/render.ts';
 import { load, type Project } from '../tools/source.ts';
 
 const SRC = fileURLToPath(new URL('../src', import.meta.url));
-const STANDINS = fileURLToPath(new URL('./fixtures/migration/src', import.meta.url));
 const SCHEMA = 'openspec/schemas/superspec';
 const MANIFEST = `${SCHEMA}/schema.yaml`;
 const TEMPLATES = `${SCHEMA}/templates`;
@@ -44,14 +43,11 @@ async function copyTree(source: string, destination: string): Promise<void> {
 }
 
 /**
- * Stage the test-only stand-ins first, then the real authoring sources over
- * them, so a real file always wins a path collision. The stand-ins cover only
- * the apply, verify and ship neighbours that Tasks 10–11 still own; planning
- * and review files come from `src/` alone.
+ * Stage the full real authoring sources. All steps and procedures are migrated,
+ * so no test-only stand-ins remain.
  */
 async function createStaged(): Promise<Staged> {
   const root = await mkdtemp(join(tmpdir(), 'superspec-planning-'));
-  await copyTree(STANDINS, join(root, 'src'));
   await copyTree(SRC, join(root, 'src'));
   const project = load(root);
   const graph = analyze(project);
@@ -109,7 +105,7 @@ function manifest(): Record<string, unknown> {
   return parse(file(MANIFEST)) as Record<string, unknown>;
 }
 
-test('stages the real planning sources over test-only neighbour stand-ins', () => {
+test('stages the full real planning, apply, verify, review and shipping sources', () => {
   const { project } = state();
 
   for (const id of ['brainstorm', 'proposal', 'design', 'specs', 'tasks', 'plan']) {
