@@ -1,0 +1,561 @@
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, posix } from 'node:path';
+import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import { fromMarkdown } from 'mdast-util-from-markdown';
+import { gfmFromMarkdown } from 'mdast-util-gfm';
+import { gfm } from 'micromark-extension-gfm';
+
+import { lines, measure, words } from '../tools/budget.ts';
+import { verifyCopy } from '../tools/fixture.ts';
+import { analyze, type Graph } from '../tools/graph.ts';
+import { render, type Output } from '../tools/render.ts';
+import { load, type Project } from '../tools/source.ts';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const CHANGE = join(ROOT, 'openspec/changes/restructure-superspec-authoring');
+const README_DRAFT = join(CHANGE, 'proof/README.md');
+const MIGRATION = join(CHANGE, 'proof/docs-migration.md');
+const SCHEMA = 'openspec/schemas/superspec';
+
+/** Required authored documentation pages and the paths they publish to. */
+const DOCS = [
+  ['first-change', 'docs/tutorials/first-change.md', 'tutorials/first-change.md'],
+  ['installation', 'docs/guides/installation.md', 'guides/installation.md'],
+  ['workflow', 'docs/concepts/workflow.md', 'concepts/workflow.md'],
+  ['flow', 'docs/concepts/flow.md', 'concepts/flow.md'],
+  ['layout', 'docs/reference/layout.md', 'reference/layout.md'],
+  ['fork', 'docs/reference/fork.md', 'reference/fork.md'],
+  ['authoring', 'docs/contributing/authoring.md', 'contributing/authoring.md'],
+] as const;
+
+const REQUIRED_README_LINKS = [
+  'docs/guides/installation.md',
+  'docs/concepts/workflow.md',
+  'docs/tutorials/first-change.md',
+  'docs/reference/layout.md',
+  'docs/reference/fork.md',
+  'docs/contributing/authoring.md',
+] as const;
+
+type Staged = {
+  project: Project;
+  graph: Graph;
+  output: Output;
+};
+
+let staged: Staged | undefined;
+
+before(() => {
+  const project = load(ROOT);
+  const graph = analyze(project);
+  staged = { project, graph, output: render(graph) };
+});
+
+after(() => {
+  staged = undefined;
+});
+
+function state(): Staged {
+  assert.ok(staged, 'documentation sources did not load');
+  return staged;
+}
+
+function rendered(path: string): string {
+  const text = state().output.files.get(path);
+  assert.ok(text !== undefined, `missing emitted file ${path}`);
+  return text;
+}
+
+function prose(text: string): string {
+  return text.replace(/\s+/g, ' ').trim();
+}
+
+type MarkdownNode = {
+  type: string;
+  url?: string | null;
+  value?: string | null;
+  alt?: string | null;
+  children?: MarkdownNode[];
+};
+
+function markdown(text: string): MarkdownNode {
+  return fromMarkdown(text, {
+    extensions: [gfm()],
+    mdastExtensions: [gfmFromMarkdown()],
+  }) as unknown as MarkdownNode;
+}
+
+function walk(node: MarkdownNode, visit: (node: MarkdownNode) => void): void {
+  visit(node);
+  for (const child of node.children ?? []) {
+    walk(child, visit);
+  }
+}
+
+function inlineText(node: MarkdownNode): string {
+  if (node.type === 'text' || node.type === 'inlineCode') {
+    return node.value ?? '';
+  }
+  if (node.type === 'break') {
+    return ' ';
+  }
+  if (node.type === 'image') {
+    return node.alt ?? '';
+  }
+  if (node.type === 'html') {
+    return '';
+  }
+  return (node.children ?? []).map(inlineText).join('');
+}
+
+/** The GitHub-style fragment of a heading. */
+function slug(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/<[^>]*>/g, '')
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+    .trim()
+    .replace(/\s+/g, '-');
+}
+
+/** Headings offered by a rendered Markdown file, including duplicate suffixes. */
+function anchors(text: string): Set<string> {
+  const result = new Set<string>();
+  const seen = new Map<string, number>();
+  walk(markdown(text), (node) => {
+    if (node.type !== 'heading') {
+      return;
+    }
+    const base = slug(inlineText(node));
+    if (base.length === 0) {
+      return;
+    }
+    const count = seen.get(base) ?? 0;
+    result.add(count === 0 ? base : `${base}-${count}`);
+    seen.set(base, count + 1);
+  });
+  return result;
+}
+
+function links(text: string): string[] {
+  const urls: string[] = [];
+  walk(markdown(text), (node) => {
+    if (node.type === 'link' && typeof node.url === 'string') {
+      urls.push(node.url.trim());
+    }
+  });
+  return urls;
+}
+
+function images(text: string): string[] {
+  const urls: string[] = [];
+  walk(markdown(text), (node) => {
+    if (node.type === 'image' && typeof node.url === 'string') {
+      urls.push(node.url.trim());
+    }
+  });
+  return urls;
+}
+
+function isExternal(url: string): boolean {
+  return url.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(url);
+}
+
+/** Copy the real authoring sources into a disposable directory. */
+async function copySources(root: string): Promise<void> {
+  await cp(join(ROOT, 'src'), join(root, 'src'), { recursive: true });
+}
+
+function markdownEntry(text: string, name: string): string {
+  const pattern = new RegExp(`(?:^|\\n)- \\*\\*${name}\\*\\*:([^\\n]*)`, 'i');
+  return pattern.exec(text)?.[1]?.trim() ?? '';
+}
+
+test('stages documentation pages under reserved doc trees and no docs-only file in the schema', () => {
+  const { project, output } = state();
+
+  for (const [id, source, published] of DOCS) {
+    const unit = project.units.get(id);
+    assert.equal(unit?.type, 'doc', id);
+    assert.equal(unit?.path, `docs/${published}`, id);
+    assert.equal(unit?.path, source, id);
+    const destination = output.destinations.get(id);
+    assert.deepEqual(destination, { kind: 'file', path: `docs/${published}` });
+    assert.ok(output.files.has(`docs/${published}`), `missing published doc docs/${published}`);
+  }
+
+  const docIds = new Set(
+    [...project.units.values()].filter((unit) => unit.type === 'doc').map((unit) => unit.id),
+  );
+  for (const [id, destination] of output.destinations) {
+    if (docIds.has(id)) {
+      assert.equal(destination.kind, 'file');
+      assert.ok(destination.kind === 'file' && destination.path.startsWith('docs/'), id);
+      continue;
+    }
+    if (destination.kind === 'file') {
+      assert.ok(
+        !destination.path.startsWith('docs/'),
+        `runtime unit "${id}" is emitted into documentation: ${destination.path}`,
+      );
+    }
+  }
+
+  for (const path of output.files.keys()) {
+    if (path.startsWith('docs/')) {
+      assert.ok(path.startsWith('docs/'), path);
+      const directory = path.split('/')[1] ?? '';
+      assert.ok(
+        ['tutorials', 'guides', 'concepts', 'reference', 'contributing'].includes(directory),
+        `doc output outside reserved trees: ${path}`,
+      );
+    }
+  }
+
+  assert.ok(!output.files.has(`${SCHEMA}/README.md`), 'schema folder must not ship human README');
+  assert.ok(
+    !output.files.has(`${SCHEMA}/INTEGRATION.md`),
+    'schema folder must not ship human INTEGRATION',
+  );
+  const manifest = rendered(`${SCHEMA}/schema.yaml`);
+  for (const [, , published] of DOCS) {
+    assert.ok(
+      !manifest.includes(`docs/${published}`),
+      `documentation path leaked into schema.yaml: docs/${published}`,
+    );
+  }
+  for (const edge of state().graph.edges) {
+    if (docIds.has(edge.to)) {
+      assert.ok(docIds.has(edge.from), `runtime unit "${edge.from}" reads documentation "${edge.to}"`);
+      assert.ok(edge.kind === 'navigation', `doc edge to "${edge.to}" has kind ${edge.kind}`);
+    }
+  }
+});
+
+test('changing a shared runtime rule updates its guide quotation', async () => {
+  const original = rendered('docs/concepts/workflow.md');
+  assert.ok(
+    prose(original).includes(
+      "The review's outcome is one of these four values.",
+    ),
+    'the workflow guide must quote the shared outcomes rule',
+  );
+
+  const root = await mkdtemp(join(tmpdir(), 'superspec-docs-'));
+  try {
+    await copySources(root);
+    const outcomes = join(root, 'src/review/rules/outcomes.md');
+    const before = await readFile(outcomes, 'utf8');
+    assert.match(before, /id:\s*outcomes/);
+    await writeFile(
+      outcomes,
+      '---\nid: outcomes\ntype: rule\n---\n\n# Review outcomes\n\nA changed shared rule quotation: four values remain.\n',
+    );
+    const output = render(analyze(load(root)));
+    const changed = output.files.get('docs/concepts/workflow.md');
+    assert.ok(changed !== undefined, 'missing rendered workflow guide in the copy');
+    assert.ok(
+      prose(changed).includes('A changed shared rule quotation: four values remain.'),
+      'the guide did not pick up the changed outcomes rule',
+    );
+    assert.ok(
+      !prose(changed).includes("The review's outcome is one of these four values."),
+      'the old rule quotation stayed in the guide',
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('human documentation links and anchors resolve only to published docs', () => {
+  const docFiles = [...state().output.files.keys()].filter((path) => path.startsWith('docs/'));
+  assert.ok(docFiles.length >= DOCS.length);
+  const anchorCache = new Map<string, Set<string>>();
+
+  for (const source of docFiles) {
+    const text = rendered(source);
+    let localCount = 0;
+    for (const url of links(text)) {
+      if (isExternal(url)) {
+        continue;
+      }
+      localCount += 1;
+      const hash = url.indexOf('#');
+      const reference = hash === -1 ? url : url.slice(0, hash);
+      const anchor = hash === -1 ? '' : url.slice(hash + 1);
+      const target =
+        reference.length === 0
+          ? source
+          : posix.normalize(posix.join(posix.dirname(source), reference));
+      assert.ok(
+        target.startsWith('docs/'),
+        `${source}: link "${url}" leaves published documentation (${target})`,
+      );
+      assert.ok(
+        state().output.files.has(target),
+        `${source}: link "${url}" targets unpublished file ${target}`,
+      );
+      if (anchor.length > 0) {
+        let offered = anchorCache.get(target);
+        if (offered === undefined) {
+          offered = anchors(rendered(target));
+          anchorCache.set(target, offered);
+        }
+        assert.ok(offered.has(anchor), `${source}: anchor "#${anchor}" is missing in ${target}`);
+      }
+    }
+    assert.ok(localCount > 0, `${source} has no navigation link`);
+  }
+
+  assert.ok(
+    links(rendered('docs/reference/layout.md')).includes('fork.md#reviews'),
+    'layout should link to the fork reviews section',
+  );
+  assert.ok(
+    links(rendered('docs/concepts/workflow.md')).some((url) => url.startsWith('flow.md')),
+    'workflow should link to its flowchart',
+  );
+});
+
+test('documentation bodies, staged README and full budgets stay within limits', async () => {
+  const { graph, output } = state();
+  const reports = measure(graph, output);
+  const docIds = [...graph.project.units.values()]
+    .filter((unit) => unit.type === 'doc')
+    .map((unit) => unit.id);
+  for (const id of docIds) {
+    for (const metric of ['source-words', 'source-lines', 'rendered-words', 'rendered-lines'] as const) {
+      const report = reports.find(
+        (candidate) => candidate.source === 'unit' && candidate.id === id && candidate.metric === metric,
+      );
+      assert.ok(report, `no ${metric} report for doc ${id}`);
+      assert.equal(report.excess, 0, `${id} ${metric} is ${report.actual}/${report.limit}`);
+    }
+  }
+
+  const draft = await readFile(README_DRAFT, 'utf8');
+  assert.ok(words(draft) <= 500, `README draft has ${words(draft)} words`);
+  assert.ok(lines(draft) < 500, `README draft has ${lines(draft)} lines`);
+
+  const root = await mkdtemp(join(tmpdir(), 'superspec-docs-budget-'));
+  try {
+    await copySources(root);
+    await writeFile(join(root, 'README.md'), draft);
+    const project = load(root);
+    const stagedGraph = analyze(project);
+    const stagedOutput = render(stagedGraph);
+    for (const report of measure(stagedGraph, stagedOutput)) {
+      assert.equal(
+        report.excess,
+        0,
+        `${report.id} ${report.metric} is ${report.actual}/${report.limit}`,
+      );
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+
+  const diagnostics = await verifyCopy(output);
+  assert.deepEqual(diagnostics, []);
+});
+
+test('staged README links resolve to generated docs and keep install and attribution current', async () => {
+  const { output } = state();
+  const draft = await readFile(README_DRAFT, 'utf8');
+  const linked = new Set<string>();
+  for (const url of links(draft)) {
+    if (isExternal(url)) {
+      continue;
+    }
+    const hash = url.indexOf('#');
+    const reference = hash === -1 ? url : url.slice(0, hash);
+    const target = posix.normalize(reference);
+    assert.ok(
+      target.startsWith('docs/'),
+      `README link "${url}" must point into published docs`,
+    );
+    assert.ok(output.files.has(target), `README link "${url}" has no generated file ${target}`);
+    linked.add(target);
+  }
+  for (const required of REQUIRED_README_LINKS) {
+    assert.ok(linked.has(required), `README is missing link to ${required}`);
+  }
+  for (const url of images(draft)) {
+    if (isExternal(url)) {
+      continue;
+    }
+    assert.ok(url.startsWith('docs/assets/'), `README image outside preserved assets: ${url}`);
+    assert.ok(existsSync(join(ROOT, url)), `README image is missing: ${url}`);
+  }
+
+  const text = prose(draft);
+  assert.match(text, /superspec-setup/i);
+  assert.doesNotMatch(text, /\bplanned\b/i, 'README still calls superspec-setup planned');
+  assert.match(text, /src\/docs/);
+  assert.match(text, /openspec\/schemas\/superspec/);
+  assert.match(text, /(?:do not|never) edit (?:the )?generated/i);
+  for (const marker of ['danielhanold/superspec', 'e1c8f41', 'obra/superpowers', 'f2cbfbe']) {
+    assert.ok(text.includes(marker), `README lost attribution marker ${marker}`);
+  }
+  for (const old of [
+    'docs/workflow.md',
+    'docs/workflow-details.md',
+    'docs/workflow-mermaid.md',
+    'docs/project-layout.md',
+  ]) {
+    assert.ok(!linked.has(old), `README still links obsolete page ${old}`);
+  }
+});
+
+test('rendered workflow and fork guides cover required behavior and differences', () => {
+  const workflow = rendered('docs/concepts/workflow.md');
+  const workflowText = prose(workflow);
+  for (const phrase of [
+    '`brainstorm`',
+    '`proposal`',
+    '`design`',
+    '`specs`',
+    '`tasks`',
+    '`plan`',
+    '`apply`',
+    '`verify`',
+    '`finalize`',
+    'archive',
+    '`per-artifact`',
+    '`batch`',
+    'catch-up',
+    'Checked tree',
+    'Head review stopped',
+    '`Stopped:`',
+    '`, cleared`',
+  ]) {
+    assert.ok(workflowText.includes(phrase), `workflow guide is missing ${phrase}`);
+  }
+  assert.ok(
+    workflowText.toLowerCase().includes('apply reviews'),
+    'workflow guide is missing apply reviews',
+  );
+  const outcomeRule = state().output.bodies.get('outcomes');
+  assert.ok(outcomeRule !== undefined);
+  assert.ok(
+    workflowText.includes(prose(outcomeRule)),
+    'workflow guide must include the exact shared outcomes rule',
+  );
+  for (const outcome of ['`clean`', '`capped`', '`fixed after cap`', '`owner cleared`']) {
+    assert.ok(workflowText.includes(outcome), `workflow guide is missing outcome ${outcome}`);
+  }
+
+  const fork = rendered('docs/reference/fork.md');
+  const forkText = prose(fork);
+  for (const marker of [
+    'danielhanold/superspec',
+    'e1c8f41',
+    'obra/superpowers',
+    'f2cbfbe',
+    'version: 6',
+    'SuperSpec',
+    'openspec/schemas/superspec/',
+    'subagent-driven-development',
+    'executing-plans',
+    'Checked tree',
+    'apply:',
+    'tasks.md',
+    'Session checkout',
+    'Design',
+    'templates',
+    'pr-created',
+    'merge-locally',
+    'kept-as-is',
+    'discarded',
+  ]) {
+    assert.ok(forkText.includes(marker), `fork guide is missing ${marker}`);
+  }
+
+  const reviews = markdownEntry(fork, 'Reviews');
+  assert.ok(reviews.length > 0, 'fork guide has no Reviews entry');
+  assert.match(reviews, /per-artifact/);
+  assert.match(reviews, /batch/);
+  assert.ok(reviews.includes('rules/reviewer.md'), 'Reviews entry must name the shared rule file');
+  assert.ok(/apply/i.test(reviews), 'Reviews entry must cover apply reviews');
+  assert.ok(/clean/.test(reviews) && /capped/.test(reviews), 'Reviews entry must name outcomes');
+  assert.match(reviews, /check round/i);
+  assert.match(reviews, /cleared/);
+  const owner = reviews.indexOf("owner's instruction");
+  const runMark = reviews.indexOf("run mark's");
+  const session = reviews.indexOf('session');
+  assert.ok(owner >= 0 && runMark > owner && session > runMark, 'reviewer order is wrong');
+
+  const executors = markdownEntry(fork, 'Executors');
+  assert.ok(executors.length > 0, 'fork guide has no Executors entry');
+  assert.doesNotMatch(executors, /the only ones/i);
+  assert.doesNotMatch(executors, /requests no extra review/i);
+  assert.match(executors, /reviews/i);
+
+  assert.doesNotMatch(forkText, /the only ones/i);
+  assert.doesNotMatch(forkText, /requests no extra review/i);
+});
+
+test('runtime output never links to external sites or human documentation', () => {
+  const { output } = state();
+  for (const [path, text] of output.files) {
+    if (!path.startsWith(`${SCHEMA}/`)) {
+      continue;
+    }
+    assert.doesNotMatch(
+      text,
+      /\]\(\s*[^)\s]*https?:\/\//i,
+      `${path}: runtime Markdown has an external link`,
+    );
+    assert.doesNotMatch(
+      text,
+      /\]\([^)\s]*\bdocs\//,
+      `${path}: runtime Markdown links to human documentation`,
+    );
+  }
+});
+
+test('migration record maps old pages, redirects, preserved files and pending owner wording', async () => {
+  const migration = prose(await readFile(MIGRATION, 'utf8'));
+  for (const item of [
+    'docs/workflow.md',
+    'docs/workflow-details.md',
+    'docs/workflow-mermaid.md',
+    'docs/project-layout.md',
+    'openspec/schemas/superspec/README.md',
+    'openspec/schemas/superspec/INTEGRATION.md',
+    'README.md',
+    'proof/README.md',
+    'docs/superpowers',
+    'docs/assets',
+    'docs/concepts/workflow.md',
+    'docs/concepts/flow.md',
+    'docs/reference/layout.md',
+    'docs/reference/fork.md',
+    'docs/guides/installation.md',
+    'docs/tutorials/first-change.md',
+    'docs/contributing/authoring.md',
+    'D19',
+    'D28',
+    'D29',
+    'D30',
+  ]) {
+    assert.ok(migration.includes(item), `migration record is missing ${item}`);
+  }
+  assert.match(migration, /redirect|replace/i);
+  assert.match(migration, /2\.3\.0/);
+  assert.match(migration, /superspec-setup/);
+  assert.match(migration, /preserv/i);
+  assert.ok(
+    existsSync(join(ROOT, 'docs/superpowers/plans/2026-05-26-pattern-a-finalize.md')),
+    'historical docs/superpowers must remain preserved',
+  );
+  assert.ok(
+    existsSync(join(ROOT, 'docs/assets/superspec-logo.png')),
+    'historical docs/assets must remain preserved',
+  );
+});

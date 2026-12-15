@@ -83,3 +83,24 @@ The two new capabilities (`authoring-composition`, `authoring-validation`) and t
 rewritten capabilities are already defined by the change's delta specs; this log only
 records the ownership and simplification choices the migration makes inside them, plus the
 behavior that must survive it.
+
+## Task 12 evidence — documentation migration and pending wording (D19, D22, D28–D30)
+
+Documentation was migrated into authored sources under `src/docs/` with no
+runtime or live `docs/` change. The [documentation migration record](docs-migration.md)
+maps every old page and schema document to its replacement and records the
+Task 15 redirect/replacement dispositions while preserving `docs/superpowers/`
+and `docs/assets/` untouched.
+
+- **D19** remains **pending owner approval**. The authored installation guide
+  and staged root README state the tested OpenSpec CLI 2.3.0 (matching the
+  baseline CLI and the Task 13 CI pin) and do not repeat the stale 2.2.0
+  claim; updating the `superspec-setup` skill or other runtime wording is not
+  done here.
+- **D28, D29, D30** remain **pending owner approval**. The installation guide
+  and staged README use the published `superspec-setup` skill, document the
+  `.superspec-source.yaml` stamp/update/migrate path, and state the observed
+  project-scope setup requirement; no runtime behavior changed.
+- **D22** remains **pending owner approval**. The topic split uses
+  `concepts/workflow.md`, `concepts/flow.md`, `reference/layout.md` and
+  `reference/fork.md`; old pages are replaced/redirected only at Task 15.
