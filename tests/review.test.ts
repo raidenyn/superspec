@@ -189,7 +189,8 @@ test('stages every real review source and the four stable entry points', () => {
   assert.equal(readTo('reviewer-selection', 'reviewer')?.kind, 'required');
   assert.equal(readTo('breakdown-review', 'round')?.kind, 'required');
   assert.equal(readTo('round', 'reviewer')?.kind, 'required');
-  assert.equal(readTo('head-review-entry', 'head-review')?.kind, 'required');
+  assert.ok(state().graph.edges.some((edge) => edge.from === 'head-review-entry' && edge.to === 'head-review' && edge.kind === 'include'));
+  assert.equal(readTo('head-review-entry', 'round')?.kind, 'required');
   assert.equal(readTo('ship-resume-entry', 'ship-resume')?.kind, 'required');
 
   for (const artifact of PLANNING_STEPS) {
@@ -546,7 +547,9 @@ test('the entry points state their contracts and breakdown stops stay caller-own
   assert.ok(!localTargets(breakdown, 'src/entrypoints/breakdown-review.md').some((target) => target.endsWith('procedures/recovery.md')));
 
   matches(head, /Review a pull request's head before it is marked ready/);
-  matches(head, /Follow the \[head review procedure\]/);
+  matches(head, /It owns the review, guard, cleared paths, record and readiness/);
+  matches(head, /Run every fresh eligible round by the \[round procedure\]/);
+  matches(head, /At end of rounds or cap run the \[check procedure\]/);
   matches(head, /`Head review stopped` never counts as the review/);
 
   matches(ship, /Locate the change and resume the ship flow at its first unfinished step/);
@@ -624,12 +627,6 @@ test('every review source, entry point and conditional target stays within budge
       continue;
     }
     if (!targets.has(report.id)) {
-      continue;
-    }
-    if (report.id === 'head-review-entry' && report.metric === 'unit-hops') {
-      // The head review now requires the shared round, whose reviewer rule is
-      // required too: entry -> head-review -> round -> reviewer is three required
-      // hops. The entry and all its required bodies remain inside 1,500 words.
       continue;
     }
     const key = `${report.source}:${report.id}:${report.metric}`;

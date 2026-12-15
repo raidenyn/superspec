@@ -63,7 +63,6 @@ const EMITTED_PROCEDURES = [
   'review-request.md',
   'escape.md',
   'head-stopped.md',
-  'head-review.md',
   'head-review-stop.md',
   'head-review-clear.md',
   'head-review-clear-other.md',
@@ -191,7 +190,8 @@ test('stages every real shipping source and binds the finalize and entry contrac
   assert.equal(readTo('ship-resume', 'checked-tree')?.kind, 'required');
   assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'required');
   assert.equal(readTo('ship-resume', 'ship-monitor')?.kind, 'required');
-  assert.equal(readTo('head-review-entry', 'head-review')?.kind, 'required');
+  assert.ok(state().graph.edges.some((edge) => edge.from === 'head-review-entry' && edge.to === 'head-review' && edge.kind === 'include'));
+  assert.equal(readTo('head-review-entry', 'round')?.kind, 'required');
   const reviewHandoff = handoff('ship-resume', 'head-review-entry');
   assert.ok(reviewHandoff, 'resume lost its handoff to the head-review operation entry');
   assert.deepEqual(reviewHandoff?.destination, {
@@ -276,7 +276,7 @@ test('ancestry and branch checks precede cleared head review recovery', () => {
   matches(headReview, /take `<rounds>`, `<model>`, reason and `<stopped sha>` \(last `, head `\)/);
   matches(headReview, /Awaiting-owner entries under "Decided without you" in the PR body are the stop list; it has one when they name the reviewer in use/);
   matches(headReview, /Listings in archived `brainstorm\.md` and the PR body are replaced or added, never twice/);
-  assert.equal(readTo('head-review', 'ship-head-review-clear')?.kind, 'conditional');
+  assert.equal(readTo('head-review-entry', 'ship-head-review-clear')?.kind, 'conditional');
 
   matches(stopped, /first confirm the session checkout is on the feature branch \(the receipt's `Branch`\); if not, that is a failed step and you must not switch/);
   matches(stopped, /leave every uncommitted change, the fixer's or the owner's, untouched/);
@@ -500,12 +500,13 @@ test('head review links shared check and round, keeps inputs and listings, and s
   const records = body('records');
   const outcomes = body('outcomes');
 
-  assert.equal(readTo('head-review', 'round')?.kind, 'required');
-  assert.ok(readTo('head-review', 'check'), 'head review must link the shared check procedure');
-  assert.equal(readTo('head-review', 'ship-monitor')?.kind, 'conditional');
-  assert.equal(readTo('head-review', 'outcomes')?.kind, 'conditional');
-  assert.equal(readTo('head-review', 'ship-head-review-stop')?.kind, 'conditional');
-  assert.equal(readTo('head-review', 'ship-head-review-clear')?.kind, 'conditional');
+  assert.ok(state().graph.edges.some((edge) => edge.from === 'head-review' && edge.to === 'round' && edge.kind === 'required'));
+  assert.equal(readTo('head-review-entry', 'round')?.kind, 'required');
+  assert.ok(readTo('head-review-entry', 'check'), 'head review must link the shared check procedure');
+  assert.equal(readTo('head-review-entry', 'ship-monitor')?.kind, 'conditional');
+  assert.equal(readTo('head-review-entry', 'outcomes')?.kind, 'conditional');
+  assert.equal(readTo('head-review-entry', 'ship-head-review-stop')?.kind, 'conditional');
+  assert.equal(readTo('head-review-entry', 'ship-head-review-clear')?.kind, 'conditional');
   assert.equal(readTo('ship-head-review-stop', 'records')?.kind, 'conditional');
   assert.equal(readTo('ship-head-review-clear', 'check')?.kind, 'conditional');
   assert.equal(readTo('ship-head-review-clear', 'ship-head-review-clear-other')?.kind, 'conditional');
@@ -634,14 +635,12 @@ test('the full copied schema resolves every link and passes copy-only validation
       await readFile(join(root, target), 'utf8');
     }
     for (const [entry, expected] of [
-      [`${SCHEMA}/entrypoints/head-review.md`, `${SCHEMA}/procedures/head-review.md`],
+      [`${SCHEMA}/entrypoints/head-review.md`, `${SCHEMA}/procedures/round.md`],
+      [`${SCHEMA}/entrypoints/head-review.md`, `${SCHEMA}/procedures/check.md`],
       [`${SCHEMA}/entrypoints/ship-resume.md`, `${SCHEMA}/procedures/resume.md`],
       [`${SCHEMA}/procedures/resume.md`, `${SCHEMA}/procedures/monitor.md`],
       [`${SCHEMA}/procedures/resume.md`, `${SCHEMA}/references/terms.md`],
       [`${SCHEMA}/procedures/monitor.md`, `${SCHEMA}/procedures/review-request.md`],
-      [`${SCHEMA}/procedures/head-review.md`, `${SCHEMA}/procedures/head-review-clear.md`],
-      [`${SCHEMA}/procedures/head-review.md`, `${SCHEMA}/procedures/check.md`],
-      [`${SCHEMA}/procedures/head-review.md`, `${SCHEMA}/procedures/round.md`],
       [`${SCHEMA}/procedures/head-review-clear.md`, `${SCHEMA}/procedures/head-review-clear-other.md`],
       [`${SCHEMA}/procedures/draft.md`, `${SCHEMA}/procedures/draft-existing.md`],
       [`${SCHEMA}/procedures/monitor.md`, `${SCHEMA}/procedures/monitor-fixes.md`],
@@ -706,7 +705,7 @@ test('every shipping source, required path and conditional target fits its budge
   assert.ok(finalizePair);
   assert.equal(finalizePair.excess, 0, `finalize pair is ${finalizePair.actual}/${finalizePair.limit}`);
 
-  for (const id of ['finalize', 'ship-resume-entry'] as const) {
+  for (const id of ['finalize', 'ship-resume-entry', 'head-review-entry'] as const) {
     for (const metric of ['unit-words', 'unit-hops'] as const) {
       const report = reports.find(
         (candidate) => candidate.id === id && candidate.metric === metric,
@@ -726,7 +725,8 @@ test('every shipping source, required path and conditional target fits its budge
   assert.equal(readTo('ship-resume', 'checked-tree')?.kind, 'required');
   assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'required');
   assert.equal(readTo('ship-resume', 'ship-monitor')?.kind, 'required');
-  assert.equal(readTo('head-review-entry', 'head-review')?.kind, 'required');
+  assert.ok(state().graph.edges.some((edge) => edge.from === 'head-review-entry' && edge.to === 'head-review' && edge.kind === 'include'));
+  assert.equal(readTo('head-review-entry', 'round')?.kind, 'required');
   assert.equal(handoff('finalize-instruction', 'ship-resume-entry'), undefined);
 
   const conditionalTargets = new Set(
