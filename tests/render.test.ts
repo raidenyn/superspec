@@ -586,15 +586,15 @@ test('publishes owned outputs only', async () => {
   const root = await mkdtemp(join(tmpdir(), 'superspec-publish-'));
   try {
     await writeFile(join(root, 'README.md'), 'hand-authored\n');
-    await mkdir(join(root, 'docs/guides'), { recursive: true });
-    await writeFile(join(root, 'docs/guides/unrelated.md'), 'keep me\n');
+    await mkdir(join(root, 'docs'), { recursive: true });
+    await writeFile(join(root, 'docs/notes.md'), 'keep me\n');
 
     const output = rendered();
     const written = publish(output, root);
 
     assert.deepEqual(written, [...output.files.keys()]);
     assert.equal(await readFile(join(root, 'README.md'), 'utf8'), 'hand-authored\n');
-    assert.equal(await readFile(join(root, 'docs/guides/unrelated.md'), 'utf8'), 'keep me\n');
+    assert.equal(await readFile(join(root, 'docs/notes.md'), 'utf8'), 'keep me\n');
     for (const [path, text] of output.files) {
       assert.equal(await readFile(join(root, path), 'utf8'), text, path);
     }

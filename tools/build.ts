@@ -1,4 +1,11 @@
-import { lstatSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -57,12 +64,28 @@ function isWithin(parent: string, child: string): boolean {
   return path === '' || (path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path));
 }
 
+const OWNED_TREES = [
+  SCHEMA_DIR,
+  ...DOC_TREES.map((tree) => `docs/${tree}`),
+] as const;
+
 function isOwnedOutput(path: string): boolean {
   return (
     path.startsWith(`${SCHEMA_DIR}/`) ||
     DOC_TREES.some((tree) => path.startsWith(`docs/${tree}/`))
   );
 }
+
+/** An obsolete file below an owned tree that a rebuild removes. */
+type StaleFile = {
+  path: string;
+  target: string;
+};
+
+type BuildPlan = {
+  planned: PlannedFile[];
+  stale: StaleFile[];
+};
 
 function assertRepositoryPath(path: string): void {
   if (
@@ -94,11 +117,89 @@ function assertWritableTarget(path: string, target: string): void {
 }
 
 /**
- * Validate every output before anything is written: only the schema tree and
- * the reserved documentation trees are owned, no path may traverse a symlink,
- * and no two outputs may resolve to one file.
+ * Find every file in an owned tree that the clean output does not emit. Only
+ * trees the build owns are scanned; a symlink anywhere in the walk fails the
+ * preflight instead of being followed or replaced.
  */
-function plan(output: Output, root: string): PlannedFile[] {
+function scanStale(canonicalRoot: string, expected: Set<string>): StaleFile[] {
+  const stale: StaleFile[] = [];
+
+  const walk = (directory: string, prefix: string): void => {
+    const stats = lstatSync(directory);
+    if (stats.isSymbolicLink()) {
+      throw new BuildError(`${prefix}: refusing to traverse a symbolic link`);
+    }
+    if (!stats.isDirectory()) {
+      throw new BuildError(`${prefix}: owned output tree path is not a directory`);
+    }
+    const entries = readdirSync(directory, { withFileTypes: true });
+    entries.sort((left, right) => left.name.localeCompare(right.name));
+    for (const entry of entries) {
+      const path = `${prefix}/${entry.name}`;
+      if (!isOwnedOutput(path)) {
+        throw new BuildError(
+          `${path}: the build only writes the generated schema and reserved documentation trees`,
+        );
+      }
+      const target = join(directory, entry.name);
+      let childStats;
+      try {
+        childStats = lstatSync(target);
+      } catch (error) {
+        throw new BuildError(`${path}: cannot inspect owned output: ${(error as Error).message}`);
+      }
+      if (childStats.isSymbolicLink()) {
+        throw new BuildError(`${path}: refusing to remove through a symbolic link`);
+      }
+      if (childStats.isDirectory()) {
+        walk(target, path);
+        continue;
+      }
+      if (!childStats.isFile()) {
+        throw new BuildError(`${path}: owned output path is not a regular file`);
+      }
+      if (!expected.has(path)) {
+        if (canonicalize(target) !== target) {
+          throw new BuildError(`${path}: refusing to remove through a symbolic link`);
+        }
+        stale.push({ path, target });
+      }
+    }
+  };
+
+  for (const tree of OWNED_TREES) {
+    const directory = join(canonicalRoot, tree);
+    if (canonicalize(directory) !== directory) {
+      throw new BuildError(`${tree}: refusing to traverse a symbolic link`);
+    }
+    let stats;
+    try {
+      stats = lstatSync(directory);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        continue;
+      }
+      throw error;
+    }
+    if (stats.isSymbolicLink()) {
+      throw new BuildError(`${tree}: refusing to traverse a symbolic link`);
+    }
+    if (!stats.isDirectory()) {
+      throw new BuildError(`${tree}: owned output tree path is not a directory`);
+    }
+    walk(directory, tree);
+  }
+
+  return stale;
+}
+
+/**
+ * Validate every output and every removal before anything is written: only the
+ * schema tree and the reserved documentation trees are owned, no path may
+ * traverse a symlink, no two outputs may resolve to one file, and stale files
+ * inside owned trees are found without touching unrelated paths.
+ */
+function plan(output: Output, root: string): BuildPlan {
   const canonicalRoot = canonicalize(root);
   const owners = new Map<string, string>();
   const planned: PlannedFile[] = [];
@@ -111,7 +212,13 @@ function plan(output: Output, root: string): PlannedFile[] {
       );
     }
     const target = join(canonicalRoot, path);
-    if (canonicalize(target) !== target) {
+    let canonicalTarget: string;
+    try {
+      canonicalTarget = canonicalize(target);
+    } catch (error) {
+      throw new BuildError(`${path}: cannot resolve output path: ${(error as Error).message}`);
+    }
+    if (canonicalTarget !== target) {
       throw new BuildError(`${path}: refusing to write through a symbolic link`);
     }
     assertWritableTarget(path, target);
@@ -123,19 +230,25 @@ function plan(output: Output, root: string): PlannedFile[] {
     planned.push({ path, target, text });
   }
 
-  return planned;
+  const expected = new Set(planned.map((file) => file.path));
+  const stale = scanStale(canonicalRoot, expected);
+  return { planned, stale };
 }
 
 /**
  * Write the owned outputs below `root`: the generated schema and the published
- * documentation. Every path is validated before the first write, and unrelated
- * files, including hand-authored docs, are left alone.
+ * documentation. Every path and removal is validated before the first write.
+ * Stale files are removed only inside the owned trees; unrelated files,
+ * including hand-authored docs outside reserved trees, are left alone.
  */
 export function publish(output: Output, root: string): string[] {
-  const planned = plan(output, root);
+  const { planned, stale } = plan(output, root);
   for (const file of planned) {
     mkdirSync(dirname(file.target), { recursive: true });
     writeFileSync(file.target, file.text);
+  }
+  for (const file of stale) {
+    rmSync(file.target);
   }
   return planned.map((file) => file.path);
 }
