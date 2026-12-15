@@ -6,7 +6,7 @@
 
 - [x] 2.1 Establish Node.js 26, pnpm and TypeScript tooling with typed Markdown loading and workflow binding tests.
 - [x] 2.2 Resolve includes and execution links in memory. Validate ownership boundaries, duplicates, reachability and cycles.
-- [ ] 2.3 Compose deterministic schema and documentation outputs in staging. Rebase links and preserve stable external entry points.
+- [x] 2.3 Compose deterministic schema and documentation outputs in staging. Rebase links and preserve stable external entry points.
 - [ ] 2.4 Enforce body, pair, depth and context budgets; report total reach separately.
 - [ ] 2.5 Validate copy-only OpenSpec delivery, anchors, recipes and same-version handoffs without authoring tools.
 
