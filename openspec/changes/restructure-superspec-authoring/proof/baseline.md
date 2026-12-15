@@ -189,8 +189,8 @@ and belongs to the owner in its first column.
 
 | Branch | Trigger and inputs | Outcome | Stop and recovery |
 |---|---|---|---|
-| Locate the change files | Every entry; `git worktree list --porcelain`, `apply.md`, `finalize.md`, archive folder | One of four stages: archive reached; escape-hatch receipt with a PR URL; steps 1–4 in the apply worktree; steps 5–6 in the session checkout | Nothing found → step 1 fails; name the checkout before step 1 |
-| Terms | Every entry | `apply.md` copy, worktree branch, integration branch, open PR, tests, receipt, ended, head-review-stopped | An absent or ambiguous term is resolved by the stated command, never guessed |
+| Locate the change files | Every entry; `git worktree list --porcelain`, `apply.md`, `finalize.md`, archive folder | The **first matching row** decides the stage: archive reached; escape-hatch receipt with a PR URL; steps 1–4 in the apply worktree; steps 5–6 in the session checkout | Nothing found → step 1 fails; name the checkout before step 1 |
+| Terms | Every entry | `apply.md` is the copy in the checkout whose HEAD contains the other copies' HEADs (its `Session checkout`, `Worktree` and `Range` are the flow's); worktree branch, integration branch, open PR, tests, receipt, ended, head-review-stopped | An absent or ambiguous term is resolved by the stated command, never guessed |
 | Gate (step 1) | Before any test, merge or commit; verify decision, tasks, worktree status, checked tree, heads | All clauses hold; the checkout holding `apply.md` stands in for a missing worktree; each found file named | Missing/different `Checked tree` or head → failed step names both values and says write the receipt and verify again; from step 5 the flow's own files are exempt |
 | Worktree (step 2) | Every entry | Apply worktree and branch confirmed | Not found → escape hatch; done when confirmed or a receipt exists |
 | Feature branch (step 3) | Every entry; integration branch, remote heads | Session checkout on the feature branch, created/switched, ff-only pull | Detached HEAD → escape hatch; refused pull → failed step; after a receipt the branch is its `Branch`, no switch or pull |
@@ -204,7 +204,7 @@ and belongs to the owner in its first column.
 | Monitor to merge (step 11) | Ready | Review and Auto-merge rules applied | Merged or closed ends |
 | Push rule | Any push in steps 7–11 | `git push -u origin <branch>`, never forced | Rejected because the remote moved → `git pull --no-rebase`, tests, push again |
 | Ready gate | Steps 8–11 | Every required base check reported for the head; then `gh pr checks` green (`no checks reported` counts as green), no conflict, no unaddressed write-access comment | `UNKNOWN` mergeable is re-read; with none required, wait two minutes after the last push — the consumer's local edit gates only on required checks (D23) |
-| Review rule | Draft and ready | Code-owner review requested once | Failure is reported and not retried in the context |
+| Review rule | Whenever the ready gate holds (step 11; step 10 also asks for a review) | GitHub's own code-owner request covers it; only when `reviewRequests` and `reviews` are both empty is the repository owner added as reviewer | A failed `--add-reviewer` is reported and not requested again in this context |
 | Auto-merge rule | Gate holds | Method chosen, `gh pr merge --auto --<method> --match-head-commit <sha>`, armed once per head | Never `--admin`, never `--delete-branch`; cannot arm → report and retry only for a new head |
 | Environment ownership | Every step | No worktree removal, no branch deletion, no checkout/pull/merge into the local integration branch | The escape hatch's merge-locally is the only exception, on the owner's answer |
 | Escape hatch: `pr-created` | No worktree or detached HEAD; PR pushed/created | Receipt with that checkout as Worktree, archive, steps 7–11 | Second entry resumes at the first step not done |
@@ -221,11 +221,11 @@ and belongs to the owner in its first column.
 | Branch | Trigger and inputs | Outcome | Stop and recovery |
 |---|---|---|---|
 | Every entry: uncleared stop | PR body holds `Head review stopped` without `, cleared` | Report it and stop: no review round, no test, no commit, PR stays a draft | Cleared only by the owner's `, cleared` |
-| Cleared stop: branch and ancestry | Cleared line; receipt `Branch`; `<stopped sha>` from the last `, head ` | Session checkout confirmed on the feature branch; `<stopped sha>` an ancestor of HEAD | Not the receipt branch → failed step, no switch; not an ancestor, unknown commit included → failed step, nothing changed, report |
+| Cleared stop: branch and ancestry | Cleared line; receipt `Branch`; `<stopped sha>` from the last `, head ` | Session checkout confirmed on the feature branch, then straight to the head-review guard: no earlier step is run or rechecked, and the guard itself commits, pushes and monitors; `<stopped sha>` an ancestor of HEAD | Not the receipt branch → failed step, no switch; not an ancestor, unknown commit included → failed step, nothing changed, report |
 | Cleared stray-write / `fix failed` with a stop list | Stop list in the PR body (entries awaiting the owner name the reviewer in use); findings from `open`/`fixed by the reviewer`, fixer's files | Check the fix once; commit only the fixer's listed files, the files the findings name and kept stray files, plus the archived `brainstorm.md`; run the check round on the recorded reviewer; on clean commit listings, tests, one push, wait for the gate, then `fixed after cap` or `owner cleared` | Check round finds critical/high → one `gh pr edit` writes the new stopped line, resolves the marks, adds the new list, commits/pushes nothing more; check fails for good → leave the line, re-run on resume |
 | Already-committed clean check | Archived `brainstorm.md` committed since `<stopped sha>` already has `check round: clean` in place of the marks | No check round again: tests, push, gate, record; `<model>` the reviewer of a committed `Reviewer for head:` listing of that check round, else the stop list's | A stale or missing committed listing falls back to the stop list |
 | Cleared without the fix | Stray-write stop cleared, fix absent from worktree and commits since `<stopped sha>` | Check round over the author's fixes; clean → `owner cleared`, finding listed as left open by the owner | Same check-round stop paths as above |
-| Cleared `open after check` | Stop list of the check round's findings | No check round; list findings, owner's changes and any other uncommitted file (left uncommitted); commit only named files plus archived `brainstorm.md`; tests, push, gate, record `owner cleared` | Failed step if the named files or branch are not as recorded |
+| Cleared `open after check` | Stop list of the check round's findings | No check round; list findings, the owner's changes and every other uncommitted non-ignored file (left uncommitted) under "Decided without you"; commit the uncommitted changes to the files named by the check round's critical/high findings and the stop list's `open` entries and the files the owner names, with the archived `brainstorm.md`, and no other file (the owner's own commits since `<stopped sha>` stay); tests, push, gate, record `owner cleared` | No named-file or branch comparison rule exists; the files the owner did not name stay uncommitted and listed, and any test, push or gate failure is handled as a failed step |
 | Stop without a stop list (pre-rule) | Cleared stray-write/`fix failed` line whose list does not name the reviewer | Clear as before the rule: check the fix once, no check round; record `fixed after cap` or `owner cleared`; list `Cleared stop without a stop list: no check round` | The older behavior is kept deliberately (RM-6, AR-14) |
 | Review ends without a stop | A round with no critical/high, or a clean check round | Tests, one push (Push rule), monitor until the gate holds, then the `Head review:` line with `<sha>` the PR head | Push/Monitoring can move the head before the record: the line then attributes the review to a head with unreviewed commits (D10) |
 | Head moves after the record | A later monitor fix, merge or push | The line no longer names the current head; the ready gate and step 9's done condition demand another review | Fail-safe but after attribution (D10) |
@@ -239,8 +239,8 @@ shared round machinery in `src/review/procedures/round.md`.
 | Round 1 and re-reviews | Whole-branch review starts | Whole-branch review is round 1; every later re-review is a round; range from the head the last round saw to `HEAD` | Under 2a round 1's fix wave gets every round-1 finding |
 | Cap of one, round 1 critical/high | Cap = 1 and round 1 has a critical/high finding | One re-review of round 1's fix is mandatory: 2 rounds, effective cap 2 | The effective cap, not the configured one, is written to the ledger |
 | Round 1 only low findings | No critical/high in round 1 | Loop ends at round 1; under 2a the low-finding fix wave runs only if the effective cap leaves a re-review round, else ledgered | — |
-| Any change after the review | A commit after the whole-branch review | Re-reviewed the same way; `requesting-code-review/code-reviewer.md` for a change that fixes no finding | Exemption: a commit touching only `openspec/changes/` (ticks, listings) is not re-reviewed |
-| Ledger and resume | Every round | `Final: round <R>/<cap>, head <sha7>, <n> critical, <n> high, <n> low` in `progress.md`; a resumed session continues from the last line | Missing ledger → resume at round 1 |
+| Any change after the review | A commit after the whole-branch review | Re-reviewed the same way; `requesting-code-review/code-reviewer.md` for a change that fixes no finding | Exemption: a commit touching only **this change's folder** under `openspec/changes/` (ticks, listings) is not re-reviewed; a commit touching another change's folder is re-reviewed |
+| Ledger and resume | Every round | `Final: round <R>/<cap>, head <sha7>, <n> critical, <n> high, <n> low` in `progress.md`; a resumed session continues from the last such line | No recovery is specified for a missing or unreadable ledger; inventing one (e.g. "restart at round 1") would be a separate unapproved proposal |
 | Cap reached | An open critical/high after the cap | Change no code; list each as `Apply, whole-branch review: open <class>: <finding>`; go to receipt and verify | The head review sees the branch again before ready |
 | Receipt readiness | Before the receipt | No receipt while a commit after the whole-branch review is unreviewed | Except after the cap, and except verify-loop commits after the first receipt |
 | Fix ownership | Any round fix | Implementers, the fix subagent or (2b) the session; no writable reviewer fix, no outcome line | Task reviews keep the executor's cap and breaker |
@@ -295,7 +295,7 @@ once and reached from the callers in §4.
 | `templates/proposal.md` | 251 | `src/steps/proposal/template.md` | Specs reads the Capabilities section; OpenSpec validates the Why length |
 | `templates/spec.md` | 342 | `src/steps/specs/template.md` | OpenSpec validates requirement/scenario shape; verify reads deltas |
 | `templates/tasks.md` | 62 | `src/steps/tasks/template.md` | OpenSpec parses `- [ ]`; the closing line points at the `apply:` block |
-| `templates/verify.md` | 496 | `src/steps/verify/template.md` | The consumer harness reads `**Iteration**` and the Overall Decision glyph lines (`- [x] ✅ PASS`, `- [x] ⚠️ PASS WITH WARNINGS`, `- [x] ❌ FAIL`); finalize's Gate and verify read `**Checked head**`/`**Checked tree**` |
+| `templates/verify.md` | 496 | `src/steps/verify/template.md` | The consumer harness reads `**Iteration**` and the Overall Decision glyph lines (`- [x] ✅ PASS`, `- [x] ⚠️ PASS WITH WARNINGS`, `- [x] ❌ FAIL`); verify writes `**Checked head**` and `**Checked tree**`, and finalize's Gate compares `**Checked tree**` plus, in two checkouts, the live HEADs — it never compares `**Checked head**` |
 
 Every template keeps its current emitted filename: `specs` continues to use `spec.md`
 (design: "Map templates to existing names").
@@ -381,14 +381,15 @@ the runtime owners (pending owner approval, [decisions.md D3](decisions.md)).
   and §5), the four `rules/*.md` (§5), the nine `templates/*.md` (§6), `README.md` and
   `INTEGRATION.md` (§9).
 - `git grep -nE 'superspec/|reviewModel|reviewRounds'` in the consumer checkout returns 801
-  hits in 208 files: 564 in `openspec/changes/**` history, 104 in live skill/source/test
-  files (C1–C15), 48 in the consumer's own schema copy, 32 in consumer specs, 36 in past
-  update reports and 17 in design archive. Archived consumer changes and
-  `openspec/design/archive` are history and must not be patched. The grep misses
-  dependencies that name no path (the PR-body marker, the `Head review:` grammar, the receipt
-  fields and check glyphs, the step numbers, the `Use <cell> for review.` sentence); the two
-  hook files that hold them return zero hits. They were found by reading the live files and
-  are listed in [consumers.md §3](consumers.md).
+  hits in 208 files: 564 in `openspec/changes/**` history and 237 outside it. Of the 237, 104
+  are in 39 live skill/source/test files outside `openspec/` (C1–C17), 48 in the consumer's
+  own schema copy, 32 in consumer specs, 36 in past update reports and 17 in the design
+  archive. Archived consumer changes and `openspec/design/archive` are history and must not
+  be patched. The grep misses dependencies that name no path (the PR-body marker, the
+  `Head review:` grammar, the receipt fields and check glyphs, the step numbers, the
+  `Use <cell> for review.` sentence, the host-recipe classification); three files that hold
+  them — `stops.mts`, `head-review.mts`, `children.mts` — return zero hits. They were found
+  by reading the live files and are listed in [consumers.md §3](consumers.md).
 - The consumer copy of the schema folder is byte-identical to this checkout's folder apart
   from its stamp and one local edit to `schema.yaml` ([consumers.md §5](consumers.md)).
 - `openspec instructions apply --change sample` was run in a disposable fixture

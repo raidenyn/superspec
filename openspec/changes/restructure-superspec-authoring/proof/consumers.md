@@ -141,7 +141,7 @@ The consumer's copy is not a plain mirror:
 | Folder `openspec/schemas/superspec/` and stamp keys | C1, C4, C5, consumer requirements `superspec-onboarding` and `superspec-migration` |
 | `name: SuperSpec`, `version: 6`, artifact ids, `generates`, `requires`, `apply.requires`/`tracks` | CLI delivery, consumers' pinning |
 | Every template's emitted filename (`spec.md` included) | CLI copies by manifest |
-| `apply.md` `**Iteration**`, `verify.md`'s same-iteration Overall Decision glyphs, `finalize.md`/archive presence | C8's stop predicate reads exactly these; `**Checked head**`/`**Checked tree**` are read by finalize's Gate instead |
+| `apply.md` `**Iteration**`, `verify.md`'s same-iteration Overall Decision glyphs, `finalize.md`/archive presence | C8's stop predicate reads exactly these. `**Checked tree**` is read by finalize's Gate; `**Checked head**` is recorded by verify but no consumer or Gate compares it (the Gate compares live HEADs in two checkouts) |
 | The step-9 recovery sentence and the host-recipe classification signals | C9, C17; renaming or reshaping them edits consumer code and tests (P7, P8) |
 | `<!-- superspec:orientation -->` markers and the `Head review:` grammar | C9 |
 | Run mark path and fields `reviewModel`/`reviewRounds`; `Use <cell> for review.` sentence | C13, C10 |
