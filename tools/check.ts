@@ -5,16 +5,15 @@ import { fileURLToPath } from 'node:url';
 import { measure, type Report } from './budget.ts';
 import { verifyCopy } from './fixture.ts';
 import type { Graph } from './graph.ts';
-import { analyze, SCHEMA_MANIFEST } from './graph.ts';
+import { analyze } from './graph.ts';
+import {
+  isOwnedOutputPath,
+  OWNED_TREES,
+  SCHEMA_MANIFEST,
+} from './output.ts';
 import type { Output } from './render.ts';
 import { render } from './render.ts';
-import { DOC_TREES, load, type Project } from './source.ts';
-
-/** Every repository tree the build owns and the check compares. */
-const OWNED_TREES = [
-  'openspec/schemas/superspec',
-  ...DOC_TREES.map((tree) => `docs/${tree}`),
-] as const;
+import { load, type Project } from './source.ts';
 
 export class CheckError extends Error {
   constructor(message: string) {
@@ -33,15 +32,44 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-function isOwnedPath(path: string): boolean {
-  return (
-    path.startsWith('openspec/schemas/superspec/') ||
-    DOC_TREES.some((tree) => path.startsWith(`docs/${tree}/`))
-  );
+/** The first path component below `root` that is a symbolic link, if any. */
+function findSymlinkAncestor(root: string, path: string): string | undefined {
+  const parts = path.split('/');
+  let current = resolve(root);
+  let prefix = '';
+  for (let index = 0; index < parts.length; index += 1) {
+    const part = parts[index];
+    if (part === undefined) {
+      continue;
+    }
+    prefix = prefix.length === 0 ? part : `${prefix}/${part}`;
+    current = join(current, part);
+    let stats;
+    try {
+      stats = lstatSync(current);
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === 'ENOENT' || code === 'ENOTDIR') {
+        return undefined;
+      }
+      return undefined;
+    }
+    if (stats.isSymbolicLink()) {
+      return prefix;
+    }
+    if (!stats.isDirectory() && index < parts.length - 1) {
+      return undefined;
+    }
+  }
+  return undefined;
 }
 
 /** Files present in the owned trees, keyed by repository-relative path. */
-function scanOwnedFiles(root: string, diagnostics: string[]): Map<string, 'file' | 'unsafe'> {
+function scanOwnedFiles(
+  root: string,
+  diagnostics: string[],
+  blocked: ReadonlySet<string>,
+): Map<string, 'file' | 'unsafe'> {
   const found = new Map<string, 'file' | 'unsafe'>();
 
   const walk = (directory: string, prefix: string): void => {
@@ -56,7 +84,9 @@ function scanOwnedFiles(root: string, diagnostics: string[]): Map<string, 'file'
       return;
     }
     if (stats.isSymbolicLink()) {
-      diagnostics.push(`${prefix}: symbolic link inside an owned output tree`);
+      if (!blocked.has(prefix)) {
+        diagnostics.push(`${prefix}: symbolic link inside an owned output tree`);
+      }
       found.set(prefix, 'unsafe');
       return;
     }
@@ -85,7 +115,9 @@ function scanOwnedFiles(root: string, diagnostics: string[]): Map<string, 'file'
         continue;
       }
       if (childStats.isSymbolicLink()) {
-        diagnostics.push(`${path}: symbolic link inside an owned output tree`);
+        if (!blocked.has(path)) {
+          diagnostics.push(`${path}: symbolic link inside an owned output tree`);
+        }
         found.set(path, 'unsafe');
       } else if (childStats.isDirectory()) {
         walk(target, path);
@@ -99,6 +131,10 @@ function scanOwnedFiles(root: string, diagnostics: string[]): Map<string, 'file'
   };
 
   for (const tree of OWNED_TREES) {
+    const symlink = findSymlinkAncestor(root, tree);
+    if (symlink !== undefined && blocked.has(symlink)) {
+      continue;
+    }
     walk(join(root, tree), tree);
   }
   return found;
@@ -127,21 +163,73 @@ function compareOutputs(
   output: Output,
   diagnostics: string[],
 ): void {
-  const present = scanOwnedFiles(root, diagnostics);
+  const blocked = new Set<string>();
+  const reportSymlink = (path: string, symlink: string): void => {
+    if (blocked.has(symlink)) {
+      return;
+    }
+    blocked.add(symlink);
+    diagnostics.push(
+      `${symlink}: symbolic link in an owned output path (ancestor of ${path})`,
+    );
+  };
+
+  for (const tree of OWNED_TREES) {
+    const symlink = findSymlinkAncestor(root, tree);
+    if (symlink !== undefined) {
+      reportSymlink(tree, symlink);
+    }
+  }
+  for (const path of output.files.keys()) {
+    const symlink = findSymlinkAncestor(root, path);
+    if (symlink !== undefined) {
+      reportSymlink(path, symlink);
+    }
+  }
+
+  const present = scanOwnedFiles(root, diagnostics, blocked);
 
   for (const [path, expected] of output.files) {
-    if (!isOwnedPath(path)) {
+    if (!isOwnedOutputPath(path)) {
       diagnostics.push(`${path}: rendered output is outside the owned output trees`);
       continue;
     }
-    const state = present.get(path);
-    if (state === 'unsafe') {
+    if (findSymlinkAncestor(root, path) !== undefined) {
       continue;
     }
-    if (state === undefined) {
-      const source = sourceFor(path, project, output);
+
+    let stats;
+    try {
+      stats = lstatSync(join(root, path));
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === 'ENOENT') {
+        const source = sourceFor(path, project, output);
+        diagnostics.push(
+          `${path}: missing generated output${source === undefined ? '' : ` for ${source}`}; run pnpm build`,
+        );
+      } else if (code === 'ENOTDIR') {
+        diagnostics.push(
+          `${path}: generated output path has a non-directory ancestor; remove it and run pnpm build`,
+        );
+      } else {
+        diagnostics.push(`${path}: cannot inspect generated output: ${messageOf(error)}`);
+      }
+      continue;
+    }
+
+    if (stats.isSymbolicLink()) {
+      continue;
+    }
+    if (stats.isDirectory()) {
       diagnostics.push(
-        `${path}: missing generated output${source === undefined ? '' : ` for ${source}`}; run pnpm build`,
+        `${path}: expected generated file but found a directory; remove it and run pnpm build`,
+      );
+      continue;
+    }
+    if (!stats.isFile()) {
+      diagnostics.push(
+        `${path}: expected generated file but found a non-regular file; remove it and run pnpm build`,
       );
       continue;
     }
@@ -210,6 +298,10 @@ export async function diagnose(root: string): Promise<string[]> {
   } catch (error) {
     diagnostics.push(`load: ${messageOf(error)}`);
     return diagnostics;
+  }
+
+  if (project.readme === undefined) {
+    diagnostics.push('README.md: missing hand-authored README');
   }
 
   let graph: Graph;

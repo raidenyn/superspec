@@ -17,6 +17,20 @@ const SRC = fileURLToPath(new URL('../src', import.meta.url));
 const SCHEMA = 'openspec/schemas/superspec';
 const MANIFEST = `${SCHEMA}/schema.yaml`;
 
+/**
+ * Git hooks export GIT_DIR/GIT_INDEX_FILE/GIT_WORK_TREE for the caller's
+ * repository. Child repositories created by tests must never inherit them.
+ */
+function cleanGitEnv(): NodeJS.ProcessEnv {
+  const env = { ...process.env };
+  for (const key of Object.keys(env)) {
+    if (key.startsWith('GIT_')) {
+      delete env[key];
+    }
+  }
+  return env;
+}
+
 /** Every unit Task 10 owns, with the path and kind it is authored under. */
 const APPLY_VERIFY_UNITS = [
   ['apply-instruction', 'steps/apply/instruction.md', 'instruction'],
@@ -609,9 +623,10 @@ test('the checked tree has one recipe and its bash recipe excludes only the chan
   const script = recipe.replaceAll('<change-name>', 'sample');
 
   const repo = await mkdtemp(join(tmpdir(), 'superspec-checked-tree-'));
+  const env = cleanGitEnv();
   try {
     const git = (args: string[]): string =>
-      execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();
+      execFileSync('git', args, { cwd: repo, encoding: 'utf8', env }).trim();
     git(['init', '-q']);
     git(['config', 'user.email', 'test@example.invalid']);
     git(['config', 'user.name', 'Test']);
@@ -632,7 +647,7 @@ test('the checked tree has one recipe and its bash recipe excludes only the chan
     await writeFile(join(repo, 'openspec/changes/sample/brainstorm.md'), '# Brainstorm edited\n');
     await writeFile(join(repo, 'openspec/changes/sample/tasks.md'), '- [x] 1.1 work\n');
     const statusBefore = git(['status', '--porcelain']);
-    const first = execFileSync('bash', ['-c', script], { cwd: repo, encoding: 'utf8' }).trim();
+    const first = execFileSync('bash', ['-c', script], { cwd: repo, encoding: 'utf8', env }).trim();
     assert.match(first, /^[0-9a-f]{40}$/);
     assert.equal(git(['status', '--porcelain']), statusBefore);
     assert.deepEqual(
@@ -643,13 +658,13 @@ test('the checked tree has one recipe and its bash recipe excludes only the chan
 
     git(['add', 'openspec/changes/sample/apply.md', 'openspec/changes/sample/verify.md', 'openspec/changes/sample/brainstorm.md', 'openspec/changes/sample/tasks.md']);
     git(['commit', '-qm', 'commit receipts and ticks']);
-    const second = execFileSync('bash', ['-c', script], { cwd: repo, encoding: 'utf8' }).trim();
+    const second = execFileSync('bash', ['-c', script], { cwd: repo, encoding: 'utf8', env }).trim();
     assert.equal(second, first, 'excluded files and ticks changed the checked tree');
 
     await writeFile(join(repo, 'src/code.ts'), 'export const value = 2;\n');
     git(['add', 'src/code.ts']);
     git(['commit', '-qm', 'change code']);
-    const third = execFileSync('bash', ['-c', script], { cwd: repo, encoding: 'utf8' }).trim();
+    const third = execFileSync('bash', ['-c', script], { cwd: repo, encoding: 'utf8', env }).trim();
     assert.notEqual(third, first);
   } finally {
     await rm(repo, { recursive: true, force: true });
@@ -665,6 +680,7 @@ test('the checked tree has one recipe and its bash recipe excludes only the chan
         cwd: empty,
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'pipe'],
+        env,
       });
     } catch (error) {
       failed = error as { status?: number; stdout?: string; stderr?: string };
@@ -674,6 +690,84 @@ test('the checked tree has one recipe and its bash recipe excludes only the chan
     assert.doesNotMatch(String(failed?.stdout ?? ''), /[0-9a-f]{40}/, 'a failed recipe printed a hash');
   } finally {
     await rm(empty, { recursive: true, force: true });
+  }
+});
+
+test('checked-tree recipe ignores inherited GIT_DIR and GIT_INDEX_FILE from a hook', async () => {
+  const checked = body('checked-tree');
+  const recipe = /```bash\n([\s\S]*?)```/.exec(checked)?.[1];
+  assert.ok(recipe, 'checked-tree reference has no bash recipe');
+  const script = recipe.replaceAll('<change-name>', 'sample');
+
+  const decoy = await mkdtemp(join(tmpdir(), 'superspec-git-decoy-'));
+  const repo = await mkdtemp(join(tmpdir(), 'superspec-git-hook-'));
+  const saved = {
+    GIT_DIR: process.env.GIT_DIR,
+    GIT_INDEX_FILE: process.env.GIT_INDEX_FILE,
+    GIT_WORK_TREE: process.env.GIT_WORK_TREE,
+  };
+  try {
+    const decoyGit = (args: string[]): string =>
+      execFileSync('git', args, {
+        cwd: decoy,
+        encoding: 'utf8',
+        env: cleanGitEnv(),
+      }).trim();
+    decoyGit(['init', '-q']);
+    decoyGit(['config', 'user.email', 'decoy@example.invalid']);
+    decoyGit(['config', 'user.name', 'Decoy']);
+    await writeFile(join(decoy, 'tracked.txt'), 'keep\n');
+    decoyGit(['add', 'tracked.txt']);
+    decoyGit(['commit', '-qm', 'decoy initial']);
+    const decoyHead = decoyGit(['rev-parse', 'HEAD']);
+
+    process.env.GIT_DIR = join(decoy, '.git');
+    process.env.GIT_INDEX_FILE = join(decoy, '.git/index');
+    process.env.GIT_WORK_TREE = decoy;
+
+    const git = (args: string[]): string =>
+      execFileSync('git', args, {
+        cwd: repo,
+        encoding: 'utf8',
+        env: cleanGitEnv(),
+      }).trim();
+    git(['init', '-q']);
+    git(['config', 'user.email', 'test@example.invalid']);
+    git(['config', 'user.name', 'Test']);
+    await mkdir(join(repo, 'openspec/changes/sample/specs/demo'), { recursive: true });
+    await mkdir(join(repo, 'src'), { recursive: true });
+    await writeFile(join(repo, 'src/code.ts'), 'export const value = 1;\n');
+    await writeFile(join(repo, 'openspec/changes/sample/apply.md'), '# Apply\n');
+    await writeFile(join(repo, 'openspec/changes/sample/verify.md'), '# Verify\n');
+    await writeFile(join(repo, 'openspec/changes/sample/brainstorm.md'), '# Brainstorm\n');
+    await writeFile(join(repo, 'openspec/changes/sample/finalize.md'), '# Finalize\n');
+    await writeFile(join(repo, 'openspec/changes/sample/retrospective.md'), '# Retro\n');
+    await writeFile(join(repo, 'openspec/changes/sample/tasks.md'), '- [ ] 1.1 work\n');
+    git(['add', '.']);
+    git(['commit', '-qm', 'initial']);
+    assert.equal(git(['status', '--porcelain']), '');
+
+    const first = execFileSync('bash', ['-c', script], {
+      cwd: repo,
+      encoding: 'utf8',
+      env: cleanGitEnv(),
+    }).trim();
+    assert.match(first, /^[0-9a-f]{40}$/);
+    assert.equal(git(['status', '--porcelain']), '');
+
+    assert.equal(decoyGit(['rev-parse', 'HEAD']), decoyHead);
+    assert.equal(decoyGit(['status', '--porcelain']), '');
+    assert.equal(await readFile(join(decoy, 'tracked.txt'), 'utf8'), 'keep\n');
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = value;
+      }
+    }
+    await rm(decoy, { recursive: true, force: true });
+    await rm(repo, { recursive: true, force: true });
   }
 });
 

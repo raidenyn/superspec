@@ -27,12 +27,22 @@ import { render, type Output } from '../tools/render.ts';
 import { load } from '../tools/source.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const CHANGE_PROOF = join(
-  ROOT,
-  'openspec/changes/restructure-superspec-authoring/proof',
-);
-const STAGED_README = join(CHANGE_PROOF, 'README.md');
-const STAGED_INTEGRATION = join(CHANGE_PROOF, 'integration');
+const CHANGE_NAME = 'restructure-superspec-authoring';
+const ACTIVE_PROOF = join(ROOT, 'openspec/changes', CHANGE_NAME, 'proof');
+const STAGED_INTEGRATION = join(ACTIVE_PROOF, 'integration');
+
+/** The active staged README draft, else the published root README after archive. */
+function resolveReadme(root: string): string {
+  const active = join(root, 'openspec/changes', CHANGE_NAME, 'proof', 'README.md');
+  if (existsSync(active)) {
+    return active;
+  }
+  const published = join(root, 'README.md');
+  assert.ok(existsSync(published), `no active draft or published README found under ${root}`);
+  return published;
+}
+
+const README_DRAFT = resolveReadme(ROOT);
 
 /** The staged activation draft, or the published file after cutover. */
 function activationFile(relativePath: string): string {
@@ -104,7 +114,7 @@ function stubOutput(files: Record<string, string>): Output {
 /** Copy the real authored sources and the staged README into `root`. */
 async function prepareSources(root: string): Promise<void> {
   await cp(join(ROOT, 'src'), join(root, 'src'), { recursive: true });
-  await copyFile(STAGED_README, join(root, 'README.md'));
+  await copyFile(README_DRAFT, join(root, 'README.md'));
 }
 
 /** Write a rendered output's files into `root`. */
@@ -241,6 +251,51 @@ test('passes on a clean overlay with the staged README and full schema', async (
   });
 });
 
+test('resolves the active README draft and falls back to the published README when archived', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'superspec-check-readme-'));
+  try {
+    await writeFile(join(root, 'README.md'), 'published\n');
+    const archived = join(
+      root,
+      'openspec/changes/archive/2026-12-20-' + CHANGE_NAME,
+      'proof',
+    );
+    await mkdir(archived, { recursive: true });
+    await writeFile(join(archived, 'README.md'), 'archived\n');
+    assert.equal(resolveReadme(root), join(root, 'README.md'));
+
+    const active = join(root, 'openspec/changes', CHANGE_NAME, 'proof');
+    await mkdir(active, { recursive: true });
+    await writeFile(join(active, 'README.md'), 'active\n');
+    assert.equal(resolveReadme(root), join(active, 'README.md'));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('fails a missing or over-budget root README', async () => {
+  await withCleanOverlay(async ({ root }) => {
+    await rm(join(root, 'README.md'));
+    const before = await snapshot(root);
+    const missing = await runCheck(root);
+    assert.notEqual(missing.code, 0);
+    expectDiagnostic(missing.diagnostics, /^README\.md: missing hand-authored README/);
+    await expectUnchanged(root, before);
+  });
+
+  await withCleanOverlay(async ({ root }) => {
+    await writeFile(join(root, 'README.md'), `${fill(501, 'readme')}\n`);
+    const before = await snapshot(root);
+    const over = await runCheck(root);
+    assert.notEqual(over.code, 0);
+    expectDiagnostic(
+      over.diagnostics,
+      /^README\.md: source-words actual 501 exceeds limit 500 \(excess 1\)/,
+    );
+    await expectUnchanged(root, before);
+  });
+});
+
 test('fails stale, missing and orphan outputs without repairing the checkout', async () => {
   await withCleanOverlay(async ({ root }) => {
     const guide = join(root, 'docs/guides/installation.md');
@@ -273,6 +328,52 @@ test('fails stale, missing and orphan outputs without repairing the checkout', a
     expectDiagnostic(result.diagnostics, /docs\/guides\/orphan\.md: .*orphan/);
     await expectUnchanged(root, before);
   });
+});
+
+test('fails a directory where a generated file belongs instead of calling it missing', async () => {
+  await withCleanOverlay(async ({ root }) => {
+    const guide = join(root, 'docs/guides/installation.md');
+    await rm(guide);
+    await mkdir(guide);
+    const result = await runCheck(root);
+    assert.notEqual(result.code, 0);
+    expectDiagnostic(
+      result.diagnostics,
+      /docs\/guides\/installation\.md: expected generated file but found a directory/,
+    );
+    assert.ok(
+      !result.diagnostics.some((line) =>
+        line.includes('docs/guides/installation.md: missing generated output'),
+      ),
+      'a wrong-type output was reported as merely missing',
+    );
+  });
+});
+
+test('fails when docs or openspec is a symbolic link in an owned output path', async () => {
+  for (const top of ['docs', 'openspec']) {
+    await withCleanOverlay(async ({ root }) => {
+      const outside = await mkdtemp(join(tmpdir(), 'superspec-check-outside-'));
+      try {
+        await cp(join(root, top), join(outside, top), { recursive: true });
+        await rm(join(root, top), { recursive: true, force: true });
+        await symlink(join(outside, top), join(root, top));
+
+        const before = await snapshot(outside);
+        const result = await runCheck(root);
+        assert.notEqual(result.code, 0, `${top} symlink passed`);
+        expectDiagnostic(
+          result.diagnostics,
+          new RegExp(`^${top}: symbolic link in an owned output path`),
+        );
+        await expectUnchanged(outside, before);
+        assert.throws(() => buildMain([], root), /symbolic link/);
+        await expectUnchanged(outside, before);
+      } finally {
+        await rm(outside, { recursive: true, force: true });
+      }
+    });
+  }
 });
 
 test('fails a malformed schema on disk and a copied schema OpenSpec rejects', async () => {
@@ -426,7 +527,7 @@ test('fails each budget with the source path, actual, limit and excess', async (
   );
 });
 
-test('check works with no agents, search tools or network on the PATH', async () => {
+test('check runs with only node and openspec on the PATH, without agents or search tools', async () => {
   const context = await cleanOverlay();
   const bin = await mkdtemp(join(tmpdir(), 'superspec-check-bin-'));
   const realOpenspec = execFileSync('sh', ['-c', 'command -v openspec'], {
@@ -467,8 +568,20 @@ test('rebuilding removes a stale guide and preserves hand-authored files outside
     expectDiagnostic(failed.diagnostics, /docs\/guides\/deleted-guide\.md: .*orphan/);
     await expectUnchanged(root, before);
 
-    const written = buildMain([], root);
+    const output: string[] = [];
+    const originalWrite = process.stdout.write;
+    process.stdout.write = ((chunk: string | Uint8Array) => {
+      output.push(typeof chunk === 'string' ? chunk : Buffer.from(chunk).toString('utf8'));
+      return true;
+    }) as typeof process.stdout.write;
+    let written: string[];
+    try {
+      written = buildMain([], root);
+    } finally {
+      process.stdout.write = originalWrite;
+    }
     assert.ok(written.includes('docs/guides/installation.md'));
+    assert.match(output.join(''), /Removed docs\/guides\/deleted-guide\.md/);
     assert.ok(!existsSync(stale), 'rebuild did not remove the stale guide');
     assert.equal(await readFile(join(root, 'docs/notes.md'), 'utf8'), 'hand-authored notes\n');
     assert.equal(await readFile(join(root, 'docs/workflow.md'), 'utf8'), 'legacy redirect\n');
@@ -611,7 +724,7 @@ test('overlays candidate outputs, README and activation drafts in a disposable c
     await expectUnchanged(root, before);
     assert.equal(
       await readFile(join(root, 'README.md'), 'utf8'),
-      await readFile(STAGED_README, 'utf8'),
+      await readFile(README_DRAFT, 'utf8'),
     );
     assert.equal(
       await readFile(join(root, '.github/workflows/authoring.yml'), 'utf8'),

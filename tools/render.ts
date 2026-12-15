@@ -6,7 +6,8 @@ import { gfm } from 'micromark-extension-gfm';
 import { stringify } from 'yaml';
 
 import type { Edge, Graph } from './graph.ts';
-import { ALLOWED_DEPENDENCIES, SCHEMA_DIR, SCHEMA_MANIFEST } from './graph.ts';
+import { ALLOWED_DEPENDENCIES } from './graph.ts';
+import { isOwnedOutputPath, SCHEMA_DIR, SCHEMA_MANIFEST } from './output.ts';
 import type { Kind, Project, Unit } from './source.ts';
 import { DOC_TREES } from './source.ts';
 
@@ -350,10 +351,7 @@ function detectPathCollisions(project: Project, destinations: Map<string, Output
 }
 
 function assertOwnedPath(path: string): void {
-  const owned =
-    path.startsWith(`${SCHEMA_DIR}/`) ||
-    DOC_TREES.some((tree) => path.startsWith(`docs/${tree}/`));
-  if (!owned) {
+  if (!isOwnedOutputPath(path)) {
     throw new RenderError(
       `${path}: the build only writes the generated schema and reserved documentation trees`,
     );

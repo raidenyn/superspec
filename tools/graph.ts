@@ -4,12 +4,10 @@ import { fromMarkdown } from 'mdast-util-from-markdown';
 import { gfmFromMarkdown } from 'mdast-util-gfm';
 import { gfm } from 'micromark-extension-gfm';
 
+import { SCHEMA_DIR, SCHEMA_MANIFEST } from './output.ts';
 import type { Kind, Project, Unit } from './source.ts';
 
-/** Repository directory of the distributed schema. */
-export const SCHEMA_DIR = 'openspec/schemas/superspec';
-/** Repository path of the generated manifest that carries the instructions. */
-export const SCHEMA_MANIFEST = `${SCHEMA_DIR}/schema.yaml`;
+export { SCHEMA_DIR, SCHEMA_MANIFEST } from './output.ts';
 
 export type EdgeKind = 'include' | 'required' | 'conditional' | 'navigation' | 'handoff';
 

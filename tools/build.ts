@@ -10,9 +10,9 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'nod
 import { fileURLToPath } from 'node:url';
 
 import { analyze } from './graph.ts';
-import { SCHEMA_DIR } from './graph.ts';
+import { isOwnedOutputPath, OWNED_TREES } from './output.ts';
 import { render, type Output } from './render.ts';
-import { DOC_TREES, load } from './source.ts';
+import { load } from './source.ts';
 
 export class BuildError extends Error {
   constructor(message: string) {
@@ -62,18 +62,6 @@ function isWithin(parent: string, child: string): boolean {
   // `..stage` is a file name inside `parent`, not parent traversal: only an
   // exact `..` or a `..` segment followed by the platform separator leaves it.
   return path === '' || (path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path));
-}
-
-const OWNED_TREES = [
-  SCHEMA_DIR,
-  ...DOC_TREES.map((tree) => `docs/${tree}`),
-] as const;
-
-function isOwnedOutput(path: string): boolean {
-  return (
-    path.startsWith(`${SCHEMA_DIR}/`) ||
-    DOC_TREES.some((tree) => path.startsWith(`docs/${tree}/`))
-  );
 }
 
 /** An obsolete file below an owned tree that a rebuild removes. */
@@ -136,7 +124,7 @@ function scanStale(canonicalRoot: string, expected: Set<string>): StaleFile[] {
     entries.sort((left, right) => left.name.localeCompare(right.name));
     for (const entry of entries) {
       const path = `${prefix}/${entry.name}`;
-      if (!isOwnedOutput(path)) {
+      if (!isOwnedOutputPath(path)) {
         throw new BuildError(
           `${path}: the build only writes the generated schema and reserved documentation trees`,
         );
@@ -159,7 +147,13 @@ function scanStale(canonicalRoot: string, expected: Set<string>): StaleFile[] {
         throw new BuildError(`${path}: owned output path is not a regular file`);
       }
       if (!expected.has(path)) {
-        if (canonicalize(target) !== target) {
+        let canonicalTarget: string;
+        try {
+          canonicalTarget = canonicalize(target);
+        } catch (error) {
+          throw new BuildError(`${path}: cannot resolve owned output: ${(error as Error).message}`);
+        }
+        if (canonicalTarget !== target) {
           throw new BuildError(`${path}: refusing to remove through a symbolic link`);
         }
         stale.push({ path, target });
@@ -169,7 +163,13 @@ function scanStale(canonicalRoot: string, expected: Set<string>): StaleFile[] {
 
   for (const tree of OWNED_TREES) {
     const directory = join(canonicalRoot, tree);
-    if (canonicalize(directory) !== directory) {
+    let canonicalDirectory: string;
+    try {
+      canonicalDirectory = canonicalize(directory);
+    } catch (error) {
+      throw new BuildError(`${tree}: cannot resolve owned output tree: ${(error as Error).message}`);
+    }
+    if (canonicalDirectory !== directory) {
       throw new BuildError(`${tree}: refusing to traverse a symbolic link`);
     }
     let stats;
@@ -206,7 +206,7 @@ function plan(output: Output, root: string): BuildPlan {
 
   for (const [path, text] of output.files) {
     assertRepositoryPath(path);
-    if (!isOwnedOutput(path)) {
+    if (!isOwnedOutputPath(path)) {
       throw new BuildError(
         `${path}: the build only writes the generated schema and reserved documentation trees`,
       );
@@ -239,9 +239,16 @@ function plan(output: Output, root: string): BuildPlan {
  * Write the owned outputs below `root`: the generated schema and the published
  * documentation. Every path and removal is validated before the first write.
  * Stale files are removed only inside the owned trees; unrelated files,
- * including hand-authored docs outside reserved trees, are left alone.
+ * including hand-authored docs outside reserved trees, are left alone. Removed
+ * paths are reported unless the caller supplies a reporter.
  */
-export function publish(output: Output, root: string): string[] {
+export function publish(
+  output: Output,
+  root: string,
+  reportRemoved: (path: string) => void = (path) => {
+    process.stdout.write(`Removed ${path}\n`);
+  },
+): string[] {
   const { planned, stale } = plan(output, root);
   for (const file of planned) {
     mkdirSync(dirname(file.target), { recursive: true });
@@ -249,6 +256,7 @@ export function publish(output: Output, root: string): string[] {
   }
   for (const file of stale) {
     rmSync(file.target);
+    reportRemoved(file.path);
   }
   return planned.map((file) => file.path);
 }

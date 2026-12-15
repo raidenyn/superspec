@@ -953,9 +953,13 @@ async function prepareCliEnvironment(root: string): Promise<NodeJS.ProcessEnv> {
     ),
   );
 
-  // Never inherit a developer's OpenSpec configuration or store selection.
+  // Never inherit a developer's OpenSpec configuration, store selection or
+  // ambient Git hook environment (GIT_DIR/GIT_INDEX_FILE point at the caller's
+  // repository when the suite runs from a hook).
   const inherited = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !key.startsWith('OPENSPEC_')),
+    Object.entries(process.env).filter(
+      ([key]) => !key.startsWith('OPENSPEC_') && !key.startsWith('GIT_'),
+    ),
   );
   return {
     ...inherited,
