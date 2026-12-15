@@ -50,7 +50,7 @@ Source: criteria | owner (task file) | owner (brainstorm)
 - No migration: holds | fails | unsure — <reason>
 - Small work (8 or fewer checkboxes): holds | fails | unsure — <reason>
 - No sensitive area: holds | fails | unsure — <reason>
-Later steps add Re-check, Batched review and Catch-up review lines.
+Later steps add Re-check, Batched review and Catch-up review lines. Copy each under "Decided without you".
 -->
 
 ## Decided without you

@@ -416,7 +416,7 @@ test('apply reviews cover both executors and manual fallback without a writable 
   matches(apply, /Task reviews and their scoped re-reviews keep the executor's fix loop, its cap and its breaker/);
   matches(apply, /the cap, the finding-rejection rule and outcome values of the Review rule do not apply to them/);
   matches(apply, /Only the whole-branch loop counts against the Review rule's cap/);
-  matches(apply, /Not used in apply: the Review rule's steps 6 to 9/);
+  matches(apply, /Not used in apply: the Review rule's post-cap fix, check round, owner stop and \[outcomes rule\]/);
   matches(apply, /Fixes are made by implementers, a fix subagent or the session under 2b/);
   matches(apply, /apply writes no `Reviewer fix` and no outcome line/);
   matches(apply, /Code fixed for a verify FAIL is not re-reviewed here: verify runs again and the head review covers it/);
@@ -524,6 +524,21 @@ test('templates keep every machine field, output slot and decision glyph', () =>
   }
   assert.ok(verifyTemplate.includes('references/checked-tree.md'));
   assert.ok(!verifyTemplate.includes('rules/checked-tree.md'));
+});
+
+test('all three receipt templates name the git log time source', () => {
+  const finalizeTemplate = file(`${SCHEMA}/templates/finalize.md`);
+  for (const [name, template] of [
+    ['apply.md', file(`${SCHEMA}/templates/apply.md`)],
+    ['verify.md', file(`${SCHEMA}/templates/verify.md`)],
+    ['finalize.md', finalizeTemplate],
+  ] as const) {
+    contains(template, '`git log --follow --format=%cI -- <file>`');
+    assert.match(prose(template), /Its times are those of the commits that changed it/, name);
+  }
+  matches(finalizeTemplate, /Receipt.*escape hatch/);
+  matches(finalizeTemplate, /updated once, at its archived path/);
+  matches(finalizeTemplate, /draft pull request creation/);
 });
 
 test('verify records head and tree before the skill, runs five fresh checks and fails on drift', () => {
@@ -847,7 +862,7 @@ test('the later owner mode switch writes pending before the listing and keeps el
 
   matches(mode, /An owner who asks for `per-artifact` review after brainstorm gets it only while the mode is `batch`/);
   matches(mode, /set `Mode: per-artifact` \(keep `Source`\)/);
-  matches(mode, /When `proposal\.md` already exists, write `Catch-up review: pending` before updating "Decided without you"/);
+  matches(mode, /When `proposal\.md` already exists, write `Catch-up review: pending` in the Review mode entry before updating "Decided without you"/);
   const text = prose(mode);
   const pending = text.indexOf('write `Catch-up review: pending`');
   const proposal = text.indexOf('When `proposal.md` already exists');

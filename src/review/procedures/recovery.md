@@ -5,7 +5,7 @@ type: procedure
 
 # Stop check
 
-Run before anything else after the question boundary, the review guard included; also when this session's stop clears mid-step.
+Run before anything else after the question boundary, the review guard included, and when a stop clears mid-step.
 
 Read `brainstorm.md`/archive. Under "Decided without you", `Stopped:` without `, cleared` stops the step: report it in task thread, end turn. An uncleared `Stopped:` entry wins over a cleared one: report and stop without rechecking.
 

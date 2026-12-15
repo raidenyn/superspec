@@ -5,7 +5,7 @@ type: reference
 
 # Checked tree
 
-Verify records, finalize Gate compares: checkout tree for `<change-name>` without its receipts/decision log; committing them after `verify.md` changes nothing, any other change does.
+Verify records, finalize Gate compares: checkout tree without the change's receipts/decision log; committing them after `verify.md` changes nothing, other changes do.
 
 Run by bash from a checkout directory (another shell, quoted heredoc). A non-zero exit gives no checked tree; the checkout's own index and working tree do not change; gitignored files are not included. Replace `<change-name>` with change name.
 

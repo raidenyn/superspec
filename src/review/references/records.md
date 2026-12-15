@@ -5,7 +5,7 @@ type: reference
 
 # Review records
 
-The review lines and the stop record. A planning review writes them under "Decided without you" in the change's `brainstorm.md`; an external review writes them at the listing location its caller names.
+The review lines and the stop record. A planning review writes the review lines in the `## Review mode` entry of `brainstorm.md` and copies them under "Decided without you"; its stop record goes under "Decided without you" there. An external review writes them at the listing location its caller names.
 
 ## Review lines
 
@@ -13,7 +13,7 @@ The review lines and the stop record. A planning review writes them under "Decid
 - `Batched review: <rounds> rounds, <outcome>`, written when the Batched review ends.
 - `Catch-up review: pending`, written by a Re-check that switches or on the owner's later request, then `Catch-up review: <rounds> rounds, <outcome>` when the catch-up review ends.
 
-`<outcome>` is an outcome value of the Review rule, `owner cleared` included, and `<rounds>` does not count the check round. A review that stops for the owner writes no result line; the clear procedure writes it when it clears the stop. A check round that stops again writes no result line. Copy each line under the caller's listing location; when a line changes, replace its copy there instead of adding one.
+`<outcome>` is an outcome value of the Review rule, `owner cleared` included, and `<rounds>` does not count the check round. A review that stops for the owner writes no result line; the clear procedure writes it when it clears the stop. A check round that stops again writes no result line. When a line changes, replace its copy instead of adding one.
 
 ## Stop record
 

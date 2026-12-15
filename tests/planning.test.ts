@@ -175,8 +175,15 @@ test('brainstorm decides the review mode without asking the owner', () => {
   assert.match(template, /^Mode: batch \| per-artifact$/m);
   assert.match(template, /^Source: criteria \| owner \(task file\) \| owner \(brainstorm\)$/m);
   assert.match(template, /^## Decided without you$/m);
-  assert.match(template, /Later steps add Re-check, Batched review and Catch-up review lines\./);
+  assert.match(template, /Later steps add Re-check, Batched review and Catch-up review lines\. Copy each under "Decided without you"\./);
   assert.match(instruction, /go on to the proposal artifact, not to superpowers:writing-plans/);
+});
+
+test('specs instruction keeps MODIFIED full-content and normative-language obligations', () => {
+  const instruction = body('specs-instruction');
+  assert.match(instruction, /MODIFIED Requirements` \(the full updated requirement, not just the diff\)/);
+  assert.match(instruction, /uses SHALL or MUST \(avoid should\/may\)/);
+  assert.match(instruction, /#### Scenario:/);
 });
 
 test('delegates the mode default, re-check and batched review to the review owners', () => {

@@ -5,4 +5,4 @@ type: rule
 
 # Question boundary
 
-Question boundary: owner questions belong in brainstorm. Decide only what the repository's decision policy, `openspec/decision-policy.md`, allows; ask or stop where it says. Answers skill questions and pauses here. Note policy-listed calls under "Decided without you" in `brainstorm.md`; finalize copies them into the PR. Then go to next step without offering or asking.
+Question boundary: owner questions belong in brainstorm; otherwise follow `openspec/decision-policy.md`, asking or stopping where it says. Answer skill questions and pauses. List policy calls under "Decided without you" in `brainstorm.md`; finalize copies them into the PR. Move on without offering or asking.

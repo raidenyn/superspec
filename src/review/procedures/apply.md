@@ -17,7 +17,7 @@ When a round starts, build the prompt by the [review prompt procedure](../../ste
 
 Task reviews and their scoped re-reviews keep the executor's fix loop, its cap and its breaker; the cap, the finding-rejection rule and outcome values of the Review rule do not apply to them. Only the whole-branch loop counts against the Review rule's cap.
 
-Not used in apply: the Review rule's steps 6 to 9 (the writable reviewer fix after the cap with its stray-write check, the check round, the stop for the owner with its stop list and record, and the [outcomes rule](../rules/outcomes.md "conditional") values). Fixes are made by implementers, a fix subagent or the session under 2b; apply writes no `Reviewer fix` and no outcome line. Code fixed for a verify FAIL is not re-reviewed here: verify runs again and the head review covers it.
+Not used in apply: the Review rule's post-cap fix, check round, owner stop and [outcomes rule](../rules/outcomes.md "conditional") values (the writable reviewer fix after the cap with its stray-write check, the check round, the stop for the owner with its stop list and record). Fixes are made by implementers, a fix subagent or the session under 2b; apply writes no `Reviewer fix` and no outcome line. Code fixed for a verify FAIL is not re-reviewed here: verify runs again and the head review covers it.
 
 ## Listing
 

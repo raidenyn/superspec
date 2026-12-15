@@ -3,8 +3,6 @@ id: head-review
 type: procedure
 ---
 
-# Head review
-
 Review the head before ready, in every review mode. Only a `Head review: ` line naming the current PR head counts; `Head review stopped` never counts; merged, closed or non-draft are done. Order regardless of numbering.
 
 ## Guard

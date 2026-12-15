@@ -285,7 +285,7 @@ test('the cap converges and the four outcomes keep their check requirement', () 
   contains(check, 'End of the rounds');
   matches(check, /round with no critical or high finding ends the review with the outcome `clean`/);
   matches(check, /no check round runs, even when you fixed low findings of that round/);
-  matches(check, /At the cap, every critical or high finding of the last round that you did not fix in step 4 is open, rejected ones included/);
+  matches(check, /At the cap, every critical or high finding of the last round that you did not fix by the fix procedure is open, rejected ones included/);
   matches(check, /this is the single post-cap fix invocation, no caller repeats it/);
   matches(check, /one more read-only round, the check round/);
   matches(check, /does not count in `<rounds>`/);
@@ -440,8 +440,8 @@ test('planning inputs and the review records have one owner and one listing loca
   contains(records, '`Catch-up review: <rounds> rounds, <outcome>`');
   matches(records, /`<outcome>` is an outcome value of the Review rule, `owner cleared` included, and `<rounds>` does not count the check round/);
   matches(records, /A review that stops for the owner writes no result line; the clear procedure writes it/);
-  matches(records, /replace its copy there instead of adding one/);
-  matches(records, /caller's listing location/);
+  matches(records, /replace its copy instead of adding one/);
+  matches(records, /listing location its caller names/);
   contains(records, '`fixed by you: <files>`');
   contains(records, '`fixed by the reviewer: <files>`');
   matches(records, /marked as awaiting the owner/);
@@ -456,7 +456,7 @@ test('a passing re-check keeps batch while only the switch branch runs a catch-u
 
   matches(recheck, /At `tasks`, in `batch` mode with `Source: criteria`/);
   matches(recheck, /All hold: write `Re-check: holds`/);
-  matches(recheck, /write `Re-check: holds` and copy it under "Decided without you" by the \[records reference\]/);
+  matches(recheck, /write `Re-check: holds` in the Review mode entry and copy it under "Decided without you" by the \[records reference\]/);
   matches(recheck, /The mode stays `batch` and the review stays deferred to `plan`: leave the mode, `Source` and criterion lines unchanged and run no catch-up review/);
   matches(recheck, /Do not review `tasks.md` here: `plan` reviews it/);
   matches(recheck, /one edit call that replaces the whole `## Review mode` section/);
@@ -535,7 +535,7 @@ test('mode criteria, validity and the later switch have one decision owner', () 
   matches(mode, /Any other value, a missing or incomplete entry, or an entry with a `Re-check: switched` or `Catch-up review:` line is invalid: the mode is `per-artifact`/);
   matches(mode, /An owner who asks for `per-artifact` review after brainstorm gets it only while the mode is `batch`/);
   matches(mode, /set `Mode: per-artifact` \(keep `Source`\)/);
-  matches(mode, /When `proposal\.md` already exists, write `Catch-up review: pending` before updating "Decided without you"/);
+  matches(mode, /When `proposal\.md` already exists, write `Catch-up review: pending` in the Review mode entry before updating "Decided without you"/);
   const modeText = prose(mode);
   const proposalExists = modeText.indexOf('When `proposal.md` already exists');
   const pendingAt = modeText.indexOf('write `Catch-up review: pending`');
@@ -600,6 +600,49 @@ test('the entry points state their contracts and breakdown stops stay caller-own
   matches(ship, /Locate the change and resume the ship flow at its first unfinished step/);
   matches(ship, /monitoring, push, ready-gate, review and auto-merge rules/);
   matches(ship, /Follow the \[resume procedure\]/);
+});
+
+test('review result lines go in the Review mode entry and copy under Decided without you', () => {
+  const records = body('records');
+  const batch = body('batch');
+  const catchUp = body('catch-up');
+  const recheck = body('recheck');
+  const guard = body('review-guard');
+  const template = file(`${SCHEMA}/templates/brainstorm.md`);
+
+  matches(records, /planning review writes the review lines in the `## Review mode` entry of `brainstorm\.md` and copies them under "Decided without you"/);
+  matches(records, /When a line changes, replace its copy instead of adding one/);
+  matches(batch, /record `Batched review: <rounds> rounds, <outcome>` in the Review mode entry and copy it under "Decided without you"/);
+  matches(catchUp, /write `Catch-up review: <rounds> rounds, <outcome>` in the Review mode entry, replacing `Catch-up review: pending` there, and replace its copy under "Decided without you"/);
+  matches(recheck, /write `Re-check: holds` in the Review mode entry and copy it under "Decided without you"/);
+  matches(recheck, /add the copies of the `Re-check:` and `Catch-up review:` lines/);
+  matches(guard, /no `Batched review:` line is in the entry/);
+  matches(guard, /add every missing part to the entry and its copies under "Decided without you"/);
+  matches(template, /Later steps add Re-check, Batched review and Catch-up review lines\. Copy each under "Decided without you"\./);
+  matches(body('mode'), /write `Catch-up review: pending` in the Review mode entry before updating "Decided without you"/);
+  matches(body('clear-result'), /replace `Catch-up review: pending` in the Review mode entry with `Catch-up review: <rounds> rounds, <outcome>`/);
+});
+
+test('every stop overrides the decision policy and review procedures use operation names', () => {
+  const fix = body('fix');
+  const check = body('check');
+  const apply = body('apply-review');
+
+  matches(fix, /On a stray write, whatever the decision policy says, retry nothing, undo nothing and do not go on/);
+  matches(check, /With a critical or high finding, whatever the decision policy says, give the caller's stop record `open after check <findings>`/);
+  assert.doesNotMatch(prose(check), /did not fix in step 4|fixes of step 4|step [0-9]/);
+  matches(check, /did not fix by the fix procedure is open/);
+  matches(check, /after the fixes of that round and any fix after the cap/);
+  assert.doesNotMatch(prose(apply), /Review rule's steps|steps? [0-9]/);
+  matches(apply, /Not used in apply: the Review rule's post-cap fix, check round, owner stop and \[outcomes rule\]/);
+});
+
+test('the head review entry renders one heading and the apply step names its verify command once', () => {
+  const head = body('head-review-entry');
+  assert.equal((head.match(/^# Head review$/gm) ?? []).length, 1, 'head review entry has a duplicate heading');
+  const command = body('apply-command');
+  assert.equal((prose(command).match(/`openspec instructions verify`/g) ?? []).length, 1, 'verify command is repeated');
+  matches(command, /produce `verify\.md` by the verify instruction \(`openspec instructions verify`\), running \*\*openspec-verify-change\*\*/);
 });
 
 test('a copied review fixture keeps every entry point and procedure reachable', async () => {
