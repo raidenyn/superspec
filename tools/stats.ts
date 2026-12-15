@@ -50,11 +50,15 @@ function adjacency(output: Output): Map<string, string[]> {
   return edges;
 }
 
-/** Instruction ID to bound template ID for every artifact in the workflow. */
-function boundTemplates(graph: Graph): Map<string, string> {
-  const templates = new Map<string, string>();
+/** Every template bound to each instruction; artifacts may share an instruction. */
+function boundTemplates(graph: Graph): Map<string, string[]> {
+  const templates = new Map<string, string[]>();
   for (const artifact of graph.project.workflow.artifacts) {
-    templates.set(artifact.instruction.id, artifact.template.id);
+    const bound = templates.get(artifact.instruction.id) ?? [];
+    if (!bound.includes(artifact.template.id)) {
+      bound.push(artifact.template.id);
+    }
+    templates.set(artifact.instruction.id, bound);
   }
   return templates;
 }
@@ -92,9 +96,10 @@ export function totals(graph: Graph, output: Output): Reach {
         continue;
       }
       units.add(current);
-      const template = templates.get(current);
-      if (template !== undefined && graph.project.units.has(template)) {
-        units.add(template);
+      for (const template of templates.get(current) ?? []) {
+        if (graph.project.units.has(template)) {
+          units.add(template);
+        }
       }
       queue.push(...(edges.get(current) ?? []));
     }

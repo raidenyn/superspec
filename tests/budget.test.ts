@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { measure, type Report } from '../tools/budget.ts';
+import { lines, measure, words, type Report } from '../tools/budget.ts';
 import { analyze } from '../tools/graph.ts';
 import { render, type Output } from '../tools/render.ts';
 import { load } from '../tools/source.ts';
@@ -35,6 +35,31 @@ artifacts:
 
 apply:
   requires: [one]
+  tracks: tasks.md
+  instruction: steps/apply/command.md
+`;
+
+const SHARED_WORKFLOW = `name: Shared
+version: 6
+description: Workflow with two artifacts bound to one instruction.
+
+artifacts:
+  - id: big
+    generates: big.md
+    requires: []
+    description: Large output
+    template: steps/one/template.md
+    instruction: steps/one/instruction.md
+
+  - id: small
+    generates: small.md
+    requires: [big]
+    description: Small output
+    template: steps/two/template.md
+    instruction: steps/one/instruction.md
+
+apply:
+  requires: [small]
   tracks: tasks.md
   instruction: steps/apply/command.md
 `;
@@ -75,16 +100,21 @@ function defaults(): Record<string, string> {
   };
 }
 
-/** Write a disposable project and remove it after `run` finishes. */
+/** Write a disposable project and remove it after `run` finishes. A null file is deleted. */
 async function withProject(
-  files: Record<string, string>,
+  files: Record<string, string | null>,
   run: (root: string) => Promise<void> | void,
 ): Promise<void> {
   const root = await mkdtemp(join(tmpdir(), 'superspec-budget-'));
   try {
     for (const [path, text] of Object.entries({ ...defaults(), ...files })) {
-      await mkdir(dirname(join(root, path)), { recursive: true });
-      await writeFile(join(root, path), text);
+      const target = join(root, path);
+      if (text === null) {
+        await rm(target, { force: true });
+        continue;
+      }
+      await mkdir(dirname(target), { recursive: true });
+      await writeFile(target, text);
     }
     await run(root);
   } finally {
@@ -99,9 +129,19 @@ function measured(root: string): { reports: Report[]; output: Output } {
   return { reports: measure(graph, output), output };
 }
 
-/** Find a report, failing with the metric and ID when it is absent. */
-function report(reports: Report[], id: string, metric: Report['metric']): Report {
-  const found = reports.find((candidate) => candidate.id === id && candidate.metric === metric);
+/** Find a report, failing with the metric and identity when it is absent. */
+function report(
+  reports: Report[],
+  id: string,
+  metric: Report['metric'],
+  source?: Report['source'],
+): Report {
+  const found = reports.find(
+    (candidate) =>
+      candidate.id === id &&
+      candidate.metric === metric &&
+      (source === undefined || candidate.source === source),
+  );
   assert.ok(found, `missing ${metric} report for ${id}`);
   return found;
 }
@@ -175,6 +215,15 @@ test('counts physical lines without a phantom trailing line', async () => {
   );
 });
 
+test('distinguishes an empty body from one terminating line', () => {
+  assert.equal(lines(''), 0);
+  assert.equal(lines('\n'), 1);
+  assert.equal(lines('a'), 1);
+  assert.equal(lines('a\n'), 1);
+  assert.equal(lines('a\n\n'), 2);
+  assert.equal(words('\n'), 0);
+});
+
 test('measures an instruction and its bound template at 800 words', async () => {
   await withProject(
     {
@@ -188,7 +237,7 @@ test('measures an instruction and its bound template at 800 words', async () => 
       assert.equal(exceeds(pair), false);
       assert.equal(weightOf(pair, 'one-instruction'), 400);
       assert.equal(weightOf(pair, 'one.md'), 400);
-      const unit = report(measured(root).reports, 'one-instruction', 'unit-words');
+      const unit = report(measured(root).reports, 'one', 'unit-words', 'artifact');
       assert.equal(unit.actual, 800);
       assert.equal(weightOf(unit, 'one.md'), 400, 'the bound template was left out of the step');
     },
@@ -206,6 +255,46 @@ test('measures an instruction and its bound template at 800 words', async () => 
       assert.equal(pair.excess, 1);
       assert.equal(exceeds(pair), true);
       assert.equal(exceeds(report(reports, 'one-instruction', 'source-words')), false);
+    },
+  );
+});
+
+test('measures every artifact binding of a shared instruction', async () => {
+  await withProject(
+    {
+      'src/workflow.yaml': SHARED_WORKFLOW,
+      'src/steps/one/instruction.md': unit('shared-instruction', 'instruction', fill(500)),
+      'src/steps/one/template.md': unit('big.md', 'template', fill(1200, 'big')),
+      'src/steps/two/template.md': unit('small.md', 'template', fill(300, 'small')),
+      'src/steps/two/instruction.md': null,
+      'src/shared/references/base.md': null,
+    },
+    (root) => {
+      const { reports } = measured(root);
+      const big = report(reports, 'big', 'unit-words', 'artifact');
+      assert.equal(big.actual, 1700);
+      assert.equal(big.limit, 1500);
+      assert.equal(exceeds(big), true);
+      assert.equal(weightOf(big, 'big.md'), 1200);
+
+      const small = report(reports, 'small', 'unit-words', 'artifact');
+      assert.equal(small.actual, 800);
+      assert.equal(exceeds(small), false);
+      assert.equal(weightOf(small, 'small.md'), 300);
+      assert.equal(
+        reports.some(
+          (candidate) =>
+            candidate.id === 'shared-instruction' && candidate.metric === 'unit-words',
+        ),
+        false,
+        'a shared instruction was measured once with one arbitrary template',
+      );
+
+      const totals = reach(root);
+      const shared = totals.roots.find((entry) => entry.id === 'shared-instruction');
+      assert.ok(shared, 'stats dropped the shared instruction root');
+      assert.equal(shared.words, 2000);
+      assert.deepEqual(shared.units, ['big.md', 'shared-instruction', 'small.md']);
     },
   );
 });
@@ -279,47 +368,76 @@ test('measures a diamond at 1500 words only because the shared target counts onc
 });
 
 test('fails a third required hop and resets the budget at a conditional edge', async () => {
-  const chain = {
-    'src/entrypoints/entry.md': unit(
-      'entry-instruction',
-      'instruction',
-      `entry\n\n[a](../shared/references/a.md "required") [b](../shared/references/b.md "required")`,
-    ),
-    'src/shared/references/a.md': unit('a', 'reference', 'alpha\n\n[c](c.md "required")'),
-    'src/shared/references/b.md': unit('b', 'reference', 'beta\n\n[c](c.md "required")'),
-    'src/shared/references/c.md': unit('c', 'reference', 'gamma\n\n[d](d.md "required")'),
-    'src/shared/references/d.md': unit('d', 'reference', 'delta'),
-  };
-
-  await withProject(chain, (root) => {
-    const { reports } = measured(root);
-    const hops = report(reports, 'entry-instruction', 'unit-hops');
-    assert.equal(hops.actual, 3);
-    assert.equal(hops.limit, 2);
-    assert.equal(hops.excess, 1);
-    assert.equal(exceeds(hops), true);
-    const words = report(reports, 'entry-instruction', 'unit-words');
-    assert.equal(weightOf(words, 'c'), 2, 'the deduplicated third body was not counted once');
-    assert.equal(weightOf(words, 'd'), 1);
-  });
+  await withProject(
+    {
+      'src/entrypoints/entry.md': unit(
+        'entry-instruction',
+        'instruction',
+        `entry\n\n[a](../shared/references/a.md "required") [b](../shared/references/b.md "required") [d](../shared/references/d.md "required")`,
+      ),
+      'src/shared/references/a.md': unit('a', 'reference', 'alpha\n\n[c](c.md "required")'),
+      'src/shared/references/b.md': unit('b', 'reference', 'beta\n\n[c](c.md "required")'),
+      'src/shared/references/c.md': unit('c', 'reference', 'gamma\n\n[d](d.md "required")'),
+      'src/shared/references/d.md': unit('d', 'reference', 'delta'),
+    },
+    (root) => {
+      const { reports } = measured(root);
+      const hops = report(reports, 'entry-instruction', 'unit-hops');
+      assert.equal(hops.actual, 3);
+      assert.equal(hops.limit, 2);
+      assert.equal(hops.excess, 1);
+      assert.equal(exceeds(hops), true);
+      assert.equal(hops.contributors[0]?.weight, 0, 'the root was charged a hop of its own');
+      assert.equal(
+        hops.contributors.reduce((total, contributor) => total + contributor.weight, 0),
+        3,
+        'the hop contributors do not add up to the longest path',
+      );
+      const words = report(reports, 'entry-instruction', 'unit-words');
+      assert.equal(
+        weightOf(words, 'd'),
+        1,
+        'a target reachable directly and through a third hop was not deduplicated',
+      );
+    },
+  );
 
   await withProject(
     {
-      ...chain,
+      'src/entrypoints/entry.md': unit(
+        'entry-instruction',
+        'instruction',
+        `entry\n\n[a](../shared/references/a.md "required") [b](../shared/references/b.md "required")`,
+      ),
+      'src/shared/references/a.md': unit('a', 'reference', 'alpha\n\n[c](c.md "required")'),
+      'src/shared/references/b.md': unit('b', 'reference', 'beta\n\n[c](c.md "required")'),
       'src/shared/references/c.md': unit('c', 'reference', 'gamma\n\n[d](d.md "conditional")'),
-      'src/shared/references/d.md': unit('d', 'reference', fill(1501, 'delta')),
+      'src/shared/references/d.md': unit(
+        'd',
+        'reference',
+        `${fill(1501, 'delta')}\n\n[e](e.md "required")`,
+      ),
+      'src/shared/references/e.md': unit('e', 'reference', 'epsilon'),
     },
     (root) => {
       const { reports } = measured(root);
       const entryHops = report(reports, 'entry-instruction', 'unit-hops');
       assert.equal(entryHops.actual, 2);
       assert.equal(exceeds(entryHops), false);
+      assert.equal(
+        entryHops.contributors.reduce((total, contributor) => total + contributor.weight, 0),
+        2,
+      );
 
       const target = report(reports, 'd', 'unit-words');
-      assert.equal(target.actual, 1501);
+      assert.equal(target.actual, 1503);
       assert.equal(target.limit, 1500);
       assert.equal(exceeds(target), true);
       assert.equal(weightOf(report(reports, 'entry-instruction', 'unit-words'), 'd'), 0);
+
+      const targetHops = report(reports, 'd', 'unit-hops');
+      assert.equal(targetHops.actual, 1, 'the conditional target inherited the caller hop depth');
+      assert.equal(exceeds(targetHops), false);
     },
   );
 });
@@ -387,13 +505,19 @@ test('measures the root README and ignores historical and generated trees', asyn
     'proof/notes.md': fill(900, 'proof'),
   };
   await withProject(
-    { ...histories, 'README.md': fill(10, 'readme') },
+    {
+      ...histories,
+      'README.md': fill(10, 'readme'),
+      'src/steps/one/template.md': unit('README.md', 'template', fill(3, 'template')),
+    },
     (root) => {
       const { reports } = measured(root);
-      const readme = report(reports, 'README.md', 'source-words');
+      const readme = report(reports, 'README.md', 'source-words', 'readme');
       assert.equal(readme.actual, 10);
       assert.equal(readme.limit, 500);
-      assert.equal(report(reports, 'README.md', 'source-lines').actual, 1);
+      assert.equal(report(reports, 'README.md', 'source-lines', 'readme').actual, 1);
+      const template = report(reports, 'README.md', 'source-words', 'unit');
+      assert.equal(template.actual, 3, 'the hand-authored README replaced the template unit');
 
       const known = new Set([
         'one',
@@ -487,6 +611,21 @@ test('counts a required edge authored in an included fragment after expansion', 
       assert.equal(report(reports, 'fragment', 'rendered-words').actual, 3);
     },
   );
+});
+
+test('measures the README from the loaded project snapshot', async () => {
+  await withProject({ 'README.md': fill(10, 'readme') }, async (root) => {
+    const graph = analyze(load(root));
+    const output = render(graph);
+    const before = measure(graph, output);
+    assert.equal(report(before, 'README.md', 'source-words', 'readme').actual, 10);
+
+    await writeFile(join(root, 'README.md'), fill(200, 'changed'));
+    const after = measure(graph, output);
+
+    assert.deepEqual(after, before, 'measure read the README from disk a second time');
+    assert.equal(report(after, 'README.md', 'source-words', 'readme').actual, 10);
+  });
 });
 
 test('does not mutate the graph or the rendered output', async () => {

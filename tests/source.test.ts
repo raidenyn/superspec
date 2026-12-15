@@ -54,6 +54,19 @@ test('loads sources synchronously', () => {
   assert.ok(project.units instanceof Map);
   assert.equal(project.workflow.name, 'SuperSpec');
   assert.equal(project.roots.length, 10);
+  assert.equal(project.readme, undefined);
+});
+
+test('snapshots the hand-authored root README at load time', async () => {
+  await withCopy(async (root) => {
+    await writeFile(join(root, 'README.md'), 'hand-authored overview\n');
+
+    const project = load(root);
+    assert.equal(project.readme, 'hand-authored overview\n');
+
+    await writeFile(join(root, 'README.md'), 'changed after loading\n');
+    assert.equal(project.readme, 'hand-authored overview\n');
+  });
 });
 
 test('binds instructions to bodies and templates to names', () => {

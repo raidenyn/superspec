@@ -1,9 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import type { Graph } from './graph.ts';
 import type { Output } from './render.ts';
-import type { Unit } from './source.ts';
+import type { Project, Unit } from './source.ts';
 
 /** The budget a report measures. Each metric uses the same pass rule: actual <= limit. */
 export type Metric =
@@ -22,6 +19,14 @@ export type Metric =
   /** Longest chain of successive required edges in a unit. */
   | 'unit-hops';
 
+/**
+ * What a report measures. An artifact binding is one workflow step, so two
+ * artifacts that share an instruction are measured independently. The readme
+ * source keeps the hand-authored root README distinct from a legal template
+ * whose ID is also `README.md`.
+ */
+export type ReportSource = 'unit' | 'artifact' | 'readme';
+
 export type Contributor = {
   /** Unit ID, or the root README for hand-authored prose. */
   id: string;
@@ -32,6 +37,7 @@ export type Contributor = {
 /** One measured budget. A report fails when `actual > limit`. */
 export type Report = {
   id: string;
+  source: ReportSource;
   metric: Metric;
   actual: number;
   limit: number;
@@ -49,8 +55,8 @@ export const LIMITS = {
   unitHops: 2,
 } as const;
 
-/** README report ID, unique because unit IDs never contain a slash. */
-export const README_ID = 'README.md';
+/** Report identity of the hand-authored root README. */
+export const README_REPORT_ID = 'README.md';
 
 /** Count nonempty whitespace-separated tokens of delivered Markdown. */
 export function words(text: string): number {
@@ -58,15 +64,29 @@ export function words(text: string): number {
   return trimmed.length === 0 ? 0 : trimmed.split(/\s+/).length;
 }
 
-/** Count physical lines, ignoring only the newline that terminates the last line. */
+/**
+ * Count physical lines, ignoring only the newline that terminates the last
+ * line. An empty string has no lines; a lone newline is one empty line.
+ */
 export function lines(text: string): number {
-  const trimmed = text.replace(/\r?\n$/, '');
-  return trimmed.length === 0 ? 0 : trimmed.split(/\r?\n/).length;
+  if (text.length === 0) {
+    return 0;
+  }
+  return text.replace(/\r?\n$/, '').split(/\r?\n/).length;
 }
 
 /** The expanded body the renderer delivered, or the authored body as a fallback. */
 function renderedBody(output: Output, unit: Unit): string {
   return output.bodies.get(unit.id) ?? unit.body;
+}
+
+/** Words of the expanded body of `id`, or zero for an unknown unit. */
+function renderedWords(project: Project, output: Output, id: string): number {
+  const unit = project.units.get(id);
+  if (!unit) {
+    return 0;
+  }
+  return words(renderedBody(output, unit));
 }
 
 /**
@@ -103,31 +123,70 @@ function renderedContributors(
   }
 
   const own = words(renderedBody(output, unit)) - included;
-  const result =
-    own > 0 ? [{ id, weight: own }, ...contributions] : contributions;
+  const result = own > 0 ? [{ id, weight: own }, ...contributions] : contributions;
   memo.set(id, result);
   return result.map((contributor) => ({ ...contributor }));
 }
 
-/** Read the hand-authored root README, if the project has one. */
-function readme(root: string): string | undefined {
-  try {
-    return readFileSync(join(root, README_ID), 'utf8');
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      return undefined;
-    }
-    throw error;
-  }
-}
+/** One measured workflow step: an artifact binding, entry point or conditional target. */
+type UnitBinding = {
+  source: Exclude<ReportSource, 'readme'>;
+  id: string;
+  instructionId: string;
+  templateId: string | undefined;
+};
 
-/** Instruction ID to bound template ID for every artifact in the workflow. */
-function boundTemplates(graph: Graph): Map<string, string> {
-  const templates = new Map<string, string>();
-  for (const artifact of graph.project.workflow.artifacts) {
-    templates.set(artifact.instruction.id, artifact.template.id);
+/**
+ * Every unit budget to measure. A shared instruction is measured once per
+ * artifact binding with that artifact's template; it is never collapsed to one
+ * arbitrary binding. The apply command, external entry points and conditional
+ * targets have no template of their own.
+ */
+function unitBindings(graph: Graph): UnitBinding[] {
+  const { project } = graph;
+  const bindings = new Map<string, UnitBinding>();
+  const add = (binding: UnitBinding): void => {
+    const key = `${binding.source}:${binding.id}`;
+    if (!bindings.has(key)) {
+      bindings.set(key, binding);
+    }
+  };
+
+  const artifactInstructions = new Set<string>();
+  for (const artifact of project.workflow.artifacts) {
+    artifactInstructions.add(artifact.instruction.id);
+    add({
+      source: 'artifact',
+      id: artifact.id,
+      instructionId: artifact.instruction.id,
+      templateId: artifact.template.id,
+    });
   }
-  return templates;
+
+  const apply = project.workflow.apply.instruction.id;
+  add({ source: 'unit', id: apply, instructionId: apply, templateId: undefined });
+  for (const root of project.roots) {
+    const unit = project.units.get(root);
+    if (unit?.type !== 'instruction' || artifactInstructions.has(root)) {
+      continue;
+    }
+    add({ source: 'unit', id: root, instructionId: root, templateId: undefined });
+  }
+
+  const conditionalTargets = new Set<string>();
+  for (const edge of graph.edges) {
+    if (edge.kind === 'conditional') {
+      conditionalTargets.add(edge.to);
+    }
+  }
+  for (const id of conditionalTargets) {
+    add({ source: 'unit', id, instructionId: id, templateId: undefined });
+  }
+
+  return [...bindings.values()].sort(
+    (left, right) =>
+      left.id.localeCompare(right.id) || left.source.localeCompare(right.source),
+  );
 }
 
 /**
@@ -194,11 +253,12 @@ function longestPath(
 }
 
 /**
- * Measure every authored and delivered body, each instruction/template pair and
- * every step, external entry and conditional target against the published
- * budgets. Historical plans, OpenSpec change history, tooling, tests and proofs
- * are never measured; the hand-authored root README is. Reporting does not gate
- * and never mutates the graph or the rendered output.
+ * Measure every authored and delivered body, each artifact instruction/template
+ * pair and every step, external entry and conditional target against the
+ * published budgets. Historical plans, OpenSpec change history, tooling, tests
+ * and proofs are never measured; the hand-authored root README captured by the
+ * source loader is. Reporting does not gate and never mutates the graph, the
+ * rendered output or the project.
  */
 export function measure(graph: Graph, output: Output): Report[] {
   const reports: Report[] = [];
@@ -207,17 +267,17 @@ export function measure(graph: Graph, output: Output): Report[] {
   };
   const contributionMemo = new Map<string, Contributor[]>();
   const { project } = graph;
-  const templates = boundTemplates(graph);
 
   for (const unit of project.units.values()) {
     const sourceWords = words(unit.body);
     const sourceLines = lines(unit.body);
     const body = renderedBody(output, unit);
-    const renderedWords = words(body);
-    const renderedLines = lines(body);
+    const outputWords = words(body);
+    const outputLines = lines(body);
 
     add({
       id: unit.id,
+      source: 'unit',
       metric: 'source-words',
       actual: sourceWords,
       limit: LIMITS.bodyWords,
@@ -225,6 +285,7 @@ export function measure(graph: Graph, output: Output): Report[] {
     });
     add({
       id: unit.id,
+      source: 'unit',
       metric: 'source-lines',
       actual: sourceLines,
       limit: LIMITS.bodyLines,
@@ -232,123 +293,111 @@ export function measure(graph: Graph, output: Output): Report[] {
     });
     add({
       id: unit.id,
+      source: 'unit',
       metric: 'rendered-words',
-      actual: renderedWords,
+      actual: outputWords,
       limit: LIMITS.bodyWords,
       contributors: renderedContributors(graph, output, unit.id, contributionMemo),
     });
     add({
       id: unit.id,
+      source: 'unit',
       metric: 'rendered-lines',
-      actual: renderedLines,
+      actual: outputLines,
       limit: LIMITS.bodyLines,
-      contributors: [{ id: unit.id, weight: renderedLines }],
+      contributors: [{ id: unit.id, weight: outputLines }],
     });
   }
 
-  const handAuthored = readme(project.root);
+  const handAuthored = project.readme;
   if (handAuthored !== undefined) {
     const count = words(handAuthored);
     add({
-      id: README_ID,
+      id: README_REPORT_ID,
+      source: 'readme',
       metric: 'source-words',
       actual: count,
       limit: LIMITS.bodyWords,
-      contributors: count > 0 ? [{ id: README_ID, weight: count }] : [],
+      contributors: count > 0 ? [{ id: README_REPORT_ID, weight: count }] : [],
     });
     const physical = lines(handAuthored);
     add({
-      id: README_ID,
+      id: README_REPORT_ID,
+      source: 'readme',
       metric: 'source-lines',
       actual: physical,
       limit: LIMITS.bodyLines,
-      contributors: [{ id: README_ID, weight: physical }],
+      contributors: [{ id: README_REPORT_ID, weight: physical }],
     });
   }
 
   for (const artifact of project.workflow.artifacts) {
-    const instruction = project.units.get(artifact.instruction.id);
-    const template = project.units.get(artifact.template.id);
-    if (!instruction || !template) {
-      continue;
-    }
-    const instructionWords = words(renderedBody(output, instruction));
-    const templateWords = words(renderedBody(output, template));
+    const instructionWords = renderedWords(project, output, artifact.instruction.id);
+    const templateWords = renderedWords(project, output, artifact.template.id);
     add({
       id: artifact.id,
+      source: 'artifact',
       metric: 'pair-words',
       actual: instructionWords + templateWords,
       limit: LIMITS.pairWords,
       contributors: [
-        { id: instruction.id, weight: instructionWords },
-        { id: template.id, weight: templateWords },
+        { id: artifact.instruction.id, weight: instructionWords },
+        { id: artifact.template.id, weight: templateWords },
       ],
     });
-  }
-
-  const conditionalTargets = new Set<string>();
-  for (const edge of [...graph.edges, ...output.reads]) {
-    if (edge.kind === 'conditional') {
-      conditionalTargets.add(edge.to);
-    }
-  }
-
-  const unitIds = new Set<string>();
-  for (const id of project.roots) {
-    if (project.units.get(id)?.type === 'instruction') {
-      unitIds.add(id);
-    }
-  }
-  for (const id of conditionalTargets) {
-    unitIds.add(id);
   }
 
   const required = requiredAdjacency(output);
   const hopsMemo = new Map<string, string[]>();
 
-  for (const id of [...unitIds].sort()) {
-    const unit = project.units.get(id);
-    if (!unit) {
+  for (const binding of unitBindings(graph)) {
+    const instruction = project.units.get(binding.instructionId);
+    if (!instruction) {
       continue;
     }
 
     const contributors: Contributor[] = [
-      { id, weight: words(renderedBody(output, unit)) },
+      { id: instruction.id, weight: words(renderedBody(output, instruction)) },
     ];
-    const templateId = templates.get(id);
-    const template = templateId === undefined ? undefined : project.units.get(templateId);
-    if (templateId !== undefined && template) {
-      contributors.push({ id: template.id, weight: words(renderedBody(output, template)) });
-    }
-    for (const requiredId of requiredTree(id, required)) {
-      const requiredUnit = project.units.get(requiredId);
-      if (requiredUnit) {
-        contributors.push({
-          id: requiredId,
-          weight: words(renderedBody(output, requiredUnit)),
-        });
+    if (binding.templateId !== undefined) {
+      const template = project.units.get(binding.templateId);
+      if (template) {
+        contributors.push({ id: template.id, weight: words(renderedBody(output, template)) });
       }
     }
+    for (const requiredId of requiredTree(instruction.id, required)) {
+      contributors.push({
+        id: requiredId,
+        weight: renderedWords(project, output, requiredId),
+      });
+    }
     add({
-      id,
+      id: binding.id,
+      source: binding.source,
       metric: 'unit-words',
       actual: contributors.reduce((total, contributor) => total + contributor.weight, 0),
       limit: LIMITS.unitWords,
       contributors,
     });
 
-    const path = [id, ...longestPath(id, required, hopsMemo)];
+    const path = [instruction.id, ...longestPath(instruction.id, required, hopsMemo)];
     add({
-      id,
+      id: binding.id,
+      source: binding.source,
       metric: 'unit-hops',
       actual: path.length - 1,
       limit: LIMITS.unitHops,
-      contributors: path.map((step) => ({ id: step, weight: 1 })),
+      contributors: [
+        { id: instruction.id, weight: 0 },
+        ...path.slice(1).map((step) => ({ id: step, weight: 1 })),
+      ],
     });
   }
 
   return reports.sort(
     (left, right) =>
-      left.id.localeCompare(right.id) || left.metric.localeCompare(right.metric),
+      left.id.localeCompare(right.id) ||
+      left.source.localeCompare(right.source) ||
+      left.metric.localeCompare(right.metric),
   );
 }

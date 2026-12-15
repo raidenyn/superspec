@@ -72,6 +72,8 @@ export type Project = {
   units: Map<string, Unit>;
   /** Unit IDs delivered on their own: manifest instructions, entry points and docs. */
   roots: string[];
+  /** Exact hand-authored root README captured at load time, if present. */
+  readme: string | undefined;
 };
 
 export class SourceError extends Error {
@@ -82,6 +84,8 @@ export class SourceError extends Error {
 }
 
 const WORKFLOW = 'src/workflow.yaml';
+/** Hand-authored repository overview, measured by the budget report. */
+const README = 'README.md';
 const FRONTMATTER_FIELDS = new Set(['id', 'type']);
 /** A template ID is its emitted name: one Markdown file name, no path. */
 const TEMPLATE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*\.md$/;
@@ -245,6 +249,18 @@ function readUnits(root: string): Map<string, Unit> {
     units.set(unit.id, unit);
   }
   return units;
+}
+
+/** Capture the hand-authored root README so reports never read the disk twice. */
+function readRootReadme(root: string): string | undefined {
+  try {
+    return readFileSync(join(root, README), 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return undefined;
+    }
+    throw new SourceError(`${README}: cannot read: ${(error as Error).message}`);
+  }
 }
 
 function readWorkflow(root: string): Fields {
@@ -420,5 +436,11 @@ export function load(root: string): Project {
   const projectRoot = resolve(root);
   const units = readUnits(projectRoot);
   const workflow = bindWorkflow(projectRoot, readWorkflow(projectRoot), units);
-  return { root: projectRoot, workflow, units, roots: rootIds(workflow, units) };
+  return {
+    root: projectRoot,
+    workflow,
+    units,
+    roots: rootIds(workflow, units),
+    readme: readRootReadme(projectRoot),
+  };
 }
