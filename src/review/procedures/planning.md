@@ -9,7 +9,7 @@ Review the artifact of the step that invoked this procedure, with the [planning 
 
 ## Mode
 
-Read the Review mode entry. `per-artifact` runs this artifact's review now and the invoking step waits for its result; `batch` mode defers it to the `plan` step, where the Batched review covers all the planning artifacts. An entry with `Mode: batch` and a `Re-check: switched` or `Catch-up review:` line is not a batch entry: review at this step. When the entry is missing, incomplete or otherwise not one of these, follow the [review mode rule](../rules/mode.md "conditional") for its validity and default.
+Read the Review mode entry. When it is missing, incomplete, carries a `Re-check: switched` or `Catch-up review:` line, or is `Source: criteria` with `Mode: batch` and any criterion line other than `holds`, follow the [review mode rule](../rules/mode.md "conditional") before deciding: it owns validity and the default. An entry it does not accept is `per-artifact`. An accepted `per-artifact` entry runs this artifact's review now and the invoking step waits for its result; an accepted `batch` entry defers it to the `plan` step, where the Batched review covers all the planning artifacts.
 
 ## Sequence
 

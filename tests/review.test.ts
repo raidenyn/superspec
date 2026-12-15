@@ -23,6 +23,7 @@ const REVIEW_UNITS = [
   ['review-guard', 'review/procedures/guard.md', 'procedure'],
   ['round', 'review/procedures/round.md', 'procedure'],
   ['fallback', 'review/procedures/fallback.md', 'procedure'],
+  ['fallback-retry', 'review/procedures/fallback-retry.md', 'procedure'],
   ['fix', 'review/procedures/fix.md', 'procedure'],
   ['check', 'review/procedures/check.md', 'procedure'],
   ['check-resume', 'review/procedures/check-resume.md', 'procedure'],
@@ -168,6 +169,7 @@ test('stages every real review source and the four stable entry points', () => {
     'procedures/guard.md',
     'procedures/round.md',
     'procedures/fallback.md',
+    'procedures/fallback-retry.md',
     'procedures/fix.md',
     'procedures/check.md',
     'procedures/clear.md',
@@ -207,32 +209,38 @@ test('a round asks for the verdict and hands every finding to the fix owner', ()
   contains(round, 'Verdict: <n> critical, <n> high, <n> low');
   matches(round, /plain-text line/);
   contains(round, 'Critical, Important and Minor');
-  matches(round, /After every round with a finding, accepted or rejected, follow the \[fix procedure\]/);
+  matches(round, /Before deciding that a round ran, apply the \[failed round definition\]/);
+  matches(round, /After every ordinary round with a finding, accepted or rejected, follow the \[fix procedure\]/);
+  matches(round, /This finding handoff does not apply to the check round/);
   matches(round, /fix the findings you accept and record why you reject any critical or high one/);
   matches(round, /the next round judges the fixes and the rejections/);
   assert.equal(readTo('round', 'fix')?.kind, 'conditional');
-  assert.equal(readTo('round', 'fallback')?.kind, 'conditional');
+  assert.equal(readTo('round', 'fallback')?.kind, 'required');
+  assert.equal(readTo('round', 'fallback-retry')?.kind, 'conditional');
 
   matches(fix, /Fix the findings you accept and note why you reject any critical or high one/);
 });
 
-test('a failed round is retried then replaced with the complete listing contract', () => {
+test('a failed round is defined before success and then retried and replaced', () => {
   const fallback = body('fallback');
+  const retry = body('fallback-retry');
 
   matches(fallback, /command exits non-zero/);
   matches(fallback, /last non-empty line of its output, stdout and stderr together/);
   matches(fallback, /ignoring Markdown emphasis, backticks and colour codes/);
   matches(fallback, /cannot start a child on the chosen reviewer's instance, model and effort/);
-  matches(fallback, /A command killed by the calling tool's own timeout is rerun once the same way/);
-  matches(fallback, /that rerun is the round's retry/);
-  matches(fallback, /killed too, the round has failed/);
-  matches(fallback, /A failed round gives no findings/);
-  matches(fallback, /does not count as a round/);
-  matches(fallback, /Retry a failed round once on the same reviewer/);
-  matches(fallback, /rounds already completed still counting/);
-  matches(fallback, /rest of this review/);
-  matches(fallback, /separate child on the session's own model/);
-  contains(fallback, 'Reviewer for <step>: <cell> failed (<reason>); used <session model>');
+  matches(fallback, /zero exit with a malformed or missing verdict is a failed round/);
+  matches(fallback, /failed round gives no findings/);
+  matches(retry, /When a round has failed, retry it once on the same reviewer/);
+  matches(retry, /A command killed by the calling tool's own timeout is rerun once the same way/);
+  matches(retry, /that rerun is the round's retry/);
+  matches(retry, /killed too, the round has failed/);
+  matches(retry, /A failed round gives no findings/);
+  matches(retry, /does not count as a round/);
+  matches(retry, /rounds already completed still counting/);
+  matches(retry, /rest of this review/);
+  matches(retry, /separate child on the session's own model/);
+  contains(retry, 'Reviewer for <step>: <cell> failed (<reason>); used <session model>');
   for (const step of [
     'artifact id',
     '`batched review`',
@@ -242,15 +250,15 @@ test('a failed round is retried then replaced with the complete listing contract
     '`whole-branch review`',
     '`head`',
   ]) {
-    contains(fallback, step);
+    contains(retry, step);
   }
-  matches(fallback, /`<cell>` is the run mark's cell or, for an owner's instruction, the reviewer as used/);
-  matches(fallback, /`<reason>` is the reason the retry failed/);
+  matches(retry, /`<cell>` is the run mark's cell or, for an owner's instruction, the reviewer as used/);
+  matches(retry, /`<reason>` is the reason the retry failed/);
   for (const reason of ['exit <code>: <line>', 'timeout', 'no verdict', 'cannot start']) {
-    contains(fallback, reason);
+    contains(retry, reason);
   }
-  matches(fallback, /next review starts from the chosen reviewer/);
-  matches(fallback, /stop and ask in the task thread; outside a conductor run, ask in the session/);
+  matches(retry, /next review starts from the chosen reviewer/);
+  matches(retry, /stop and ask in the task thread; outside a conductor run, ask in the session/);
 });
 
 test('the cap converges and the four outcomes keep their check requirement', () => {
@@ -274,6 +282,7 @@ test('the cap converges and the four outcomes keep their check requirement', () 
   matches(check, /one more read-only round, the check round/);
   matches(check, /does not count in `<rounds>`/);
   matches(check, /Fix nothing after it/);
+  matches(check, /It is not an ordinary finding round: the round procedure's finding handoff does not apply/);
   contains(check, 'open after check <findings>');
   matches(check, /short names joined by `; `, with no comma/);
 
@@ -320,6 +329,9 @@ test('a cleared stop runs its checks once and every cleared branch has an owner'
   assert.equal(readTo('stop-check', 'clear')?.kind, 'conditional');
   assert.doesNotMatch(prose(recovery), /Cleared stop without a stop list/, 'clear owns the legacy branch');
 
+  matches(clear, /Only a listed stray-write or `fix failed` entry gets the interruption exception/);
+  matches(clear, /`open after check` and a legacy stop without a stop list take the paths below/);
+
   // The interruption exception comes before either check in the owner.
   const interrupted = prose(clear).indexOf('First check the interruption exception');
   const fixCheck = prose(clear).indexOf('After the one check of the fix');
@@ -329,12 +341,23 @@ test('a cleared stop runs its checks once and every cleared branch has an owner'
   matches(clear, /After the one check of the fix against its `<artifact>`, run that review's \[check round\]/);
   matches(clear, /put `check round: clean` in place of the stop list's "awaiting the owner" marks/);
   matches(clear, /With a critical or high finding, in one edit call replace the entry with its record/);
+  const cleanText = prose(clear);
+  const cleanStart = cleanText.indexOf('With no critical or high finding');
+  assert.ok(cleanStart >= 0);
+  const cleanResult = cleanText.indexOf('write the result line', cleanStart);
+  const cleanReplace = cleanText.indexOf('then replace the entry', cleanStart);
+  assert.ok(cleanResult >= 0 && cleanReplace > cleanResult, 'the clean result line is written before the entry is replaced');
   matches(clear, /add the new stop's list .* followed by `Stopped: open after check <findings> in <artifact>`/);
   matches(clear, /check round fails for good.* leave the entry as it is/);
-  matches(clear, /`open after check`: run no check round/);
+  matches(clear, /`open after check`: run no check round. Write the result line by the cleared result line when there is one, `owner cleared`; then in one edit replace the entry with the findings/);
   matches(clear, /check the fix it names once against its `<artifact>`, with no check round/);
+  const legacyStart = cleanText.indexOf('with no stop list:');
+  assert.ok(legacyStart >= 0);
+  const legacyResult = cleanText.indexOf('Write the result line as before', legacyStart);
+  const legacyReplace = cleanText.indexOf('then replace the entry', legacyStart);
+  assert.ok(legacyResult >= 0 && legacyReplace > legacyResult, 'the legacy result line is written before the entry is replaced');
   contains(clear, 'Cleared stop without a stop list: no check round');
-  matches(clear, /Replace the entry with the finding, the fix \(none if the owner reverted it\), the stray files and the owner's call/);
+  matches(clear, /then replace the entry with the finding, the fix \(none if the owner reverted it\), the stray files and the owner's call/);
   assert.equal(readTo('clear', 'check')?.kind, 'conditional');
   assert.equal(readTo('clear', 'planning-inputs')?.kind, 'required');
   assert.equal(readTo('clear', 'clear-result')?.kind, 'conditional');
@@ -386,7 +409,8 @@ test('a passing re-check keeps batch while only the switch branch runs a catch-u
 
   matches(recheck, /At `tasks`, in `batch` mode with `Source: criteria`/);
   matches(recheck, /All hold: write `Re-check: holds`/);
-  matches(recheck, /The mode stays `batch` and the review stays deferred to `plan`: change no other line and run no catch-up review/);
+  matches(recheck, /write `Re-check: holds` and copy it under "Decided without you" by the \[records reference\]/);
+  matches(recheck, /The mode stays `batch` and the review stays deferred to `plan`: leave the mode, `Source` and criterion lines unchanged and run no catch-up review/);
   matches(recheck, /Do not review `tasks.md` here: `plan` reviews it/);
   matches(recheck, /one edit call that replaces the whole `## Review mode` section/);
   matches(recheck, /`Mode: per-artifact` \(keeping `Source: criteria`\)/);
@@ -395,6 +419,7 @@ test('a passing re-check keeps batch while only the switch branch runs a catch-u
   matches(recheck, /Then run one catch-up review by the \[catch-up procedure\]/);
   matches(recheck, /Only this branch runs a catch-up review/);
   assert.equal(readTo('recheck', 'catch-up')?.kind, 'conditional');
+  assert.equal(readTo('recheck', 'records')?.kind, 'conditional');
 
   matches(batch, /`batch` mode, `plan` runs the Review rule once/);
   matches(batch, /also asks whether these artifacts agree with each other/);
@@ -402,8 +427,11 @@ test('a passing re-check keeps batch while only the switch branch runs a catch-u
   matches(batch, /ends before the hand-off to apply and before `task-run`'s phase report/);
   assert.equal(readTo('batch', 'round')?.kind, 'required');
   assert.equal(readTo('batch', 'planning-inputs')?.kind, 'required');
+  assert.equal(readTo('batch', 'check')?.kind, 'conditional');
+  assert.equal(readTo('batch', 'stop-check')?.kind, 'conditional');
+  assert.equal(readTo('batch', 'outcomes')?.kind, 'conditional');
 
-  matches(planning, /`batch` mode defers it to the `plan` step/);
+  matches(planning, /an accepted `batch` entry defers it to the `plan` step/);
   assert.equal(readTo('planning-review', 'catch-up')?.kind, 'conditional');
 });
 
@@ -412,7 +440,7 @@ test('the guard resolves mode, catch-up and batched work through their owners', 
 
   matches(guard, /Run only after the stop check/);
   matches(guard, /An uncleared `Stopped:` entry stops the step before the guard/);
-  matches(guard, /When it is missing, incomplete, or carries a `Re-check: switched` or `Catch-up review:` line, follow the \[review mode rule\]/);
+  matches(guard, /When it is missing, incomplete, carries a `Re-check: switched` or `Catch-up review:` line, or is `Source: criteria` with `Mode: batch` and any criterion line other than `holds`, follow the \[review mode rule\]/);
   matches(guard, /Finish an interrupted switch/);
   matches(guard, /pending catch-up review/);
   matches(guard, /run it by the \[catch-up procedure\]/);
@@ -455,16 +483,16 @@ test('mode criteria, resumed validity and the later switch have owners', () => {
   matches(mode, /Never set an override yourself/);
   matches(mode, /set `Mode: per-artifact` \(keep `Source`\)/);
   matches(mode, /add `Catch-up review: pending`/);
-  matches(mode, /the planning review's catch-up procedure, `procedures\/catch-up\.md`, runs the catch-up review/);
-  matches(mode, /the Review guard runs a pending `Catch-up review:` line/);
+  matches(mode, /the planning review dispatches the catch-up by its catch-up procedure, `procedures\/catch-up\.md`/);
+  matches(mode, /the Review guard dispatches a pending `Catch-up review:` line at `plan` and at the apply phase start/);
   matches(mode, /The entry is valid when `Mode` and `Source` each carry one of their values/);
   matches(mode, /A change whose `brainstorm.md` has no valid entry is `per-artifact`/);
   matches(mode, /an entry with a `Re-check: switched` or `Catch-up review:` line, whatever `Mode:` says/);
   matches(mode, /List the mode, and the override when there is one, under "Decided without you"/);
   matches(mode, /Decide it yourself: do not ask the owner which mode to use/);
 
-  matches(planning, /An entry with `Mode: batch` and a `Re-check: switched` or `Catch-up review:` line is not a batch entry: review at this step/);
-  matches(planning, /When the entry is missing, incomplete or otherwise not one of these, follow the \[review mode rule\]/);
+  matches(planning, /When it is missing, incomplete, carries a `Re-check: switched` or `Catch-up review:` line, or is `Source: criteria` with `Mode: batch` and any criterion line other than `holds`, follow the \[review mode rule\].* before deciding/);
+  matches(planning, /An entry it does not accept is `per-artifact`/);
   assert.equal(readTo('planning-review', 'mode')?.kind, 'conditional');
 });
 
@@ -489,7 +517,10 @@ test('the entry points state their contracts and breakdown stops stay caller-own
   matches(breakdown, /where the listings go/);
   matches(breakdown, /milestone plan's checks in `00-plan.md` and the thread's last message/);
   matches(breakdown, /write the stop list and `Stopped:` line in the caller's stop record at the caller's listing location/);
-  matches(breakdown, /after `, cleared`, check the fix once and run the check round by that procedure/);
+  matches(breakdown, /The caller owns that record, how the entry is resolved and how the review continues, and where any result line goes/);
+  matches(breakdown, /do not use a change `brainstorm.md` stop check/);
+  matches(breakdown, /Shared review behavior only: after the caller clears an entry that names a fix, check that fix once before its continuation, and an `open after check` entry starts no check round/);
+  assert.doesNotMatch(prose(breakdown), /check the fix once and run the check round by that procedure/, 'breakdown resolution is caller-owned');
   matches(breakdown, /not a change-folder planning review/);
   matches(breakdown, /no change `brainstorm.md` unless the caller names one/);
   assert.equal(readTo('breakdown-review', 'stop-check'), undefined, 'breakdown must not use the change stop check');
@@ -607,13 +638,14 @@ test('keeps one owner for the verdict, the retry, the stray-write record and the
   assert.equal(verdict.length, 1, 'the verdict grammar must have one owner');
   assert.equal(verdict[0], body('round'));
 
-  const retry = all.filter((text) => prose(text).includes('Retry a failed round once on the same reviewer'));
-  assert.deepEqual(retry, [body('fallback')]);
+  const retry = all.filter((text) => prose(text).includes('When a round has failed, retry it once on the same reviewer'));
+  assert.deepEqual(retry, [body('fallback-retry')]);
 
   const record = all.filter((text) => text.includes('git status --porcelain -z --untracked-files=all'));
   assert.deepEqual(record, [body('fix')]);
 
-  assert.doesNotMatch(prose(body('round')), /Retry a failed round|killed by the calling tool/);
+  assert.doesNotMatch(prose(body('round')), /Retry a failed round once|killed by the calling tool/);
+  assert.doesNotMatch(prose(body('round')), /When a round has failed, retry it once/);
   assert.doesNotMatch(prose(body('stop-check')), /Cleared stop without a stop list|open after check .*replace/);
   assert.doesNotMatch(prose(body('records')), /only after a clean check round/);
   assert.doesNotMatch(prose(body('planning-review')), /the change's input \(the task file/);

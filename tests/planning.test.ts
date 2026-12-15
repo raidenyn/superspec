@@ -188,7 +188,7 @@ test('delegates the mode default, re-check and batched review to the review owne
   assert.match(mode, /missing or\s+invalid entry is `per-artifact`/i);
 
   const planning = body('planning-review');
-  assert.match(planning, /`per-artifact` runs this artifact's review now/);
+  assert.match(planning, /An accepted `per-artifact` entry runs this artifact's review now/);
   assert.doesNotMatch(planning, /missing or\s+invalid entry is `per-artifact`/i);
   assert.equal(readTo('planning-review', 'mode')?.kind, 'conditional');
   assert.match(planning, /Re-check/);

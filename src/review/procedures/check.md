@@ -19,7 +19,7 @@ When the cap was reached on a round with a critical or high finding, run one mor
 
 Its inputs are the caller's inputs plus each critical or high finding of the last round with its state as the records reference writes it (fixed by you or by the reviewer, with the files; or open, with your reason when you rejected it), plus, as context only, the low findings of that round you fixed. After a cleared stop they also hold the owner's call: what of the reviewer's fix the owner kept and which findings the owner left open. Its question is the caller's question plus whether each fix resolves its finding without a new defect.
 
-It is a full round: a new critical or high finding anywhere in the inputs counts for the stop, related to the fixes after the cap or not. The check round does not count in `<rounds>`; where the caller records the reviewer of the last completed round, it counts. Fix nothing after it.
+It is a full round: a new critical or high finding anywhere in the inputs counts for the stop, related to the fixes after the cap or not. It is not an ordinary finding round: the round procedure's finding handoff does not apply. The check round does not count in `<rounds>`; where the caller records the reviewer of the last completed round, it counts. Fix nothing after it.
 
 With no critical or high finding, list its low findings and each finding fixed after the cap with its fix under "Decided without you" where the caller says, and, when the round ends without a stop, end with the [outcome](../rules/outcomes.md "conditional"). With a critical or high finding, give the caller's stop record `open after check <findings>`, short names joined by `; `, with no comma; its low findings are listed with the stop list, not as awaiting the owner.
 
