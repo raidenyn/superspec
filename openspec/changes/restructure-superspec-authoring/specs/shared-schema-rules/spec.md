@@ -1,0 +1,97 @@
+## MODIFIED Requirements
+
+### Requirement: Shared instruction text lives in rule files
+Each shared decision SHALL have one authored owner. The installed schema SHALL deliver the question boundary, stop check, review mode, recording, review rounds, apply reviews, planning inputs, batch, re-check, recovery and guard through reachable units. Callers SHALL supply only context-specific inputs, question, step, writable scope, stop record, clearance continuation and listing destination. Generated repetitions SHALL come from composition.
+
+#### Scenario: One copy of the question boundary
+- **WHEN** tracing question policy from each post-brainstorm step
+- **THEN** all use one source covering invoked skills' pauses and questions
+- **AND** decide only as `openspec/decision-policy.md` allows, ask or stop as directed, list specified calls under “Decided without you” in brainstorm for finalize to copy into the PR, and advance without asking whether to continue
+
+#### Scenario: One copy of the review rule
+- **WHEN** tracing planning and head reviewer selection
+- **THEN** both reach the same routing and precedence decisions
+
+#### Scenario: One copy of the stop check
+- **WHEN** a planning stop is cleared
+- **THEN** every resuming step invokes the same recovery decision
+
+#### Scenario: Main's review rule is in the rule file
+- **WHEN** inspecting the sources of planning and apply instructions
+- **THEN** verdict, retry, reviewer listing, stop reasons and stray-write comparisons each originate in their respective shared owners
+
+#### Scenario: Apply reviews in the rule file
+- **WHEN** either executor runs
+- **THEN** one apply procedure defines whole-branch review and which round counts as round one
+
+#### Scenario: The Review rule is numbered steps
+- **WHEN** planning and head review invoke the shared review procedure
+- **THEN** both resolve reviewer selection and cap, round, failure, fixes, convergence, post-cap fix, check, owner stop and outcome in operational order
+- **AND** outcomes remain `clean`, `capped`, `fixed after cap` and `owner cleared`; capped and fixed-after-cap require a check without open critical or high findings
+
+#### Scenario: The stop check holds the check round
+- **WHEN** a listed stray-write or fix failure is cleared
+- **THEN** check the fix, run the check round and only then replace the entry on success; clearing `open after check` runs no further round
+
+#### Scenario: CLI accepts the folder
+- **WHEN** running `openspec schemas` and `openspec validate --all` in a valid fixture
+- **THEN** Superspec is listed and accepted
+
+#### Scenario: Planning inputs
+- **WHEN** a planning review begins
+- **THEN** it checks whether a fresh session can implement correctly from the reviewed artifacts, all dependencies, any input task file and brainstorm; listings and stops go in the change's brainstorm
+
+### Requirement: Steps name the rule file in a stub
+Delivered instructions SHALL make each applicable rule and caller role explicit through inclusion or a resolved read. After brainstorm, every artifact and the implementation command SHALL apply the question boundary and run the stop check before other work, including any review guard. Missing required content SHALL stop the step and identify the missing file.
+
+#### Scenario: Every step names its rule
+- **WHEN** inspecting each post-brainstorm output
+- **THEN** the question boundary and stop check are both actionable
+
+#### Scenario: The stop check comes before the Review guard
+- **WHEN** a pending stop and interrupted review coexist
+- **THEN** handle the stop first
+
+#### Scenario: Brainstorm and the head review name the review rule
+- **WHEN** entering brainstorm or head review
+- **THEN** the caller resolves mode selection or head review respectively
+
+#### Scenario: Plan runs the guard before writing the plan
+- **WHEN** plan starts
+- **THEN** resolve interrupted reviews before invoking writing-plans
+
+#### Scenario: Review stubs name the default mode
+- **WHEN** inspecting delivered instructions
+- **THEN** brainstorm selects the mode before handoff; proposal, design, specs and tasks apply it after writing; plan guards before planning and reviews before handoff
+- **AND** missing or invalid mode defaults to `per-artifact`
+
+#### Scenario: The apply artifact names both rules
+- **WHEN** the receipt instruction or implementation preflight starts
+- **THEN** the guard follows the stop check; the implementation command resolves review duties for both executors and finalize resolves head review
+
+#### Scenario: The executor's reviews name the rule
+- **WHEN** either executor is selected
+- **THEN** resolve its apply reviews before dispatch, stopping if required content is missing
+
+#### Scenario: Missing rule file
+- **WHEN** an obligatory rule cannot be loaded
+- **THEN** name the missing file and stop before dependent work
+
+### Requirement: Docs describe the rule files
+Human documentation SHALL distinguish authored owners from generated files, explain installation layout, and direct readers to the current decision sources without duplicating policy.
+
+#### Scenario: Layout shows rules
+- **WHEN** following the README to the guides
+- **THEN** a reader can locate the question boundary, stops, review responsibilities including apply, brainstorm mode selection, and checked-tree recipe without accessing historical documents
+
+#### Scenario: Layout describes apply reviews
+- **WHEN** locating executor responsibilities
+- **THEN** the layout directs readers to apply review guidance
+
+#### Scenario: No doc promises a review per artifact
+- **WHEN** documentation explains planning review timing
+- **THEN** it accounts for both modes
+
+#### Scenario: No doc says the rules are only in schema.yaml
+- **WHEN** describing where to maintain rules
+- **THEN** identify authored sources rather than directing edits to the generated manifest
