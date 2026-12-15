@@ -5,7 +5,7 @@ type: procedure
 
 # Escape hatch
 
-Step 2 finding no worktree, or step 3 a detached HEAD, takes this escape hatch.
+Step 2 finding no worktree, step 3 a detached HEAD, or an existing receipt (the second locate row, or the first once archived) takes this escape hatch.
 
 In the checkout holding `apply.md`, run `superpowers:finishing-a-development-branch`. The policy picks its option and answers its questions; the base branch is the integration branch. Every option keeps worktrees and branches: skip its cleanup and branch deletion. Then:
 
@@ -13,7 +13,7 @@ In the checkout holding `apply.md`, run `superpowers:finishing-a-development-bra
 - **Merge locally** updates the integration branch, so take it only on the owner's answer: receipt (Outcome `merge-locally`, Branch the integration branch, PR URL `N/A`, Orientation `N/A (no PR)`) and archive (step 6) on that branch, then stop.
 - **Keep as-is, or discard on the owner's request**: receipt only (Outcome `kept-as-is` or `discarded`, PR URL `N/A`, Orientation `N/A (no PR)`), then stop.
 
-Entered again with its receipt in place (the second locate row, or the first once archived), do not run the skill again; the Receipt term applies:
+Entered again with its receipt in place, do not run the skill again; the Receipt term applies:
 
 - `merge-locally`: run only step 6, in the checkout holding the receipt, on the integration branch, then stop. Never run step 3 or open a PR.
 - `pr-created`: resume at the first step not done, like a normal-flow receipt (steps 2 to 5 are done).

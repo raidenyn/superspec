@@ -347,7 +347,7 @@ test('both executors share task instructions and resolve apply reviews before di
   for (const bullet of [
     'Read plan.md in this change directory for micro-tasks',
     'Update tasks.md checkboxes as coarse tasks complete',
-    'Work within the worktree from step 1',
+    'Work within the worktree created by the workspace procedure',
     'Every plan task follows **superpowers:test-driven-development**: say so in each task handed to an implementer, because implementers follow it only when the task says to',
   ]) {
     contains(instructions, bullet);
@@ -538,7 +538,7 @@ test('all three receipt templates name the git log time source', () => {
   }
   matches(finalizeTemplate, /Receipt.*escape hatch/);
   matches(finalizeTemplate, /updated once, at its archived path/);
-  matches(finalizeTemplate, /draft pull request creation/);
+  matches(finalizeTemplate, /draft PR creation/);
 });
 
 test('verify records head and tree before the skill, runs five fresh checks and fails on drift', () => {

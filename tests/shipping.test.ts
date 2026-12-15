@@ -243,8 +243,8 @@ test('finalize instruction reads the shipping flow honestly and keeps order, sto
   matches(instruction, /Follow \[ship resume\]\(openspec\/schemas\/superspec\/procedures\/resume\.md\)/);
   matches(instruction, /no `git worktree remove`\/`git branch -d`; never checkout\/pull\/merge integration branch except escape merge-locally on owner answer/);
   matches(instruction, /Stops: verify iteration limit, PR merged\/closed, policy ask\/stop; failed step names step, why, PR URL, report/);
-  matches(instruction, /Borrowed logic.*step 4 test\/merge\/test pattern from superpowers:finishing-a-development-branch \(Step 5, Option 1\)/);
-  matches(instruction, /port meaningful upstream changes and update the hash/);
+  matches(instruction, /Borrowing: step 4 test\/merge\/test pattern from superpowers:finishing-a-development-branch \(Step 5, Option 1\)/);
+  matches(instruction, /port meaningful changes and update the hash/);
   contains(instruction, '(commit `f2cbfbefebbfef77321e4c9abc9e949826bea9d7`)');
   const url = 'https://github.com/obra/superpowers/blob/main/skills/finishing-a-development-branch/SKILL.md';
   assert.ok(instruction.includes(url), 'upstream URL attribution is missing');
@@ -392,7 +392,7 @@ test('resume restores feature-branch discovery, receipt freshness and archive de
   const resume = body('ship-resume');
   const gate = body('ship-gate');
 
-  matches(resume, /`git worktree list --porcelain` first applying row, named before step 1, checkout: `openspec\/changes\/archive\/YYYY-MM-DD-<change-name>\/` = step 6 reached, session; `openspec\/changes\/<change-name>\/finalize\.md` PR URL ≠ `pending` = escape receipt by Outcome, session; `openspec\/changes\/<change-name>\/apply\.md` step 4 undone = steps 1-4 apply worktree \(step 4 tests session too\); step 4 done = steps 5-6 session; none fails step 1/);
+  matches(resume, /`git worktree list --porcelain` first applying row, named before step 1, checkout: `openspec\/changes\/archive\/YYYY-MM-DD-<change-name>\/` = step 6 reached, session; `openspec\/changes\/<change-name>\/finalize\.md` PR URL ≠ `pending` = receipt by Outcome\/session; \[escape\]\([^)]*\) re-entry; `openspec\/changes\/<change-name>\/apply\.md` step 4 undone = steps 1-4 apply worktree \(step 4 tests session too\); step 4 done = steps 5-6 session; none fails step 1/);
   matches(resume, /See \[ship terms\].*\(openspec\/schemas\/superspec\/references\/terms\.md\)/);
   matches(body('ship-terms'), /`apply\.md`: copy whose HEAD contains the others; `Session checkout`\/`Worktree`\/`Range`\. Worktree branch: apply worktree's; `git -C <apply worktree> log --format=%H` lists `Range` last commit \(`none`: `apply\.md` `Branch`\)/);
   matches(body('ship-terms'), /Integration branch: `gh repo view --json defaultBranchRef --jq \.defaultBranchRef\.name`; `<owner>\/<repo>`: `gh repo view --json nameWithOwner --jq \.nameWithOwner`/);
@@ -401,7 +401,7 @@ test('resume restores feature-branch discovery, receipt freshness and archive de
   matches(body('ship-terms'), /Receipt: checkout session, `Branch` feature branch after `finalize\.md`/);
   matches(body('ship-terms'), /Ended: `kept-as-is`\/`discarded`, `merge-locally` step 6 done, PR `MERGED`\/`CLOSED`: stop/);
   matches(resume, /Steps 3-11 session \(`cd`\/`git -C`\), stage named paths; before step 4, note calls under "Decided without you" in apply `brainstorm\.md` \(steps 1-3 too\), later session copy committed step 5/);
-  matches(resume, /Done when the condition holds; recheck entries/);
+  matches(resume, /Done when condition holds; recheck entries/);
 
   // Feature branch selection and remote discovery are in the mandatory resume path, not hidden in a branch condition.
   matches(resume, /3\. \*\*Feature branch\*\*: session current branch unless integration; integration `git switch change\/<change-name>` else `switch -c`; detached \[escape\]\([^)]*\); never `apply\.md`\. Receipt `Branch`: no switch\/pull, off fails\. Before receipt remote \(`git ls-remote --exit-code --heads origin refs\/heads\/<feature branch>`\); found `git pull --ff-only origin <feature branch>`; refusal fails; no other upstream/);
@@ -409,7 +409,7 @@ test('resume restores feature-branch discovery, receipt freshness and archive de
   ordered(step3, ['session current branch unless integration', 'git switch change/<change-name>', 'switch -c', 'git ls-remote --exit-code --heads origin refs/heads/<feature branch>', 'git pull --ff-only origin <feature branch>', 'refusal fails', 'no other upstream']);
 
   // Receipt assigns Branch and Base and records tests only on the current head.
-  matches(resume, /5\. \*\*Receipt\*\*: `finalize\.md` per `templates\/finalize\.md`: Branch feature branch, Base integration, Outcome `pr-updated` for open PR else `pr-created`, Final state\/PR URL\/Archive `pending`, Worktree apply worktree, Orientation `PR body`, baseline status on current head \(last result else tests now; fail fails\), Next step template/);
+  matches(resume, /5\. \*\*Receipt\*\*: `finalize\.md` per `templates\/finalize\.md`: Branch feature branch, Base integration, Outcome `pr-updated` for open PR else `pr-created`, Final state\/PR URL\/Archive `pending`, Worktree apply worktree, Orientation `PR body`, baseline status current head \(last result else tests now; fail fails\), Next step template/);
   matches(resume, /\[retrospective\]\([^)]*\) recommended first, skippable for a trivial fix/);
   assert.doesNotMatch(prose(resume), /optional \[retrospective\]/);
 
@@ -441,7 +441,12 @@ test('escape hatch and re-entry keep every outcome and branch rule', () => {
   matches(escape, /`merge-locally`: run only step 6, in the checkout holding the receipt, on the integration branch, then stop\. Never run step 3 or open a PR/);
   matches(escape, /`pr-created`: resume at the first step not done, like a normal-flow receipt \(steps 2 to 5 are done\)/);
   matches(escape, /`kept-as-is` or `discarded`: ended/);
-  assert.equal(readTo('ship-resume', 'ship-escape')?.kind, 'conditional');
+  matches(escape, /Step 2 finding no worktree, step 3 a detached HEAD, or an existing receipt \(the second locate row, or the first once archived\) takes this escape hatch/);
+  const escapeReads = state().output.reads.filter(
+    (read) => read.from === 'ship-resume' && read.to === 'ship-escape',
+  );
+  assert.ok(escapeReads.length >= 3, 'resume lost its escape links including the locate-row re-entry');
+  assert.ok(escapeReads.every((read) => read.kind === 'conditional'));
 });
 
 test('archive, receipt, draft and monitor keep undo order, fields, branches and re-entry', () => {
@@ -526,7 +531,7 @@ test('archive, receipt, draft and monitor keep undo order, fields, branches and 
     'ignore others/flow posts',
     'monitoring fixes',
   ]);
-  matches(monitor, /comments\/reviews \(`gh pr view <n> --json comments,reviews`; inline `gh api --paginate repos\/<owner>\/<repo>\/pulls\/<n>\/comments`\), write access \(`gh api repos\/<owner>\/<repo>\/collaborators\/<login>\/permission --jq \.permission`: `admin`\/`write`\/`maintain`, unreadable no\), thread resolution \(`gh api graphql` `repository\.pullRequest\.reviewThreads` `isResolved`\/comment ids paginated; REST no\); ignore others\/flow posts; addressed = resolved or replied with a fixing commit\/why unchanged/);
+  matches(monitor, /comments\/reviews \(`gh pr view <n> --json comments,reviews`; inline `gh api --paginate repos\/<owner>\/<repo>\/pulls\/<n>\/comments`\), write access \(`gh api repos\/<owner>\/<repo>\/collaborators\/<login>\/permission --jq \.permission`: `admin`\/`write`\/`maintain`, unreadable no\), thread resolution \(`gh api graphql` `repository\.pullRequest\.reviewThreads` `isResolved`\/comment ids paginated; REST no\); ignore others\/flow posts; addressed = resolved or replied with fixing commit\/why unchanged/);
   assert.equal(readTo('ship-monitor', 'ship-review-request')?.kind, 'conditional');
   matches(body('ship-review-request'), /When `gh pr view <n> --json reviewRequests,reviews` shows no request and no review, run `gh pr edit <n> --add-reviewer <owner>` with the repository owner/);
   matches(fixes, /Fix failed checks\. Resolve conflicts by merging the base in \(`git fetch origin <base>`, `git merge origin\/<base>`\) and resolving them in the merge commit/);
