@@ -1,0 +1,10 @@
+---
+id: catch-up
+type: procedure
+---
+
+# Catch-up review
+
+Run one catch-up review over those of `proposal.md`, `design.md`, the specs, `tasks.md` and `plan.md` that exist, also asking whether they agree with each other. A `plan.md` not written yet is reviewed at the `plan` step. The [planning inputs](../references/planning-inputs.md "required") give the reviewed set, the question, the writable files, the stop record and the listing location.
+
+Run its rounds by the [round procedure](round.md "required"). At the end of the rounds, or at the cap, follow the [check procedure](check.md "conditional"); when it stops, follow the [stop check](recovery.md "conditional"). When it ends without a stop, record `Catch-up review: <rounds> rounds, <outcome>` by the [records reference](../references/records.md "conditional"), replacing `Catch-up review: pending` and its copy under "Decided without you".

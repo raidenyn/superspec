@@ -19,14 +19,18 @@ const REVIEW_UNITS = [
   ['mode', 'review/rules/mode.md', 'rule'],
   ['outcomes', 'review/rules/outcomes.md', 'rule'],
   ['planning-review', 'review/procedures/planning.md', 'procedure'],
+  ['planning-inputs', 'review/references/planning-inputs.md', 'reference'],
   ['review-guard', 'review/procedures/guard.md', 'procedure'],
   ['round', 'review/procedures/round.md', 'procedure'],
+  ['fallback', 'review/procedures/fallback.md', 'procedure'],
   ['fix', 'review/procedures/fix.md', 'procedure'],
   ['check', 'review/procedures/check.md', 'procedure'],
   ['check-resume', 'review/procedures/check-resume.md', 'procedure'],
   ['stop-check', 'review/procedures/recovery.md', 'procedure'],
   ['clear', 'review/procedures/clear.md', 'procedure'],
+  ['clear-result', 'review/procedures/clear-result.md', 'procedure'],
   ['batch', 'review/procedures/batch.md', 'procedure'],
+  ['catch-up', 'review/procedures/catch-up.md', 'procedure'],
   ['recheck', 'review/procedures/recheck.md', 'procedure'],
   ['records', 'review/references/records.md', 'reference'],
 ] as const;
@@ -66,8 +70,8 @@ async function copyTree(source: string, destination: string): Promise<void> {
 /**
  * Stage the test-only stand-ins first, then the real authoring sources over
  * them, so a real file always wins a path collision. The stand-ins cover only
- * the apply, verify and ship neighbours that Tasks 10 and 11 still own; every
- * review source comes from `src/`.
+ * the apply, verify and ship neighbours that Tasks 10–11 still own; planning
+ * and review files come from `src/` alone.
  */
 async function createStaged(): Promise<Staged> {
   const root = await mkdtemp(join(tmpdir(), 'superspec-review-'));
@@ -163,12 +167,16 @@ test('stages every real review source and the four stable entry points', () => {
     'procedures/planning.md',
     'procedures/guard.md',
     'procedures/round.md',
+    'procedures/fallback.md',
     'procedures/fix.md',
     'procedures/check.md',
-    'procedures/recovery.md',
     'procedures/clear.md',
+    'procedures/clear-result.md',
     'procedures/batch.md',
+    'procedures/catch-up.md',
     'procedures/recheck.md',
+    'procedures/recovery.md',
+    'references/planning-inputs.md',
     'references/records.md',
     'entrypoints/reviewer-selection.md',
     'entrypoints/breakdown-review.md',
@@ -178,9 +186,6 @@ test('stages every real review source and the four stable entry points', () => {
     assert.ok(output.files.has(`${SCHEMA}/${path}`), `missing emitted ${path}`);
   }
 
-  // The selection operation reaches the Task 8 owner, and a full review
-  // reaches the round that requires it. The head and ship operations hand off
-  // to the Task 11 shipping procedures staged here as test-only stand-ins.
   assert.equal(readTo('reviewer-selection', 'reviewer')?.kind, 'required');
   assert.equal(readTo('breakdown-review', 'round')?.kind, 'required');
   assert.equal(readTo('round', 'reviewer')?.kind, 'required');
@@ -190,58 +195,77 @@ test('stages every real review source and the four stable entry points', () => {
   for (const artifact of PLANNING_STEPS) {
     assert.equal(readTo(`${artifact}-instruction`, 'planning-review')?.kind, 'required', artifact);
   }
-  assert.equal(readTo('planning-review', 'round')?.kind, 'conditional');
+  assert.equal(readTo('planning-review', 'planning-inputs')?.kind, 'required');
   assert.equal(readTo('plan-instruction', 'review-guard')?.kind, 'required');
   assert.equal(readTo('plan-instruction', 'stop-check')?.kind, 'required');
 });
 
-test('a round ends on the verdict line and a failed round is retried then replaced', () => {
+test('a round asks for the verdict and hands every finding to the fix owner', () => {
   const round = body('round');
+  const fix = body('fix');
 
   contains(round, 'Verdict: <n> critical, <n> high, <n> low');
   matches(round, /plain-text line/);
-  matches(round, /last non-empty line of its output, stdout and stderr together/);
-  matches(round, /ignoring Markdown emphasis, backticks and colour codes/);
-  matches(round, /command exits non-zero/);
-  matches(round, /cannot start a child on the chosen reviewer's instance, model and effort/);
-  matches(round, /A command killed by the calling tool's own timeout is rerun once the same way/);
-  matches(round, /that rerun is the round's retry/);
-  matches(round, /killed too, the round has failed/);
-  matches(round, /A failed round gives no findings/);
-  matches(round, /does not count as a round/);
-  matches(round, /Retry a failed round once on the same reviewer/);
-  contains(round, 'rounds already completed still counting');
-  matches(round, /rest of this review/);
-  matches(round, /separate child on the session's own model/);
-  contains(round, 'Reviewer for <step>: <cell> failed (<reason>); used <session model>');
-  matches(round, /next review starts from the chosen reviewer/);
-  matches(round, /fails a round and that round's retry, stop and ask/);
-  for (const reason of ['exit <code>: <line>', 'timeout', 'no verdict', 'cannot start']) {
-    contains(round, reason);
+  contains(round, 'Critical, Important and Minor');
+  matches(round, /After every round with a finding, accepted or rejected, follow the \[fix procedure\]/);
+  matches(round, /fix the findings you accept and record why you reject any critical or high one/);
+  matches(round, /the next round judges the fixes and the rejections/);
+  assert.equal(readTo('round', 'fix')?.kind, 'conditional');
+  assert.equal(readTo('round', 'fallback')?.kind, 'conditional');
+
+  matches(fix, /Fix the findings you accept and note why you reject any critical or high one/);
+});
+
+test('a failed round is retried then replaced with the complete listing contract', () => {
+  const fallback = body('fallback');
+
+  matches(fallback, /command exits non-zero/);
+  matches(fallback, /last non-empty line of its output, stdout and stderr together/);
+  matches(fallback, /ignoring Markdown emphasis, backticks and colour codes/);
+  matches(fallback, /cannot start a child on the chosen reviewer's instance, model and effort/);
+  matches(fallback, /A command killed by the calling tool's own timeout is rerun once the same way/);
+  matches(fallback, /that rerun is the round's retry/);
+  matches(fallback, /killed too, the round has failed/);
+  matches(fallback, /A failed round gives no findings/);
+  matches(fallback, /does not count as a round/);
+  matches(fallback, /Retry a failed round once on the same reviewer/);
+  matches(fallback, /rounds already completed still counting/);
+  matches(fallback, /rest of this review/);
+  matches(fallback, /separate child on the session's own model/);
+  contains(fallback, 'Reviewer for <step>: <cell> failed (<reason>); used <session model>');
+  for (const step of [
+    'artifact id',
+    '`batched review`',
+    '`catch-up review`',
+    '`task <N>`',
+    '`task <N>-<M>`',
+    '`whole-branch review`',
+    '`head`',
+  ]) {
+    contains(fallback, step);
   }
+  matches(fallback, /`<cell>` is the run mark's cell or, for an owner's instruction, the reviewer as used/);
+  matches(fallback, /`<reason>` is the reason the retry failed/);
+  for (const reason of ['exit <code>: <line>', 'timeout', 'no verdict', 'cannot start']) {
+    contains(fallback, reason);
+  }
+  matches(fallback, /next review starts from the chosen reviewer/);
+  matches(fallback, /stop and ask in the task thread; outside a conductor run, ask in the session/);
 });
 
 test('the cap converges and the four outcomes keep their check requirement', () => {
   const outcomes = body('outcomes');
   const check = body('check');
 
-  contains(outcomes, 'clean');
-  contains(outcomes, 'capped');
-  contains(outcomes, 'fixed after cap');
-  contains(outcomes, 'owner cleared');
-  matches(outcomes, /`clean` when it ended on a round with no critical or high finding/);
-  matches(
-    outcomes,
-    /`capped` when the cap was reached, you fixed every critical or high finding of the last round \(none open, no reviewer fix\) and the check round found no critical or high finding/,
-  );
-  matches(
-    outcomes,
-    /`fixed after cap` when the reviewer made the fix after the cap \(kept by the owner when its stop was cleared\) and the check round found no critical or high finding/,
-  );
-  matches(
-    outcomes,
-    /`owner cleared` when the owner cleared a stray-write or `fix failed` stop without keeping the reviewer's fix and the check round then found no critical or high finding, or cleared an `open after check` stop/,
-  );
+  contains(outcomes, '`clean`');
+  contains(outcomes, '`capped`');
+  contains(outcomes, '`fixed after cap`');
+  contains(outcomes, '`owner cleared`');
+  matches(outcomes, /`capped` when the cap was reached, you fixed every critical or high finding of the last round \(none open, no reviewer fix\) and the check round found no critical or high finding/);
+  matches(outcomes, /`fixed after cap` when the reviewer made the fix after the cap \(kept by the owner when its stop was cleared\) and the check round found no critical or high finding/);
+  matches(outcomes, /`owner cleared` when the owner cleared a stray-write or `fix failed` stop without keeping the reviewer's fix and the check round then found no critical or high finding, or cleared an `open after check` stop/);
+  matches(outcomes, /Apply reviews write no outcome line/);
+  assert.doesNotMatch(prose(outcomes), /apply ledger/);
 
   contains(check, 'End of the rounds');
   matches(check, /round with no critical or high finding ends the review with the outcome `clean`/);
@@ -261,17 +285,14 @@ test('the cap converges and the four outcomes keep their check requirement', () 
 
 test('the writable fix records HEAD and compares it for stray writes', () => {
   const fix = body('fix');
-  const planning = body('planning-review');
+  const inputs = body('planning-inputs');
 
   contains(fix, 'git rev-parse HEAD');
   contains(fix, 'git status --porcelain -z --untracked-files=all');
   contains(fix, 'git hash-object');
   contains(fix, '`deleted` for a deleted one');
   matches(fix, /in the session or under `\$\(git rev-parse --git-dir\)`, never in the worktree/);
-  matches(
-    fix,
-    /A moved HEAD, or a file whose entry or hash changed and that the prompt did not allow, is a stray write/,
-  );
+  matches(fix, /A moved HEAD, or a file whose entry or hash changed and that the prompt did not allow, is a stray write/);
   matches(fix, /each record being compared with the one taken before the first attempt/);
   matches(fix, /gitignored files are not checked/);
   matches(fix, /undo nothing/);
@@ -280,50 +301,67 @@ test('the writable fix records HEAD and compares it for stray writes', () => {
   matches(fix, /write its listing only after its last comparison/);
   matches(fix, /name in its prompt the files it may change/);
 
-  contains(planning, 'for `specs`, any file under `specs/`');
-  contains(planning, '`brainstorm.md` and any other artifact of the change a finding names');
-  contains(planning, 'For a Batched or catch-up review, only the planning files under review');
+  contains(inputs, 'for `specs`, any file under `specs/`');
+  contains(inputs, '`brainstorm.md` and any other artifact of the change a finding names');
+  contains(inputs, 'For a Batched or catch-up review: only the planning files under review');
 });
 
-test('a cleared listed stop runs one check while open after check runs none', () => {
+test('a cleared stop runs its checks once and every cleared branch has an owner', () => {
   const recovery = body('stop-check');
   const clear = body('clear');
+  const result = body('clear-result');
 
   contains(recovery, 'Stopped:');
   matches(recovery, /without `, cleared` stops the step: report it/);
   matches(recovery, /the review guard included/);
   matches(recovery, /An uncleared `Stopped:` entry wins over a cleared one/);
-  matches(recovery, /With `, cleared`/);
-  matches(recovery, /check the fix it names once/);
-  matches(recovery, /an `open after check` entry runs no check round/);
-  matches(recovery, /Cleared stop without a stop list: no check round/);
+  matches(recovery, /With `, cleared`, follow the \[clear procedure\].* before either check/);
+  matches(recovery, /it owns the interruption exception, the one check of the fix, the check round, the replacement of the entry and the result line/);
   assert.equal(readTo('stop-check', 'clear')?.kind, 'conditional');
-  assert.equal(readTo('clear', 'check')?.kind, 'conditional');
+  assert.doesNotMatch(prose(recovery), /Cleared stop without a stop list/, 'clear owns the legacy branch');
 
-  matches(clear, /after the one check of the fix, run that review's \[check round\]/);
-  matches(clear, /from the stop list, on the reviewer the stop list records as in use/);
+  // The interruption exception comes before either check in the owner.
+  const interrupted = prose(clear).indexOf('First check the interruption exception');
+  const fixCheck = prose(clear).indexOf('After the one check of the fix');
+  assert.ok(interrupted >= 0 && fixCheck > interrupted, 'the interruption exception must come first');
+  matches(clear, /Run neither check again: replace the entry with its record as the clean path below does/);
+
+  matches(clear, /After the one check of the fix against its `<artifact>`, run that review's \[check round\]/);
   matches(clear, /put `check round: clean` in place of the stop list's "awaiting the owner" marks/);
-  matches(clear, /already carries `check round: clean`/);
-  matches(clear, /do not run it again; replace the entry and go on/);
+  matches(clear, /With a critical or high finding, in one edit call replace the entry with its record/);
   matches(clear, /add the new stop's list .* followed by `Stopped: open after check <findings> in <artifact>`/);
   matches(clear, /check round fails for good.* leave the entry as it is/);
-  contains(clear, 'Catch-up review: <rounds> rounds, <outcome>');
-  contains(clear, 'Batched review: <rounds> rounds, <outcome>');
-  contains(clear, '`reviewRounds`, else 5, or the current cap if a changed run mark hides it');
-  matches(clear, /`fixed after cap`, or `owner cleared` when no fix was kept/);
+  matches(clear, /`open after check`: run no check round/);
+  matches(clear, /check the fix it names once against its `<artifact>`, with no check round/);
+  contains(clear, 'Cleared stop without a stop list: no check round');
+  matches(clear, /Replace the entry with the finding, the fix \(none if the owner reverted it\), the stray files and the owner's call/);
+  assert.equal(readTo('clear', 'check')?.kind, 'conditional');
+  assert.equal(readTo('clear', 'planning-inputs')?.kind, 'required');
+  assert.equal(readTo('clear', 'clear-result')?.kind, 'conditional');
+  assert.doesNotMatch(prose(clear), /Catch-up review: <rounds>/, 'the result grammar has one owner');
+
+  contains(result, '`Catch-up review: <rounds> rounds, <outcome>`');
+  contains(result, '`Batched review: <rounds> rounds, <outcome>`');
+  contains(result, '`reviewRounds`, else 5');
+  matches(result, /`fixed after cap`, or `owner cleared` when no fix was kept/);
+  matches(result, /always `owner cleared` for an `open after check` entry/);
+  assert.equal(readTo('clear-result', 'records')?.kind, 'conditional');
 });
 
-test('planning inputs and the review records keep their listing grammar', () => {
+test('planning inputs and the review records have one owner and one listing location', () => {
   const planning = body('planning-review');
+  const inputs = body('planning-inputs');
   const records = body('records');
 
-  contains(planning, 'the change\'s input (the task file when there is one), `brainstorm.md` and every artifact they depend on');
-  matches(planning, /can the change be implemented correctly from these files alone in a fresh session/);
-  matches(planning, /listing goes under "Decided without you" in the change's `brainstorm.md`/);
-  contains(planning, 'Stopped: <reason> in <artifact>');
-  matches(planning, /with the stop list as one block directly before it/);
-  matches(planning, /`batched review of <files>` or `catch-up review of <files>`/);
-  matches(planning, /takes `<artifact>` from the last ` in ` of the line/);
+  contains(inputs, "the change's input (the task file when there is one), `brainstorm.md` and every artifact they depend on");
+  matches(inputs, /can the change be implemented correctly from these files alone in a fresh session/);
+  matches(inputs, /listing goes under "Decided without you" in the change's `brainstorm.md`/);
+  contains(inputs, 'Stopped: <reason> in <artifact>');
+  matches(inputs, /with the stop list as one block directly before it/);
+  matches(inputs, /`batched review of <files>` or `catch-up review of <files>`/);
+  matches(inputs, /takes `<artifact>` from the last ` in ` of the line/);
+  assert.equal(readTo('planning-review', 'planning-inputs')?.kind, 'required');
+  assert.doesNotMatch(prose(planning), /the change's input \(the task file/, 'inputs have one owner');
 
   contains(records, 'Re-check: holds');
   contains(records, 'Re-check: switched (<criterion>)');
@@ -331,72 +369,74 @@ test('planning inputs and the review records keep their listing grammar', () => 
   contains(records, '`Catch-up review: pending`');
   contains(records, '`Catch-up review: <rounds> rounds, <outcome>`');
   matches(records, /`<outcome>` is an outcome value of the Review rule, `owner cleared` included, and `<rounds>` does not count the check round/);
-  matches(records, /writes no result line/);
-  matches(records, /only after a clean check round/);
-  matches(records, /for an `open after check` entry, with `owner cleared` and no check round/);
+  matches(records, /A review that stops for the owner writes no result line; the clear procedure writes it/);
   matches(records, /replace its copy there instead of adding one/);
+  matches(records, /caller's listing location/);
   contains(records, '`fixed by you: <files>`');
   contains(records, '`fixed by the reviewer: <files>`');
   matches(records, /marked as awaiting the owner/);
   matches(records, /names the reviewer in use/);
+  assert.doesNotMatch(prose(records), /only after a clean check round/, 'the clear algorithm has one owner');
 });
 
-test('batched, catch-up and re-check records share one switch', () => {
-  const batch = body('batch');
+test('a passing re-check keeps batch while only the switch branch runs a catch-up', () => {
   const recheck = body('recheck');
+  const batch = body('batch');
   const planning = body('planning-review');
+
+  matches(recheck, /At `tasks`, in `batch` mode with `Source: criteria`/);
+  matches(recheck, /All hold: write `Re-check: holds`/);
+  matches(recheck, /The mode stays `batch` and the review stays deferred to `plan`: change no other line and run no catch-up review/);
+  matches(recheck, /Do not review `tasks.md` here: `plan` reviews it/);
+  matches(recheck, /one edit call that replaces the whole `## Review mode` section/);
+  matches(recheck, /`Mode: per-artifact` \(keeping `Source: criteria`\)/);
+  contains(recheck, 'Re-check: switched (<criterion>)');
+  matches(recheck, /If one call is not possible, write `Catch-up review: pending` first and `Mode` after it/);
+  matches(recheck, /Then run one catch-up review by the \[catch-up procedure\]/);
+  matches(recheck, /Only this branch runs a catch-up review/);
+  assert.equal(readTo('recheck', 'catch-up')?.kind, 'conditional');
 
   matches(batch, /`batch` mode, `plan` runs the Review rule once/);
   matches(batch, /also asks whether these artifacts agree with each other/);
   matches(batch, /does not re-check the criteria/);
   matches(batch, /ends before the hand-off to apply and before `task-run`'s phase report/);
   assert.equal(readTo('batch', 'round')?.kind, 'required');
+  assert.equal(readTo('batch', 'planning-inputs')?.kind, 'required');
 
-  matches(recheck, /At `tasks`, in `batch` mode with `Source: criteria`/);
-  matches(recheck, /All hold: write `Re-check: holds`/);
-  matches(recheck, /Do not review `tasks.md` here: `plan` reviews it/);
-  matches(recheck, /one edit call that replaces the whole `## Review mode` section/);
-  matches(recheck, /`Mode: per-artifact` \(keeping `Source: criteria`\)/);
-  contains(recheck, 'Re-check: switched (<criterion>)');
-  matches(recheck, /naming the first of them in criterion order/);
-  matches(recheck, /If one call is not possible, write `Catch-up review: pending` first and `Mode` after it/);
-  matches(recheck, /add no second entry/);
-  matches(recheck, /those of `proposal.md`, `design.md`, the specs, `tasks.md` and `plan.md` that exist/);
-  matches(recheck, /A `plan.md` not written yet is reviewed at the `plan` step/);
-  assert.equal(readTo('recheck', 'round')?.kind, 'required');
-
-  matches(planning, /`batch` mode defers the review to the `plan` step/);
-  matches(planning, /At `tasks` in `batch` mode with `Source: criteria`, the Re-check runs/);
+  matches(planning, /`batch` mode defers it to the `plan` step/);
+  assert.equal(readTo('planning-review', 'catch-up')?.kind, 'conditional');
 });
 
-test('the guard resumes interrupted reviews in order after the stop check', () => {
+test('the guard resolves mode, catch-up and batched work through their owners', () => {
   const guard = body('review-guard');
 
   matches(guard, /Run only after the stop check/);
-  matches(guard, /at `plan` before writing the plan, and at the start of the apply phase before implementing/);
   matches(guard, /An uncleared `Stopped:` entry stops the step before the guard/);
-  matches(guard, /a missing or invalid entry is `per-artifact`/);
+  matches(guard, /When it is missing, incomplete, or carries a `Re-check: switched` or `Catch-up review:` line, follow the \[review mode rule\]/);
   matches(guard, /Finish an interrupted switch/);
-  matches(guard, /interrupted switch/);
-  matches(guard, /`Source: criteria` and when `tasks.md` exists/);
   matches(guard, /pending catch-up review/);
-  matches(guard, /run the catch-up review over those of `proposal.md`, `design.md`, the specs, `tasks.md` and `plan.md` that exist/);
+  matches(guard, /run it by the \[catch-up procedure\]/);
   matches(guard, /Batched review/);
-  matches(guard, /The guard runs no review when none is due/);
+  matches(guard, /runs no review when none is due/);
   matches(guard, /Do not hand off or implement before the guard has finished/);
   matches(guard, /interrupted per-artifact review of `plan.md` is not resumed/);
 
-  const order = ['Finish an interrupted switch', 'Re-check', 'Catch-up review', 'Batched review'].map(
-    (marker) => prose(guard).indexOf(marker),
-  );
+  const order = [
+    'Finish an interrupted switch',
+    'Run the Re-check',
+    'Run a pending catch-up review',
+    'Run the Batched review',
+  ].map((marker) => prose(guard).indexOf(marker));
   for (let index = 1; index < order.length; index += 1) {
     assert.ok((order[index] ?? -1) > (order[index - 1] ?? -1), 'guard steps are out of order');
   }
-  assert.equal(readTo('review-guard', 'recheck')?.kind, 'conditional');
+  assert.equal(readTo('review-guard', 'mode')?.kind, 'conditional');
+  assert.equal(readTo('review-guard', 'catch-up')?.kind, 'conditional');
   assert.equal(readTo('review-guard', 'batch')?.kind, 'conditional');
+  assert.equal(readTo('review-guard', 'recheck')?.kind, 'conditional');
 });
 
-test('mode criteria, owner override, validity and the default have one owner', () => {
+test('mode criteria, resumed validity and the later switch have owners', () => {
   const mode = body('mode');
   const planning = body('planning-review');
 
@@ -415,18 +455,20 @@ test('mode criteria, owner override, validity and the default have one owner', (
   matches(mode, /Never set an override yourself/);
   matches(mode, /set `Mode: per-artifact` \(keep `Source`\)/);
   matches(mode, /add `Catch-up review: pending`/);
+  matches(mode, /the planning review's catch-up procedure, `procedures\/catch-up\.md`, runs the catch-up review/);
+  matches(mode, /the Review guard runs a pending `Catch-up review:` line/);
   matches(mode, /The entry is valid when `Mode` and `Source` each carry one of their values/);
   matches(mode, /A change whose `brainstorm.md` has no valid entry is `per-artifact`/);
   matches(mode, /an entry with a `Re-check: switched` or `Catch-up review:` line, whatever `Mode:` says/);
   matches(mode, /List the mode, and the override when there is one, under "Decided without you"/);
   matches(mode, /Decide it yourself: do not ask the owner which mode to use/);
 
+  matches(planning, /An entry with `Mode: batch` and a `Re-check: switched` or `Catch-up review:` line is not a batch entry: review at this step/);
+  matches(planning, /When the entry is missing, incomplete or otherwise not one of these, follow the \[review mode rule\]/);
   assert.equal(readTo('planning-review', 'mode')?.kind, 'conditional');
-  matches(planning, /`per-artifact` runs this artifact's review now/);
-  matches(planning, /\[review mode rule\].*owns its validity and the default/s);
 });
 
-test('the entry points state the external caller contract without repeating policy', () => {
+test('the entry points state their contracts and breakdown stops stay caller-owned', () => {
   const selection = body('reviewer-selection');
   const breakdown = body('breakdown-review');
   const head = body('head-review-entry');
@@ -440,15 +482,18 @@ test('the entry points state the external caller contract without repeating poli
   assert.doesNotMatch(prose(selection), /The reviewer is the first of these that applies/);
 
   matches(breakdown, /independent review of a task list or milestone plan/);
-  matches(breakdown, /rounds/);
   matches(breakdown, /critical, high or low/);
   matches(breakdown, /the inputs reviewed and every artifact they depend on/);
-  matches(breakdown, /can this work be implemented correctly from these files alone in a fresh session/);
   matches(breakdown, /the files the writable fix may change/);
   matches(breakdown, /the stop record and what follows the owner's `, cleared`/);
   matches(breakdown, /where the listings go/);
   matches(breakdown, /milestone plan's checks in `00-plan.md` and the thread's last message/);
+  matches(breakdown, /write the stop list and `Stopped:` line in the caller's stop record at the caller's listing location/);
+  matches(breakdown, /after `, cleared`, check the fix once and run the check round by that procedure/);
   matches(breakdown, /not a change-folder planning review/);
+  matches(breakdown, /no change `brainstorm.md` unless the caller names one/);
+  assert.equal(readTo('breakdown-review', 'stop-check'), undefined, 'breakdown must not use the change stop check');
+  assert.ok(!localTargets(breakdown, 'src/entrypoints/breakdown-review.md').some((target) => target.endsWith('procedures/recovery.md')));
 
   matches(head, /Review a pull request's head before it is marked ready/);
   matches(head, /Follow the \[head review procedure\]/);
@@ -489,6 +534,11 @@ test('a copied review fixture keeps every entry point and procedure reachable', 
       await readFile(join(root, target), 'utf8');
     }
 
+    const catchUp = `${SCHEMA}/procedures/catch-up.md`;
+    for (const target of localTargets(await readFile(join(root, catchUp), 'utf8'), catchUp)) {
+      await readFile(join(root, target), 'utf8');
+    }
+
     const reviewer = `${SCHEMA}/rules/reviewer.md`;
     assert.ok(
       localTargets(await readFile(join(root, `${SCHEMA}/entrypoints/reviewer-selection.md`), 'utf8'), `${SCHEMA}/entrypoints/reviewer-selection.md`).includes(reviewer),
@@ -513,8 +563,6 @@ test('every review source, entry point and conditional target stays within budge
     }
   }
 
-  // Each entry point and conditional target starts at hop zero with its own
-  // required tree, so the expensive branches reset both limits.
   const targets = new Set<string>([
     ...REVIEW_UNITS.map(([id]) => id),
     ...ENTRYPOINTS.map(([id]) => id),
@@ -536,21 +584,19 @@ test('every review source, entry point and conditional target stays within budge
     assert.equal(report.excess, 0, `${report.id} ${report.metric} is ${report.actual}/${report.limit}`);
   }
 
-  // The review branches are conditional reads, so a planning step's required
-  // tree stops at the planning procedure and the guard; the reviewer and the
-  // round are not charged to it.
   const plan = reports.find(
     (report) => report.source === 'artifact' && report.id === 'plan' && report.metric === 'unit-words',
   );
   assert.ok(plan);
   const contributors = plan.contributors.map((contributor) => contributor.id);
   assert.ok(contributors.includes('planning-review'));
+  assert.ok(contributors.includes('planning-inputs'));
   assert.ok(contributors.includes('review-guard'));
   assert.ok(!contributors.includes('round'), 'the round must reset as a conditional target');
   assert.ok(!contributors.includes('reviewer'), 'the reviewer must stay behind the round');
 });
 
-test('keeps one owner for the verdict, the retry and the stray-write record', () => {
+test('keeps one owner for the verdict, the retry, the stray-write record and the branches', () => {
   const all = [
     ...REVIEW_UNITS.map(([id]) => body(id)),
     ...ENTRYPOINTS.map(([id]) => body(id)),
@@ -562,10 +608,17 @@ test('keeps one owner for the verdict, the retry and the stray-write record', ()
   assert.equal(verdict[0], body('round'));
 
   const retry = all.filter((text) => prose(text).includes('Retry a failed round once on the same reviewer'));
-  assert.deepEqual(retry, [body('round')]);
+  assert.deepEqual(retry, [body('fallback')]);
 
   const record = all.filter((text) => text.includes('git status --porcelain -z --untracked-files=all'));
   assert.deepEqual(record, [body('fix')]);
+
+  assert.doesNotMatch(prose(body('round')), /Retry a failed round|killed by the calling tool/);
+  assert.doesNotMatch(prose(body('stop-check')), /Cleared stop without a stop list|open after check .*replace/);
+  assert.doesNotMatch(prose(body('records')), /only after a clean check round/);
+  assert.doesNotMatch(prose(body('planning-review')), /the change's input \(the task file/);
+  assert.doesNotMatch(prose(body('clear')), /Catch-up review: <rounds>/);
+  assert.doesNotMatch(prose(body('breakdown-review')), /review\/procedures\/recovery\.md/);
 
   for (const text of all) {
     assert.doesNotMatch(text, /\]\(\s*https?:/i, 'runtime Markdown gained an external link');

@@ -12,4 +12,4 @@ The review's outcome is one of these four values.
 - `fixed after cap` when the reviewer made the fix after the cap (kept by the owner when its stop was cleared) and the check round found no critical or high finding.
 - `owner cleared` when the owner cleared a stray-write or `fix failed` stop without keeping the reviewer's fix and the check round then found no critical or high finding, or cleared an `open after check` stop.
 
-`capped` and `fixed after cap` require a check round without an open critical or high finding. Record the value where the caller says: the planning records, the head review's line, or the apply ledger as its own rules say.
+`capped` and `fixed after cap` require a check round without an open critical or high finding. Record the value where the caller says: the planning review's records or the head review's line. Apply reviews write no outcome line.
