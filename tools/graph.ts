@@ -90,8 +90,10 @@ const TEMPLATE_SYNTAX = /\{\{[^{}]*\}\}/g;
 const PLACEHOLDER = /<[A-Za-z][^<>\n]*>/g;
 const REFERENCE_SYNTAX = /\[([^\]]*)\]\[([^\]]*)\]/g;
 const PURE_NUMBERING = /^\d+(?:\.\d+)*\.?$/;
-const FIELD_LABEL = /^[A-Za-z][A-Za-z0-9 /_-]*:$/;
+const FIELD_LABEL = /^[A-Z][A-Za-z0-9/_-]*(?: [A-Za-z0-9/_-]+){0,3}:$/;
 const SCENARIO_MARKER = /^(?:GIVEN|WHEN|THEN|AND):?$/i;
+const PLACEHOLDER_EVIDENCE = /<[A-Za-z][^<>\n]*>/;
+const TEMPLATE_EVIDENCE = /\{\{[^{}]*\}\}/;
 const EXTERNAL_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 
 type RawPoint = { line?: number; column?: number; offset?: number };
@@ -411,7 +413,12 @@ function includeEdges(
 
 function linkEdge(unit: Unit, node: MarkdownNode, context: Context): Edge | undefined {
   const url = (node.url ?? '').trim();
-  if (url.length === 0 || url.startsWith('#')) {
+  if (url.length === 0) {
+    throw new GraphError(
+      `${unit.path}: link has an empty destination; use a source-relative path or an anchor`,
+    );
+  }
+  if (url.startsWith('#')) {
     return undefined;
   }
   if (url.startsWith('//') || EXTERNAL_SCHEME.test(url)) {
@@ -598,21 +605,40 @@ function normalizeProse(text: string): string {
 }
 
 /**
+ * A paragraph carries template scaffolding when it has a placeholder, an
+ * include directive or an HTML comment. Evidence is required before a bare
+ * field label or scenario marker can be treated as output-only.
+ */
+function hasTemplateEvidence(node: MarkdownNode, rawText: string): boolean {
+  if (PLACEHOLDER_EVIDENCE.test(rawText) || TEMPLATE_EVIDENCE.test(rawText)) {
+    return true;
+  }
+  let comment = false;
+  walk(node, (child) => {
+    if (child.type === 'html' && (child.value ?? '').trim().startsWith('<!--')) {
+      comment = true;
+    }
+  });
+  return comment;
+}
+
+/**
  * The authored part of a paragraph. Generated includes, placeholders and
  * template scaffolding (field labels, scenario markers, numbering) are
  * removed, but prose around them is compared, so a copied policy sentence
  * cannot hide behind a placeholder or a bold field label.
  */
 function authoredProse(node: MarkdownNode): string {
-  const text = normalizeProse(
-    inlineText(node)
-      .replace(TEMPLATE_SYNTAX, ' ')
-      .replace(PLACEHOLDER, ' '),
-  );
+  const raw = inlineText(node);
+  const text = normalizeProse(raw.replace(TEMPLATE_SYNTAX, ' ').replace(PLACEHOLDER, ' '));
   if (text.length === 0) {
     return '';
   }
-  if (PURE_NUMBERING.test(text) || FIELD_LABEL.test(text) || SCENARIO_MARKER.test(text)) {
+  if (PURE_NUMBERING.test(text)) {
+    return '';
+  }
+  const marker = FIELD_LABEL.test(text) || SCENARIO_MARKER.test(text);
+  if (marker && hasTemplateEvidence(node, raw)) {
     return '';
   }
   return text;

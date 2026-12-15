@@ -232,6 +232,16 @@ test('rejects a reference-style definition with an empty destination', async () 
   }, /reference-style definition "later" has an empty destination/);
 });
 
+test('rejects an inline link with an empty destination', async () => {
+  await expectGraphError(async (root) => {
+    await edit(
+      join(root, 'src/steps/tasks/template.md'),
+      '[resume](../apply/command.md)',
+      '[resume]()',
+    );
+  }, /link has an empty destination/);
+});
+
 test('derives include spans from original source coordinates', async () => {
   await withCopy(async (root) => {
     await edit(
@@ -534,6 +544,38 @@ test('detects duplicate policy prose that contains markup and a placeholder', as
       join(root, 'src/shared/procedures/step-entry.md'),
       'Read the question boundary before anything else.',
       `Read the question boundary before anything else.\n\n${policy}`,
+    );
+  }, /duplicate prose/);
+});
+
+test('detects duplicate prose ending in a colon without template evidence', async () => {
+  await expectGraphError(async (root) => {
+    const sentence = 'The entry also records the reviews of the planning artifacts:';
+    await edit(
+      join(root, 'src/shared/rules/question-boundary.md'),
+      'Ask the owner only for the decisions the repository policy leaves open.',
+      `Ask the owner only for the decisions the repository policy leaves open.\n\n${sentence}`,
+    );
+    await edit(
+      join(root, 'src/shared/procedures/step-entry.md'),
+      'Read the question boundary before anything else.',
+      `Read the question boundary before anything else.\n\n${sentence}`,
+    );
+  }, /duplicate prose/);
+});
+
+test('detects duplicate colon prose that contains a placeholder', async () => {
+  await expectGraphError(async (root) => {
+    const sentence = 'The entry also records the reviews of <artifact>:';
+    await edit(
+      join(root, 'src/shared/rules/question-boundary.md'),
+      'Ask the owner only for the decisions the repository policy leaves open.',
+      `Ask the owner only for the decisions the repository policy leaves open.\n\n${sentence}`,
+    );
+    await edit(
+      join(root, 'src/shared/procedures/step-entry.md'),
+      'Read the question boundary before anything else.',
+      `Read the question boundary before anything else.\n\n${sentence}`,
     );
   }, /duplicate prose/);
 });
