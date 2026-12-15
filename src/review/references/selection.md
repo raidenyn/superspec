@@ -24,12 +24,12 @@ The instance names the host whose CLI recipe starts the child, from either sessi
   - a provider `opencode models` lists: OpenCode, `-m <instance>/<model id>#<effort>`;
   - a Claude model id (`claude-…`, or `opus`, `sonnet`, `haiku`, `fable`): Claude Code, as `claudeAgent` with the instance dropped;
   - else the one OpenCode provider listing the model id: OpenCode, `-m <provider>/<model id>#<effort>`;
-  - none or several: `cannot start`.
+  - none or several: no host.
 
-An `opencode` model id without `/` is a model of OpenCode's own provider. A cell whose host CLI is not installed or not allowed, or whose mapping starts no child, fails the round with `cannot start`; the cell still applies.
+An `opencode` model id without `/` is a model of OpenCode's own provider.
 
 ## OpenCode variants
 
-The CLI accepts `#<variant>`, but its effect as effort cannot confirm; pass it and go on without asking. A model without the variant exits 1 with `Variant unavailable for <model>: <effort>`. Rerun at once on the same model without `#<effort>`; that rerun is not the round's retry. List it once per review as `Reviewer for <step>: <model> has no variant <effort>; ran without it`; later rounds and that review's retry start without `#<effort>`.
+The CLI accepts `#<variant>`, but its effect as effort cannot confirm; pass it and go on without asking. A run that exits non-zero with `Variant unavailable for <model>: <effort>` is rerun at once on the same model without `#<effort>`; that rerun is not the round's retry. List it once per review as `Reviewer for <step>: <model> has no variant <effort>; ran without it`; later rounds and that review's retry start without `#<effort>`.
 
 `opencode models` does not list variants. The mapping's dated trial and its cannot-confirm rows are in the [host mapping trial](mapping-trial.md "required").

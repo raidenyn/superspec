@@ -30,7 +30,7 @@ The running session allows `Bash(claude:*)`, and bash to run `opencode` when a c
 
 ## Failed round
 
-A failed round shows by the reviewer command's exit status, judged by the [failed round mechanics](failure.md "required"). A trial on 2026-12-03 on Linux with Claude Code 2.1.332 and OpenCode v2.4.3 found that an invalid model exited 1 with the error on stdout, no line starting `Error`, and diagnostics and warnings on stderr; a valid model exited 0 with the answer on stdout and warnings only. A provider error from a model that exists (quota, auth): exit status and stream cannot confirm.
+A failed round shows by the reviewer command's exit status. The required [failed round mechanics](failure.md "required") record, by trial, how it appears on this host and its cannot-confirm case.
 
 ## Trial evidence
 

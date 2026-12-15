@@ -193,6 +193,12 @@ test('keeps an owner instruction with the required scope, withdrawal and resume 
   matches(rule, /go back to the default/);
   matches(rule, /leaves no instruction for that scope/);
   contains(rule, 'Reviewer instruction not used: "<words>"');
+  matches(rule, /is not used: list it once as `Reviewer instruction not used: "<words>"`/);
+  assert.equal(
+    prose(rule).split('Reviewer instruction not used').length - 1,
+    1,
+    'the not-used listing must be stated once',
+  );
   matches(rule, /naming no model or family/);
   matches(rule, /newest such line whose scope covers the current review/);
   matches(rule, /a `this review` line covers no later review/);
@@ -202,18 +208,24 @@ test('reads the run mark from the session checkout and defaults the cap with a l
   const rule = body('reviewer');
 
   contains(rule, '<git dir>/agent-harness/conductor-run.json');
-  matches(rule, /never write it/);
+  matches(rule, /When `<git dir>\/agent-harness\/conductor-run\.json` exists, read it and never write it/);
   contains(rule, 'git -C <Session checkout> rev-parse --git-dir');
   matches(rule, /records a `Session checkout`/);
   matches(rule, /else `git rev-parse --git-dir`/);
   matches(rule, /`reviewModel` cell/);
   matches(rule, /split it at the first `\/` and the last `#` into instance, model id and effort/);
+  matches(rule, /With no mark, the next item applies; nothing is listed/);
   matches(rule, /cap is the run mark's `reviewRounds`, else 5/);
   matches(rule, /owner's instruction does not change it/);
   matches(rule, /apply phase's task reviews keep the executor's fix loop and cap/);
   matches(
     rule,
-    /missing or invalid field, or a cell without three non-empty parts, takes its default — the next reviewer in this order, or the cap of 5 — and is listed under "Decided without you"/,
+    /An existing mark with a missing or invalid field, or a cell without three non-empty parts, takes its default — the next reviewer in this order, or 5 — and is listed under "Decided without you"/,
+  );
+  assert.doesNotMatch(
+    prose(rule),
+    /A missing or invalid field, or a cell without three non-empty parts/,
+    'an absent run mark must not be treated as a missing field',
   );
 });
 
@@ -222,8 +234,7 @@ test('applies a cell on every host and maps every unsupported cell to cannot sta
   const selection = body('selection');
 
   matches(rule, /cell applies on every session host; never treat it as not applying/);
-  contains(rule, '`cannot start`');
-  matches(rule, /the cell has not failed to apply/);
+  matches(rule, /the round has failed with the reason `cannot start`; the cell has not failed to apply/);
   matches(rule, /The recipes leave no file in the worktree/);
   assert.equal(readTo('reviewer', 'selection')?.kind, 'conditional');
   assert.equal(readTo('reviewer', 'claude-code')?.kind, 'conditional');
@@ -247,8 +258,12 @@ test('applies a cell on every host and maps every unsupported cell to cannot sta
   }
   matches(selection, /the instance dropped/);
   matches(selection, /one OpenCode provider listing the model id/);
-  matches(selection, /none or several: `cannot start`/);
-  contains(selection, '`cannot start`');
+  matches(selection, /none or several: no host/);
+  assert.equal(
+    prose(selection).split('cannot start').length - 1,
+    0,
+    'the reviewer rule must be the one authoritative statement of cannot start',
+  );
 });
 
 test('parses an owner value or cell, its family alias and its effort', () => {
@@ -272,7 +287,13 @@ test('reruns an OpenCode variant miss once without the effort and lists it', () 
   const opencode = body('opencode');
 
   contains(selection, '`Variant unavailable for <model>: <effort>`');
-  matches(selection, /Rerun at once on the same model without `#<effort>`/);
+  matches(selection, /A run that exits non-zero with `Variant unavailable for <model>: <effort>` is rerun at once/);
+  assert.doesNotMatch(
+    prose(selection),
+    /exits 1/,
+    'a non-zero exit with the variant error is the policy; exit status 1 is only trial evidence',
+  );
+  matches(selection, /on the same model without `#<effort>`/);
   matches(selection, /that rerun is not the round's retry/);
   contains(
     selection,
@@ -309,7 +330,16 @@ test('records the instance-to-host mapping trial and its cannot-confirm rows', (
   contains(trial, '`Model unavailable`');
   contains(trial, 'opencode/ollama-cloud/<model>#low');
   contains(trial, 'opencode/big-pickle#low');
-  contains(trial, '`Variant unavailable for opencode/big-pickle: low`');
+  contains(trial, 'exited 1 with `Variant unavailable for opencode/big-pickle: low`');
+  contains(
+    trial,
+    '`ollama-cloud/<model>#low` (C), `foo/claude-opus-5-5#low` (I) and the provider-lookup `foo/<model>#low` (G′) are the same command lines as A and D, so they were not run a second time',
+  );
+  assert.doesNotMatch(
+    prose(trial),
+    /`foo\/claude-opus-5-5#low` ran as/,
+    'case I was not run a second time; it reuses case D',
+  );
   contains(trial, 'ollama-cloud/<model>#low');
   contains(trial, 'foo/claude-opus-5-5#low');
   contains(trial, '`--model opus` ran');
@@ -349,11 +379,21 @@ test('records the Claude Code restriction, both recipes, containment and needs',
   matches(claude, /running session allows `Bash\(claude:\*\)`/);
   matches(claude, /bash to run `opencode` when a cell goes to OpenCode/);
 
-  matches(claude, /an invalid model exited 1 with the error on stdout/);
-  matches(claude, /no line starting `Error`/);
-  matches(claude, /a valid model exited 0/);
-  matches(claude, /provider error from a model that exists \(quota, auth\): exit status and stream cannot confirm/);
+  matches(claude, /A failed round shows by the reviewer command's exit status/);
+  contains(claude, 'failed round mechanics');
   assert.equal(readTo('claude-code', 'failure')?.kind, 'required');
+  for (const observation of [
+    /an invalid model exited 1/,
+    /no line starting `Error`/,
+    /a valid model exited 0/,
+    /provider error from a model that exists/,
+  ]) {
+    assert.doesNotMatch(
+      prose(claude),
+      observation,
+      'the failure observation has one owner in failure.md',
+    );
+  }
 });
 
 test('records the OpenCode restriction, narrowed fixer, standalone containment and limits', () => {
