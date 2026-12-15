@@ -287,6 +287,8 @@ test('the cap converges and the four outcomes keep their check requirement', () 
   matches(check, /does not count in `<rounds>`/);
   matches(check, /Fix nothing after it/);
   matches(check, /It is not an ordinary finding round: the round procedure's finding handoff does not apply/);
+  matches(check, /The caller supplies its inputs and question, and the stop record/);
+  matches(check, /Its inputs are the caller's inputs plus each critical or high finding of the last round/);
   contains(check, 'open after check <findings>');
   matches(check, /short names joined by `; `, with no comma/);
 
@@ -547,10 +549,14 @@ test('the entry points state their contracts and breakdown stops stay caller-own
   assert.ok(!localTargets(breakdown, 'src/entrypoints/breakdown-review.md').some((target) => target.endsWith('procedures/recovery.md')));
 
   matches(head, /Review a pull request's head before it is marked ready/);
-  matches(head, /It owns the review, guard, cleared paths, record and readiness/);
-  matches(head, /Run every fresh eligible round by the \[round procedure\]/);
-  matches(head, /At end of rounds or cap run the \[check procedure\]/);
+  matches(head, /Only a `Head review: ` line naming the current PR head counts/);
   matches(head, /`Head review stopped` never counts as the review/);
+  matches(head, /Run every fresh eligible round by the \[round procedure\]/);
+  matches(head, /Rounds end after a round with no critical or high finding, or at cap/);
+  matches(head, /a round with no critical or high finding ends review `clean` with no check round/);
+  matches(head, /When the cap was reached on a round with a critical or high finding, follow the \[check procedure\]/);
+  assert.equal(readTo('head-review-entry', 'round')?.kind, 'required');
+  assert.equal(readTo('head-review-entry', 'check')?.kind, 'conditional');
 
   matches(ship, /Locate the change and resume the ship flow at its first unfinished step/);
   matches(ship, /monitoring, push, ready-gate, review and auto-merge rules/);

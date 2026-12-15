@@ -49,7 +49,7 @@ Append new rows with the next free ID when a migration finds another one.
 
 **D10 disposition remains unchanged:** pending owner approval; Task 11 preserved the baseline behavior without adding a mandatory re-review before recording.
 
-The shipped instructions retain the baseline ordering in `src/shipping/procedures/head-review.md` (rendered at `openspec/schemas/superspec/procedures/head-review.md`):
+The shipped instructions retain the baseline ordering in `src/shipping/procedures/head-review.md`, rendered inside `openspec/schemas/superspec/entrypoints/head-review.md` (the entry point includes the procedure; only the entry point is emitted):
 
 1. The review ends without a stop (a clean round or the check round).
 2. The author runs the tests and pushes once by the Push rule (`src/shipping/procedures/monitor.md`).

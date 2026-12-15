@@ -250,8 +250,8 @@ test('draft, monitor, head review and ready keep their order and a pending stop 
   matches(resume, /11\. \*\*Monitor to merge\*\* \[monitor\]\([^)]*\); gate holds: Review\/Auto-merge/);
 
   matches(headReview, /in every review mode/);
-  matches(headReview, /Only a `Head review: ` line naming the current PR head counts; `Head review stopped` never counts; merged, closed or non-draft PRs are done/);
-  matches(headReview, /When ready gate holds and review is not stopped or done/);
+  matches(headReview, /Only a `Head review: ` line naming the current PR head counts; `Head review stopped` never counts; merged, closed or non-draft are done/);
+  matches(headReview, /When ready gate holds and review not stopped\/done/);
   matches(headReview, /Done when line starting `Head review: ` names PR current head \(`gh pr view <n> --json headRefOid`\), or merged, closed or no longer draft/);
   matches(stopped, /Without `, cleared`, report it again and stop; start no review round/);
   matches(stopped, /The PR stays a draft/);
@@ -268,14 +268,15 @@ test('ancestry and branch checks precede cleared head review recovery', () => {
   const clear = body('ship-head-review-clear');
 
   ordered(headReview, [
-    'confirm the session checkout is on the feature branch (receipt `Branch`) else fail without switching',
+    'confirm session checkout on feature branch (receipt `Branch`) else fail, no switch',
     'git merge-base --is-ancestor <stopped sha> HEAD',
     'cleared stop',
   ]);
-  matches(headReview, /`git merge-base --is-ancestor <stopped sha> HEAD` must succeed, else fail changing nothing, leaving the line and reporting this checkout lacks `<stopped sha>`/);
-  matches(headReview, /take `<rounds>`, `<model>`, reason and `<stopped sha>` \(last `, head `\)/);
-  matches(headReview, /Awaiting-owner entries under "Decided without you" in the PR body are the stop list; it has one when they name the reviewer in use/);
-  matches(headReview, /Listings in archived `brainstorm\.md` and the PR body are replaced or added, never twice/);
+  matches(headReview, /`Head review stopped` without `, cleared`: report and stop, no round/);
+  matches(headReview, /`git merge-base --is-ancestor <stopped sha> HEAD` must succeed, else fail changing nothing, leaving line and reporting checkout lacks `<stopped sha>`/);
+  matches(headReview, /take `<rounds>`, `<model>`, reason, `<stopped sha>` \(last `, head `\)/);
+  matches(headReview, /Awaiting-owner entries under "Decided without you" are stop list \(naming reviewer in use\)/);
+  matches(headReview, /Listings in archived `brainstorm\.md`\/PR body replaced\/added, never twice/);
   assert.equal(readTo('head-review-entry', 'ship-head-review-clear')?.kind, 'conditional');
 
   matches(stopped, /first confirm the session checkout is on the feature branch \(the receipt's `Branch`\); if not, that is a failed step and you must not switch/);
@@ -327,21 +328,29 @@ test('gate and merge refuse a changed tree in one and two checkouts and own chec
 
   matches(resume, /1\. \*\*Gate\*\*: PASS\/PASS_WITH_WARNINGS; tasks `- \[x\]`; no `finalize\.md` here\/archived: `apply\.md` checkout stands in for missing apply worktree, `git -C <apply worktree> status --porcelain` empty except uncommitted `retrospective\.md`\/`brainstorm\.md`, \[checked tree\].*in apply worktree = `Checked tree`; fail\/two-checkout head: \[gate\]/);
   matches(gate, /checkout holding `apply\.md` stands in for a missing apply worktree/);
-  matches(gate, /When the session checkout is not the apply worktree and `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD` succeeds, `git -C <session checkout> rev-parse HEAD` must equal `git -C <apply worktree> rev-parse HEAD`; a difference in that case fails with both values and the Gate recovery below\. If that ancestor check fails the session checkout is behind, so merge back fast-forwards it instead of failing the Gate/);
+  matches(gate, /When the session checkout is not the apply worktree and `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD` succeeds, `git -C <session checkout> rev-parse HEAD` must equal `git -C <apply worktree> rev-parse HEAD`; a difference in that case fails with both values and the Gate recovery below\. If that ancestor check fails the session checkout is behind or has diverged, so merge back attempts a fast-forward \(which refuses divergence\) instead of failing the Gate/);
   matches(gate, /A missing or different `Checked tree`.*means the tree being shipped is not the one verify checked: the report gives both values and says to write the receipt \(next iteration\) and run verify again, after bringing the session checkout's commits and any uncommitted notes in its `brainstorm\.md` into the apply worktree for a different head/);
   matches(gate, /A missing checked-tree file stops and reports/);
   matches(gate, /From step 5 on the flow's own uncommitted files.*may be present and are not checked; name each file the clean clause finds/);
   matches(gate, /Done when all hold, rechecked on every entry; otherwise this is a failed step/);
 
-  matches(resume, /4\. \*\*Merge back\*\*: no `finalize\.md`: before test\/merge recheck tree; commit changed `brainstorm\.md` apply worktree \(`docs\(openspec\): note finalize calls for <change-name>`\), outside tree; one checkout = `Checked tree`; mismatch\/two checkouts \[merge\]/);
-  matches(merge, /In one checkout the session checkout is the apply worktree: its \[checked tree\].*must equal `Checked tree`, else this is a failed step reported as the Gate reports a mismatch, and there is nothing to merge/);
-  matches(merge, /In two, when `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD` succeeds and the two `git rev-parse HEAD` values differ, the session checkout is ahead: that is a failed step before receipt creation, reported as the Gate reports a mismatch, giving both heads and the Gate's recovery/);
-  ordered(merge, ["commit a changed `openspec/changes/<change-name>/brainstorm.md` in the apply worktree", 'run the tests in the apply worktree', 'git merge --ff-only <worktree branch>']);
-  matches(merge, /run the tests in the apply worktree, then `git merge --ff-only <worktree branch>` in the session checkout, then the tests there; a failing test or refused fast-forward is a failed step/);
+  matches(resume, /4\. \*\*Merge back\*\*: no `finalize\.md`: before test\/merge recheck tree; one checkout = `Checked tree`; mismatch\/two checkouts \[merge\]/);
+  matches(merge, /In one checkout the session checkout is the apply worktree: recheck its \[checked tree\].*equals `Checked tree`, else failed step reported as the Gate reports a mismatch; commit a changed `openspec\/changes\/<change-name>\/brainstorm\.md` in the apply worktree \(`docs\(openspec\): note finalize calls for <change-name>`\), outside the checked tree; there is nothing to merge/);
+  matches(merge, /In two, recheck tree and heads: when `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD` succeeds and the two `git rev-parse HEAD` values differ, the session checkout is ahead, a failed step before receipt creation reported as the Gate reports a mismatch with both heads and the Gate's recovery; when that ancestor check fails the session checkout is behind or diverged/);
+  ordered(merge, [
+    'recheck tree and heads',
+    'session checkout is ahead',
+    'Then commit a changed `openspec/changes/<change-name>/brainstorm.md` in the apply worktree',
+    'run the tests in the apply worktree',
+    'git merge --ff-only <worktree branch>',
+    'then the tests there',
+  ]);
+  matches(merge, /Then commit a changed `openspec\/changes\/<change-name>\/brainstorm\.md` in the apply worktree \(`docs\(openspec\): note finalize calls for <change-name>`\), outside the checked tree; run the tests in the apply worktree, then `git merge --ff-only <worktree branch>` in the session checkout, then the tests there; a failing test or refused fast-forward is a failed step/);
   matches(merge, /Done when `finalize\.md` exists here or archived, or in one checkout its checked tree equals `Checked tree`, or in two the merge-base check succeeds and the session and apply-worktree heads equal/);
-  matches(resume, /4\. \*\*Merge back\*\*: no `finalize\.md`: before test\/merge recheck tree; commit changed `brainstorm\.md` apply worktree \(`docs\(openspec\): note finalize calls for <change-name>`\), outside tree; one checkout = `Checked tree`; mismatch\/two checkouts \[merge\]/);
   const step4 = prose(resume).slice(prose(resume).indexOf('4. **Merge back**'), prose(resume).indexOf('5. **Receipt**'));
-  ordered(step4, ['before test/merge recheck tree', 'commit changed `brainstorm.md`', 'one checkout = `Checked tree`', 'mismatch/two checkouts']);
+  ordered(step4, ['before test/merge recheck tree', 'one checkout = `Checked tree`', 'mismatch/two checkouts']);
+  assert.doesNotMatch(step4, /commit changed/);
+  matches(resume, /5\. \*\*Receipt\*\*:.*Commit `finalize\.md`, `retrospective\.md` if written, changed session `brainstorm\.md` \(`docs\(openspec\): finalize receipt for <change-name>`\)/);
   assert.equal(readTo('ship-resume', 'ship-gate')?.kind, 'conditional');
   assert.equal(readTo('ship-resume', 'ship-merge')?.kind, 'conditional');
 });
@@ -502,7 +511,7 @@ test('head review links shared check and round, keeps inputs and listings, and s
 
   assert.ok(state().graph.edges.some((edge) => edge.from === 'head-review' && edge.to === 'round' && edge.kind === 'required'));
   assert.equal(readTo('head-review-entry', 'round')?.kind, 'required');
-  assert.ok(readTo('head-review-entry', 'check'), 'head review must link the shared check procedure');
+  assert.equal(readTo('head-review-entry', 'check')?.kind, 'conditional');
   assert.equal(readTo('head-review-entry', 'ship-monitor')?.kind, 'conditional');
   assert.equal(readTo('head-review-entry', 'outcomes')?.kind, 'conditional');
   assert.equal(readTo('head-review-entry', 'ship-head-review-stop')?.kind, 'conditional');
@@ -511,22 +520,34 @@ test('head review links shared check and round, keeps inputs and listings, and s
   assert.equal(readTo('ship-head-review-clear', 'check')?.kind, 'conditional');
   assert.equal(readTo('ship-head-review-clear', 'ship-head-review-clear-other')?.kind, 'conditional');
 
-  matches(headReview, /in each round after `git fetch origin <base>`, review `git diff origin\/<base>\.\.\.HEAD` with the archived change folder/);
-  matches(headReview, /ask whether the head implements archived specs, design and tasks correctly and completely, without defects, ready to merge/);
-  matches(headReview, /`<step>` is `head`/);
-  matches(headReview, /Writable fix files: those findings name, test directories named from repository test locations, and non-ignored files a test run creates, named after one test run before the first record/);
+  matches(headReview, /each round after `git fetch origin <base>`, review `git diff origin\/<base>\.\.\.HEAD` with archived change folder/);
+  matches(headReview, /ask whether head implements archived specs, design, tasks correctly and completely, without defects, ready to merge/);
+  matches(headReview, /`<step>` `head`/);
+  matches(headReview, /Writable fix files: those findings name, test dirs named from repo test locations, non-ignored files one test run creates, named after one test run before first record/);
   ordered(headReview, [
     'Run every fresh eligible round by the [round procedure]',
-    'At end of rounds or cap run the [check procedure]',
-    'Listing destinations are under "Decided without you" in archived `brainstorm.md` (commit with fixes) and the PR body',
+    'Rounds end after a round with no critical or high finding, or at cap',
+    'follow the [check procedure]',
+    'Listing destinations',
     'On stop follow [head stop]',
-    'nothing further is committed or pushed',
+    'nothing further committed or pushed',
   ]);
+  matches(headReview, /a round with no critical or high finding ends review `clean` with no check round, even when low findings were fixed/);
+  matches(headReview, /At cap, every unfixed last-round critical\/high finding is open \(rejected included\); if any open, follow its fix procedure once after cap/);
+  matches(headReview, /When the cap was reached on a round with a critical or high finding, follow the \[check procedure\]\(openspec\/schemas\/superspec\/procedures\/check\.md\)/);
+  const mandatory = measure(state().graph, state().output).find(
+    (report) => report.source === 'unit' && report.id === 'head-review-entry' && report.metric === 'unit-words',
+  );
+  assert.ok(mandatory);
+  const contributors = mandatory.contributors.map((contributor) => contributor.id);
+  assert.ok(contributors.includes('head-review-entry'), 'clean-path decision stays in mandatory content');
+  assert.ok(contributors.includes('round'));
+  assert.ok(!contributors.includes('check'), 'the check procedure is reserved for the cap branch');
   matches(headReview, /its fix procedure owns stray-write record and allowed files/);
-  matches(headReview, /Commit each round fixes\/fallback listings even none; at cap commit last-round fixes before fixer record; commit post-cap fixes yours and reviewer's once checked with listings before check round so diff shows; after check commit its listings/);
-  matches(headReview, /When review ends without stop run tests, push once by \[monitor rules\].*\(Push rule\), monitor until ready gate holds/);
+  matches(headReview, /Commit round fixes\/fallback listings even none; at cap commit last-round fixes before fixer record; commit post-cap fixes yours\/reviewer's once checked with listings before check round so diff shows; after check commit listings/);
+  matches(headReview, /When review ends without stop run tests, push once via \[monitor rules\].*\(Push rule\), monitor until ready gate holds/);
   matches(headReview, /write `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>` in orientation replacing older via `gh pr edit <n> --body-file <file>`/);
-  matches(headReview, /rounds completed excluding check; model last completed round including check, `<session model> \(fallback from <cell>\)` when that round fallback \(fix-only fallback without check unchanged\); outcome \[outcomes rule\]\([^)]*\); sha PR head/);
+  matches(headReview, /rounds completed excluding check; model last completed round including check, `<session model> \(fallback from <cell>\)` if fallback \(fix-only fallback without check unchanged\); outcome \[outcomes rule\]\([^)]*\); sha PR head/);
   matches(headReview, /Done when line starting `Head review: ` names PR current head \(`gh pr view <n> --json headRefOid`\), or merged, closed or no longer draft/);
 
   matches(stop, /write no `Head review:` line, commit and push nothing further, undo nothing and keep the PR a draft/);
@@ -579,9 +600,9 @@ test('post-review HEAD movement preserves baseline ordering and the decision log
     'write `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>`',
   ]);
   ordered(headReview, [
-    "at cap commit last-round fixes before fixer record",
-    "commit post-cap fixes yours and reviewer's once checked with listings before check round so diff shows",
-    'after check commit its listings',
+    'at cap commit last-round fixes before fixer record',
+    "commit post-cap fixes yours/reviewer's once checked with listings before check round so diff shows",
+    'after check commit listings',
   ]);
   matches(headReview, /sha PR head/);
   matches(stop, /write no `Head review:` line, commit and push nothing further, undo nothing and keep the PR a draft/);
@@ -596,6 +617,8 @@ test('post-review HEAD movement preserves baseline ordering and the decision log
   assert.match(decisions, /post-review HEAD movement/i);
   assert.match(decisions, /baseline ordering/i);
   assert.match(decisions, /pending owner approval/i);
+  assert.match(decisions, /rendered inside `openspec\/schemas\/superspec\/entrypoints\/head-review\.md`/);
+  assert.ok(!decisions.includes('rendered at `openspec/schemas/superspec/procedures/head-review.md`'));
 });
 
 test('the full copied schema resolves every link and passes copy-only validation', async () => {
