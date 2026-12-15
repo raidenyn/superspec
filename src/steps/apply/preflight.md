@@ -16,8 +16,8 @@ The session checkout is where the session started and committed the planning fil
 
    b. Run `git status --porcelain openspec/changes/<name>/` to inspect state.
 
-   c. If it lists anything, untracked or modified, follow the [change commit procedure](change-commit.md "conditional"); if that file cannot be loaded, stop and report it.
+   c. If it lists anything, untracked or modified, follow the [change commit procedure](change-commit.md "conditional"); if missing, stop and report it.
 
-   d. **Branch checks**: a feature branch (not the integration branch, typically `main` or `master`) is recommended. On the integration branch or a detached HEAD, follow the [branch edge cases procedure](branch-edge-cases.md "conditional"); stop and report if it cannot be loaded.
+   d. **Branch checks** on the session checkout: a feature branch (not the integration branch, typically `main` or `master`) is recommended. On the integration branch or a detached HEAD, follow the [branch edge cases procedure](branch-edge-cases.md "conditional"); stop and report if it cannot be loaded.
 
 1. **Workspace**: follow the [workspace procedure](workspace.md "required"); if that file cannot be loaded, stop and report it.

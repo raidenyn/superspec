@@ -302,7 +302,7 @@ test('apply pre-flight preserves first-match session recording, change-dir commi
   contains(changeCommit, 'git commit -m "docs(openspec): scaffold <name> change');
   contains(changeCommit, 'Captures pre-implementation artifacts (brainstorm/proposal/ specs/tasks/plan)');
 
-  contains(preflight, 'Branch checks');
+  matches(preflight, /\*\*Branch checks\*\* on the session checkout/);
   contains(preflight, 'feature branch (not the integration branch, typically `main` or `master`) is recommended');
   assert.equal(readTo('apply-preflight', 'apply-branch-edge-cases')?.kind, 'conditional');
   contains(branchEdge, 'On the integration branch');
@@ -533,7 +533,7 @@ test('verify records head and tree before the skill, runs five fresh checks and 
   matches(verify, /in the apply worktree \(`apply\.md`'s `Worktree`, or the checkout holding `apply\.md` when it no longer exists\)/);
   matches(verify, /record `git rev-parse HEAD` as `Checked head` and the checked tree of the \[checked-tree reference\]/);
   contains(verify, 'as `Checked tree`');
-  matches(verify, /If a required file is missing, stop and report it/);
+  matches(verify, /If a required file is missing, stop and report/);
   matches(verify, /Commit nothing first: uncommitted code is check 5 FAIL, never committed here/);
   matches(verify, /After this record, use the Skill tool to invoke \*\*openspec-verify-change\*\* and run all five checks fresh, each from a command or file read after the record, with no earlier result or skill report counting, by the \[checks procedure\]/);
   matches(verify, /Compute the checked tree again; if it differs, the Overall Decision is FAIL/);
@@ -551,7 +551,7 @@ test('verify records head and tree before the skill, runs five fresh checks and 
   matches(verify, /After every apply iteration verify runs/);
   matches(verify, /the \[convergence procedure\]/);
   contains(verify, 'routes the outcome');
-  matches(verify, /[Tt]he loop is also in the top-level \[apply command\]/);
+  matches(verify, /The loop is in the top-level \[apply command\]/);
   matches(verify, /`openspec instructions apply` omits it once every task is ticked/);
   matches(verify, /Copy `Iteration:` from `apply\.md`; `verify\.md` is overwritten each run/);
   contains(verify, 'run all five checks fresh');
@@ -561,12 +561,20 @@ test('verify records head and tree before the skill, runs five fresh checks and 
   contains(missingApply, 'run `openspec-apply-change` first');
 
   matches(checks, /Run all five checks, recording them with the template/);
-  matches(checks, /1\. \*\*Structural validation\*\*: run `openspec validate --all --json` at the apply worktree top level; all items `"valid": true`; record summary and any failing id\/issues; else FAIL/);
+  matches(checks, /1\. \*\*Structural validation\*\*: run `openspec validate --all --json` at the apply worktree top level; all items `"valid": true`; record summary and failing id\/issues; else FAIL/);
   matches(checks, /2\. \*\*Task completion\*\*: every `tasks\.md` box is `- \[x\]`; record why any `- \[ \]` remains; unchecked blocks finalize/);
   matches(checks, /3\. \*\*Delta spec sync state\*\*: compare each `openspec\/changes\/<name>\/specs\/` capability with `openspec\/specs\/<capability>\/spec\.md`; record ✓ synced, ✗ needs sync \(list capabilities\), N\/A/);
   matches(checks, /4\. \*\*Design\/specs coherence\*\*: spot-check `design\.md` decisions against `specs\/` requirements; record drift as a non-blocking warning/);
   matches(checks, /5\. \*\*Implementation signal\*\*: all code committed \(no unstaged files\); `apply\.md`, `verify\.md`, `tasks\.md`, `brainstorm\.md` exempt; cite the commit range/);
-  matches(checks, /Then commit `verify\.md`, `apply\.md`, `tasks\.md` and changed `brainstorm\.md`; verify commits no code/);
+  matches(checks, /Complete the final checked-tree comparison and Overall Decision before committing `verify\.md`, `apply\.md`, `tasks\.md` and changed `brainstorm\.md`; verify commits no code/);
+  const checksText = prose(checks);
+  const comparisonAt = checksText.indexOf('final checked-tree comparison');
+  const decisionAt = checksText.indexOf('Overall Decision');
+  const commitAt = checksText.indexOf('committing `verify.md`');
+  assert.ok(
+    comparisonAt >= 0 && decisionAt > comparisonAt && commitAt > decisionAt,
+    'the final tree comparison and completed decision must precede receipt commits',
+  );
   matches(checks, /If `openspec-verify-change` is unavailable, follow the \[missing-skill fallback\]/);
   matches(fallback, /When `openspec-verify-change` is unavailable, run the five checks manually after the record and record the results in `verify\.md`/);
 });
