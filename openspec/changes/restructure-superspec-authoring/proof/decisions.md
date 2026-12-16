@@ -40,7 +40,7 @@ Append new rows with the next free ID when a migration finds another one.
 | D27 | preserve | Authoring tools stay maintainer-only | Consumers copy the committed schema and need no Node, pnpm or TypeScript; no persistent discovery index; `repo-search` optional contributor advice | Distribution contract in the proposal and design | All consumers | preserve |
 | D28 | contradiction | Setup availability | Root README line 56 calls `superspec-setup` "planned" and tells readers to copy the schema by hand, while the skill is published and is the supported install/update path → point installation at the skill and keep only a minimal fallback | A reader trusts a stale statement over the supported path | README, `docs/guides/installation.md`, `superspec-setup` | **owner approved 2026-12-16 — implemented: README and installation guide already direct installation to the published `superspec-setup` skill with no manual fallback** |
 | D29 | contradiction | Unstamped manual copy | Root README's manual copy leaves no `.superspec-source.yaml`; the consumer's update mode then stops with "no stamp: this copy needs migration", and migrate replaces the folder → state the stamp or defer to the skill | Following the README produces a copy the documented updater refuses | README, `superspec-setup` update and migrate | **owner approved 2026-12-16 — implemented: README and installation guide state the stamp is required and an unstamped manual copy must use the skill's migrate flow** |
-| D30 | contradiction | Project scope | Root README line 81 presents `--scope project` as optional, while the setup skill always passes it (`openspec init --scope project`) and stops if a skill lands in a machine-wide folder → describe the same requirement | Two install instructions disagree on a flag with a machine-wide side effect | README, `superspec-setup` step 2 | pending owner approval (separate) |
+| D30 | contradiction | Project scope | Root README line 81 presents `--scope project` as optional, while the setup skill always passes it (`openspec init --scope project`) and stops if a skill lands in a machine-wide folder → allow project scope (`--scope project`, recommended) or machine-wide skill installation and describe both consistently | Two install instructions disagree on a flag with a machine-wide side effect | README, `docs/guides/installation.md`, `superspec-setup` step 2 | **owner approved 2026-12-16 — implemented in README and installation guide: project scope recommended, machine-wide allowed; consumer `superspec-setup` must stop requiring `--scope project`/blocking machine-wide placement, tracked in issue #195** |
 | D31 | preserve | Consumer hooks are reminders, not the schema gates | The finalize-pending predicate compares the newest apply and verify iterations and suppresses only on a ticked FAIL in the same iteration; a missing or stale verify still leaves the change pending. The head-review check accepts exempt commits after the recorded sha. The schema requires PASS/PASS_WITH_WARNINGS with every task ticked, and step 9's done condition names the PR's current head → keep both texts distinct; neither may be narrowed to the other | A hook predicate read as the obligation (or the reverse) silently weakens one side | `stops.mts` 328–362, `head-review.mts` 63–73 and 251–297; finalize Gate and step 9 | preserve (see [consumers.md §6a](consumers.md)) |
 | D32 | contradiction | The post-tick pointer runs a command that omits its content | `repo-superspec-finalize` says to run `openspec instructions apply` after the last task; the CLI then prints only "All tracked tasks are complete." and no `apply:` block (fixture: 170 lines while unticked, 23 when ticked). The schema's fallbacks are the `tasks.md` closing line and the `verify` instruction pointing at `schema.yaml` → record the conflict; C7 is not compatible until evidence shows the block or an approved bridge correction lands | A consumer follows C7 and gets an instruction-less answer | C7, D14, [baseline §4.1](baseline.md#41-operation-level-inventory-recovery-and-selection-branches), schema 343–350 | pending owner approval / evidence |
 | D33 | consumer patch | Executable consumer contracts pin recipe and recovery text | `children.mts` classifies a child as a reviewer only for Claude Code `--permission-mode plan` or an OpenCode agent config with edit deny, and its tests pin the capture snippet; `head-review.test.mts` and the `head-review-coverage` spec pin the step-9 recovery sentence verbatim → moving host recipes or renaming step 9 requires coordinated consumer spec and test changes (P7, P8), not "tests unchanged" | The restructure cannot land these changes and keep the consumer green without editing it | `src/hooked-rules/lib/children.mts` 303–321, `children.test.mts` 63–70 and 139–142, `head-review.test.mts` 89–97, `head-review-coverage/spec.md` 102 | pending owner approval; bridge-first |
@@ -61,12 +61,12 @@ owner's words and date. Until an answer exists the migration keeps the baseline 
    and D33.
 2. **D2, D8, D9, D21** — the review split and the duplicated machinery. Tasks 9–11 depend on
    the file owners; the split must keep every obligation of [baseline §3–§5](baseline.md).
-3. **D4, D22, D20, D30** — documentation movement and the remaining
-   version/install contradictions and template gloss. D19, D28 and D29 were
-   answered 2026-12-16 (OpenSpec CLI 2.3.0 or newer with 2.3.0 tested, CI pins
-   2.3.0, consumer setup wording in issue #195; setup availability already points
-   to the published `superspec-setup` skill; the stamp is stated as required and
-   unstamped copies must migrate); D30 is separately answerable.
+3. **D4, D22, D20** — documentation movement and the template gloss. D19, D28,
+   D29 and D30 were answered 2026-12-16 (OpenSpec CLI 2.3.0 or newer with 2.3.0
+   tested, CI pins 2.3.0, consumer setup wording in issue #195; setup availability
+   already points to the published `superspec-setup` skill; the stamp is stated as
+   required and unstamped copies must migrate; project scope is recommended and
+   machine-wide skill installation is allowed); D20 is separately answerable.
 4. **D32** — the post-tick pointer conflict. D10 and D23 were answered 2026-12-16 (moved-head
    re-review rule; required-checks-only Ready gate adopted globally in the fork monitor,
    consumer-local edit retired and tracked in bridge issue #195); Task 15 needs the
@@ -81,7 +81,7 @@ rewritten capabilities are already defined by the change's delta specs; this log
 records the ownership and simplification choices the migration makes inside them, plus the
 behavior that must survive it.
 
-## Task 12 evidence — documentation migration and wording decisions (D22, D30; D19, D28 and D29 decided 2026-12-16)
+## Task 12 evidence — documentation migration and wording decisions (D22; D19, D28, D29 and D30 decided 2026-12-16)
 
 Documentation was migrated into authored sources under `src/docs/` with no
 runtime or live `docs/` change. The [documentation migration record](docs-migration.md)
@@ -101,8 +101,14 @@ and `docs/assets/` untouched.
   **owner approved 2026-12-16 and implemented**: the guide states the
   `.superspec-source.yaml` install stamp, that a stamp-less manual copy is not
   supported, and that it must use the skill's migrate flow; no runtime behavior
-  changed. **D30** remains **pending owner approval**: the guide documents the
-  observed project-scope setup requirement; no runtime behavior changed.
+  changed. **D30** was **owner approved 2026-12-16 and implemented**: README and
+  the installation guide now state setup supports project scope (`--scope
+  project`) or machine-wide skill installation, with project scope recommended
+  (self-contained and reproducible) and machine-wide allowed; the commit line
+  says `openspec/` and any project-scoped skill folders. The consumer
+  `superspec-setup` skill must stop requiring `--scope project`/stopping on
+  machine-wide skill placement, tracked in issue #195 (not modified here); no
+  fork runtime behavior changed.
 - **D22** remains **pending owner approval**. The topic split uses
   `concepts/workflow.md`, `concepts/flow.md`, `reference/layout.md` and
   `reference/fork.md`; old pages are replaced/redirected only at Task 15.
@@ -116,7 +122,7 @@ The owner approved the change design, proposal and specs and authorized implemen
 - **D19** was **owner approved 2026-12-16 and implemented**: README and the installation guide state OpenSpec CLI 2.3.0 or newer (2.3.0 tested; compatible with 2.3+) and Superpowers 7.0.2; CI pins 2.3.0. The consumer `superspec-setup` 2.2.0 wording update is tracked in bridge issue #195 and not modified here.
 - **D20** template gloss: the authored spec template uses the English `must contain SHALL or MUST` wording; cosmetic owner disposition remains recorded above.
 - **D23** was **owner approved 2026-12-16 and implemented**: `src/shipping/procedures/monitor.md` and `monitor-fixes.md` now own all three hunks globally — monitoring fixes only failed required checks (a failed non-required check goes in the report, not fixed, no fix commit), and the Ready gate requires no conflict/unaddressed write-access comment, every required base check reported for the PR head from rulesets and classic protection together, reads no checks when none are required, otherwise gates on `gh pr checks <n> --required` (0 green, 8 pending, 1 failing; non-required checks not waited for). Conflict and unaddressed-comment behavior is unchanged. The consumer-local edit is fully retired; bridge issue #195 is to remove/reconcile it and rebase/retest the patch on current `f6e6575…` (not modified here).
-- **D28** was **owner approved 2026-12-16 and implemented**: the staged README and installation guide already direct installation to the published `superspec-setup` skill with no manual fallback; no runtime or doc behavior change was needed. **D29** was **owner approved 2026-12-16 and implemented**: the staged documentation states the `.superspec-source.yaml` install stamp and that an unstamped manual copy must migrate through the skill; no runtime behavior change. **D30** remains **pending owner decision**: the staged documentation describes the observed `--scope project` requirement without changing runtime or setup behavior.
+- **D28** was **owner approved 2026-12-16 and implemented**: the staged README and installation guide already direct installation to the published `superspec-setup` skill with no manual fallback; no runtime or doc behavior change was needed. **D29** was **owner approved 2026-12-16 and implemented**: the staged documentation states the `.superspec-source.yaml` install stamp and that an unstamped manual copy must migrate through the skill; no runtime behavior change. **D30** was **owner approved 2026-12-16 and implemented**: README and installation guide allow project-scoped (`--scope project`, recommended) or machine-wide skill installation, and the commit line says any project-scoped skill folders; the consumer `superspec-setup` skill change is tracked in issue #195 (not modified here), and no fork runtime behavior changed.
 - **D32** post-tick pointer conflict: active post-tick implementation handoff is verified by the Task 6 tests and copy validation; the archived `tasks.md` relative closing-link depth is the accepted A5 limitation recorded in [review.md](review.md), with the residual risk limited to manually following the archived copy link.
 - **D1, D11–D18, D25–D27 and D31 preserves** were honored; no behavior outside the approved change was adopted.
 
@@ -130,7 +136,7 @@ Owner-confirm items remain open where the historical rows say pending or where t
 - **D10** was **owner approved 2026-12-16 and implemented (static tests only)**: moved PR head after review is recorded without a new review only for automatic clean merges without conflict resolution or manual edits, verified by empty `git rev-list --first-parent --no-merges <reviewed>..<PR head>` and empty `git show --format= --remerge-diff <merge>` per first-parent merge; conflict-resolution, monitoring-fix, other non-merge or unexpected changes are reviewed again on the synced PR head before recording. Cleared-stop resume derives `<reviewed>` from the commit that wrote `check round: clean`, never current HEAD. Selfhost rehearsal never moves the head; owner waiver covers only PR17/marker gap.
 - **D19** was **owner approved 2026-12-16 and implemented**: authored README/installation docs state OpenSpec CLI 2.3.0 or newer (2.3.0 tested; compatible with 2.3+) and Superpowers 7.0.2; CI pins 2.3.0; consumer `superspec-setup` 2.2.0 wording tracked in issue #195, not modified here.
 - **D23** was **owner approved 2026-12-16 and implemented**: `monitor.md` and `monitor-fixes.md` now carry all three consumer-local hunks (failed-required-check fix with non-required report, and the required-checks-only Ready gate); the consumer-local edit is fully retired and bridge issue #195 is to remove/reconcile it and rebase/retest the patch on current `f6e6575…` (not modified here).
-- **D28** was **owner approved 2026-12-16 and implemented**: README and installation guide already use the published `superspec-setup` skill as the supported path with no manual fallback; no runtime behavior change. **D29** was **owner approved 2026-12-16 and implemented**: staged docs state the install stamp is required and unstamped manual copies must migrate through the skill; no runtime change. **D30** remains pending owner decision: staged docs describe project-scope behavior without runtime change.
+- **D28** was **owner approved 2026-12-16 and implemented**: README and installation guide already use the published `superspec-setup` skill as the supported path with no manual fallback; no runtime behavior change. **D29** was **owner approved 2026-12-16 and implemented**: staged docs state the install stamp is required and unstamped manual copies must migrate through the skill; no runtime change. **D30** was **owner approved 2026-12-16 and implemented**: staged README/installation docs support project scope (recommended) or machine-wide skill installation and commit any project-scoped skill folders; consumer `superspec-setup` skill relaxation is tracked in issue #195, not modified here.
 - **D24/D33** consumer bridge patches remain gated to Task 15's bridge-first release order.
 - **2a/default executor and per-task reviews** were not live-exercised in any trial (Trial 2 attempted 2a and hit the subagent depth limit; Trial 3 chose 2b without attempting 2a; Trials 4/5 are focused finalize re-entry); static tests/review cover them. The live-unexercised path list is recorded in [review.md](review.md) (per-artifact reviews, switching Re-check, catch-up reviews, late owner request, stop/clear, check round, failed retry/fallback, comments/conflicts, verify FAIL, merge-locally escape, post-ready/auto-merge).
 
@@ -157,7 +163,11 @@ No unapproved behavioral change is adopted by this final evidence; no credential
 - **D29** was **owner approved 2026-12-16 and implemented**: the staged docs
   state the stamp is required and an unstamped manual copy is unsupported and must
   migrate.
-- **D30 and A5** remain pending/awaiting owner decisions as recorded
+- **D30** was **owner approved 2026-12-16 and implemented**: README and
+  installation guide allow project scope (recommended) or machine-wide skill
+  installation; the consumer `superspec-setup` skill must stop requiring
+  `--scope project`/blocking machine-wide placement, tracked in issue #195.
+- **A5** remains pending/awaiting owner decisions as recorded
   above; no unapproved behavior was adopted at cutover. The local activation, build and
   self-hosting rehearsal are recorded in [cutover.md](cutover.md).
 
@@ -225,9 +235,9 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   issue #194 marker mapping holds. `authoring-check` required-check confirmation
   is satisfied: active ruleset `main` (id `29661843`) requires `authoring-check`
   on the default branch (confirmed 2026-12-16).
-- **D30, A5** remain pending/awaiting owner decisions; the
-  disposable update owner answer confirms the retired consumer-local edit and the
-  adopted required-only gate; no other consumer policy was adopted into the schema.
+- **A5** remains pending/awaiting owner decisions; the disposable update owner
+  answer confirms the retired consumer-local edit and the adopted required-only
+  gate; no other consumer policy was adopted into the schema.
 
 
 ## C17 owner decision — option 1 child-role markers (2026-12-16)
@@ -269,8 +279,8 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   and installation guide already direct installation there and keep no stale
   "planned" statement or manual copy fallback. No runtime or doc behavior change
   is required.
-- **Disposition:** D28 is implemented and no longer a pending gate. D30 and A5
-  remain pending/awaiting owner decisions; task 4.3 remains unticked; the external
+- **Disposition:** D28 is implemented and no longer a pending gate. A5 remains
+  pending/awaiting owner decisions; task 4.3 remains unticked; the external
   bridge release gates #194/#195 remain open, and the external repo was not
   modified.
 
@@ -280,7 +290,23 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   installation guide already state that `.superspec-source.yaml` is required and
   that a stamp-less manual copy is not supported; it must use the skill's migrate
   flow. No runtime or doc behavior change is required.
-- **Disposition:** D29 is implemented and no longer a pending gate. D30 and A5
-  remain pending/awaiting owner decisions; task 4.3 remains unticked; the external
+- **Disposition:** D29 is implemented and no longer a pending gate. A5 remains
+  pending/awaiting owner decisions; task 4.3 remains unticked; the external
   bridge release gates #194/#195 remain open, and the external repo was not
   modified.
+
+## D30 owner decision — project scope and machine-wide setup (2026-12-16)
+
+- **Owner decision:** owner approved D30 on 2026-12-16. Setup supports project
+  scope (`--scope project`) as well as machine-wide skill installation; project
+  scope is recommended for a self-contained, reproducible repository, and
+  machine-wide installation is allowed. README and the installation guide now
+  state this, and the commit instruction says `openspec/` and any project-scoped
+  skill folders.
+- **Consumer follow-up:** the consumer `superspec-setup` skill must stop
+  requiring `--scope project` and stopping on machine-wide skill placement;
+  tracked in `raidenyn/agentic-development-skills` issue #195 (external repo not
+  modified).
+- **Disposition:** D30 is implemented and no longer a pending gate. No fork
+  runtime behavior changed; A5 remains pending/awaiting owner confirmation; task
+  4.3 remains unticked; the external bridge release gates #194/#195 remain open.

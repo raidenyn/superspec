@@ -57,7 +57,7 @@ reserved documentation trees were built with `pnpm build`, which removed
 `openspec/schemas/superspec/README.md`, `INTEGRATION.md` and the old `rules/`
 files. `docs/superpowers/` (6 files) and `docs/assets/` (9 images) remain
 untouched and outside build ownership. D22 is implemented/published under the
-approved change; D19, D28 and D29 are implemented, and the D30 wording
+approved change; D19, D28, D29 and D30 are implemented, and the D22 wording
 disposition remains recorded below as owner-pending.
 
 ## Pending owner wording and contradictions
@@ -76,8 +76,13 @@ disposition remains recorded below as owner-pending.
   already state the `.superspec-source.yaml` install stamp is required, that an
   unstamped manual copy is unsupported, and that it must be migrated through the
   skill; no runtime or doc behavior change was needed.
-- **D30 (pending owner approval):** the guide states project-scope setup
-  (`--scope project`) matching the setup skill's observed requirement; no
+- **D30 (owner approved 2026-12-16 — implemented):** README and the installation
+  guide now state setup supports project scope (`--scope project`, recommended as
+  self-contained and reproducible) or machine-wide skill installation (allowed),
+  and the commit instruction says `openspec/` and any project-scoped skill
+  folders. The consumer `superspec-setup` skill must stop requiring
+  `--scope project`/stopping on machine-wide placement, tracked in
+  `raidenyn/agentic-development-skills` issue #195 (not modified here). No fork
   runtime behavior changes.
 - **D22 (pending owner approval):** topic split and redirect mapping above are
   the documentation side of the split; final replacement stubs are deferred to

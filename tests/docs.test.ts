@@ -530,6 +530,7 @@ test('README links resolve to generated docs and keep install and attribution cu
   assert.match(text, /openspec\/schemas\/superspec/);
   assert.match(text, /(?:do not|never) edit (?:the )?generated/i);
   assert.match(text, /compatible with OpenSpec CLI 2\.3\.0 or newer \(2\.3\.0 tested\) and Superpowers 7\.0\.2/);
+  assert.match(text, /supports project-scoped or machine-wide skills/);
   for (const marker of ['danielhanold/superspec', 'e1c8f41', 'obra/superpowers', 'f2cbfbe']) {
     assert.ok(text.includes(marker), `README lost attribution marker ${marker}`);
   }
@@ -688,6 +689,10 @@ test('rendered workflow and fork guides cover required behavior and differences'
   assert.match(installation, /OpenSpec CLI 2\.3\.0 or newer \(2\.3\.0 tested\)/);
   assert.match(installation, /CI pins 2\.3\.0/);
   assert.doesNotMatch(installation, /Other versions are not checked/);
+  assert.match(installation, /supports project scope \(`--scope project`\) or machine-wide skill installation/);
+  assert.match(installation, /Project scope is recommended \(self-contained and reproducible\); machine-wide installation is allowed/);
+  assert.match(installation, /Commit `openspec\/` and any project-scoped skill folders/);
+  assert.doesNotMatch(installation, /not a machine-wide folder/);
 });
 
 test('runtime output never links to external sites or human documentation', () => {

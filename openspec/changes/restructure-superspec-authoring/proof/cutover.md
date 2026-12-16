@@ -498,7 +498,16 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   is required, that a stamp-less manual copy is unsupported, and that it must use
   the skill's migrate flow. No runtime or doc behavior change was needed; D29 is
   no longer pending.
+- **D30 owner decision (2026-12-16):** owner approved D30 project scope and
+  machine-wide setup. Setup supports project scope (`--scope project`,
+  recommended as self-contained and reproducible) or machine-wide skill
+  installation (allowed); README and installation guide state this and the commit
+  line says `openspec/` and any project-scoped skill folders. The consumer
+  `superspec-setup` skill must stop requiring `--scope project`/stopping on
+  machine-wide skill placement, tracked in `raidenyn/agentic-development-skills`
+  issue #195 (external repo not modified). No fork runtime behavior changed; D30
+  is no longer pending.
 - **Pending owner decisions:** Task 4.3 stays unticked pending the C17/issue #194
-  release; D30, A5 and the PR17/marker items recorded in
+  release; A5 and the PR17/marker items recorded in
   [decisions.md](decisions.md), [review.md](review.md) and [trial.md](trial.md)
   remain pending/awaiting owner confirmation.

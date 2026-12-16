@@ -15,7 +15,7 @@ The supported way to install and update Superspec is the `superspec-setup` skill
 
 ## Install with superspec-setup
 
-Run the skill from your agent harness at your git repository root. Setup installs OpenSpec and the schema, uses project scope (the skill passes `--scope project`; skills belong in the repository, not a machine-wide folder), and copies the whole `openspec/schemas/superspec/` folder.
+Run the skill from your agent harness at your git repository root. Setup installs OpenSpec and the schema, supports project scope (`--scope project`) or machine-wide skill installation, and copies the whole `openspec/schemas/superspec/` folder. Project scope is recommended (self-contained and reproducible); machine-wide installation is allowed.
 
 Setup writes `openspec/schemas/superspec/.superspec-source.yaml` with `source`, `ref`, `commit` and `installed`. Keep that stamp: updates use it to compare revisions. A stamp-less manual copy is not a supported install; the update flow refuses it until migration.
 
@@ -32,7 +32,7 @@ openspec schemas
 openspec validate --all
 ```
 
-Commit `openspec/` and the project-scoped skill folders.
+Commit `openspec/` and any project-scoped skill folders.
 
 ## Update and migrate
 
