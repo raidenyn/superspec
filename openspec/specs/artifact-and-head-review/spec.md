@@ -89,12 +89,10 @@ The review rule SHALL choose the reviewer of every review, first that applies: (
 owner named for reviews in the task thread (outside a conductor run, the session), as a cell
 `<instance>/<model id>#<effort>` (only with all three parts) or a model id, alias or family name with
 an optional effort, a two-part value (split at the first `/`) being routed as a cell at the session's
-effort by the same instance order as a cell (`claudeAgent`, `opencode`, then the any-instance order), holding for
-every later review of the change until the owner changes it unless the owner limited it, an alias or
-family being passed as the alias its host accepts or resolved to the newest model id of that family the
-host lists, a Claude model going to Claude Code, and any other bare model id to OpenCode's provider lookup when
-`opencode` is installed, else to the session host, the effort being passed as is to the host that runs
-it; (2) the `reviewModel` cell of
+effort, holding for
+every later review of the change until the owner changes it unless the owner limited it, the chosen
+model and effort being passed in the form the session host's in-session subagent tool takes (see below);
+(2) the `reviewModel` cell of
 `<git dir>/agent-harness/conductor-run.json`, read only, with `<git dir>` from
 `git -C <Session checkout> rev-parse --git-dir` once the change's `apply.md` records a `Session checkout`,
 else from `git rev-parse --git-dir`,
@@ -115,17 +113,18 @@ reviews, which keep the executor's fix loop and cap (see `apply-reviews`); the o
 SHALL NOT change it. An owner-named model given without an effort SHALL run at the session's effort where
 the host exposes it, else without an effort flag. The choice SHALL hold except as "An unavailable reviewer is retried once, then replaced by the
 session's model" says. A missing or invalid field, or a cell without three non-empty parts, SHALL fall
-back to its default and be listed under "Decided without you". A cell SHALL apply on every session host:
-its instance names the host whose CLI recipe starts the child (`claudeAgent` Claude Code, `opencode`
-OpenCode, where a model id without `/` is a model of OpenCode's own `opencode` provider); any other instance, on any session host, goes to OpenCode as the provider when `opencode models`
-lists it, else to Claude Code with the instance dropped for a Claude model id (one starting with `claude-`, or a Claude Code alias `opus`, `sonnet`, `haiku`, `fable`), else to the one OpenCode
-provider listing the model id; and when the instance's CLI is not installed or not allowed, or no mapping
-starts a child on that model, the round SHALL count as failed with reason `cannot start`; the cell SHALL
-NOT be treated as not applying. On OpenCode, a run that exits non-zero with
-`Variant unavailable for <model>: <effort>` SHALL be rerun at once on the same model without `#<effort>`,
-that rerun SHALL NOT be the round's retry, and it SHALL be listed as
-`Reviewer for <step>: <model> has no variant <effort>; ran without it`. How each host starts that child, read-only for rounds and writable for
-the fix, SHALL be read from the fork's `INTEGRATION.md`, and it SHALL leave no file in the worktree.
+back to its default and be listed under "Decided without you". A cell SHALL apply on every session host
+and SHALL NOT be treated as not applying. The session host's in-session subagent tool SHALL start the
+reviewer, read-only for rounds and allowed to edit for the fix, and the reviewer SHALL be trusted: the
+tool is used as it is even where it cannot pin a model id or restrict writes. The chosen model and
+effort SHALL be passed in the form that tool takes: on Claude Code only the family aliases `opus`,
+`sonnet`, `haiku` and `fable` with an optional effort, so a Claude model id (starting with `claude-`)
+runs under its family's alias and another model cannot be started; on OpenCode a model id goes as
+`<provider>/<model>#<variant>`, the cell's instance being the provider when the model id has no `/`,
+and a call the tool rejects for a missing variant SHALL be rerun at once on the same model without
+`#<effort>`, that rerun SHALL NOT be the round's retry, and it SHALL be listed as
+`Reviewer for <step>: <model> has no variant <effort>; ran without it`. When the tool cannot start a
+child on the chosen model and effort, the round SHALL count as failed with reason `cannot start`.
 
 #### Scenario: Run mark with two rounds
 - **WHEN** the run mark holds `reviewRounds: 2` and a `reviewModel` cell, and the owner named no reviewer
@@ -142,7 +141,8 @@ the fix, SHALL be read from the fork's `INTEGRATION.md`, and it SHALL leave no f
 #### Scenario: Owner names the reviewer in the thread
 - **WHEN** the run mark names `opencode/openai/gpt-6.2-sol#medium` and the owner wrote in the task thread
   to run reviews on `claude-opus-5-5`
-- **THEN** the reviews run on `claude-opus-5-5`, the cap stays the run mark's `reviewRounds`, and
+- **THEN** the reviews run on the owner's model (the family alias `opus` where the host's tool takes
+  only aliases), the cap stays the run mark's `reviewRounds`, and
   "Decided without you" lists `Reviewer: claude-opus-5-5 for all reviews (owner instruction: "<words>")`
   once
 
@@ -157,39 +157,38 @@ the fix, SHALL be read from the fork's `INTEGRATION.md`, and it SHALL leave no f
 - **THEN** the next review runs on the run mark's cell, else the session's own model
 
 #### Scenario: Owner names a family
-- **WHEN** the owner wrote "run the reviews on Claude Opus" in an OpenCode session
-- **THEN** the reviewer is started by Claude Code's recipe with `--model opus`, and the `Reviewer:` line
-  records `opus` and the owner's words
+- **WHEN** the owner wrote "run the reviews on Claude Opus" in a Claude Code session
+- **THEN** the reviewer is started with the session host's in-session subagent tool on the alias `opus`
+  at the session's effort, and the `Reviewer:` line records `opus` and the owner's words
 
 #### Scenario: OpenCode cell from a Claude Code session
 - **WHEN** a Claude Code session reads the cell `opencode/openai/gpt-6.2-sol#medium`
-- **THEN** the reviewer is started by OpenCode's recipe with `-m openai/gpt-6.2-sol#medium`, not by
-  `claude -p`
+- **THEN** the round fails with reason `cannot start`, and the retry and fallback follow
 
 #### Scenario: OpenCode model without the effort variant
-- **WHEN** the cell is `opencode/big-pickle#low` and OpenCode exits 1 with
-  `Error: Variant unavailable for opencode/big-pickle: low`
-- **THEN** the round is rerun at once with `-m opencode/big-pickle`, the rerun is not the round's retry,
+- **WHEN** the cell is `opencode/big-pickle#low` and OpenCode's subagent tool rejects the variant
+- **THEN** the round is rerun at once on `opencode/big-pickle`, the rerun is not the round's retry,
   and "Decided without you" lists `Reviewer for <step>: opencode/big-pickle has no variant low; ran without it`
 
 #### Scenario: OpenCode provider as instance
-- **WHEN** a Claude Code or OpenCode session reads the cell `ollama-cloud/<model>#low` and
-  `opencode models` lists the provider `ollama-cloud`
-- **THEN** the reviewer runs on OpenCode with `-m ollama-cloud/<model>#low`, not as `claude -p`
+- **WHEN** an OpenCode session reads the cell `ollama-cloud/<model>#low`
+- **THEN** the reviewer runs with the host's in-session subagent tool on `ollama-cloud/<model>#low`
 
 #### Scenario: Resumed session reads the record
 - **WHEN** a new session starts the apply phase and `brainstorm.md` lists
   `Reviewer: claude-opus-5-5 for all reviews (owner instruction: "<words>")`
-- **THEN** its reviews run on `claude-opus-5-5`
+- **THEN** its reviews run on the recorded model (the family alias `opus` where the host's tool takes only
+  aliases)
 
 #### Scenario: Routing file names another reviewer
-- **WHEN** the run mark names `claudeAgent/claude-opus-5-5#medium`, the session runs on OpenCode and the
-  machine's `AGENTS.md` routes reviews to an OpenCode `reviewer` agent on `openai/gpt-6.2-sol`
-- **THEN** the reviewer is started by Claude Code's recipe on `claude-opus-5-5` at effort `medium`, not
-  by the routing file
+- **WHEN** the run mark names `claudeAgent/claude-opus-5-5#medium`, the session runs on Claude Code and
+  the machine's `AGENTS.md` routes reviews to an OpenCode `reviewer` agent on `openai/gpt-6.2-sol`
+- **THEN** the reviewer is started with the session host's in-session subagent tool on the model's
+  family alias `opus` at effort `medium`, not by the routing file
 
 #### Scenario: Cell's host cannot start it
-- **WHEN** the run mark's cell names `claudeAgent/...` and `claude` is not installed or not allowed
+- **WHEN** the run mark's cell names a model and effort the session host's in-session subagent tool
+  cannot start
 - **THEN** the round fails with reason `cannot start`, and the retry and the fallback follow
 
 ### Requirement: Rounds end on no open critical or high finding
@@ -217,14 +216,15 @@ the `apply-reviews` capability instead.
 After the last round of a planning review or the head review (not an apply review, see
 `apply-reviews`), every critical or high finding of that round the author did not fix, rejected ones
 included, SHALL count as open. When one is open, the reviewer of the last completed round SHALL be started once more, allowed to
-write, to fix it, by the host's writable recipe, and its fix SHALL be checked for stray writes. When the
+write, to fix it, with the session host's in-session subagent tool (trusted), and its fix SHALL be
+checked for stray writes. When the
 check finds none, the author SHALL check the fix once and the check round SHALL then run; the step SHALL
 go on only when the check round finds no critical or high finding, or once the owner has cleared the
 `open after check` stop, and SHALL list each such finding and
 its fix under "Decided without you": in the change's `brainstorm.md` for planning, from which
 finalize copies it into the pull request, and in the archived `brainstorm.md` and the PR body for the
-head. When the check finds a stray write, the step SHALL NOT go on until the owner has cleared it. The fix SHALL count as failed only when its command exits
-non-zero or cannot start, and a failed fix SHALL get the same one retry, fallback to the session's own model, listing
+head. When the check finds a stray write, the step SHALL NOT go on until the owner has cleared it. The fix SHALL count as failed only when its call fails
+or cannot start, and a failed fix SHALL get the same one retry, fallback to the session's own model, listing
 and stop as a failed round. The stray-write record SHALL be taken once before the fix's first attempt
 and compared after every attempt, failed ones included; a stray write SHALL stop the step with no further
 attempt, and the fix's fallback listing SHALL be written only after its last comparison. A fix that fails
@@ -243,38 +243,8 @@ same way.
 - **THEN** the step does not go on and the stop is recorded for the owner
 
 #### Scenario: Fix run fails
-- **WHEN** the writable fix on the run mark's model exits non-zero twice
+- **WHEN** the writable fix on the run mark's model fails twice
 - **THEN** the fix runs on a child on the session's own model, and the switch is listed
-
-### Requirement: Review rounds run read-only where the host allows
-Review rounds SHALL run the reviewer with the host's read-only restriction for a child agent where the
-host offers one, and otherwise trust it. The fork's `INTEGRATION.md` SHALL record, for Claude Code and
-OpenCode, which restriction was found by trial, or "none, trusted", and SHALL say how a failed round
-shows on that host (exit status and where the error is printed, by trial or "cannot confirm"), that
-only the reviewer command's exit status and the `Verdict:` line, read from the full output, decide
-whether a round ran, and that a child that cannot start on the model is a failed round while an effort
-that cannot be confirmed is passed as the host's effort setting and the run goes on without asking. It
-SHALL name, for each cell instance it knows (`claudeAgent` for Claude Code, `opencode` for OpenCode), the
-host whose CLI recipe starts the child, how the model id and effort map to that recipe, and, for OpenCode,
-how an instance no host is named for is mapped to a provider, each as found by a dated trial with the
-host versions seen, or "cannot confirm"; it SHALL NOT say the mapping was not exercised.
-
-#### Scenario: Restriction recorded per host
-- **WHEN** `openspec/schemas/superspec/INTEGRATION.md` is read
-- **THEN** it has a "Reviewer restriction" section naming, for Claude Code and OpenCode, the restriction
-  found or "none, trusted", and how to start a read-only and a writable child on a given model
-
-#### Scenario: Failed round documented
-- **WHEN** the "Reviewer restriction" section is read
-- **THEN** it says, per host, the exit status and the stream (stdout or stderr) of a provider error, as
-  found by trial or "cannot confirm", and that findings extracted from the output never make a failed
-  round clean
-
-#### Scenario: Instance-to-host mapping recorded
-- **WHEN** the "Reviewer restriction" section is read
-- **THEN** it names Claude Code for `claudeAgent` and OpenCode for `opencode`, gives the flags each cell
-  part maps to, says how OpenCode maps an unknown instance or that it cannot start it, and records the
-  date and host versions of the trial
 
 ### Requirement: The fork lists the reviews as a difference from upstream
 The schema README's "Fork" section SHALL list the planning and head reviews as a difference from
@@ -294,54 +264,19 @@ say apply requests no extra review, and the schema's name, folder and `version: 
   in that order and the apply reviews, and its Executors entry does not contain "requests no extra
   review"
 
-### Requirement: A round without a verdict has failed
-In each round the reviewer SHALL be asked to end its answer with the line
-`Verdict: <n> critical, <n> high, <n> low` as plain text with the numbers filled in; the check
-removes Markdown emphasis, backticks and colour codes from the line, and reads stdout and stderr together. A round SHALL count as failed
-when the reviewer's command exits non-zero, when its last non-empty output line is not such a verdict,
-or when the host cannot start a child agent on
-the reviewer's instance, model and effort. A command killed by the calling tool's own timeout SHALL
-NOT count as failed; it SHALL be rerun once with the host's longest timeout set explicitly, that
-rerun SHALL be the round's retry, and if it is killed too the round has failed. A reviewer started without a command has no exit status and
-only the verdict decides. A failed round SHALL give no findings, even if its output
-contains some, SHALL NOT count toward the round cap or the head review's `<rounds>`, and SHALL NOT end the review as a round with no
-critical or high finding. The rule SHALL be stated once, in the Review rule of
-`openspec/schemas/superspec/rules/review.md`, which every planning review (per artifact, batched or
-catch-up), every apply review (Apply reviews) and the head review (finalize step 9) follow; `schema.yaml`
-SHALL NOT repeat it.
-
-#### Scenario: Provider error in the output
-- **WHEN** the reviewer's command exits non-zero and prints `Error: ChatGPT usage limit reached`
-- **THEN** the round has failed, its output is not read as findings and the round count does not grow
-
-#### Scenario: Exit status zero but no verdict
-- **WHEN** the reviewer's command exits 0 and its last non-empty output line is not a filled-in
-  `Verdict:` line
-- **THEN** the round has failed
-
-#### Scenario: Extracted findings are empty
-- **WHEN** a wrapper extracts no findings from a round whose command exited non-zero
-- **THEN** the round is not taken as clean and the review does not end on it
-
-#### Scenario: One statement of the rule
-- **WHEN** the instructions of proposal, design, specs, tasks, plan, apply and the `apply:` block,
-  including its step 2 stub for the executor's reviews, are searched for
-  `Verdict: <n> critical, <n> high, <n> low`
-- **THEN** none contains it, and `rules/review.md` does
-
 ### Requirement: An unavailable reviewer is retried once, then replaced by the session's model
 After a failed round the same reviewer SHALL be started once more for that round. When the retry also
 fails, the rest of that review SHALL run on a separate child agent on the session's own model and
-effort where the host exposes it (else without an effort flag), started by the session host's own recipe
-whatever the chosen reviewer's instance, with completed rounds still counted, and the switch SHALL be
+effort where the host exposes it (else without an effort flag), started with the session host's in-session
+subagent tool whatever the chosen reviewer's model, with completed rounds still counted, and the switch SHALL be
 listed under "Decided without you", with the review's other listings, as
 `Reviewer for <step>: <cell> failed (<reason>); used <session model>`, `<cell>` being the run mark's cell
 or, for an owner's instruction, the reviewer as used (the cell, model id or host alias, e.g. `opus`), `<step>` being the artifact id, `batched review` for the batched review,
 `catch-up review` for a catch-up review, `task <N>` for a task review of the apply phase (the plan's task
 number), `whole-branch review` for the apply phase's whole-branch review and its re-reviews, or `head`,
-`<session model>` the session's model id, and `<reason>` `exit <code>: <line>` (`<line>`, colour codes
-removed, the first output line starting with `Error`, else the first non-empty stdout line, else the
-first non-empty line), `timeout`, `no verdict` or `cannot start`. Each review SHALL start from the chosen
+`<session model>` the session's model id, and `<reason>` `error: <line>` (`<line>`, colour codes
+removed, the first line of the tool error or of the output starting with `Error`, else the first
+non-empty line), `timeout`, `no verdict` or `cannot start`. Each review SHALL start from the chosen
 reviewer (the owner's model, else the run mark's cell) again. When a reviewer already on the session's own
 model (by default, by the fallback, or because the owner's model or the cell names it) fails a round and
 that round's retry, the review SHALL stop and ask in the task thread (or, outside a conductor run, the
@@ -376,42 +311,6 @@ session).
 - **WHEN** the batched review's reviewer on the run mark's cell fails a round and its retry
 - **THEN** "Decided without you" lists `Reviewer for batched review: <cell> failed (<reason>); used <session model>`
 
-### Requirement: The writable fix leaves nothing running after it returns
-The fork's `INTEGRATION.md` SHALL give, for Claude Code and OpenCode, a recipe for the writable fix after
-the cap under which nothing the fixer started can still write to the worktree once the command returns,
-and SHALL say why. Where the trial finds no setting that stops a leak on a host (Claude Code after a hard
-kill, SIGKILL), `INTEGRATION.md` SHALL say so for that host, and that the stray-write check sees only
-writes made before it runs. Each recipe SHALL be backed by the trial recorded in the change folder as
-`writable-fix-trial.md`.
-
-#### Scenario: OpenCode fixer recipe
-- **WHEN** `openspec/schemas/superspec/INTEGRATION.md` › Reviewer restriction › OpenCode is read
-- **THEN** its writable fix runs `opencode run --standalone` with a fixer agent defined through
-  `OPENCODE_CONFIG_CONTENT`, not the machine's `build` agent on the shared service, and the section
-  states that a session on the shared service outlives the CLI and a standalone one ends with it
-
-#### Scenario: Background work does not outlive a contained fixer
-- **WHEN** a probe fixer that is a host's recipe with its containment setting kept and only its
-  `edit`/`bash` narrowing dropped (shell and subagents allowed) starts a background shell and a background subagent that write after a delay, then stops, on a host
-  whose recipe `INTEGRATION.md` records as contained
-- **THEN** no file is written to the worktree after the command returns, while the old OpenCode recipe
-  (the trial's control), which on a normal return also waits for its background jobs, does write after
-  the CLI is gone when a follow-up is sent after the session goes idle or when the CLI is killed; where the containment setting refuses the background route, the
-  trial records the refusal as the containment result
-
-### Requirement: The OpenCode fixer is narrowed
-The OpenCode fixer agent SHALL deny everything except `read`, `glob`, `grep`, `edit` and the `bash`
-commands the fix needs, so the subagent tool is denied. A plugin-provided tool may stay listed despite
-the map, and `INTEGRATION.md` SHALL say so. `INTEGRATION.md` SHALL give a form with `<needed commands>` and a planning form with
-`bash` denied. Where the trial shows the `bash` pattern map is not honored under `--standalone`, `bash`
-SHALL be denied entirely and `INTEGRATION.md` SHALL say so; the author then runs the tests after the
-fix, as step 9 already does. On every host the fixer's allowed commands
-SHALL NOT include `git` commands that change the repository.
-
-#### Scenario: Narrowed shell
-- **WHEN** the OpenCode fixer runs a command its `bash` rules do not allow
-- **THEN** the harness refuses it
-
 ### Requirement: The reviewer's fix is checked for stray writes
 Before starting the writable fixer, the author SHALL name in its prompt the files or path scopes it may
 change and SHALL record HEAD, the changed and untracked files and their content hashes, keeping the
@@ -443,7 +342,7 @@ the step whatever the decision policy says, and nothing SHALL be undone automati
 - **THEN** the check reports `specs/x/spec.md` as a stray write and the step does not go on
 
 #### Scenario: Failed attempt writes a stray file
-- **WHEN** the fixer's first attempt changes a file the prompt did not allow and exits non-zero
+- **WHEN** the fixer's first attempt changes a file the prompt did not allow and its call fails
 - **THEN** the comparison after that attempt reports the stray write, the fix is not retried and the step does not go on
 
 #### Scenario: Fix fails for good
@@ -697,3 +596,36 @@ round, even when the author fixed low findings of that round.
 - **WHEN** a head review with a cap of 5 reaches the cap, fixes and runs a clean check round
 - **THEN** the line reads `Head review: 5 rounds, reviewer <model>, capped, head <sha>`, `<model>` being
   the check round's reviewer
+
+### Requirement: A round without a verdict fails
+In each round the reviewer SHALL be asked to end its answer with the line
+`Verdict: <n> critical, <n> high, <n> low` as plain text with the numbers filled in; the check
+removes Markdown emphasis, backticks and colour codes from the line. A round SHALL count as failed
+when the reviewer call fails, when its last non-empty output line is not such a verdict, or when the
+session host's in-session subagent tool cannot start a child on the reviewer's model and effort. A call
+killed by the host's time limit SHALL NOT count as failed; it SHALL be rerun once, that rerun SHALL be
+the round's retry, and if it is killed too the round has failed. A failed round SHALL give no findings, even if its output
+contains some, SHALL NOT count toward the round cap or the head review's `<rounds>`, and SHALL NOT end the review as a round with no
+critical or high finding. The rule SHALL be stated once, in the Review rule of
+`openspec/schemas/superspec/rules/review.md`, which every planning review (per artifact, batched or
+catch-up), every apply review (Apply reviews) and the head review (finalize step 9) follow; `schema.yaml`
+SHALL NOT repeat it.
+
+#### Scenario: Provider error in the output
+- **WHEN** the reviewer call fails with an error naming `ChatGPT usage limit reached`
+- **THEN** the round has failed, its output is not read as findings and the round count does not grow
+
+#### Scenario: Call returns but there is no verdict
+- **WHEN** the reviewer call returns and its last non-empty output line is not a filled-in
+  `Verdict:` line
+- **THEN** the round has failed
+
+#### Scenario: Extracted findings are empty
+- **WHEN** a wrapper extracts no findings from a round whose reviewer call failed
+- **THEN** the round is not taken as clean and the review does not end on it
+
+#### Scenario: One statement of the rule
+- **WHEN** the instructions of proposal, design, specs, tasks, plan, apply and the `apply:` block,
+  including its step 2 stub for the executor's reviews, are searched for
+  `Verdict: <n> critical, <n> high, <n> low`
+- **THEN** none contains it, and `rules/review.md` does
