@@ -557,7 +557,14 @@ for rule in rules:
     if rule.get('type')=='required_status_checks':
         required.update(rule.get('parameters',{}).get('required_status_checks',[]))
 if classic:
-    required.update(x for x in classic.splitlines() if x)
+    try:
+        parsed = json.loads(classic)
+    except json.JSONDecodeError:
+        parsed = classic.splitlines()
+    if isinstance(parsed, list):
+        required.update(x for x in parsed if x)
+    elif parsed:
+        required.add(str(parsed))
 assert not required, f'rehearsal expected no required checks, got {required}'
 assert pr['mergeable'] != 'CONFLICTING'
 assert pr['comments'] == [] and pr['reviews'] == []

@@ -125,7 +125,7 @@ echo "update-commit=$UPDATE_COMMIT"
 git log --oneline -3
 cat openspec/schemas/superspec/.superspec-source.yaml
 echo "local-edit-preserved=$(grep -c 'consumer local edit: keep this design note' openspec/schemas/superspec/templates/design.md)"
-echo "fork-required-gate=$(grep -c 'with none required, no check gates the PR: read none' openspec/schemas/superspec/procedures/monitor.md)"
+echo "fork-required-gate=$(grep -c 'none required: no check gates, read none' openspec/schemas/superspec/procedures/monitor.md)"
 echo "report=$REPORT"
 cp "$REPORT" "$WORK/../update-report.md"
 echo "=== rollback schema first"

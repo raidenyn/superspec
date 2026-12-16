@@ -2,8 +2,8 @@
 
 - Source: https://github.com/raidenyn/superspec
 - Base: 92b4d037c966686cc50d5f4e848c9d4f7cf3846c (install stamp)
-- Fork commit: eae7ef014920a9ff5cf78be91c4c1b1d4ce44ac3
-- Consistency check: 3 changed files read, 1 finding (owner answered: required-only Ready-gate policy kept in the moved monitoring owner)
+- Fork commit: 67480a34c1f96539ea0a00f86fe04f7ea992a2e4
+- Consistency check: 3 changed files read, 1 finding (owner answered: the consumer's local required-only Ready-gate edit is retired; the fork's procedures/monitor.md now owns the required-checks-only gate globally)
 
 | Source file | Change | Kind | Destination file | Owner's answer |
 |---|---|---|---|---|
@@ -80,13 +80,12 @@
 | openspec/schemas/superspec/rules/review.md | taken from the fork | taken from the fork | deleted | - |
 | openspec/schemas/superspec/rules/reviewer.md | taken from the fork | taken from the fork | openspec/schemas/superspec/rules/reviewer.md | - |
 | openspec/schemas/superspec/rules/stop-check.md | taken from the fork | taken from the fork | deleted | - |
-| openspec/schemas/superspec/schema.yaml | conflict; owner took the fork's schema and moved the local Ready-gate policy to procedures/monitor.md | conflict | openspec/schemas/superspec/schema.yaml | take the fork's schema; keep the required-only Ready-gate policy in procedures/monitor.md |
+| openspec/schemas/superspec/schema.yaml | conflict; owner took the fork's schema and retired the local Ready-gate edit (the fork's procedures/monitor.md now owns the required-only gate) | conflict | openspec/schemas/superspec/schema.yaml | take the fork's schema; retire the local Ready-gate edit since the fork now implements it |
 | openspec/schemas/superspec/templates/brainstorm.md | taken from the fork | taken from the fork | openspec/schemas/superspec/templates/brainstorm.md | - |
 | openspec/schemas/superspec/templates/design.md | local edit kept | taken from ours | openspec/schemas/superspec/templates/design.md | - |
 | openspec/schemas/superspec/templates/finalize.md | taken from the fork | taken from the fork | openspec/schemas/superspec/templates/finalize.md | - |
 | openspec/schemas/superspec/templates/tasks.md | taken from the fork | taken from the fork | openspec/schemas/superspec/templates/tasks.md | - |
 | openspec/schemas/superspec/templates/verify.md | taken from the fork | taken from the fork | openspec/schemas/superspec/templates/verify.md | - |
-| openspec/schemas/superspec/procedures/monitor.md | local edit added to the fork's monitoring owner: failed required checks only and required-only Ready gate | taken from the fork (owner edit) | openspec/schemas/superspec/procedures/monitor.md | keep the required-only Ready-gate policy from the consumer's old schema.yaml |
 
 ## Differences the replace dropped (local edits and fork changes alike)
 
