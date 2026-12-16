@@ -396,18 +396,14 @@ test('apply reviews cover both executors and manual fallback without a writable 
   matches(apply, /Choose the reviewer and cap by the \[reviewer rule\]/);
   matches(apply, /Read the run mark from the session checkout noted in apply pre-flight: `git -C <Session checkout> rev-parse --git-dir`/);
   matches(apply, /never the apply worktree's git dir/);
-  matches(apply, /CLI read-only recipe/);
-  matches(apply, /with the apply worktree as working directory and the host's longest timeout/);
-  matches(apply, /Never start it with the in-session subagent tool/);
-  matches(apply, /when the delivered host reference has no CLI recipe for the session host/);
-  matches(apply, /runs with the host's in-session subagent tool on that model, trusted/);
-  contains(apply, 'Reviewer for apply: <host> has no CLI recipe; used its subagent tool on <session model>');
-  matches(apply, /listed once per change under "Decided without you"/);
-  matches(apply, /A chosen reviewer on another model still goes by its instance's CLI when installed, else the round fails with `cannot start`/);
+  matches(apply, /Start the reviewer as a separate child with the session host's in-session subagent tool, with the apply worktree as working directory/);
+  matches(apply, /The reviewer is trusted; name the apply worktree's absolute path in its prompt/);
+  matches(apply, /A chosen model the tool cannot start makes the round fail with `cannot start`, and the retry and fallback follow/);
+  assert.doesNotMatch(prose(apply), /CLI|read-only recipe|Reviewer for apply:|host without a CLI recipe/);
   matches(apply, /The executor's Model Selection, a host routing file or a host's reviewer agent does not choose the reviewer; implementers keep the executor's Model Selection/);
-  matches(apply, /Under 2b the child replaces `executing-plans`' self-review: write no `Final review: self-review \(no subagent tool\)` line/);
-  assert.equal(readTo('apply-review', 'claude-code')?.kind, 'conditional');
-  assert.equal(readTo('apply-review', 'opencode')?.kind, 'conditional');
+  matches(apply, /Under 2b this child replaces `executing-plans`' self-review: write no `Final review: self-review \(no subagent tool\)` line/);
+  assert.equal(readTo('apply-review', 'claude-code'), undefined);
+  assert.equal(readTo('apply-review', 'opencode'), undefined);
   assert.equal(readTo('apply-review', 'outcomes')?.kind, 'conditional');
   assert.equal(readTo('apply-review', 'records')?.kind, 'conditional');
   assert.equal(readTo('apply-review', 'check'), undefined, 'apply has no check round read');
@@ -431,7 +427,8 @@ test('apply reviews cover both executors and manual fallback without a writable 
   matches(apply, /The whole-branch review and its re-reviews follow the \[whole-branch loop procedure\]/);
 
   matches(prompt, /without the template's model line and Model Selection advice/);
-  matches(prompt, /Always give the review package path; the reviewer reads the diff from it, as an OpenCode read-only child has no shell for `git diff`/);
+  matches(prompt, /Always give the review package path; the reviewer reads the diff from it/);
+  assert.doesNotMatch(prose(prompt), /OpenCode read-only child/);
   matches(prompt, /Critical, Important and Minor are critical, high and low/);
   matches(prompt, /a task reviewer's spec-compliance ❌ counts as at least one high/);
   matches(prompt, /in a re-review a NOT ADDRESSED finding keeps its original class and new breakage counts by its own severity/);
@@ -447,9 +444,10 @@ test('apply reviews cover both executors and manual fallback without a writable 
   matches(failures, /for tasks the executor reviews as one unit \(`references\/batching\.md`; its first and last task numbers\)/);
   contains(failures, '`whole-branch review`');
   matches(failures, /The next task's review starts from the chosen reviewer again/);
-  matches(failures, /When the session's own model fails a round and that round's retry, the apply phase stops and asks, also under 2b on a host that cannot start any child/);
+  matches(failures, /When the session's own model fails a round and that round's retry, the apply phase stops and asks, also under 2b on a host whose in-session subagent tool cannot start any child/);
   matches(failures, /This stop is added to the things that stop a running plan in both executors \(the "only these" lists of `subagent-driven-development\/SKILL\.md` and `executing-plans\/SKILL\.md`\); the executor does not rule it away/);
   assert.equal(readTo('apply-review-failures', 'fallback-retry')?.kind, 'required');
+  assert.doesNotMatch(prose(failures), /host without a CLI recipe/);
   assert.ok(!prose(failures).includes('When a round has failed, retry it once'), 'the retry policy has one owner');
 
   matches(branch, /overrides `final-review\.md`'s "exactly one scoped re-review" and "There is no second fix wave"/);

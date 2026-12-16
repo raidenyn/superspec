@@ -5,33 +5,16 @@ type: reference
 
 # Claude Code
 
-The [selection mechanics](selection.md "conditional") say when a cell starts on this host. This reference gives its restriction, recipes, containment, model and effort mapping and needs.
-
-## Restriction
-
-None, trusted. Plan mode (`--permission-mode plan`) and the `Explore` and `Plan` agent types forbid edits but are best effort: Bash is still available to those agent types, and a hard block (`--agents` with read-only `tools`) exists only at startup, so a running session cannot use it.
-
-## Recipes
-
-- Read-only round on a model and effort: `claude -p "<review prompt>" --model <full model id> --effort <effort> --permission-mode plan`.
-- Writable fix: `claude -p "<fix prompt>" --model <full model id> --effort <effort> --permission-mode acceptEdits --allowedTools "Bash(<needed commands>)"`. No `git` command that changes the repository is allowed for the fixer.
-
-## Containment
-
-In a trial (the change `contain-opencode-writable-fix`), on a normal return or SIGTERM nothing the fixer started was left running. After a hard kill (SIGKILL) of `claude -p`, its shell commands keep running and can write; no setting tried stops this, and the stray-write check cannot see writes that land after it has run.
+The [selection mechanics](selection.md "conditional") give the value and cell forms; this reference gives the Claude Code in-session subagent tool's model and effort form and failure semantics. The [failed round mechanics](failure.md "required") own the failure reasons and retry.
 
 ## Model and effort
 
-The nested CLI takes a full model id and `--effort`; a `claudeAgent` cell drops the instance and maps its model id and effort to those flags, so `claudeAgent/claude-sonnet-5-5#low` becomes `--model claude-sonnet-5-5 --effort low`. The in-session Agent tool takes only the aliases `sonnet`, `opus`, `haiku` and `fable` plus `effort`, so it cannot pin an exact model id: use the nested CLI.
+The session host's in-session subagent tool takes only the family aliases `opus`, `sonnet`, `haiku` and `fable` with an optional effort. A Claude model id (one starting with `claude-`) runs under its family's alias; another model cannot be started, and the round fails with reason `cannot start`.
 
-## Needs
+## Reviewer and fix
 
-The running session allows `Bash(claude:*)`, and bash to run `opencode` when a cell goes to OpenCode.
+The reviewer is trusted: use the in-session subagent tool as it is, even where it cannot pin an exact model id or restrict writes. Tell the reviewer not to edit files, commit or change the repository. Run it in the foreground where the tool can and wait for its final message. The fix after the cap uses the same tool, allowed to edit.
 
-## Failed round
+## Failure
 
-A failed round shows by the reviewer command's exit status. The required [failed round mechanics](failure.md "required") record, by trial, how it appears on this host and its cannot-confirm case.
-
-## Trial evidence
-
-`openspec/changes/archive/2026-12-02-review-artifacts-and-head/reviewer-restriction-trial.md`; `openspec/changes/archive/2026-12-04-contain-opencode-writable-fix/writable-fix-trial.md`; `openspec/changes/archive/2026-12-03-review-model-unavailable/reviewer-failure-trial.md`.
+A failed tool call, a last non-empty output line that is not the verdict, or a model the tool cannot start is a failed round; a call killed by the host's time limit is rerun once as the retry.

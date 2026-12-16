@@ -17,7 +17,7 @@ The reviewer is the first of these that applies.
 
 Host routing files and agent definitions (`AGENTS.md`, `CLAUDE.md`, a host's reviewer agent, a skill's model advice such as Superpowers' Model Selection) are not the owner's instruction and never change the reviewer.
 
-A cell applies on every session host; never treat it as not applying. The selection mechanics name the host whose CLI recipe starts the child; the [Claude Code](../references/claude-code.md "conditional") and [OpenCode](../references/opencode.md "conditional") references give its read-only and writable recipes, and the [failed round mechanics](../references/failure.md "conditional") say how its failure shows. The recipes leave no file in the worktree. When the host's CLI is not installed or not allowed, or no mapping starts a child on that model, the round has failed with the reason `cannot start`; the cell has not failed to apply.
+A cell applies on every session host; never treat it as not applying. The session host's in-session subagent tool starts the child; the [selection mechanics](../references/selection.md "conditional"), [Claude Code](../references/claude-code.md "conditional"), [OpenCode](../references/opencode.md "conditional") and [failed round mechanics](../references/failure.md "conditional") references give the model, effort, missing-variant rerun and failure forms. The reviewer is trusted: use the tool as it is even where it cannot pin a model id or restrict writes. When the tool cannot start a child on the chosen model and effort, the round has failed with reason `cannot start`; the cell has not failed to apply.
 
 ## Cap
 

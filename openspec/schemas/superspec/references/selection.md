@@ -1,30 +1,13 @@
 # Reviewer selection
 
-Read this reference for value and cell parsing and the host that starts the child. The reviewer rule (`reviewer.md`) owns the order and cap.
+Read this reference for value and cell parsing and the model and effort form each session host's in-session subagent tool takes. The reviewer rule (`reviewer.md`) owns the order and cap.
 
 ## The owner's value
 
-A value is a cell only when it has all three parts. Otherwise it is a model id, alias or family name with an optional effort. A two-part value splits at its first `/` into instance and model id, routed as a cell at the session's effort by the same order below.
+A value is a cell only when it has all three parts. Otherwise it is a model id, alias or family name with an optional effort. A two-part value splits at its first `/` into instance and model id, routed as a cell at the session's effort.
 
-A Claude model id without `/` goes to Claude Code. Any other model id goes to OpenCode's provider lookup below when `opencode` is installed, else to the session host. A family or alias goes to its family's host the same way, as the alias it accepts (Claude Code: `opus`, `sonnet`, `haiku`, `fable`, so "Opus" is `--model opus`), else resolved to the newest model id of that family the host lists. An effort given is passed as is; without one the child runs at the session's effort where the host exposes it, else without an effort flag.
-
-## Instance to host
-
-The instance names the host whose CLI recipe starts the child, from either session host; first that applies:
-
-- `claudeAgent`: Claude Code, `claude -p … --model <model id> --effort <effort>`.
-- `opencode` with a model id with `/`: OpenCode, `-m <model id>#<effort>`.
-- `opencode` with a model id without `/`: OpenCode, `-m opencode/<model id>#<effort>`.
-- any other instance:
-  - a provider `opencode models` lists: OpenCode, `-m <instance>/<model id>#<effort>`;
-  - a Claude model id (`claude-…`, or `opus`, `sonnet`, `haiku`, `fable`): Claude Code, as `claudeAgent` with the instance dropped;
-  - else the one OpenCode provider listing the model id: OpenCode, `-m <provider>/<model id>#<effort>`;
-  - none or several: no host.
-
-An `opencode` model id without `/` is a model of OpenCode's own provider.
+The model and effort are passed in the form the session host's in-session subagent tool takes. On Claude Code only the family aliases `opus`, `sonnet`, `haiku` and `fable` with an optional effort work, so a Claude model id (starting with `claude-`) runs under its family's alias and another model cannot be started; a family or alias is passed as that alias ("Opus" is `opus`). On OpenCode a model id goes as `<provider>/<model>#<variant>`, the cell's instance being the provider when the model id has no `/`, and a family or alias must resolve to a model the host lists. An effort given is passed as is; without one the child runs at the session's effort where the host exposes it, else without an effort flag.
 
 ## OpenCode variants
 
-The CLI accepts `#<variant>`, but its effect as effort cannot confirm; pass it and go on without asking. A run that exits non-zero with `Variant unavailable for <model>: <effort>` is rerun at once on the same model without `#<effort>`; that rerun is not the round's retry. List it once per review as `Reviewer for <step>: <model> has no variant <effort>; ran without it`; later rounds and that review's retry start without `#<effort>`.
-
-`opencode models` does not list variants. The mapping's dated trial and its cannot-confirm rows are in the [host mapping trial](mapping-trial.md).
+The host's in-session subagent tool accepts `#<variant>`. A call it rejects for a missing variant is rerun at once on the same model without `#<effort>`; that rerun is not the round's retry. List it once per review as `Reviewer for <step>: <model> has no variant <effort>; ran without it`; later rounds and that review's retry start without `#<effort>`.

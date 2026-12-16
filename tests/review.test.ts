@@ -212,7 +212,9 @@ test('a round asks for the verdict and hands every finding to the fix owner', ()
   contains(round, 'Critical, Important and Minor');
   matches(round, /Before deciding that a round ran, apply the \[failed round definition\]/);
   matches(round, /After every ordinary round with a finding, accepted or rejected, follow the \[fix procedure\]/);
-  matches(round, /When a round has failed, or its command was killed by the calling tool's own timeout, follow the \[retry and fallback\]/);
+  matches(round, /tell it not to edit files, commit or change the repository/);
+  matches(round, /Use the session host's in-session subagent tool as it is; run the reviewer in the foreground where the host's tool can and wait for the child's final message/);
+  matches(round, /When a round has failed, or its call was killed by the host's time limit, follow the \[retry and fallback\]/);
   matches(round, /This finding handoff does not apply to the check round/);
   matches(round, /fix the findings you accept and record why you reject any critical or high one/);
   matches(round, /the next round judges the fixes and the rejections/);
@@ -230,16 +232,16 @@ test('a failed round is defined before success and then retried and replaced', (
   const fallback = body('fallback');
   const retry = body('fallback-retry');
 
-  matches(fallback, /command exits non-zero/);
-  matches(fallback, /last non-empty line of its output, stdout and stderr together/);
-  matches(fallback, /ignoring Markdown emphasis, backticks and colour codes/);
-  matches(fallback, /cannot start a child on the chosen reviewer's instance, model and effort/);
-  matches(fallback, /zero exit with a malformed or missing verdict is a failed round/);
+  matches(fallback, /session host's in-session subagent tool call fails/);
+  matches(fallback, /last non-empty output line, ignoring Markdown emphasis, backticks and colour codes, is not the verdict/);
+  matches(fallback, /tool cannot start a child on the chosen reviewer's model and effort/);
+  matches(fallback, /call that returns with a malformed or missing verdict is a failed round/);
   matches(fallback, /failed round gives no findings/);
+  assert.doesNotMatch(prose(fallback), /command exits non-zero|stdout and stderr together/);
   matches(retry, /When a round has failed, retry it once on the same reviewer/);
   matches(retry, /is rerun once the same way; that rerun is the round's retry/);
   assert.doesNotMatch(prose(retry), /retry twice|second retry/);
-  matches(retry, /A command killed by the calling tool's own timeout is rerun once the same way/);
+  matches(retry, /A call killed by the host's time limit is rerun once the same way/);
   matches(retry, /that rerun is the round's retry/);
   matches(retry, /killed too, the round has failed/);
   matches(retry, /A failed round gives no findings/);
@@ -247,6 +249,7 @@ test('a failed round is defined before success and then retried and replaced', (
   matches(retry, /rounds already completed still counting/);
   matches(retry, /rest of this review/);
   matches(retry, /separate child on the session's own model/);
+  matches(retry, /started with the session host's in-session subagent tool whatever the chosen reviewer's model/);
   contains(retry, 'Reviewer for <step>: <cell> failed (<reason>); used <session model>');
   for (const step of [
     'artifact id',
@@ -261,9 +264,11 @@ test('a failed round is defined before success and then retried and replaced', (
   }
   matches(retry, /`<cell>` is the run mark's cell or, for an owner's instruction, the reviewer as used/);
   matches(retry, /`<reason>` is the reason the retry failed/);
-  for (const reason of ['exit <code>: <line>', 'timeout', 'no verdict', 'cannot start']) {
+  for (const reason of ['error: <line>', 'timeout', 'no verdict', 'cannot start']) {
     contains(retry, reason);
   }
+  matches(retry, /first line of the tool error or of the output starting with `Error`, else the first non-empty line/);
+  assert.doesNotMatch(prose(retry), /exit <code>|stdout|stderr/);
   matches(retry, /next review starts from the chosen reviewer/);
   matches(retry, /stop and ask in the task thread; outside a conductor run, ask in the session/);
 });
@@ -350,10 +355,12 @@ test('the writable fix records HEAD and compares it for stray writes', () => {
   matches(fix, /each record being compared with the one taken before the first attempt/);
   matches(fix, /gitignored files are not checked/);
   matches(fix, /undo nothing/);
-  matches(fix, /The fix has failed when its command exits non-zero or cannot start/);
+  matches(fix, /The fix has failed when its call fails or cannot start/);
   matches(fix, /same retry, fallback and listing as a round/);
   matches(fix, /write its listing only after its last comparison/);
   matches(fix, /name in its prompt the files it may change/);
+  matches(fix, /start the reviewer of the last completed round once more, allowed to edit, with the session host's in-session subagent tool \(trusted\)/);
+  assert.doesNotMatch(prose(fix), /command exits non-zero|writable recipe/);
 
   contains(inputs, 'for `specs`, any file under `specs/`');
   contains(inputs, '`brainstorm.md` and any other artifact of the change a finding names');

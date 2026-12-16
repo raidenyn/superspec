@@ -5,7 +5,7 @@ type: procedure
 
 # Apply review prompt
 
-The prompt is the executor's own reviewer prompt body (task reviewer, re-review or code reviewer template with its review package and inputs), without the template's model line and Model Selection advice, plus the [round procedure](../../review/procedures/round.md "required")'s request for the final `Verdict:` line and the class mapping below. Always give the review package path; the reviewer reads the diff from it, as an OpenCode read-only child has no shell for `git diff`.
+The prompt is the executor's own reviewer prompt body (task reviewer, re-review or code reviewer template with its review package and inputs), without the template's model line and Model Selection advice, plus the [round procedure](../../review/procedures/round.md "required")'s request for the final `Verdict:` line and the class mapping below. Always give the review package path; the reviewer reads the diff from it.
 
 If the Superpowers templates and scripts are missing too, the prompt is the head review's question applied to the branch, with `git diff <merge base>...HEAD` (or the fix range) inline, and the round lines go under "Decided without you" in place of a ledger.
 

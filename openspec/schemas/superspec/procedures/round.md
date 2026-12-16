@@ -4,9 +4,9 @@ Choose the reviewer and the cap by the [reviewer rule](../rules/reviewer.md) bef
 
 ## A round
 
-Before deciding that a round ran, apply the [failed round definition](fallback.md): a non-zero exit, a last non-empty line that is not the verdict, or no child started has no findings. Give the reviewer the caller's inputs and ask the caller's question. It returns findings classed critical, high or low (Superpowers' code reviewer's Critical, Important and Minor), and is asked to end its final message with the plain-text line `Verdict: <n> critical, <n> high, <n> low`, numbers filled in. Run it with the host's longest timeout set explicitly, in the background where the host allows.
+Before deciding that a round ran, apply the [failed round definition](fallback.md): a failed tool call, a last non-empty line that is not the verdict, or a child the tool cannot start has no findings. Give the reviewer the caller's inputs and ask the caller's question, and tell it not to edit files, commit or change the repository. It returns findings classed critical, high or low (Superpowers' code reviewer's Critical, Important and Minor), and is asked to end its final message with the plain-text line `Verdict: <n> critical, <n> high, <n> low`, numbers filled in. Use the session host's in-session subagent tool as it is; run the reviewer in the foreground where the host's tool can and wait for the child's final message.
 
-When a round has failed, or its command was killed by the calling tool's own timeout, follow the [retry and fallback](fallback-retry.md).
+When a round has failed, or its call was killed by the host's time limit, follow the [retry and fallback](fallback-retry.md).
 
 ## Findings
 
