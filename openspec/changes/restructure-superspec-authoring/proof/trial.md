@@ -208,10 +208,14 @@ Use the controlled local environment: prefix `PATH` with `/tmp/opencode/trial-bi
 - **Trial 5 predates the PR17 port.** Its candidate digest `77b652…` (source
   `c317725`) and its review-child evidence used the pre-PR17 CLI/read-only recipe
   world. The current candidate digest is
-  `da16b19cff92ba090300989b4648b9e1603ac2b46d77ede2ee9f520060295707` (source
-  `077da77…`). The historical Trial 2–5 records above remain unchanged as history;
+  `bffcb4ab5220d92fc332484c05255fa7f5f69dc486853a02c3a7481c45bcaf8a` (source
+  `6fb9c9c…`). The historical Trial 2–5 records above remain unchanged as history;
   Trial 5 is not evidence for the PR17 in-session subagent tool, trusted reviewer,
   variant-rerun or new failure-reason mechanism.
+- **C17 already applies to published main `92b4d03`:** PR17 directs in-session
+  subagent calls that the unchanged consumer classifier classifies as `writer`
+  (see [cutover/consumer-c17-main.txt](cutover/consumer-c17-main.txt)); a consumer
+  updating today to main meets C17 without this cutover.
 - No fabricated trial is recorded here. A fresh-agent trial of the PR17 review
   mechanism with host-loaded bridge skills is **not yet run** and is recorded as an
   owner decision/gap in [decisions.md](decisions.md) and [review.md](review.md).

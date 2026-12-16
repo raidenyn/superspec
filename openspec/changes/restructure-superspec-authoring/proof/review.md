@@ -140,29 +140,67 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
     in-session subagent tool and mock `gh`, locally copied bridge skills, no fresh
     agent session); the fresh-agent validation owner gap is recorded in
     `cutover.md`, `trial.md` and `decisions.md`.
-  - **I3:** `tasks.md` 4.3 was unticked while fixes/evidence were open; it is
-    re-ticked only after the reconciled evidence and reruns were updated.
+  - **I3:** `tasks.md` 4.3 was unticked while fixes/evidence were open; it
+    **remains unticked pending the owner's C17 decision** and was not re-ticked in
+    this pass.
   - **I4:** the bridge consumer spec/skills wording no longer claims
     `breakdown-review.md` owns all review decisions; it points at the entry and the
-    procedures it links. Patch digest updated to
-    `238857e8956bc95614ff7a54778af029d0520563ebc7a22461adf4e48e712876`; setup,
+    procedures it links. In the second pass the updated-copy scenario was corrected
+    so it no longer claims any entry reaches `procedures/guard.md`: entry points and
+    linked procedures/rules have the Review rule, `schema.yaml`'s plan and apply
+    instructions link the Review guard, and the finalize instruction names head
+    review. Patch digest updated to
+    `c23d965a3b722712ce31df8e436647c495b67fc9539cd4d5f32d77593437ff6a`; setup,
     update/rollback and scripted self-host rehearsals reran against the new
     candidate and patch digest.
   - **I5 / M4–M6:** `cutover.md` records the real checkout post-switch resume
-    point, where bridge skills load from, digest check and mismatch handling;
-    `check-bridge-routes.mjs` checks actual fallback files; the rehearsal script is
-    parameterized with explicit source/candidate/bridge/expected-argument pins; the
-    update/rollback driver, C17 check and their outputs are committed under
-    `proof/cutover/`.
+    point — whole-branch review, then `apply.md` receipt, verify, and finalize
+    through step 9 with an explicit stop before step 10 — plus where bridge skills
+    load from, digest check and mismatch handling; `check-bridge-routes.mjs` checks
+    actual fallback files; the rehearsal script is parameterized with explicit
+    source/candidate/bridge/expected-argument pins; the update/rollback driver, C17
+    check and their outputs are committed under `proof/cutover/`.
   - **M1–M3:** C5 now states the bridge's one pointer edit in `migrate.md` with
     unchanged migrate scripts; stale rehearsal/head-review/CLI claims and old
-    candidate values were replaced by the rerun evidence for source `077da77…`,
-    candidate `da16b19…`.
+    candidate values were replaced by the rerun evidence for source `6fb9c9c…`,
+    candidate `bffcb4ab…`.
+- **Second-pass Task 15 review findings (2026-12-16):**
+  - **Resume point and bridge loading:** `cutover.md` now records the real next
+    phases (whole-branch review, `apply.md` receipt, verify, finalize through step
+    9, explicit stop before step 10) and that the host-installed
+    `~/.claude/skills/task-run` (symlink to `~/.agents/skills/task-run`) is
+    unpatched and still cites `openspec/schemas/superspec/rules/review.md`, which
+    the candidate deletes. Patched bridge skills must be installed from the
+    released external `raidenyn/agentic-development-skills` checkout into host
+    skill directories (`~/.agents/skills/<skill>` / `~/.claude/skills/<skill>`) and
+    `.agents/hooked-rules/`, or the owner must explicitly waive bridge-skill
+    loading for those phases; no host-loaded claim is made. Source/schema/docs/
+    bridge digest checks and mismatch stop are recorded.
+  - **Bridge patch guard claim:** fixed in `consumer-bridge.patch`; digest
+    `c23d965a…`, 364 lines, checked in disposable consumer full suite (424/557/
+    1413 tests plus unit/package suites 497/478/453/518, all pass).
+  - **Task 4.3:** remains unticked pending C17 owner decision.
+  - **Shared review decisions deduplicated:** failed-round definition owned by
+    `procedures/fallback.md` (referenced by `references/failure.md`), failure
+    reason list owned by `references/failure.md` (linked by
+    `procedures/fallback-retry.md`), OpenCode variant rerun/listing owned by
+    `references/selection.md#opencode-variants` (linked by `references/opencode.md`).
+    Candidate tree digest is now `bffcb4ab…` (source `6fb9c9c…`); tests pass
+    239/239.
+  - **Minor fixes:** rehearsal title now says after schema replacement; verify test
+    count is read from the log rather than hardcoded; baseline setup and rollback
+    rerun against published main `92b4d03` (live consumer stamp base `80a310b` noted
+    separately); C17 live-on-main note added; planning texts (`design.md`,
+    `proposal.md`, `tasks.md` 3.2) updated for PR17; baseline table blank line
+    removed.
 - **New owner gates:** C17 (consumer writable-child-guard classification no longer
   matches PR17's in-session subagent tool calls; classifier sees them as `writer`,
   legacy CLI recipes are gone) requires an owner-approved consumer replacement or
-  retirement before publishing the schema to consumers; the external bridge
-  release/merge remains an owner gate; a fresh-agent PR17 review-mechanism trial
-  (or owner acceptance of static/scripted evidence) is still open.
+  retirement before publishing the schema to consumers. C17 is **already live on
+  published main `92b4d03` via PR17** (`cutover/consumer-c17-main.txt` shows the
+  same `writer` classification): a consumer updating today meets C17 without this
+  cutover. The external bridge release/merge remains an owner gate; a fresh-agent
+  PR17 review-mechanism trial (or owner acceptance of static/scripted evidence) is
+  still open.
 - Trial 5 (and Trials 1–4) remain recorded historical trials for the pre-PR17
   candidate; see [trial.md](trial.md).

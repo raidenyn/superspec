@@ -139,7 +139,7 @@ No unapproved behavioral change is adopted by this final evidence; no credential
 
 - **D24/D33 consumer bridge:** the bridge patch is recorded and locally tested in
   [cutover.md](cutover.md) and [cutover/consumer-bridge.patch](cutover/consumer-bridge.patch)
-  (SHA-256 `2742659ab551fee9cbd8deed013dedab893bb6ecf4a6b07a6912bd9de6bea146`); the
+  (SHA-256 `c23d965a3b722712ce31df8e436647c495b67fc9539cd4d5f32d77593437ff6a`); the
   external `raidenyn/agentic-development-skills` release/merge remains an owner/PR gate
   before consumer schema publication, and the external checkout was not modified.
 - **C1–C17:** every consumer contract has tested replacement revision, continued
@@ -166,20 +166,36 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   plan` and OpenCode `OPENCODE_CONFIG_CONTENT` edit-deny recipe commands; PR17
   removes those commands and directs ordinary in-session subagent calls, which the
   unchanged classifier classifies as `writer` (see `proof/cutover.md` and
-  `proof/cutover/consumer-c17.txt`). **Owner-approved consumer replacement or
-  retirement is required** before publishing the schema to consumers; no false
-  compatibility claim is made.
+  `proof/cutover/consumer-c17.txt`). C17 is **already live on published main
+  `92b4d03` via PR17**: `proof/cutover/consumer-c17-main.txt` shows the same
+  `writer` classification there, so a consumer updating today meets C17 without
+  this cutover. **Owner-approved consumer replacement or retirement is required**
+  before publishing the schema to consumers; no false compatibility claim is made.
 - **Review-mechanism trial coverage is stale after PR17:** Trial 5 (candidate
   `77b652…`, source `c317725`) predates the PR17 port; current candidate is
-  `da16b19…` (source `077da77…`). The Task 15 self-hosting rehearsal is a scripted
+  `bffcb4ab…` (source `6fb9c9c…`). The Task 15 self-hosting rehearsal is a scripted
   simulation (mock in-session subagent tool and mock `gh`; bridge skills copied
   locally, not host-loaded), not a fresh agent session. A focused fresh-agent
   trial of the PR17 review mechanism with bridge skills, or explicit owner
   acceptance of static/scripted evidence, is required (owner decision/gap).
 - **D24/D33 consumer bridge:** patch updated (digest
-  `238857e8956bc95614ff7a54778af029d0520563ebc7a22461adf4e48e712876`, wording fix
-  for `breakdown-review.md` and the procedures it links); external release/merge
-  remains an owner/PR gate; external checkout untouched at `ab476ab…`.
+  `c23d965a3b722712ce31df8e436647c495b67fc9539cd4d5f32d77593437ff6a`; wording fix
+  for `breakdown-review.md` and the procedures it links, and the guard scenario
+  now cites `procedures/guard.md` reached from `schema.yaml` plan/apply
+  instructions, not from entry points); external release/merge remains an
+  owner/PR gate; external checkout untouched at `ab476ab…`.
+- **Second-pass Task 15 review fixes:** shared review decisions deduplicated
+  (`procedures/fallback.md` owns failed-round definition; `references/failure.md`
+  owns reasons; `references/selection.md#opencode-variants` owns variant
+  rerun/listing) and candidate digest became `bffcb4ab…` (source `6fb9c9c…`).
+  Task 4.3 remains **unticked pending the C17 owner decision**. Baseline setup and
+  rollback were rerun against published main `92b4d03` (not the live consumer's
+  older stamp base `80a310b`); the real resume point records whole-branch review,
+  apply receipt, verify and finalize through step 9 with stop before step 10, plus
+  unpatched host-installed `~/.claude/skills/task-run` and the requirement to
+  install/release bridge skills or obtain an explicit owner waiver for those
+  phases. Planning texts (`design.md`, `proposal.md`, `tasks.md` 3.2) now state
+  PR17 supersedes pre-PR17 host recipes/restrictions/trial expectations.
 - **Cutover draft gate (I1):** PR stays draft with no `gh pr ready`, auto-merge or
   merge until the external bridge release (with C17 decision) and the
   `authoring-check` required-branch confirmation hold.

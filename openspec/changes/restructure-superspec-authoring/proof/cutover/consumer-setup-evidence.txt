@@ -1,54 +1,37 @@
-=== baseline schema setup (fork main 80a310b)
-commit: 80a310b4d1df3e68cf3d3daa8e852de1a24ea928
-installed: 2026-12-16
+=== published baseline schema setup (fork main 92b4d03; bridge skills)
+commit: 92b4d037c966686cc50d5f4e848c9d4f7cf3846c
 === step 5 checks
+Note: Schema commands are experimental and may change.
 ✓ Schema 'superspec' is valid
 names checked: brainstorming executing-plans finishing-a-development-branch requesting-code-review subagent-driven-development test-driven-development using-git-worktrees writing-plans
-=== step 8 finish
-Available schemas:
-  superspec (project)
-No items found to validate.
-[main e816d91] feat: add the Superspec schema
-commit: 80a310b4d1df3e68cf3d3daa8e852de1a24ea928
-installed: 2026-12-16
-entrypoints:
-rules: checked-tree.md question-boundary.md review.md stop-check.md
 === result
-e816d91 feat: add the Superspec schema
-1f06e97 chore: initial consumer with bridge skills
-e4abc56f8b57b710f751444490ccca491b05d65adc1159b741e13f4584a62507  -
+2c4d0d6 feat: add the Superspec schema
+7a97b9b chore: initial consumer with bridge skills
+318aecded71b0f6bfecaecea7e24911090b8fa2b1d9c9f94dda0debb64cf2c9a  -
 # Written by superspec-setup: the fork commit this schema copy came from.
 # superspec-setup reads it as the base of a three-way update. Do not edit.
 source: https://github.com/raidenyn/superspec
 ref: main
-commit: 80a310b4d1df3e68cf3d3daa8e852de1a24ea928
+commit: 92b4d037c966686cc50d5f4e848c9d4f7cf3846c
 installed: 2026-12-16
 entrypoints:
 rules: checked-tree.md question-boundary.md review.md stop-check.md
-=== new schema setup (fork main 077da77, candidate da16b19)
-commit: 077da777f251fc58d22be2ae02a81530ff3b58cb
-installed: 2026-12-16
+
+=== candidate schema setup (fork main 6fb9c9c, candidate bffcb4a)
+commit: 6fb9c9c2c2f139ff87bb938e4990dbb3622d15fd
 === step 5 checks
+Note: Schema commands are experimental and may change.
 ✓ Schema 'superspec' is valid
 names checked: brainstorming executing-plans finishing-a-development-branch subagent-driven-development test-driven-development using-git-worktrees writing-plans
-=== step 8 finish
-Available schemas:
-  superspec (project)
-No items found to validate.
-[main 81a5366] feat: add the Superspec schema
-commit: 077da777f251fc58d22be2ae02a81530ff3b58cb
-installed: 2026-12-16
-entrypoints: breakdown-review.md head-review.md reviewer-selection.md ship-resume.md
-rules: mode.md outcomes.md question-boundary.md reviewer.md
 === result
-81a5366 feat: add the Superspec schema
-984fe11 chore: initial consumer with bridge skills
-3d0624e566238d0d492b0171e36793106a7bf32bf002eec16d321de53bb75363  -
+3a6cfe2 feat: add the Superspec schema
+3840446 chore: initial consumer with bridge skills
+8e55fe720ccc368dbb68a8845c53016e4630afd8b3370f7638e5d49c946a64d3  -
 # Written by superspec-setup: the fork commit this schema copy came from.
 # superspec-setup reads it as the base of a three-way update. Do not edit.
 source: https://github.com/raidenyn/superspec
 ref: main
-commit: 077da777f251fc58d22be2ae02a81530ff3b58cb
+commit: 6fb9c9c2c2f139ff87bb938e4990dbb3622d15fd
 installed: 2026-12-16
 entrypoints: breakdown-review.md head-review.md reviewer-selection.md ship-resume.md
 rules: mode.md outcomes.md question-boundary.md reviewer.md
