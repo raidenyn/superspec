@@ -286,6 +286,12 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
   C17 marker mapping and the bridge release remain open follow-ups and are not
   claimed fixed by this Superspec PR.
 - **Final review state:** independent Claude Opus 5.5 review approved A5 N1/L2/N3
-  at `da067e9`; the remaining changes are owner-direction proof/task records,
-  apply/verify/finalize artifacts and spec archive synchronization. No source or
-  delivered schema/docs behavior changes.
+  at `da067e9`. Later changes on this PR added the owner merge-first proof/task
+  records, apply/verify/finalize artifacts, spec archive synchronization, the
+  fast/full check split and CI/contributor docs update (`6e22134`), the CodeQL
+  workflow (`7e858f6`), and the CodeQL slug-regex fix (`6e8a91d`). A follow-up
+  Opus 5.5 review of `da067e9..6e8a91d` requested the fast-check exit-code fix,
+  spec/check consistency update, merge-first brainstorm record, proof link/
+  decision cleanup, fast-path tests, Purpose text and PR-body refresh; those
+  are addressed in the follow-up commit on this PR. Delivered schema behavior
+  remains unchanged from `da067e9`.

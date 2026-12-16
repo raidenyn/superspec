@@ -32,7 +32,7 @@ Publish `src/docs/` to `docs/` using shared inclusions for exact rules. Separate
 
 ### Gates
 
-Run `pnpm check` at pre-commit, required CI and agent verification. Reject stale builds, invalid OpenSpec output, duplicate IDs, broken links and orphans. Report sources and excess; no suppressions.
+Run fast `pnpm check` at pre-commit and agent turn verification; run `pnpm check:full` in required CI and final gates. The fast path covers type-checking, fast unit tests, output comparison, static copy checks and budgets; the full path adds all tests and OpenSpec CLI copy-only validation. Reject stale builds, invalid OpenSpec output, duplicate IDs, broken links and orphans. Report sources and excess; no suppressions.
 
 - Reject identical Markdown prose paragraphs across authored rules and procedures after trimming and collapsing whitespace. Exclude generated copies and template syntax.
 - Reject cycles across includes and both execution link types in memory. Exclude human navigation and workflow handoffs that start or resume another step, including template handoffs.

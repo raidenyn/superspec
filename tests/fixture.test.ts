@@ -239,6 +239,24 @@ test('validates a copy in an isolated offline CLI environment', async () => {
   }
 });
 
+test('verifyCopy skips only the CLI stage when cli is false', async () => {
+  const output = rendered();
+  const previous = process.env.PATH;
+  process.env.PATH = '';
+  try {
+    assert.deepEqual(await verifyCopy(output, { cli: false }), []);
+  } finally {
+    if (previous === undefined) {
+      delete process.env.PATH;
+    } else {
+      process.env.PATH = previous;
+    }
+  }
+
+  const broken = editFile(output, ENTRYPOINT, '#read-only', '#missing-anchor');
+  assert.ok((await verifyCopy(broken, { cli: false })).length > 0);
+});
+
 test('names the source and missing anchor of a broken link', async () => {
   const output = editFile(rendered(), ENTRYPOINT, '#read-only', '#missing-anchor');
 

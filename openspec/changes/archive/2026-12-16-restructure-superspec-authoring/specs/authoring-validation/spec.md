@@ -1,11 +1,15 @@
 ## ADDED Requirements
 
 ### Requirement: Static acceptance
-Pre-commit, required CI and agent verification SHALL use the same static `pnpm check`. It SHALL report sources and violations, exit nonzero on any failure, permit no suppressions, require no live agents and leave tracked output untouched. `pnpm stats` SHALL report total reachable context without gating it.
+Pre-commit and agent turn verification SHALL use the fast static `pnpm check`; required CI and final gates SHALL use `pnpm check:full`. Both SHALL report sources and violations, exit nonzero on any failure, permit no suppressions, require no live agents and leave tracked output untouched. `pnpm check` SHALL cover type-checking, fast unit tests, output comparison, static copy checks and budgets; `pnpm check:full` SHALL add all tests and OpenSpec CLI copy-only validation. `pnpm stats` SHALL report total reachable context without gating it.
 
 #### Scenario: Stale distribution
-- **WHEN** committed output differs from a clean build, including obsolete generated files, or OpenSpec rejects the copied schema
+- **WHEN** committed output differs from a clean build, including obsolete generated files
 - **THEN** checking fails without repairing the checkout
+
+#### Scenario: Copied schema rejection
+- **WHEN** OpenSpec rejects the copied schema
+- **THEN** `pnpm check:full` fails without repairing the checkout
 
 ### Requirement: Body and context budgets
 Each authored and rendered body including human prose SHALL contain at most 500 whitespace-separated words and fewer than 500 lines. Exclude source frontmatter. Measure manifest instructions separately. An instruction plus its template SHALL fit 800 words. Each step, external entry and conditional target SHALL fit 1,500 words including any template and distinct required bodies, with at most two successive required hops after expansion.

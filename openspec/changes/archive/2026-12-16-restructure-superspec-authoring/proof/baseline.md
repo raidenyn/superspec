@@ -172,9 +172,9 @@ Manifest fields (`name`, `version`, `description`, artifact `id`/`generates`/`re
 `description`, `apply.requires`/`tracks`) have one owner: `src/workflow.yaml`. The DAG at
 baseline is `brainstorm → proposal → specs → tasks → plan → apply → verify → finalize`, with
 `design` requiring `brainstorm` and `tasks` requiring both `specs` and `design`; `proposal`
-requires `brainstorm` alone and `specs` requires `proposal` alone ([schema.yaml](../../../schemas/superspec/schema.yaml)
+requires `brainstorm` alone and `specs` requires `proposal` alone ([schema.yaml](../../../../schemas/superspec/schema.yaml)
 89–90, 135–136, 179–180, 223–225). `requires` values must be preserved exactly (the
-[verify-receipt spec](../../../specs/verify-receipt/spec.md) and CLI both depend on
+[verify-receipt spec](../../../../specs/verify-receipt/spec.md) and CLI both depend on
 file-existence semantics).
 
 ### 4.1 Operation-level inventory: recovery and selection branches

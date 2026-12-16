@@ -448,8 +448,8 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   (https://github.com/raidenyn/agentic-development-skills/issues/194, added to
   project #6) in another session and was **not** modified here. The unchanged
   consumer classifier still classifies in-session calls as `writer`; **C17 remains
-  unresolved/blocked until issue #194 is released**, task 4.3 remains unticked,
-  and no C17-fixed claim is made.
+  unresolved/blocked until issue #194 is released**, task 4.3 is complete under
+  the owner's merge-first override, and no C17-fixed claim is made.
 - **External skills bridge:** bridge patch (digest `c23d965a…`) is locally tested
   but **not released or merged** in `raidenyn/agentic-development-skills`;
   owner/PR must release it with the issue #194 marker mapping and resolve C17

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change restructure-superspec-authoring. Update Purpose after archive.
+Define how Superspec composes typed domain Markdown into the delivered schema and current documentation with directed includes, stable entry points and deterministic output paths.
 
 ## Requirements
 

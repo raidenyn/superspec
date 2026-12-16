@@ -72,9 +72,12 @@ async function liveState(): Promise<Map<string, string | undefined>> {
 }
 
 /** Run the exported check function and capture its diagnostics. */
-async function runCheck(root: string): Promise<{ code: number; diagnostics: string[] }> {
+async function runCheck(
+  root: string,
+  options: { cli?: boolean } = {},
+): Promise<{ code: number; diagnostics: string[] }> {
   const diagnostics: string[] = [];
-  const code = await check(root, (line) => diagnostics.push(line));
+  const code = await check(root, (line) => diagnostics.push(line), options);
   return { code, diagnostics };
 }
 
@@ -264,6 +267,33 @@ test('passes on a clean overlay with the staged README and full schema', async (
     assert.deepEqual(config.lifecycle?.triggers, [
       { on: 'change.apply.completed', action: 'superspec-apply-completed', mode: 'auto' },
     ]);
+  });
+});
+
+test('fast check skips CLI validation but still reports static drift', async () => {
+  await withCleanOverlay(async ({ root }) => {
+    const previous = process.env.PATH;
+    process.env.PATH = '';
+    try {
+      const fast = await runCheck(root, { cli: false });
+      assert.equal(fast.code, 0, fast.diagnostics.join('\n'));
+      assert.deepEqual(fast.diagnostics, []);
+    } finally {
+      if (previous === undefined) {
+        delete process.env.PATH;
+      } else {
+        process.env.PATH = previous;
+      }
+    }
+
+    const schema = join(root, 'openspec/schemas/superspec/schema.yaml');
+    await writeFile(schema, `${await readFile(schema, 'utf8')}\n# drift\n`);
+    const drifted = await runCheck(root, { cli: false });
+    assert.equal(drifted.code, 1);
+    assert.ok(
+      drifted.diagnostics.some((line) => line.includes('schema.yaml')),
+      drifted.diagnostics.join('\n'),
+    );
   });
 });
 
