@@ -669,6 +669,11 @@ test('rendered workflow and fork guides cover required behavior and differences'
     /whole-branch review re-reviews fixes up to the cap/i,
     'the tutorial must describe the whole-branch review loop',
   );
+  assert.match(
+    tutorial,
+    /fixes failing required checks, conflicts and write-access comments/,
+    'the tutorial must name failing required checks in the ready-gate watch step',
+  );
 
   const flow = prose(rendered('docs/concepts/flow.md'));
   assert.match(flow, /6 Archival/, 'the flowchart must label archival as phase 6');

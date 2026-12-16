@@ -23,7 +23,7 @@ This tutorial walks a change from idea to a merged pull request. Install Supersp
 ## 3. Finalize and archive
 
 1. Ask for `openspec-continue-change` to start `finalize`. The ship flow checks the verified tree, merges back, writes `finalize.md`, syncs specs and archives the change, and opens a draft pull request.
-2. Watch the pull request as the agent fixes failing checks, conflicts and write-access comments. When the ready gate holds, it runs the head review. If the review stops (`Head review stopped:` in the pull request body), keep the pull request a draft, fix the cause, append `, cleared` to that line and ask the agent to continue.
+2. Watch the pull request as the agent fixes failing required checks, conflicts and write-access comments. When the ready gate holds, it runs the head review. If the review stops (`Head review stopped:` in the pull request body), keep the pull request a draft, fix the cause, append `, cleared` to that line and ask the agent to continue.
 3. Once the head review records a `Head review:` line for the current head, the flow marks the pull request ready, requests review, arms auto-merge and watches until merge or close. A ready pull request with nothing to wait for merges immediately when auto-merge is armed.
 
 If a run is interrupted, resume with the matching OpenSpec skill. After the change is archived, tell the agent to follow `finalize` in `openspec/schemas/superspec/schema.yaml`. Use the `spec-driven` schema to run OpenSpec's own workflow for one change instead.
