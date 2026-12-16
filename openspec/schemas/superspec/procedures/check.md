@@ -1,6 +1,6 @@
 # Check round
 
-Run it as the [review round](round.md) says, with the additions below. The caller supplies its inputs and question, and the stop record.
+Run it as the [review round](round.md) says, with the additions below. The caller supplies its inputs and question, and the stop record. It inherits the review's child role by the [child role marker](../references/child-role.md).
 
 ## End of the rounds
 

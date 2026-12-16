@@ -34,6 +34,7 @@ const REVIEW_UNITS = [
   ['catch-up', 'review/procedures/catch-up.md', 'procedure'],
   ['recheck', 'review/procedures/recheck.md', 'procedure'],
   ['records', 'review/references/records.md', 'reference'],
+  ['child-role', 'review/references/child-role.md', 'reference'],
 ] as const;
 
 /** The four operation-named entry points from Task 1. */
@@ -178,6 +179,7 @@ test('stages every real review source and the four stable entry points', () => {
     'procedures/recovery.md',
     'references/planning-inputs.md',
     'references/records.md',
+    'references/child-role.md',
     'entrypoints/reviewer-selection.md',
     'entrypoints/breakdown-review.md',
     'entrypoints/head-review.md',
@@ -226,6 +228,73 @@ test('a round asks for the verdict and hands every finding to the fix owner', ()
   assert.equal(readTo('round', 'check'), undefined);
 
   matches(fix, /Fix the findings you accept and note why you reject any critical or high one/);
+});
+
+test('every child prompt carries its role marker from one shared owner', () => {
+  const role = body('child-role');
+  const round = body('round');
+  const fix = body('fix');
+  const check = body('check');
+  const resume = body('check-resume');
+  const apply = body('apply-review');
+  const prompt = body('apply-review-prompt');
+  const head = body('head-review-entry');
+
+  contains(role, '<!-- superspec:child-role=reviewer-docs -->');
+  contains(role, '<!-- superspec:child-role=reviewer-implementation -->');
+  contains(role, '<!-- superspec:child-role=writer -->');
+  matches(role, /first non-whitespace line/);
+  matches(role, /no text before it and no conflicting role marker in the prompt/);
+  matches(role, /planning, batched, catch-up and breakdown reviews/);
+  matches(role, /apply task and whole-branch reviews, and head reviews/);
+  matches(role, /writable post-cap fixer/);
+  matches(role, /A check round inherits the role of the review it checks/);
+  matches(role, /Retries and fallbacks keep the role/);
+
+  for (const [id, text] of state().output.bodies) {
+    if (id === 'child-role') continue;
+    assert.doesNotMatch(text, /<!--\s*superspec:child-role=/, `${id} duplicates a role marker`);
+  }
+  for (const id of ['round', 'fix', 'check', 'check-resume', 'planning-review', 'batch', 'catch-up', 'breakdown-review', 'head-review']) {
+    assert.doesNotMatch(body(id), /first non-whitespace line/, `${id} duplicates placement policy`);
+  }
+
+  assert.equal(readTo('round', 'child-role')?.kind, 'required');
+  matches(round, /review's child role from the \[child role marker\]/);
+  matches(round, /Start its prompt with that role's marker/);
+  assert.equal(readTo('fallback-retry', 'child-role')?.kind, 'required');
+  matches(body('fallback-retry'), /retry and any fallback child prompt keep the review's role marker by the \[child role marker\]/);
+
+  for (const [id, text] of [
+    ['planning-review', body('planning-review')],
+    ['batch', body('batch')],
+    ['catch-up', body('catch-up')],
+    ['breakdown-review', body('breakdown-review')],
+  ] as const) {
+    contains(text, '`reviewer-docs` child role');
+    assert.ok(readTo(id, 'child-role'), `${id} does not link the child role marker`);
+  }
+  assert.equal(readTo('planning-review', 'child-role')?.kind, 'conditional');
+  assert.equal(readTo('batch', 'child-role')?.kind, 'required');
+  assert.equal(readTo('catch-up', 'child-role')?.kind, 'required');
+  assert.equal(readTo('breakdown-review', 'child-role')?.kind, 'required');
+
+  assert.equal(readTo('check', 'child-role')?.kind, 'required');
+  assert.equal(readTo('check-resume', 'child-role')?.kind, 'required');
+  matches(check, /It inherits the review's child role by the \[child role marker\]/);
+  matches(resume, /The check round inherits the review's child role by the \[child role marker\]/);
+
+  assert.equal(readTo('fix', 'child-role')?.kind, 'required');
+  matches(fix, /Start its prompt with the \`writer\` marker from the \[child role marker\]/);
+
+  assert.equal(readTo('apply-review', 'child-role')?.kind, 'required');
+  assert.equal(readTo('apply-review-prompt', 'child-role')?.kind, 'required');
+  matches(apply, /Every apply review uses the \`reviewer-implementation\` child role from the \[child role marker\]/);
+  matches(prompt, /Start the prompt with the exact marker for the \`reviewer-implementation\` child role from the \[child role marker\]/);
+
+  assert.equal(readTo('head-review-entry', 'child-role')?.kind, 'required');
+  assert.ok(state().graph.edges.some((edge) => edge.from === 'head-review' && edge.to === 'child-role' && edge.kind === 'required'));
+  matches(head, /`reviewer-implementation` \[child-role\]/);
 });
 
 test('a failed round is defined before success and then retried and replaced', () => {

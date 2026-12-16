@@ -5,7 +5,7 @@ type: procedure
 
 # Check round
 
-Run it as the [review round](round.md "required") says, with the additions below. The caller supplies its inputs and question, and the stop record.
+Run it as the [review round](round.md "required") says, with the additions below. The caller supplies its inputs and question, and the stop record. It inherits the review's child role by the [child role marker](../references/child-role.md "required").
 
 ## End of the rounds
 

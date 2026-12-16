@@ -556,7 +556,9 @@ test('head review links shared check and round, keeps inputs and listings, and s
   const outcomes = body('outcomes');
 
   assert.ok(state().graph.edges.some((edge) => edge.from === 'head-review' && edge.to === 'round' && edge.kind === 'required'));
+  assert.ok(state().graph.edges.some((edge) => edge.from === 'head-review' && edge.to === 'child-role' && edge.kind === 'required'));
   assert.equal(readTo('head-review-entry', 'round')?.kind, 'required');
+  assert.equal(readTo('head-review-entry', 'child-role')?.kind, 'required');
   assert.equal(readTo('head-review-entry', 'check')?.kind, 'conditional');
   assert.equal(readTo('head-review-entry', 'ship-monitor')?.kind, 'conditional');
   assert.equal(readTo('head-review-entry', 'outcomes')?.kind, 'conditional');
@@ -569,6 +571,7 @@ test('head review links shared check and round, keeps inputs and listings, and s
   matches(headReview, /each round after `git fetch origin <base>`, review `git diff origin\/<base>\.\.\.HEAD` with archived change folder/);
   matches(headReview, /ask whether head implements archived specs, design, tasks correctly and completely, without defects, ready to merge/);
   matches(headReview, /`<step>` `head`/);
+  matches(headReview, /files and `reviewer-implementation` \[child-role\]/);
   matches(headReview, /Writable fix files: those findings name, test dirs named from repo test locations, non-ignored files one test run creates, named after one test run before first record/);
   ordered(headReview, [
     'Run every fresh eligible round by the [round procedure]',

@@ -102,6 +102,7 @@ test('stages the real reviewer rule and host references in the full source tree'
     ['claude-code', 'review/references/claude-code.md', 'reference'],
     ['opencode', 'review/references/opencode.md', 'reference'],
     ['failure', 'review/references/failure.md', 'reference'],
+    ['child-role', 'review/references/child-role.md', 'reference'],
   ] as const;
 
   for (const [id, path, type] of units) {
@@ -113,6 +114,7 @@ test('stages the real reviewer rule and host references in the full source tree'
 
   assert.ok(output.files.has(REVIEWER), `missing emitted ${REVIEWER}`);
   for (const path of REFERENCES) assert.ok(output.files.has(path), `missing emitted ${path}`);
+  assert.ok(output.files.has(`${SCHEMA}/references/child-role.md`), 'missing emitted child-role reference');
 
   assert.equal(project.units.get('reviewer-selection')?.path, 'entrypoints/reviewer-selection.md');
   assert.equal(readTo('reviewer-selection', 'reviewer')?.kind, 'required');
@@ -258,7 +260,7 @@ test('defines failed rounds by the tool call, verdict line, host limit and reaso
 });
 
 test('keeps obsolete CLI, restriction and containment references out of runtime review Markdown', () => {
-  const all = [body('reviewer'), body('selection'), body('claude-code'), body('opencode'), body('failure')];
+  const all = [body('reviewer'), body('selection'), body('claude-code'), body('opencode'), body('failure'), body('child-role')];
   for (const text of all) {
     assert.doesNotMatch(text, OBSOLETE_CLI, 'runtime review Markdown kept an obsolete CLI or restriction reference');
     assert.doesNotMatch(text, /\]\(\s*https?:/i, 'runtime Markdown gained an external link');
@@ -292,7 +294,7 @@ test('stages the reviewer rule and host references within every budget', () => {
   const { graph, output } = state();
   const reports = measure(graph, output);
 
-  for (const id of ['reviewer', 'selection', 'claude-code', 'opencode', 'failure']) {
+  for (const id of ['reviewer', 'selection', 'claude-code', 'opencode', 'failure', 'child-role']) {
     for (const metric of ['source-words', 'source-lines', 'rendered-words', 'rendered-lines'] as const) {
       const report = reports.find((candidate) => candidate.source === 'unit' && candidate.id === id && candidate.metric === metric);
       assert.ok(report, `no ${metric} report for ${id}`);

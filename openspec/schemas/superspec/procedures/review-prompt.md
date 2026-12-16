@@ -1,6 +1,6 @@
 # Apply review prompt
 
-The prompt is the executor's own reviewer prompt body (task reviewer, re-review or code reviewer template with its review package and inputs), without the template's model line and Model Selection advice, plus the [round procedure](round.md)'s request for the final `Verdict:` line and the class mapping below. Always give the review package path; the reviewer reads the diff from it.
+Start the prompt with the exact marker for the `reviewer-implementation` child role from the [child role marker](../references/child-role.md). The rest is the executor's own reviewer prompt body (task reviewer, re-review or code reviewer template with its review package and inputs), without the template's model line and Model Selection advice, plus the [round procedure](round.md)'s request for the final `Verdict:` line and the class mapping below. Always give the review package path; the reviewer reads the diff from it.
 
 If the Superpowers templates and scripts are missing too, the prompt is the head review's question applied to the branch, with `git diff <merge base>...HEAD` (or the fix range) inline, and the round lines go under "Decided without you" in place of a ledger.
 

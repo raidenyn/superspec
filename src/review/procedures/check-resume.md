@@ -5,7 +5,7 @@ type: procedure
 
 # Check round resume
 
-When the check round runs after a cleared stop or fails for good, follow this procedure.
+When the check round runs after a cleared stop or fails for good, follow this procedure. The check round inherits the review's child role by the [child role marker](../references/child-role.md "required").
 
 After a cleared stop, run the check round on the reviewer the stop list records as in use: a recorded cell that cannot start is a failed round with the usual retry and fallback to the current session's model, and a recorded fallback means the current session's own model, whose failure stops and asks as a failed round does.
 

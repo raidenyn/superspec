@@ -393,6 +393,8 @@ test('apply reviews cover both executors and manual fallback without a writable 
   matches(prompt, /If the Superpowers templates and scripts are missing too, the prompt is the head review's question applied to the branch, with `git diff <merge base>\.\.\.HEAD` \(or the fix range\) inline/);
 
   assert.equal(readTo('apply-review', 'reviewer')?.kind, 'required');
+  assert.equal(readTo('apply-review', 'child-role')?.kind, 'required');
+  matches(apply, /Every apply review uses the \`reviewer-implementation\` child role from the \[child role marker\]/);
   matches(apply, /Choose the reviewer and cap by the \[reviewer rule\]/);
   matches(apply, /Read the run mark from the session checkout noted in apply pre-flight: `git -C <Session checkout> rev-parse --git-dir`/);
   matches(apply, /never the apply worktree's git dir/);
@@ -435,6 +437,8 @@ test('apply reviews cover both executors and manual fallback without a writable 
   matches(prompt, /the controller grades "⚠️ Cannot verify" items as the executor does, a confirmed gap counting as high/);
   matches(prompt, /When its count differs from the `Verdict:` line, its count decides the loop; the line still decides whether the round ran/);
   assert.equal(readTo('apply-review-prompt', 'round')?.kind, 'required');
+  assert.equal(readTo('apply-review-prompt', 'child-role')?.kind, 'required');
+  matches(prompt, /Start the prompt with the exact marker for the \`reviewer-implementation\` child role from the \[child role marker\]/);
   assert.ok(!prose(prompt).includes('Verdict: <n> critical, <n> high, <n> low'), 'the verdict grammar has one owner');
 
   matches(failures, /a failed round and its retry count neither toward the Review rule's cap nor toward the executor's fix-loop cap or breaker/);
@@ -912,6 +916,7 @@ test('a copied apply and verification schema resolves every runtime link', async
       `${SCHEMA}/procedures/ready-finalize.md`,
       `${SCHEMA}/procedures/missing-apply.md`,
       `${SCHEMA}/references/checked-tree.md`,
+      `${SCHEMA}/references/child-role.md`,
     ];
     for (const source of sources) {
       const text = await readFile(join(root, source), 'utf8');
