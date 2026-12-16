@@ -1,36 +1,36 @@
 method scripted-simulation
 fresh-agent-session no
 bridge-skills-source /tmp/opencode/cutover-consumer-bridge/skills (copied locally; not loaded by a host agent)
-source-revision 6fb9c9c2c2f139ff87bb938e4990dbb3622d15fd
-candidate-digest bffcb4ab5220d92fc332484c05255fa7f5f69dc486853a02c3a7481c45bcaf8a
+source-revision e84635b6cad3eb50d295c63459579a3a46448a7f
+candidate-digest a67baf6147d71d5a30cbeac80b98f9a3d6422729c00f5d70d55f9c1b7e851732
 bridge-patch-digest c23d965a3b722712ce31df8e436647c495b67fc9539cd4d5f32d77593437ff6a
-main-base 6fb9c9c2c2f139ff87bb938e4990dbb3622d15fd
-overlay-head b828dafd65120e9f13215f71456067e630a8734d
+main-base e84635b6cad3eb50d295c63459579a3a46448a7f
+overlay-head 8325c33ce1e56b31ddadaffed658c9c7afd09596
 review-attempt-1-exit=1
 review-attempt-2-exit=0
 whole-branch-failure-reason: error: Model unavailable: rehearsal tool failure
 whole-branch-verdict: Verdict: 0 critical, 0 high, 0 low
-apply-receipt-head 24ad96337c2dd6624c8e81b539eeed1100c752cf
-verify-test-count 239
-checked-tree 6d97f003865ca1bcc8b23a5accbbc91a5bc87649
-verify-head 24ad96337c2dd6624c8e81b539eeed1100c752cf
-verify-commit-head b9f7373f2c3f7be453f2e3b1dc630a0adeb185c0
-gate-pass checked-tree=6d97f003865ca1bcc8b23a5accbbc91a5bc87649
-archive-head 437662471880ed3639b73b00154c3b51f98bcfe8
+apply-receipt-head 91a078226a7cdb55af01704e7dbc1ce869a782a6
+verify-test-count 240
+checked-tree 64e8247eecae40d72d26bd7e3fecfdcbaac7eb06
+verify-head 91a078226a7cdb55af01704e7dbc1ce869a782a6
+verify-commit-head 47185a379a2f2f52f115c94d9e0feaa8edbd277a
+gate-pass checked-tree=64e8247eecae40d72d26bd7e3fecfdcbaac7eb06
+archive-head aafd0ae1fa5a025ee09ace4eb32b1ec49c7b6252
 archived-path openspec/changes/archive/2026-12-16-restructure-superspec-authoring
 draft-pr-url https://github.com/rehearsal/superspec/pull/1
-draft-pr-commit 95275dfe0874437e7f44d2ecc79fa60f764f6eaa
-scripted-reentry-1: checkout=/tmp/opencode/selfhost-rehearsal-pr17-r2; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step6_reached=yes; step7_done=yes; next=step 8 Monitor draft
-head-review-line Head review: 1 rounds, reviewer rehearsal-model, clean, head 95275dfe0874437e7f44d2ecc79fa60f764f6eaa
+draft-pr-commit 69705bb7b8d3a2f6a4fdaa2790bf3893a9a0b787
+scripted-reentry-1: checkout=/tmp/opencode/selfhost-rehearsal-child-role2; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step6_reached=yes; step7_done=yes; next=step 8 Monitor draft
+head-review-line Head review: 1 rounds, reviewer rehearsal-model, clean, head 69705bb7b8d3a2f6a4fdaa2790bf3893a9a0b787
 head-review-verdict Verdict: 0 critical, 0 high, 0 low
 scripted-reentry-1-stop=stopped before step 10 Ready; no gh pr ready or gh pr merge call
-scripted-reentry-2: checkout=/tmp/opencode/selfhost-rehearsal-pr17-r2; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step9_done=yes; next=step 10 Ready; stop=before Ready
-final-head 95275dfe0874437e7f44d2ecc79fa60f764f6eaa
+scripted-reentry-2: checkout=/tmp/opencode/selfhost-rehearsal-child-role2; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step9_done=yes; next=step 10 Ready; stop=before Ready
+final-head 69705bb7b8d3a2f6a4fdaa2790bf3893a9a0b787
 mock-gh-calls:
-pr create --draft --base main --head change/restructure-superspec-authoring --title feat: superspec authoring restructuring --body-file /tmp/opencode/selfhost-evidence-pr17-r2/pr-body.md
+pr create --draft --base main --head change/restructure-superspec-authoring --title feat: superspec authoring restructuring --body-file /tmp/opencode/selfhost-evidence-child-role2/pr-body.md
 pr view 1 --json state,isDraft,mergeable,headRefOid,baseRefName,comments,reviews,reviewRequests,autoMergeRequest
 api repos/rehearsal/superspec/rules/branches/main
 api repos/rehearsal/superspec/branches/main --jq .protection.required_status_checks.contexts
 pr checks 1
 pr view 1 --json headRefOid --jq .headRefOid
-pr edit 1 --body-file /tmp/opencode/selfhost-evidence-pr17-r2/pr-body-edited.md
+pr edit 1 --body-file /tmp/opencode/selfhost-evidence-child-role2/pr-body-edited.md

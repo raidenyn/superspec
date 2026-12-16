@@ -14,31 +14,35 @@ was pushed, no PR was opened and no live consumer was upgraded.
   request #17 from raidenyn/docs/skill-subagent-review-guidelines`). Merged
   living specs are authoritative and PR17's review-execution semantics were
   ported into the authored `src/` sources, tests and change deltas.
-- Source revision containing the PR17 port and remaining Task 15 review fixes:
-  `6fb9c9c2c2f139ff87bb938e4990dbb3622d15fd` (`fix(authoring): address Task 15
-  review findings`, after PR17 port `077da777f251fc58d22be2ae02a81530ff3b58cb`);
+- Source revision containing the PR17 port, review fixes and C17 option 1 child-role markers:
+  `e84635b6cad3eb50d295c63459579a3a46448a7f` (`feat(authoring): add child-role
+  prompt markers`, after PR17 port `077da77…` and review fixes `6fb9c9c…`);
   evidence and Task 15 evidence updates are committed after it.
 - Candidate schema tree digest (recipe
   `find openspec/schemas/superspec -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum`):
-  `bffcb4ab5220d92fc332484c05255fa7f5f69dc486853a02c3a7481c45bcaf8a`
-  (76 schema files; supersedes `da16b19…` and the pre-PR17 Trial 5 digest
-  `77b652…`).
+  `a67baf6147d71d5a30cbeac80b98f9a3d6422729c00f5d70d55f9c1b7e851732`
+  (77 schema files; supersedes `bffcb4ab…`, `da16b19…` and the pre-PR17 Trial 5
+  digest `77b652…`).
 - Candidate `schema.yaml` SHA-256:
   `75de7da33678d3362ffab3ab629e7c9f63a5ec7932e19eb5daf7f189415490dc`
-  (unchanged by the PR17 port and deduplication; the PR17 behavior lives in the
-  delivered rule, procedure and reference Markdown). Generated schema + reserved
-  docs digest (same files recipe including `openspec/schemas/superspec` and the
-  five reserved `docs/` trees):
-  `a589dccb7f277a9d266716922fc664f12e8e8e0c576c635185ea03a10b2c6af2`.
+  (unchanged by the PR17 port, deduplication and marker contract; the behavior
+  lives in the delivered rule, procedure and reference Markdown). Generated schema
+  + reserved docs digest (same files recipe including
+  `openspec/schemas/superspec` and the five reserved `docs/` trees):
+  `b02ac389f490d57ba10d39c919ed221897811fa4dc71684d381c13e9030692c9`.
 - Consumer bridge patch: [cutover/consumer-bridge.patch](cutover/consumer-bridge.patch),
   SHA-256 `c23d965a3b722712ce31df8e436647c495b67fc9539cd4d5f32d77593437ff6a`,
   364 lines, 15 files changed against consumer revision `ab476ab…`. It was
-  applied only in disposable clones.
+  applied only in disposable clones. This patch is unchanged by the child-role
+  marker option; the consumer marker-mapping bridge is tracked separately in
+  `raidenyn/agentic-development-skills` issue #194
+  (https://github.com/raidenyn/agentic-development-skills/issues/194, added to
+  project #6) and is pending another session.
 - Disposable fork revisions: baseline `main` at
   `92b4d037c966686cc50d5f4e848c9d4f7cf3846c` (published fork main; the live
   consumer's older stamp base is `80a310b…`) and test `main` at
-  `6fb9c9c2c2f139ff87bb938e4990dbb3622d15fd` (candidate schema tree digest
-  `bffcb4ab…`; never pushed). GitHub clone URLs were mapped to these local
+  `e84635b6cad3eb50d295c63459579a3a46448a7f` (candidate schema tree digest
+  `a67baf61…`; never pushed). GitHub clone URLs were mapped to these local
   repositories only inside disposable test environments.
 
 ## Cutover draft gate (I1)
@@ -110,6 +114,10 @@ support both the baseline layout and the new entry points:
 The patch is **not released or merged** in `raidenyn/agentic-development-skills`.
 That external release and merge is an owner/PR gate before the schema is
 published to consumers; no claim is made that the external bridge was released.
+The C17 option 1 marker mapping is **not** in this local bridge patch: consumer
+bridge implementation is tracked in `raidenyn/agentic-development-skills` issue
+#194 (added to project #6) in another session, and C17 stays unresolved/blocked
+until that issue is released. The external repo was not modified.
 
 ## Consumer contract evidence (C1–C17)
 
@@ -123,10 +131,10 @@ gate.
 
 | Consumer | Tested revision / observed behavior | Disposition |
 |---|---|---|
-| C1 setup folder and stamp | Actual setup flow blocks from bridge `SKILL.md` ran in fresh disposable consumers against published baseline main (`92b4d03`, commit `2c4d0d6`, folder digest with stamp `318aecde…`) and candidate (`6fb9c9c`, commit `3a6cfe2`, digest with stamp `8e55fe72…`): both copied `openspec/schemas/superspec/` whole and wrote `source`, `ref`, `commit`, `installed` correctly (`92b4d03` / `6fb9c9c`, `2026-12-16`). | Continued compatibility; bridge keeps folder/stamp contract. |
+| C1 setup folder and stamp | Actual setup flow blocks from bridge `SKILL.md` ran in fresh disposable consumers against published baseline main (`92b4d03`, commit `6bf68ab`, folder digest with stamp `318aecde…`) and candidate (`e84635b`, commit `d3553a7`, digest with stamp `376c422a…`): both copied `openspec/schemas/superspec/` whole and wrote `source`, `ref`, `commit`, `installed` correctly (`92b4d03` / `e84635b`, `2026-12-16`). | Continued compatibility; bridge keeps folder/stamp contract. |
 | C2 setup name check | Widened recursive loop checked 8 names on baseline and 7 on candidate; baseline also checks `requesting-code-review` visible in its human docs. On candidate, removing fake `test-driven-development` made the widened loop print `not on disk: superpowers:test-driven-development`; old `schema.yaml` + `templates/*` glob saw only 4 names and printed none. | Bridge replacement tested locally (widened check); owner release gate. |
 | C3 setup checks and commit | Both setup runs printed `openspec schemas` including `superspec`, `openspec validate --all` exit 0, and step 8 committed the added files through the skill's baseline-path pathspec commit. | Continued compatibility. |
-| C4 stamped update | Actual update blocks from bridge `references/update.md` ran against local candidate fork (`base` `92b4d03` published main, `theirs` `6fb9c9c`): `merge` exit 0 with 75 `from-fork`, 4 `unchanged`, 1 `from-ours` (`templates/design.md`), 1 `conflict` (`schema.yaml`); `apply` refused with `stop: conflict markers are left in the result`; after owner resolution, `apply`, checks (`openspec schema validate superspec` exit 0, widened name loop 0 findings, `openspec validate --all` exit 0, 34 passed / 0 failed), report and commit all exited 0. Commit `75dc25e6` (`chore: update the Superspec schema to 6fb9c9c`) rewrote stamp `commit` to `6fb9c9c2c2f139ff87bb938e4990dbb3622d15fd` and `installed` to `2026-12-16`, kept `source`/`ref`, preserved the local design-template edit, and recorded the owner answer for the conflict. Report: [cutover/consumer-update-report.md](cutover/consumer-update-report.md); full log: [cutover/consumer-update-rollback.txt](cutover/consumer-update-rollback.txt). | Bridge tested with three-way update, local edit, owner clash resolution, deletions/additions, stamp and report. |
+| C4 stamped update | Actual update blocks from bridge `references/update.md` ran against local candidate fork (`base` `92b4d03` published main, `theirs` `e84635b`): `merge` exit 0 with 76 `from-fork`, 4 `unchanged`, 1 `from-ours` (`templates/design.md`), 1 `conflict` (`schema.yaml`); `apply` refused with `stop: conflict markers are left in the result`; after owner resolution, `apply`, checks (`openspec schema validate superspec` exit 0, widened name loop 0 findings, `openspec validate --all` exit 0, 34 passed / 0 failed), report and commit all exited 0. Commit `76043a61` (`chore: update the Superspec schema to e84635b`) rewrote stamp `commit` to `e84635b6cad3eb50d295c63459579a3a46448a7f` and `installed` to `2026-12-16`, kept `source`/`ref`, preserved the local design-template edit, and recorded the owner answer for the conflict. Report: [cutover/consumer-update-report.md](cutover/consumer-update-report.md); full log: [cutover/consumer-update-rollback.txt](cutover/consumer-update-rollback.txt). | Bridge tested with three-way update, local edit, owner clash resolution, deletions/additions, stamp and report. |
 | C5 migrate | The bridge changes one reminder pointer sentence in `skills/superspec-setup/references/migrate.md`; migrate scripts and replacement logic are unchanged, and the new file set is handled by that replacement/report path. Consumer migrate integration tests pass in the full suite above. | Continued compatibility by unchanged migration behavior; bridge pointer text tested by suite. |
 | C6 finalize pointer / reminder | Bridge reminder template, `.agents/hooked-rules` copy and non-handler `AGENTS.md` line point to `entrypoints/ship-resume.md` when present, else `finalize` in `schema.yaml`. Route check on baseline and candidate (`cutover/route-check-baseline.txt`, `cutover/route-check-new.txt`) verified the actual fallback files (`rules/review.md`, `schema.yaml` finalize, `schema.yaml` top-level `apply`) and entry points. | Bridge replacement tested; baseline continued compatibility. |
 | C7 post-tick pointer | Baseline and candidate disposable repos: after all tasks ticked, `openspec instructions apply --change posttick-check --json` printed `All tracked tasks are complete.` and no `apply:` block; both `schema.yaml` files have a top-level `apply:` key. The bridge-patched `repo-superspec-finalize.md` directs that case to the top-level `apply:` instruction. | Bridge correction tested locally (resolves the D32 contradiction); owner release gate. |
@@ -139,7 +147,7 @@ gate.
 | C14 conductor settings | Candidate `rules/reviewer.md` keeps `reviewRounds` else 5 and task-review caps; consumer conductor settings tests passed. | Continued compatibility. |
 | C15 item-run / close-run | Patched `item-run.md` cites reviewer-selection entry with fallback and keeps the "schema's steps" sentence; patched `workflow-run.md` cites ship-resume entry with fallback; `close-run.md` unchanged. Consumer task-run tests passed. | Bridge replacement for references; owner release gate. |
 | C16 run mark and reviewer precedence | Candidate `rules/reviewer.md` keeps owner instruction > run mark cell (`<git dir>/agent-harness/conductor-run.json`, `reviewModel`) > separate child on session model, and cap `reviewRounds` else 5. `rules/reviewer.md` names both fields; routing and consumer tests passed. | Continued compatibility. |
-| C17 host recipe / child classification | PR17 removes every emitted CLI reviewer recipe and restriction/containment text (`cutover/consumer-c17.txt`: 76 schema files checked, 0 obsolete CLI/restriction hits, `mapping-trial.md` absent). The unchanged consumer classifier now sees generic in-session subagent calls from PR17 as `writer` (`consumer_in_session_claude_general=writer`, no type=`writer`, OpenCode general=`writer`), while its old CLI rules still classify the removed CLI commands as `review` (`legacy_cli_claude_plan=review`, `legacy_cli_opencode_readonly=review`). The same writer classification is observed against published main `92b4d03` (`cutover/consumer-c17-main.txt`): a consumer updating today to main already meets C17 without this cutover. Thus the old C17 contract is superseded and is not continued-compatible. | **Owner decision/bridge update required** (consumer replacement or retirement); blocks consumer schema publication until resolved, and is already live on main via PR17. |
+| C17 host recipe / child classification | PR17 removes every emitted CLI reviewer recipe and restriction/containment text (`cutover/consumer-c17.txt`: 77 schema files checked, 0 obsolete CLI/restriction hits, `mapping-trial.md` absent). The candidate now emits the option 1 exact child-role markers (`references/child-role.md`): `child_role_marker_reference_present=true`, all three exact marker strings present once, `child_role_markers_present=true`, `all_three_marker_strings_owned_once=true`. The unchanged consumer classifier still sees generic in-session subagent calls as `writer` (`consumer_in_session_claude_general=writer`, no type=`writer`, OpenCode general=`writer`); legacy CLI rules still classify the removed CLI commands as `review` (`legacy_cli_claude_plan=review`, `legacy_cli_opencode_readonly=review`). The same writer classification is observed against published main `92b4d03` (`cutover/consumer-c17-main.txt`: no markers there, same writer fields): a consumer updating today to main already meets C17 without this cutover. Owner chose **option 1 explicit marker replacement**; consumer bridge implementation is tracked in `raidenyn/agentic-development-skills` issue #194 (added to project #6), pending another session. C17 is **unresolved/blocked**, not fixed, until #194 is released. | **Owner decision option 1 recorded; issue #194 release required**; task 4.3 remains unticked and consumer schema publication stays blocked. |
 
 ## Consumer setup and stamped-update rehearsal details
 
@@ -152,20 +160,22 @@ Commands ran in disposable copies; scripts and outputs are committed under
 Baseline tests use published fork main `92b4d03` (the merge of PR17), not the
 live consumer's older stamp base `80a310b`; the external consumer checkout at
 `/home/dev/repos/agentic-development-skills` was not upgraded and remains at
-`ab476ab` with its `80a310b` stamp.
+`ab476ab` with its `80a310b` stamp. The bridge patch is unchanged by the
+child-role marker option; consumer marker mapping is pending issue #194 in
+another session.
 
 - **Fresh setup, published baseline schema (bridge skills):** local fork
-  `main` = `92b4d03`. Result commit `2c4d0d6`; stamp
+  `main` = `92b4d03`. Result commit `6bf68ab`; stamp
   `commit: 92b4d037c966686cc50d5f4e848c9d4f7cf3846c`, `installed: 2026-12-16`;
   folder digest with stamp
   `318aecded71b0f6bfecaecea7e24911090b8fa2b1d9c9f94dda0debb64cf2c9a`;
   no `entrypoints/`, four baseline `rules/` files; step 5 checked 8 names; step 8
   `openspec schemas` listed `superspec`, `validate --all` exit 0.
-- **Fresh setup, candidate schema (bridge skills):** local fork `main` = `6fb9c9c`.
-  Result commit `3a6cfe2`; stamp
-  `commit: 6fb9c9c2c2f139ff87bb938e4990dbb3622d15fd`, `installed: 2026-12-16`;
+- **Fresh setup, candidate schema (bridge skills):** local fork `main` = `e84635b`.
+  Result commit `d3553a7`; stamp
+  `commit: e84635b6cad3eb50d295c63459579a3a46448a7f`, `installed: 2026-12-16`;
   folder digest with stamp
-  `8e55fe720ccc368dbb68a8845c53016e4630afd8b3370f7638e5d49c946a64d3`;
+  `376c422a2b1e1ac86dfc4537f178e9a00a15b728e708ac7dd6f030e523179ded`;
   four `entrypoints/` and four `rules/`; step 5 checked 7 names; `openspec schemas`
   listed `superspec`, `validate --all` exit 0.
 - **Route checks:** `node proof/cutover/check-bridge-routes.mjs` on the baseline
@@ -178,14 +188,14 @@ live consumer's older stamp base `80a310b`; the external consumer checkout at
   `/tmp/opencode/cutover-consumer-main-r2` (clone of `ab476ab` at `f0b03c3f`,
   schema replaced with published main `92b4d03` plus the consumer's local policy
   edit; test-only fixture). The update work clone
-  `/tmp/opencode/cutover-consumer-release-main-r2` committed the final bridge
-  patch as `63577d9c` and a nonconflicting local edit in
-  `openspec/schemas/superspec/templates/design.md` as `9f62857f`. Running the
+  `/tmp/opencode/cutover-consumer-release-child2` committed the current bridge
+  patch as `47429908` and a nonconflicting local edit in
+  `openspec/schemas/superspec/templates/design.md` as `10156a62`. Running the
   actual `update.md` blocks with `GIT_CONFIG_GLOBAL` mapping to the local
   candidate fork:
-  - prepare: `base: 92b4d03…`, `theirs: 6fb9c9c…`, `work:
-    .git/superspec-update`, `report: openspec/superspec-updates/2026-12-16-6fb9c9c.md`.
-  - merge: exit 0; 75 `from-fork`, 4 `unchanged`, 1 `from-ours`
+  - prepare: `base: 92b4d03…`, `theirs: e84635b…`, `work:
+    .git/superspec-update`, `report: openspec/superspec-updates/2026-12-16-e84635b.md`.
+  - merge: exit 0; 76 `from-fork`, 4 `unchanged`, 1 `from-ours`
     (`templates/design.md`), 1 `conflict` (`schema.yaml`).
   - apply before owner resolution: exit 1, `stop: conflict markers are left in the
     result`.
@@ -193,21 +203,27 @@ live consumer's older stamp base `80a310b`; the external consumer checkout at
     moved the consumer's required-only Ready-gate policy into the new owner
     `procedures/monitor.md` (failed required checks only; with none required read
     none, otherwise `gh pr checks <n> --required`). `apply` exit 0; checks passed;
-    report written and committed (`75dc25e6`); stamp `commit`/`installed` updated
+    report written and committed (`76043a61`); stamp `commit`/`installed` updated
     with `source`/`ref` kept; `templates/design.md` local edit preserved; owner
     answer recorded in the report. (Test-only owner answer; D23 remains owner
     policy and no consumer policy was adopted into the schema.)
-- **Rollback order:** first `git revert --no-edit 75dc25e6` restored the schema and
-  stamp (`1fb45582`): stamp returned to `92b4d03…`, `installed: 2026-12-16`;
+- **Rollback order:** first `git revert --no-edit 76043a61` restored the schema and
+  stamp (`19b1f651`): stamp returned to `92b4d03…`, `installed: 2026-12-16`;
   entry points absent and `rules/review.md` present; bridge skills remained valid
   through fallbacks; `openspec validate --all` passed 34/34. Then
-  `git revert --no-edit 63577d9c` restored the consumer skills (`09f545ed`);
+  `git revert --no-edit 47429908` restored the consumer skills (`d53539f8`);
   `git diff --stat f0b03c3f HEAD` showed only the local
   `templates/design.md` edit. A new change `post-rollback-check` resolved the
   original instructions: finalize instruction SHA-256 `9bd1d3ed…` length 26,893,
   matching the baseline instruction from B1+S0 (`cutover-check`) and differing
   from the candidate B1+S1 finalize instruction. After removing the test change,
   `openspec validate --all` passed 34/34.
+- **C17 checks:** candidate `consumer-c17.txt` shows the marker reference present,
+  all three exact marker strings in `references/child-role.md` only, and unchanged
+  consumer classifier fields (`writer`, legacy CLI `review`); published main
+  `consumer-c17-main.txt` shows no marker reference and the same writer fields.
+  `c17_status=unresolved`, `consumer_marker_mapping` pending issue #194; no fixed
+  claim is made.
 - **Never upgraded a live consumer:** all of the above ran in `/tmp/opencode`
   disposable copies; `/home/dev/repos/agentic-development-skills` stayed clean
   at `ab476ab`. The old baseline run used `80a310b` only as the live consumer's
@@ -235,37 +251,37 @@ agent host. The open owner gap is recorded below and in `decisions.md`/
 candidate digest, bridge patch digest or copied bridge skills/hook rules before
 and after each phase, retry and re-entry; a mismatch exits nonzero.
 
-- **Frozen revision/digests:** source `6fb9c9c…`, candidate
-  `bffcb4ab5220d92fc332484c05255fa7f5f69dc486853a02c3a7481c45bcaf8a`, bridge
+- **Frozen revision/digests:** source `e84635b…`, candidate
+  `a67baf6147d71d5a30cbeac80b98f9a3d6422729c00f5d70d55f9c1b7e851732`, bridge
   patch `c23d965a3b722712ce31df8e436647c495b67fc9539cd4d5f32d77593437ff6a`.
-  Rehearsal copy: main base `6fb9c9c…`, overlay head
-  `b828dafd65120e9f13215f71456067e630a8734d`, on branch
+  Rehearsal copy: main base `e84635b…`, overlay head
+  `8325c33ce1e56b31ddadaffed658c9c7afd09596`, on branch
   `change/restructure-superspec-authoring`; baseline planning records present
   with Task 4.3 ticked in the copy (the live checkout keeps 4.3 unticked pending
-  the C17 owner decision).
+  the C17 issue #194 bridge release).
 - **Whole-branch review:** scripted mock subagent call attempt 1 failed
   (`exit 1`, recorded reason `error: Model unavailable: rehearsal tool failure`);
   retry attempt 2 returned `Verdict: 0 critical, 0 high, 0 low`; ledger line
-  `Final: round 1/5, head b828daf…, 0 critical, 0 high, 0 low`.
+  `Final: round 1/5, head 8325c33…, 0 critical, 0 high, 0 low`.
 - **Receipt and verify:** wrote `apply.md` (iteration 1, range
-  `6fb9c9c..b828daf`, 15/15 tasks) at commit `24ad9633…`; computed checked tree
-  `6d97f003865ca1bcc8b23a5accbbc91a5bc87649`; ran `openspec validate --all
-  --json` (all valid) and `pnpm check` (exit 0, 239 tests read from the log and
+  `e84635b..8325c33`, 15/15 tasks) at commit `91a07822…`; computed checked tree
+  `64e8247eecae40d72d26bd7e3fecfdcbaac7eb06`; ran `openspec validate --all
+  --json` (all valid) and `pnpm check` (exit 0, 240 tests read from the log and
   static check), recomputed the same checked tree, wrote `verify.md` PASS,
-  committed at `b9f7373f…`; finalize Gate recheck passed with the same checked
+  committed at `47185a37…`; finalize Gate recheck passed with the same checked
   tree.
 - **Finalize and safe re-entry (scripted checks):** one-checkout finalize receipt
   committed; real `openspec archive restructure-superspec-authoring --yes --json`
   archived to
   `openspec/changes/archive/2026-12-16-restructure-superspec-authoring` and synced
-  specs (commit `43766247…`); mock draft PR created at
+  specs (commit `aafd0ae1…`); mock draft PR created at
   `https://github.com/rehearsal/superspec/pull/1` and receipt updated in archived
-  `finalize.md` (commit `95275dfe0874437e7f44d2ecc79fa60f764f6eaa`). The
+  `finalize.md` (commit `69705bb7b8d3a2f6a4fdaa2790bf3893a9a0b787`). The
   scripted re-entry check reported:
-  `checkout=/tmp/opencode/selfhost-rehearsal-pr17-r2; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step6_reached=yes; step7_done=yes; next=step 8 Monitor draft`.
+  `checkout=/tmp/opencode/selfhost-rehearsal-child-role2; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step6_reached=yes; step7_done=yes; next=step 8 Monitor draft`.
   Monitoring passed the ready gate from mock `gh`; the mock head-review tool
   returned `Verdict: 0 critical, 0 high, 0 low` and wrote
-  `Head review: 1 rounds, reviewer rehearsal-model, clean, head 95275dfe0874437e7f44d2ecc79fa60f764f6eaa`
+  `Head review: 1 rounds, reviewer rehearsal-model, clean, head 69705bb7b8d3a2f6a4fdaa2790bf3893a9a0b787`
   in the PR orientation section between the markers and before `## Decided
   without you`. Scripted re-entry stopped before step 10 Ready; the mock `gh` log
   had no `gh pr ready` and no `gh pr merge` call. A second scripted re-entry
@@ -276,30 +292,32 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   archived `finalize.md` final state `pr-open`, step 9 head review recorded, next
   unfinished step step 10 Ready (not run).
 - **Owner gap/decision (I2):** no fresh-agent session with host-loaded bridge
-  skills exercised this candidate after the PR17 port. A focused fresh-agent
-  trial of the PR17 review mechanism with bridge skills (and/or explicit owner
-  acceptance of scripted-only validation) is still required before relying on
-  the rehearsal as agent-behavior evidence. This does not impose a mid-task
-  upgrade gate on consumers.
+  skills exercised this candidate. Trials 1–5 predate both PR17 and the child-role
+  marker contract; a focused fresh-agent trial of the PR17/marker review
+  mechanism with bridge skills (and/or explicit owner acceptance of
+  scripted-only validation) is still required before relying on the rehearsal as
+  agent-behavior evidence. This does not impose a mid-task upgrade gate on
+  consumers.
 
 ## Real checkout post-switch resume point (I5)
 
 - This checkout (`docs/review-skill-format`) is at source commit
-  `6fb9c9c2c2f139ff87bb938e4990dbb3622d15fd` plus the Task 15 evidence commit;
-  the generated schema matches tested candidate `bffcb4ab…` (76 files), built by
-  `pnpm build` (`Wrote 83 files`: 76 schema + 7 docs), and the activation files
+  `e84635b6cad3eb50d295c63459579a3a46448a7f` plus the Task 15 evidence commit;
+  the generated schema matches tested candidate `a67baf61…` (77 files), built by
+  `pnpm build` (`Wrote 84 files`: 77 schema + 7 docs), and the activation files
   (`.pre-commit-config.yaml`, `.github/workflows/authoring.yml`, `AGENTS.md`) and
   root `README.md` are active. `docs/superpowers/` and `docs/assets/` remain
   untouched.
-- **Post-switch resume point:** Task 4.3 is unticked in this checkout pending the
-  C17 owner decision; there is no `apply.md`/`verify.md`/`finalize.md` for this
-  authoring change in the live checkout. Once the owner resolves C17 and ticks
-  4.3 (or the owner directs otherwise), the next workflow phases are:
-  **whole-branch review**, then write the `apply.md` receipt, then **verify**,
-  then **finalize through step 9** (gate, worktree, merge-back, receipt, archive,
-  draft PR, monitor, head review), explicitly **stopping before step 10 Ready**.
-  No `gh pr ready`, auto-merge or merge until the owner gates above hold and are
-  recorded in the PR.
+- **Post-switch resume point:** Task 4.3 is unticked pending the C17 owner
+  decision and issue #194 bridge release; there is no
+  `apply.md`/`verify.md`/`finalize.md` for this authoring change in the live
+  checkout. Once the owner resolves the gate and ticks 4.3 (or directs otherwise),
+  the next workflow phases are: **whole-branch review**, then write the `apply.md`
+  receipt, then **verify**, then **finalize through step 9** (gate, worktree,
+  merge-back, receipt, archive, draft PR, monitor, head review), explicitly
+  **stopping before step 10 Ready**. No `gh pr ready`, auto-merge or merge until
+  the owner gates above hold and are recorded in the PR. The child-role marker
+  contract does not change this resume order.
 - **Bridge skill loading for those phases:** the host-installed skills for the
   phases after whole-branch review are currently **unpatched**. On this host
   `~/.claude/skills/task-run` symlinks to `~/.agents/skills/task-run/SKILL.md`,
@@ -312,17 +330,18 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   repository's `.agents/hooked-rules/` hook rules. The owner must either install
   the released patched bridge from `raidenyn/agentic-development-skills` into
   those host skill directories and reload the host session before those phases,
-  or explicitly waive bridge-skill loading for those phases. This checkout
-  contains no consumer skill tree and does not load the patch; the scripted
-  rehearsal copied bridge skills locally and did not test host loading. Until the
-  bridge is installed or waived, those phases would follow stale paths to the
-  deleted `rules/review.md`.
+  or explicitly waive bridge-skill loading for those phases. Consumer marker
+  mapping is tracked in issue #194 (pending another session) and is not in the
+  current host bridge. This checkout contains no consumer skill tree and does not
+  load the patch; the scripted rehearsal copied bridge skills locally and did not
+  test host loading. Until the bridge is installed or waived, those phases would
+  follow stale paths to the deleted `rules/review.md`.
 - **Digest check and mismatch handling:** `pnpm build` must reproduce schema
-  digest `bffcb4ab5220d92fc332484c05255fa7f5f69dc486853a02c3a7481c45bcaf8a` and
+  digest `a67baf6147d71d5a30cbeac80b98f9a3d6422729c00f5d70d55f9c1b7e851732` and
   generated-docs digest
-  `a589dccb7f277a9d266716922fc664f12e8e8e0c576c635185ea03a10b2c6af2`; the
+  `b02ac389f490d57ba10d39c919ed221897811fa4dc71684d381c13e9030692c9`; the
   source revision must be
-  `6fb9c9c2c2f139ff87bb938e4990dbb3622d15fd`; the bridge patch digest must be
+  `e84635b6cad3eb50d295c63459579a3a46448a7f`; the bridge patch digest must be
   `c23d965a3b722712ce31df8e436647c495b67fc9539cd4d5f32d77593437ff6a`. If a
   source/schema/docs/bridge digest differs from these recorded values, stop: do
   not proceed to consumer publication or merge; rebuild from the recorded source
@@ -337,13 +356,15 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   staged drafts; root `README.md` is the moved staged draft (365 words, 39
   lines); the four obsolete pages are short pointer stubs; `docs/superpowers/`
   and `docs/assets/` are clean and untouched.
-- `pnpm build` after the review fixes: `Wrote 83 files` (76 schema + 7 docs);
-  removed `openspec/schemas/superspec/references/mapping-trial.md` (obsolete CLI
-  trial); schema digest `bffcb4ab…`; a repeated build left generated paths clean
-  (no stale/orphan output).
-- `pnpm check`: exit 0 (typecheck, 239/239 tests, static check, budgets and
+- `pnpm build` after the child-role marker contract: `Wrote 84 files` (77 schema
+  + 7 docs); removed
+  `openspec/schemas/superspec/references/mapping-trial.md` (obsolete CLI trial);
+  added `openspec/schemas/superspec/references/child-role.md`; schema digest
+  `a67baf61…`; a repeated build left generated paths clean (no stale/orphan
+  output).
+- `pnpm check`: exit 0 (typecheck, 240/240 tests, static check, budgets and
   copy-only validation).
-- `pnpm test`: exit 0, 239/239 tests.
+- `pnpm test`: exit 0, 240/240 tests.
 - `openspec validate --all --json`: exit 0; 6 items valid, 0 failed; 32 warnings
   (apply-reviews 4, artifact-and-head-review 13, change 2, review-mode-selection 7,
   shared-schema-rules 3, verify-receipt 3; warnings only, no errors). `openspec validate restructure-superspec-authoring`
@@ -359,25 +380,39 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
 
 - **Cutover draft gate (I1):** PR stays draft; no `gh pr ready`, auto-merge or
   merge until both gates below hold and are recorded in the PR.
+- **C17 owner decision (option 1) and issue #194:** the owner chose explicit
+  child-role markers: Superspec now emits the exact markers from
+  `references/child-role.md` (planning/batched/catch-up/breakdown
+  `reviewer-docs`; apply task/whole-branch and head `reviewer-implementation`;
+  writable post-cap fixer `writer`; check round inherits its review's role; first
+  non-whitespace line, no conflicting marker). The consumer bridge implementation
+  is tracked in `raidenyn/agentic-development-skills` issue #194
+  (https://github.com/raidenyn/agentic-development-skills/issues/194, added to
+  project #6) in another session and was **not** modified here. The unchanged
+  consumer classifier still classifies in-session calls as `writer`; **C17 remains
+  unresolved/blocked until issue #194 is released**, task 4.3 remains unticked,
+  and no C17-fixed claim is made.
 - **External skills bridge:** bridge patch (digest `c23d965a…`) is locally tested
   but **not released or merged** in `raidenyn/agentic-development-skills`;
-  owner/PR must release it first, and resolve C17 (writable-child-guard
-  classification under PR17's in-session subagent tool) by owner-approved
-  replacement or retirement before consumer schema publication.
+  owner/PR must release it with the issue #194 marker mapping and resolve C17
+  before consumer schema publication. Publishing this candidate is blocked while
+  the unchanged consumer classifier sees the marker-bearing in-session calls as
+  `writer`.
 - **C17 is already live on published main via PR17:** `cutover/consumer-c17-main.txt`
   shows the same in-session-call classification (`writer`, never `review`) against
-  published main `92b4d03`; a consumer updating today to main meets C17 without
-  this cutover. The owner decision is shared with PR17 and still blocks
-  publishing this candidate.
+  published main `92b4d03` (which has no markers); a consumer updating today to
+  main meets C17 without this cutover. The owner decision is shared with PR17 and
+  still blocks publishing this candidate until #194 releases.
 - **Branch protection:** `.github/workflows/authoring.yml` defines job id/name
   `authoring-check`. The repository administrator must require
   `authoring-check` on the integration branch after its first successful PR run
   and confirm the active ruleset or branch protection before merge; this is not
   configured here and no push/PR was made.
-- **Fresh-agent validation gap:** Trial 5 predates the PR17 port and the
-  self-hosting rehearsal is a scripted simulation; owner decision/focused trial
-  for PR17 review execution with bridge skills remains open.
-- **Pending owner decisions:** Task 4.3 stays unticked pending the C17 owner
-  decision; D10, D19, D23, D28–D30, A5 and the PR17-related items recorded in
+- **Fresh-agent validation gap:** Trials 1–5 predate PR17 and the child-role
+  marker contract; the self-hosting rehearsal is a scripted simulation. Owner
+  decision/focused fresh-agent trial for PR17 + marker review execution with
+  bridge skills remains open.
+- **Pending owner decisions:** Task 4.3 stays unticked pending the C17/issue #194
+  release; D10, D19, D23, D28–D30, A5 and the PR17/marker items recorded in
   [decisions.md](decisions.md), [review.md](review.md) and [trial.md](trial.md)
   remain pending/awaiting owner confirmation.

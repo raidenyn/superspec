@@ -205,20 +205,25 @@ Use the controlled local environment: prefix `PATH` with `/tmp/opencode/trial-bi
   authoritative and the authored sources were ported to PR17's review-execution
   semantics (session host in-session subagent tool, trusted reviewer, model/effort
   forms, variant rerun, tool-call failure reasons and no CLI recipes/restrictions).
-- **Trial 5 predates the PR17 port.** Its candidate digest `77b652…` (source
-  `c317725`) and its review-child evidence used the pre-PR17 CLI/read-only recipe
-  world. The current candidate digest is
-  `bffcb4ab5220d92fc332484c05255fa7f5f69dc486853a02c3a7481c45bcaf8a` (source
-  `6fb9c9c…`). The historical Trial 2–5 records above remain unchanged as history;
-  Trial 5 is not evidence for the PR17 in-session subagent tool, trusted reviewer,
-  variant-rerun or new failure-reason mechanism.
+- **Trial 5 predates the PR17 port and the child-role marker contract.** Its
+  candidate digest `77b652…` (source `c317725`) and its review-child evidence used
+  the pre-PR17 CLI/read-only recipe world. The current candidate digest is
+  `a67baf6147d71d5a30cbeac80b98f9a3d6422729c00f5d70d55f9c1b7e851732` (source
+  `e84635b…`), which emits the option 1 child-role markers owned by
+  `references/child-role.md`; consumer classifier mapping is pending
+  `raidenyn/agentic-development-skills` issue #194
+  (https://github.com/raidenyn/agentic-development-skills/issues/194, added to
+  project #6). The historical Trial 2–5 records above remain unchanged as history; Trial 5 is not
+  evidence for the PR17 in-session subagent tool, trusted reviewer, variant-rerun,
+  new failure-reason mechanism or child-role marker contract.
 - **C17 already applies to published main `92b4d03`:** PR17 directs in-session
   subagent calls that the unchanged consumer classifier classifies as `writer`
   (see [cutover/consumer-c17-main.txt](cutover/consumer-c17-main.txt)); a consumer
   updating today to main meets C17 without this cutover.
-- No fabricated trial is recorded here. A fresh-agent trial of the PR17 review
-  mechanism with host-loaded bridge skills is **not yet run** and is recorded as an
-  owner decision/gap in [decisions.md](decisions.md) and [review.md](review.md).
+- No fabricated trial is recorded here. A fresh-agent trial of the PR17/marker
+  review mechanism with host-loaded bridge skills is **not yet run** and is
+  recorded as an owner decision/gap in [decisions.md](decisions.md) and
+  [review.md](review.md).
   The Task 15 self-hosting rehearsal is clearly a scripted simulation (mock
   in-session subagent tool and mock `gh`, local bridge-skill copy), not a fresh
   agent session; see [cutover.md](cutover.md).

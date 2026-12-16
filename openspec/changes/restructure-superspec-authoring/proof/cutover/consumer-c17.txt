@@ -1,11 +1,27 @@
 {
-  "schema_files_checked": 76,
+  "schema_files_checked": 77,
   "obsolete_cli_or_restriction_hits": [],
   "mapping_trial_present": false,
+  "child_role_marker_reference_present": true,
+  "child_role_marker_files": {
+    "reviewer-docs": [
+      "references/child-role.md"
+    ],
+    "reviewer-implementation": [
+      "references/child-role.md"
+    ],
+    "writer": [
+      "references/child-role.md"
+    ]
+  },
+  "child_role_markers_present": true,
+  "all_three_marker_strings_owned_once": true,
   "consumer_in_session_claude_general": "writer",
   "consumer_in_session_claude_no_type": "writer",
   "consumer_in_session_opencode_general": "writer",
   "legacy_cli_claude_plan": "review",
   "legacy_cli_opencode_readonly": "review",
-  "compatibility": "PR17 removes the emitted CLI reviewer recipes the consumer classifier recognized. The in-session subagent calls PR17 directs at Claude Code/OpenCode classify as writer (never review) under the unchanged consumer classifier, so C17 has no continued-compatibility claim; it requires an owner-approved consumer replacement or retirement."
+  "c17_status": "unresolved",
+  "consumer_marker_mapping": "pending raidenyn/agentic-development-skills#194 (added to project #6); consumer classifier is unchanged until released",
+  "compatibility": "PR17 removes the emitted CLI reviewer recipes the consumer classifier recognized. The Superspec candidate now emits exact child-role markers for the consumer bridge tracked in raidenyn/agentic-development-skills#194, but the unchanged consumer classifier still sees generic in-session subagent calls as writer (never review). C17 remains unresolved and requires #194 release plus owner-approved replacement or retirement; no fixed claim is made."
 }

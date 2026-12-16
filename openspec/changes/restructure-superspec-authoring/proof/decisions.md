@@ -172,22 +172,26 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   this cutover. **Owner-approved consumer replacement or retirement is required**
   before publishing the schema to consumers; no false compatibility claim is made.
 - **Review-mechanism trial coverage is stale after PR17:** Trial 5 (candidate
-  `77b652…`, source `c317725`) predates the PR17 port; current candidate is
-  `bffcb4ab…` (source `6fb9c9c…`). The Task 15 self-hosting rehearsal is a scripted
+  `77b652…`, source `c317725`) predates the PR17 port and the later child-role
+  marker contract; current candidate is `a67baf61…` (source `e84635b…`). The Task
+  15 self-hosting rehearsal is a scripted
   simulation (mock in-session subagent tool and mock `gh`; bridge skills copied
   locally, not host-loaded), not a fresh agent session. A focused fresh-agent
   trial of the PR17 review mechanism with bridge skills, or explicit owner
   acceptance of static/scripted evidence, is required (owner decision/gap).
-- **D24/D33 consumer bridge:** patch updated (digest
+- **D24/D33 consumer bridge:** patch unchanged by the marker option (digest
   `c23d965a3b722712ce31df8e436647c495b67fc9539cd4d5f32d77593437ff6a`; wording fix
   for `breakdown-review.md` and the procedures it links, and the guard scenario
   now cites `procedures/guard.md` reached from `schema.yaml` plan/apply
-  instructions, not from entry points); external release/merge remains an
-  owner/PR gate; external checkout untouched at `ab476ab…`.
+  instructions, not from entry points); consumer marker-classifier mapping is
+  tracked separately in `raidenyn/agentic-development-skills` issue #194 (added to
+  project #6), pending another session; external release/merge remains an owner/PR
+  gate; external checkout untouched at `ab476ab…`.
 - **Second-pass Task 15 review fixes:** shared review decisions deduplicated
   (`procedures/fallback.md` owns failed-round definition; `references/failure.md`
   owns reasons; `references/selection.md#opencode-variants` owns variant
-  rerun/listing) and candidate digest became `bffcb4ab…` (source `6fb9c9c…`).
+  rerun/listing) and candidate digest became `bffcb4ab…` (source `6fb9c9c…`),
+  later superseded by the child-role marker pass below.
   Task 4.3 remains **unticked pending the C17 owner decision**. Baseline setup and
   rollback were rerun against published main `92b4d03` (not the live consumer's
   older stamp base `80a310b`); the real resume point records whole-branch review,
@@ -202,3 +206,30 @@ No unapproved behavioral change is adopted by this final evidence; no credential
 - **D10, D19, D23, D28–D30, A5** remain pending/awaiting owner decisions; the
   disposable update owner answer remains test-only and no consumer policy was
   adopted into the schema.
+
+
+## C17 owner decision — option 1 child-role markers (2026-12-16)
+
+- **Owner decision:** option 1 explicit marker replacement for C17. Every child
+  prompt Superspec starts carries exactly one marker as its first non-whitespace
+  line: `<!-- superspec:child-role=reviewer-docs -->` (planning, batched, catch-up
+  and breakdown reviews), `<!-- superspec:child-role=reviewer-implementation -->`
+  (apply task/whole-branch and head reviews), or `<!-- superspec:child-role=writer -->`
+  (writable post-cap fixer); check rounds inherit the role of the review they
+  check, and retries/fallbacks keep the role. The single owner is
+  `references/child-role.md`; procedures/callers link it and name the role.
+- **Superspec implementation:** emitted in authored sources, generated schema
+  (`references/child-role.md`) and tests; candidate digest `a67baf61…` (source
+  `e84635b…`, 77 schema files), generated docs digest `b02ac389…`; schema.yaml
+  unchanged. Cutover setup/update/rollback/C17/selfhost evidence rerun against
+  this candidate.
+- **Consumer bridge and blocker:** the consumer classifier mapping is tracked in
+  `raidenyn/agentic-development-skills` issue #194
+  (https://github.com/raidenyn/agentic-development-skills/issues/194, added to
+  project #6), pending another session; the external repo was not modified. The unchanged consumer
+  classifier still classifies in-session calls as `writer`; **C17 is unresolved /
+  blocked until issue #194 is released**, no C17-fixed claim is made, Task 4.3
+  remains unticked, and the PR stays draft with no ready/auto-merge/merge.
+- **Fresh-agent gap:** Trials 1–5 predate PR17 and the marker contract; the Task
+  15 rehearsal is a scripted simulation (mock subagent/`gh`, local bridge copy),
+  not host-loaded fresh-agent evidence.

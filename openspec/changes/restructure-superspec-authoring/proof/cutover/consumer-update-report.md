@@ -2,7 +2,7 @@
 
 - Source: https://github.com/raidenyn/superspec
 - Base: 92b4d037c966686cc50d5f4e848c9d4f7cf3846c (install stamp)
-- Fork commit: 6fb9c9c2c2f139ff87bb938e4990dbb3622d15fd
+- Fork commit: e84635b6cad3eb50d295c63459579a3a46448a7f
 - Consistency check: 3 changed files read, 1 finding (owner answered: required-only Ready-gate policy kept in the moved monitoring owner)
 
 | Source file | Change | Kind | Destination file | Owner's answer |
@@ -62,6 +62,7 @@
 | openspec/schemas/superspec/procedures/verify-fallback.md | taken from the fork | taken from the fork | openspec/schemas/superspec/procedures/verify-fallback.md | - |
 | openspec/schemas/superspec/procedures/workspace.md | taken from the fork | taken from the fork | openspec/schemas/superspec/procedures/workspace.md | - |
 | openspec/schemas/superspec/references/checked-tree.md | taken from the fork | taken from the fork | openspec/schemas/superspec/references/checked-tree.md | - |
+| openspec/schemas/superspec/references/child-role.md | taken from the fork | taken from the fork | openspec/schemas/superspec/references/child-role.md | - |
 | openspec/schemas/superspec/references/claude-code.md | taken from the fork | taken from the fork | openspec/schemas/superspec/references/claude-code.md | - |
 | openspec/schemas/superspec/references/executor-instructions.md | taken from the fork | taken from the fork | openspec/schemas/superspec/references/executor-instructions.md | - |
 | openspec/schemas/superspec/references/failure.md | taken from the fork | taken from the fork | openspec/schemas/superspec/references/failure.md | - |

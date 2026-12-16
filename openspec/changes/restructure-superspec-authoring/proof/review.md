@@ -185,8 +185,9 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
     reason list owned by `references/failure.md` (linked by
     `procedures/fallback-retry.md`), OpenCode variant rerun/listing owned by
     `references/selection.md#opencode-variants` (linked by `references/opencode.md`).
-    Candidate tree digest is now `bffcb4ab…` (source `6fb9c9c…`); tests pass
-    239/239.
+    That pass's candidate tree digest was `bffcb4ab…` (source `6fb9c9c…`); tests
+    passed 239/239. The child-role marker pass supersedes it below with candidate
+    `a67baf61…` (source `e84635b…`) and 240/240 tests.
   - **Minor fixes:** rehearsal title now says after schema replacement; verify test
     count is read from the log rather than hardcoded; baseline setup and rollback
     rerun against published main `92b4d03` (live consumer stamp base `80a310b` noted
@@ -202,5 +203,26 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
   cutover. The external bridge release/merge remains an owner gate; a fresh-agent
   PR17 review-mechanism trial (or owner acceptance of static/scripted evidence) is
   still open.
+- **C17 owner decision — option 1 explicit child-role markers (2026-12-16):** the
+  owner chose option 1: every Superspec-started child prompt starts with one exact
+  marker as its first non-whitespace line: `<!-- superspec:child-role=reviewer-docs -->`
+  (planning, batched, catch-up and breakdown reviews),
+  `<!-- superspec:child-role=reviewer-implementation -->` (apply task/whole-branch
+  and head reviews), or `<!-- superspec:child-role=writer -->` (writable post-cap
+  fixer), with check rounds inheriting their review's role. Superspec emits the
+  markers from the single `references/child-role.md` owner and documents them in
+  the delivered schema; tests assert mapping, placement, inheritance, writer
+  marker, caller links and no duplicate marker policy. Consumer classifier mapping
+  is tracked in `raidenyn/agentic-development-skills` issue #194
+  (https://github.com/raidenyn/agentic-development-skills/issues/194, added to
+  project #6) in another session; the external repo was not modified. **C17 remains
+  unresolved/blocked until issue #194 is released**; the current unchanged
+  consumer classifier still sees in-session calls as `writer` (`consumer-c17.txt`),
+  Task 4.3 remains unticked, the PR stays draft with no ready/auto-merge/merge,
+  and no C17-fixed claim is made.
+- **Fresh-agent coverage remains open:** Trials 1–5 predate both the PR17 port and
+  the child-role marker contract; the Task 15 rehearsal is a scripted simulation
+  (mock subagent/`gh`, locally copied bridge skills). A focused fresh-agent trial
+  or explicit owner acceptance remains an owner gap.
 - Trial 5 (and Trials 1–4) remain recorded historical trials for the pre-PR17
   candidate; see [trial.md](trial.md).
