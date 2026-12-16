@@ -424,8 +424,9 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   from head review and both cleared-stop paths). The reviewed head is local HEAD
   after review-owned fix/listing commits and before tests/push; for a cleared stop
   `<reviewed>` is the commit carrying `check round: clean` and its listings,
-  derived from that commit on resume and never current HEAD (other cleared paths
-  use local HEAD after their own commits). Automatic clean merge(s) without
+  derived on resume with `git log --reverse --format=%H -S'check round: clean' <stopped sha>..HEAD -- <archived brainstorm> | head -1`
+  (inline marks included, even after later edits) and never current HEAD (other
+  cleared paths use local HEAD after their own commits). Automatic clean merge(s) without
   conflict resolution or manual edits — including a base merge or push-retry
   pull-merge bringing remote commits; evidence empty
   `git rev-list --first-parent --no-merges <reviewed>..<PR head>` and empty
@@ -435,8 +436,9 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   changes require a new head review after syncing to the PR head and confirming
   `git rev-parse HEAD` equals `gh pr view <n> --json headRefOid`, with fresh
   rounds/outcome/model/head; prior rounds do not carry over. D10 is no longer
-  pending. D10 has static test evidence only (including a real git comparison
-  test for clean merge vs fix/conflict commits): the scripted self-hosting
+  pending. D10 has static test evidence only (including real git regression tests
+  for clean base/pull merges, manual-edit/conflict merges, fix commits and
+  inline saved-mark lookup): the scripted self-hosting
   rehearsal never moves the PR head, and the owner waiver covers only the
   PR17/marker gap, not D10 runtime. Head-review entry restores the caller sentence
   within budget (496 rendered/1494 unit).

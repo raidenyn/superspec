@@ -700,7 +700,7 @@ test('post-review HEAD movement uses the conditional moved-head rule and records
   matches(headReview, /with its fixes and listings committed/);
   matches(moved, /The reviewed head is local HEAD when the review ends: after its own fix and listing commits and before tests and push/);
   matches(moved, /For a cleared stop whose clean check mark is committed, `<reviewed>` is the commit that commits the check listings together with archived `brainstorm\.md` carrying `check round: clean` \(local HEAD after that commit, before tests and push\)/);
-  matches(moved, /on resume when that mark is already present, derive `<reviewed>` from the commit that wrote it \(`git log -1 --format=%H -G '\^check round: clean' -- <archived brainstorm>`\), never current HEAD/);
+  matches(moved, /on resume when that mark is already present, derive `<reviewed>` from the commit that wrote it \(`git log --reverse --format=%H -S'check round: clean' <stopped sha>\.\.HEAD -- <archived brainstorm> \| head -1`; works for an inline mark even after later edits\), never current HEAD/);
   matches(moved, /For the other cleared paths `<reviewed>` is local HEAD after their own fix\/listing and archived-brainstorm commits and before tests and push/);
   matches(moved, /After tests, push and monitor until the ready gate holds, compare the current PR head \(`gh pr view <n> --json headRefOid`\) with `<reviewed>`/);
   matches(moved, /If the current PR head equals `<reviewed>`, record the normal `Head review:` line/);
@@ -760,7 +760,8 @@ test('the D10 delta spec keeps the moved-head behavioral scenarios', async () =>
   matches(spec, /reviewed head is local HEAD after those commits and before tests and push/);
   matches(spec, /git rev-list --first-parent --no-merges <reviewed>\.\.<PR head>.*is empty/);
   matches(spec, /git show --format= --remerge-diff <merge>.*empty/);
-  matches(spec, /git log -1 --format=%H -G '\^check round: clean' -- <archived brainstorm>/);
+  matches(spec, /git log --reverse --format=%H -S'check round: clean' <stopped sha>\.\.HEAD -- <archived brainstorm> \| head -1/);
+  assert.ok(!spec.includes('or a saved SHA'), 'spec must not mention an unimplemented saved SHA');
   matches(spec, /never current HEAD/);
   matches(spec, /git rev-parse HEAD.*equals.*gh pr view <n> --json headRefOid/);
   matches(spec, /fresh rounds.*prior rounds not carried over/);
@@ -818,6 +819,67 @@ test('moved-head clean merge evidence accepts clean merges and rejects fix or co
     git(['commit', '-q', '-m', 'conflict resolution']);
     const conflictHead = git(['rev-parse', 'HEAD']);
     assert.notEqual(git(['show', '--format=', '--remerge-diff', conflictHead]), '');
+
+    // A clean push-retry-style pull-merge bringing remote commits is exempt too.
+    git(['checkout', '-q', '-b', 'pull-target', reviewed]);
+    git(['checkout', '-q', '-b', 'pull-remote', reviewed]);
+    await writeFile(join(repo, 'pull-remote.txt'), 'remote feature\n');
+    git(['add', '.']);
+    git(['commit', '-q', '-m', 'remote feature commit']);
+    const remoteFeature = git(['rev-parse', 'HEAD']);
+    git(['checkout', '-q', 'pull-target']);
+    git(['merge', '-q', '--no-ff', '-m', 'clean pull-merge', remoteFeature]);
+    const pullMerged = git(['rev-parse', 'HEAD']);
+    assert.equal(git(['rev-list', '--first-parent', '--no-merges', `${reviewed}..${pullMerged}`]), '');
+    assert.equal(git(['show', '--format=', '--remerge-diff', pullMerged]), '');
+
+    // A clean merge carrying a manual edit is not an automatic clean merge.
+    git(['checkout', '-q', '-b', 'manual-target', reviewed]);
+    git(['checkout', '-q', '-b', 'manual-other', reviewed]);
+    await writeFile(join(repo, 'manual-other.txt'), 'other\n');
+    git(['add', '.']);
+    git(['commit', '-q', '-m', 'other side']);
+    const manualOther = git(['rev-parse', 'HEAD']);
+    git(['checkout', '-q', 'manual-target']);
+    git(['merge', '-q', '--no-ff', '--no-commit', manualOther]);
+    await writeFile(join(repo, 'manual-edit.txt'), 'manual edit in merge\n');
+    git(['add', 'manual-edit.txt']);
+    git(['commit', '-q', '-m', 'merge with manual edit']);
+    const manualMerge = git(['rev-parse', 'HEAD']);
+    assert.notEqual(git(['show', '--format=', '--remerge-diff', manualMerge]), '');
+
+    // Inline clean mark lookup returns the commit that first wrote the mark,
+    // even after a monitoring commit and a later edit to the marked line.
+    git(['checkout', '-q', '-b', 'cleared', reviewed]);
+    const brainstormPath = 'openspec/changes/archive/2026-12-16-demo/brainstorm.md';
+    await mkdir(dirname(join(repo, brainstormPath)), { recursive: true });
+    await writeFile(join(repo, brainstormPath), '- F1: open, check round: clean\n');
+    git(['add', brainstormPath]);
+    git(['commit', '-q', '-m', 'check clean with inline mark']);
+    const markedCommit = git(['rev-parse', 'HEAD']);
+    await writeFile(join(repo, 'monitor.txt'), 'monitoring commit\n');
+    git(['add', '.']);
+    git(['commit', '-q', '-m', 'monitoring fix']);
+    await writeFile(
+      join(repo, brainstormPath),
+      '- F1: fixed by reviewer, check round: clean, awaiting owner call\n',
+    );
+    git(['add', brainstormPath]);
+    git(['commit', '-q', '-m', 'later edit to marked line']);
+    const lookup = (command: string): string =>
+      execFileSync('bash', ['-c', command], { cwd: repo, encoding: 'utf8' }).trim();
+    assert.equal(
+      lookup(
+        `git log --reverse --format=%H -S'check round: clean' ${reviewed}..HEAD -- ${brainstormPath} | head -1`,
+      ),
+      markedCommit,
+    );
+    assert.equal(
+      lookup(`git log -1 --format=%H -G '^check round: clean' -- ${brainstormPath}`),
+      '',
+      'the old anchored lookup must fail on inline marks',
+    );
+    assert.notEqual(git(['rev-list', '--first-parent', '--no-merges', `${reviewed}..HEAD`]), '');
   } finally {
     await rm(repo, { recursive: true, force: true });
   }

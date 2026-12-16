@@ -104,7 +104,7 @@ Head review SHALL commit round fixes, including post-cap fixes and listings befo
   and the stop resumes
 - **THEN** no check round reruns, `<reviewed>` is derived from the commit that wrote
   `check round: clean` (never current HEAD) using
-  `git log -1 --format=%H -G '^check round: clean' -- <archived brainstorm>` or a saved SHA, and
+  `git log --reverse --format=%H -S'check round: clean' <stopped sha>..HEAD -- <archived brainstorm> | head -1`, and
   after tests, push and monitor moved-head compares the PR head with `<reviewed>` and requires a
   new head review for the unreviewed monitoring fix before recording the line
 
