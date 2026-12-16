@@ -274,47 +274,48 @@ test('names the manifest instruction and missing anchor of a repository-root lin
   named(diagnostics, `${MANIFEST} artifacts[id=tasks].instruction`, /references\/opencode\.md/);
 });
 
-/** Swap the apply command and receipt handoff titles in a rendered template. */
-function swapHandoffTitles(text: string): string {
+/** Apply the same edit to the tasks template file and its rendered body. */
+function mutateTasksTemplate(output: Output, mutate: (text: string) => string): Output {
+  return mapBody(mapFile(output, TASKS_TEMPLATE, mutate), 'tasks.md', mutate);
+}
+
+/** Swap the receipt and apply command keys in the plain-text fallback line. */
+function swapFallbackKeys(text: string): string {
   return text
-    .replace('"apply:"', '"__swap__"')
-    .replace('"artifacts[id=apply].instruction"', '"apply:"')
-    .replace('"__swap__"', '"artifacts[id=apply].instruction"');
+    .replace('`artifacts[id=apply].instruction`', '`__swap__`')
+    .replace('`apply:`', '`artifacts[id=apply].instruction`')
+    .replace('`__swap__`', '`apply:`');
 }
 
-/** Point the resume handoff at the receipt instead of the command. */
-function resumeToReceipt(text: string): string {
-  return text.replace('"apply:"', '"artifacts[id=apply].instruction"');
-}
-
-test('fails a post-tick handoff that points at the receipt instead of the command', async () => {
-  let output = mapFile(rendered(), TASKS_TEMPLATE, resumeToReceipt);
-  output = mapBody(output, 'tasks.md', resumeToReceipt);
+test('fails swapped receipt and command keys in the post-tick plain-text fallback', async () => {
+  const output = mutateTasksTemplate(rendered(), swapFallbackKeys);
 
   const diagnostics = await verifyCopy(output);
 
-  named(
-    diagnostics,
-    TASKS_TEMPLATE,
-    /command handoff "resume the command" targets "artifacts\[id=apply\]\.instruction"/,
-  );
+  named(diagnostics, TASKS_TEMPLATE, /post-tick fallback receipt role is missing/);
+  named(diagnostics, TASKS_TEMPLATE, /post-tick fallback command role is missing/);
 });
 
-test('fails swapped resume and receipt handoff roles even with both keys present', async () => {
-  let output = mapFile(rendered(), TASKS_TEMPLATE, swapHandoffTitles);
-  output = mapBody(output, 'tasks.md', swapHandoffTitles);
-
-  const diagnostics = await verifyCopy(output);
-
-  named(
-    diagnostics,
-    TASKS_TEMPLATE,
-    /command handoff "resume the command" targets "artifacts\[id=apply\]\.instruction"/,
+test('fails a clickable or manifest-less post-tick plain-text fallback', async () => {
+  const clickable = mutateTasksTemplate(rendered(), (text) =>
+    text.replace(
+      '`apply:` block of `openspec/schemas/superspec/schema.yaml`',
+      '[`apply:` block](openspec/schemas/superspec/schema.yaml)',
+    ),
   );
   named(
-    diagnostics,
+    await verifyCopy(clickable),
     TASKS_TEMPLATE,
-    /receipt handoff "receipt" targets "apply:"/,
+    /post-tick fallback must be plain text, not a Markdown link/,
+  );
+
+  const missing = mutateTasksTemplate(rendered(), (text) =>
+    text.replaceAll(MANIFEST, 'openspec/schemas/superspec/other.yaml'),
+  );
+  named(
+    await verifyCopy(missing),
+    TASKS_TEMPLATE,
+    /post-tick fallback is missing the exact manifest path/,
   );
 });
 
@@ -339,7 +340,11 @@ test('validates the template actually bound to the tasks artifact', async () => 
 
   const diagnostics = await verifyCopy(output);
 
-  named(diagnostics, 'openspec/schemas/superspec/templates/plan.md', /command handoff is missing/);
+  named(
+    diagnostics,
+    'openspec/schemas/superspec/templates/plan.md',
+    /expected one plain-text post-tick closing line/,
+  );
 });
 
 test('fails a verify handoff that points at the receipt instead of the command', async () => {
@@ -438,18 +443,14 @@ test('rejects an anchor on a manifest handoff', async () => {
   named(diagnostics, APPLY_TEMPLATE, /#missing/);
 });
 
-test('rejects a template handoff that assumes repository-root resolution', async () => {
-  const output = mapFile(rendered(), TASKS_TEMPLATE, (text) =>
-    text.replaceAll(COPIED_DESTINATION, MANIFEST),
+test('rejects a post-tick fallback that uses a copied-change relative manifest path', async () => {
+  const output = mutateTasksTemplate(rendered(), (text) =>
+    text.replaceAll(MANIFEST, COPIED_DESTINATION),
   );
 
   const diagnostics = await verifyCopy(output);
 
-  named(
-    diagnostics,
-    TASKS_TEMPLATE,
-    /targets "openspec\/changes\/sample\/openspec\/schemas\/superspec\/schema\.yaml"/,
-  );
+  named(diagnostics, TASKS_TEMPLATE, /post-tick fallback is missing the exact manifest path/);
 });
 
 test('names the source and missing key of a broken apply handoff', async () => {

@@ -431,7 +431,10 @@ D23 review fixes `11c26d4…`, D23 gate `67480a3…`, D19 docs
 `6fb9c9c…`), generated docs digest `dc60683b…`, with the C17 option 1 child-role marker contract, the D10
 moved-head re-review rule, the D19 OpenSpec 2.3+ compatibility wording
 (2.3.0 tested; CI pins 2.3.0) and the D23 required-checks-only Ready gate plus
-failed-required-check monitoring fix implemented and consumer mapping/local-edit retirement pending `raidenyn/agentic-development-skills` issue #194/#195;
+failed-required-check monitoring fix, and A5 option 2 (lifecycle primary plus
+plain-text task fallback, D32 resolved) implemented and consumer mapping/local-edit
+and lifecycle-block installation pending `raidenyn/agentic-development-skills`
+issue #194/#195;
 Task 4.3 remains unticked (C17 already live on published main `92b4d03` via PR17)
 and the fresh-agent review-mechanism/marker trial gap is recorded in
 [cutover.md](cutover.md).

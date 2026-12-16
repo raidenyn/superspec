@@ -255,6 +255,24 @@ openspec config set workflows '["explore","new","continue","apply","ff","verify"
 
 # --- whole-branch review (scripted mock in-session tool) ---------------------
 assert_frozen "before-whole-branch-review"
+openspec lifecycle actions --at change.apply.completed --json > "$EVID/lifecycle-actions.json"
+openspec instructions apply --change "$CHANGE" --json > "$EVID/apply-all-done.json"
+python3 - "$EVID/lifecycle-actions.json" "$EVID/apply-all-done.json" "$EVID/summary.txt" <<'PY'
+import json, sys
+actions = json.load(open(sys.argv[1])).get('actions', [])
+action = next((a for a in actions if a.get('id') == 'superspec-apply-completed'), None)
+assert action is not None and action.get('mode') == 'auto', actions
+assert 'openspec/schemas/superspec/entrypoints/apply-completed.md' in action.get('instructions', ''), action
+applied = json.load(open(sys.argv[2]))
+assert applied.get('state') == 'all_done', applied.get('state')
+completed = applied.get('lifecycle', {}).get('completed', [])
+matched = next((a for a in completed if a.get('id') == 'superspec-apply-completed' and a.get('mode') == 'auto'), None)
+assert matched is not None and 'openspec/schemas/superspec/entrypoints/apply-completed.md' in matched.get('instructions', ''), completed
+with open(sys.argv[3], 'a') as out:
+    out.write('lifecycle-action superspec-apply-completed auto\n')
+    out.write('lifecycle-completed superspec-apply-completed auto\n')
+print('lifecycle-hook-delivered')
+PY
 git diff --stat main...HEAD > "$EVID/whole-branch-diff.stat"
 git rev-parse HEAD > "$EVID/whole-branch-head.txt"
 set +e

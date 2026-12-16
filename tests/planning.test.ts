@@ -361,7 +361,7 @@ test('templates keep the planning output slots', () => {
   assert.match(plan, /^- \[ \] \*\*Step 1:\*\*/m);
 });
 
-test('the copied tasks closing line resolves from the change artifact to the manifest', () => {
+test('the copied tasks closing line is a plain-text repository-root fallback readable active and archived', () => {
   const tasks = emittedTemplate('tasks.md');
   const closing = tasks
     .split('\n')
@@ -370,30 +370,24 @@ test('the copied tasks closing line resolves from the change artifact to the man
   const line = closing[0] ?? '';
 
   assert.ok(!/^\s*-\s*\[/.test(line), 'the closing line became a checkbox');
+  assert.doesNotMatch(line, /\]\([^)]*\)/, 'the closing line must stay plain text, not a Markdown link');
+  assert.ok(line.includes(MANIFEST), 'the closing line lost the exact repository-root manifest path');
+  assert.ok(line.includes('artifacts[id=apply].instruction'), 'the closing line lost the receipt key');
+  assert.ok(line.includes('apply:'), 'the closing line lost the apply command key');
+  assert.match(line, /change\.apply\.completed/, 'the closing line lost the lifecycle action');
   assert.match(line, /verify/);
-  assert.doesNotMatch(line, /\]\(\.\.\/schema\.yaml/, 'the old template-relative destination returned');
-  assert.match(line, /\[[^\]]*command[^\]]*\]\([^)]+ "apply:"\)/i);
-  assert.match(line, /\[[^\]]*receipt[^\]]*\]\([^)]+ "artifacts\[id=apply\]\.instruction"\)/i);
 
-  // The same line is copied into openspec/changes/<change>/tasks.md. Resolve
-  // each destination from that copied artifact exactly as Markdown does.
-  const copied = 'openspec/changes/sample/tasks.md';
-  const destination = '../../schemas/superspec/schema.yaml';
-  const command = /\[[^\]]*command[^\]]*\]\(([^ ]+) "apply:"\)/i.exec(line)?.[1];
-  const receipt = /\[[^\]]*receipt[^\]]*\]\(([^ ]+) "artifacts\[id=apply\]\.instruction"\)/i.exec(line)?.[1];
-  const resolveFromCopy = (url: string): string =>
-    posix.normalize(posix.join(posix.dirname(copied), url));
-
-  assert.equal(command, destination);
-  assert.equal(receipt, destination);
-  assert.equal(resolveFromCopy(command ?? ''), MANIFEST);
-  assert.equal(resolveFromCopy(receipt ?? ''), MANIFEST);
-  assert.ok(state().output.files.has(resolveFromCopy(command ?? '')));
-  assert.notEqual(
-    resolveFromCopy(MANIFEST),
-    MANIFEST,
-    'a repository-root string does not resolve from the change artifact',
-  );
+  const fallbackPath = /`(openspec\/schemas\/superspec\/schema\.yaml)`/.exec(line)?.[1];
+  assert.equal(fallbackPath, MANIFEST, 'the fallback must name the repository-root manifest');
+  for (const copied of [
+    'openspec/changes/sample/tasks.md',
+    'openspec/changes/archive/2026-12-16-sample/tasks.md',
+  ]) {
+    assert.ok(
+      state().output.files.has(fallbackPath ?? ''),
+      `manifest must stay readable from ${copied}`,
+    );
+  }
 
   const document = manifest();
   const apply = document.apply as Record<string, unknown>;

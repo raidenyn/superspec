@@ -87,6 +87,14 @@ disposition remains recorded below as owner-pending.
 - **D22 (pending owner approval):** topic split and redirect mapping above are
   the documentation side of the split; final replacement stubs are deferred to
   Task 15 after inbound-link verification.
+- **A5 (owner approved 2026-12-16 — option 2 implemented):** the delivered tasks
+  template closing handoff is a plain-text repository-root fallback naming
+  `artifacts[id=apply].instruction` and `apply:` in
+  `openspec/schemas/superspec/schema.yaml` (no clickable link to break when
+  archived), and the OpenSpec `change.apply.completed` lifecycle action in
+  `openspec/config.yaml` points to `entrypoints/apply-completed.md` as the primary
+  handoff. Consumer `superspec-setup` must install the lifecycle block, tracked in
+  issue #195; this does not change the old-page mapping above.
 
 Preserved historical files `docs/superpowers/` and `docs/assets/` were not
 modified in this task; `git status` on them is clean.

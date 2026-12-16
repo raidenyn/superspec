@@ -248,6 +248,22 @@ test('passes on a clean overlay with the staged README and full schema', async (
     assert.deepEqual(diagnostics, []);
     await expectUnchanged(root, before);
     assert.deepEqual(await verifyCopy(output), []);
+
+    const config = parse(await readFile(join(ROOT, 'openspec/config.yaml'), 'utf8')) as {
+      schema?: unknown;
+      lifecycle?: {
+        actions?: Record<string, { instructions?: unknown }>;
+        triggers?: unknown;
+      };
+    };
+    assert.equal(config.schema, 'superspec');
+    assert.equal(
+      config.lifecycle?.actions?.['superspec-apply-completed']?.instructions,
+      'After the last task, follow `openspec/schemas/superspec/entrypoints/apply-completed.md`.\n',
+    );
+    assert.deepEqual(config.lifecycle?.triggers, [
+      { on: 'change.apply.completed', action: 'superspec-apply-completed', mode: 'auto' },
+    ]);
   });
 });
 

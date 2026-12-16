@@ -95,3 +95,20 @@ Human documentation SHALL distinguish authored owners from generated files, expl
 #### Scenario: No doc says the rules are only in schema.yaml
 - **WHEN** describing where to maintain rules
 - **THEN** identify authored sources rather than directing edits to the generated manifest
+
+## ADDED Requirements
+
+### Requirement: Post-tick apply completion has a lifecycle hook and plain-text fallback
+The `change.apply.completed` lifecycle action and trigger in `openspec/config.yaml` SHALL be the primary post-tick handoff, pointing to `openspec/schemas/superspec/entrypoints/apply-completed.md`. The tasks template SHALL keep a plain-text repository-root fallback naming `artifacts[id=apply].instruction` and `apply:` in `openspec/schemas/superspec/schema.yaml`, with no clickable relative link, readable active or archived. That entry point SHALL own the apply receipt, verify and convergence.
+
+#### Scenario: Lifecycle hook after the last task
+- **WHEN** every task is ticked and the consumer has the lifecycle action configured
+- **THEN** `openspec instructions apply` returns `lifecycle.completed` naming the action that points to `openspec/schemas/superspec/entrypoints/apply-completed.md`
+
+#### Scenario: Plain-text fallback active or archived
+- **WHEN** `tasks.md` is copied into an active or archived change and no lifecycle action is configured
+- **THEN** its closing line remains plain text naming the repository-root manifest, the receipt key and the apply command key
+
+#### Scenario: Apply completion entry point
+- **WHEN** the fallback or lifecycle action is followed
+- **THEN** the agent writes `apply.md` by the receipt procedure and follows the verify instruction and convergence loop

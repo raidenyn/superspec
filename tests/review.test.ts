@@ -43,6 +43,7 @@ const ENTRYPOINTS = [
   ['breakdown-review', 'entrypoints/breakdown-review.md'],
   ['head-review-entry', 'entrypoints/head-review.md'],
   ['ship-resume-entry', 'entrypoints/ship-resume.md'],
+  ['apply-completed', 'entrypoints/apply-completed.md'],
 ] as const;
 
 const PLANNING_STEPS = ['proposal', 'design', 'specs', 'tasks', 'plan'] as const;
@@ -145,7 +146,7 @@ function localTargets(text: string, source: string): string[] {
   return targets;
 }
 
-test('stages every real review source and the four stable entry points', () => {
+test('stages every real review source and the five stable entry points', () => {
   const { project, output } = state();
 
   for (const [id, path, type] of REVIEW_UNITS) {
@@ -184,6 +185,7 @@ test('stages every real review source and the four stable entry points', () => {
     'entrypoints/breakdown-review.md',
     'entrypoints/head-review.md',
     'entrypoints/ship-resume.md',
+    'entrypoints/apply-completed.md',
   ]) {
     assert.ok(output.files.has(`${SCHEMA}/${path}`), `missing emitted ${path}`);
   }
@@ -194,6 +196,20 @@ test('stages every real review source and the four stable entry points', () => {
   assert.ok(state().graph.edges.some((edge) => edge.from === 'head-review-entry' && edge.to === 'head-review' && edge.kind === 'include'));
   assert.equal(readTo('head-review-entry', 'round')?.kind, 'required');
   assert.equal(readTo('ship-resume-entry', 'ship-resume')?.kind, 'required');
+  assert.equal(readTo('apply-completed', 'apply-receipt-step')?.kind, 'required');
+  assert.equal(readTo('apply-completed', 'convergence')?.kind, 'required');
+  for (const target of ['verify-instruction', 'finalize-instruction']) {
+    assert.ok(
+      state().graph.edges.some(
+        (edge) =>
+          edge.from === 'apply-completed' &&
+          edge.to === target &&
+          edge.kind === 'handoff' &&
+          edge.destination?.kind === 'cli',
+      ),
+      `apply-completed is missing its CLI handoff to ${target}`,
+    );
+  }
 
   for (const artifact of PLANNING_STEPS) {
     assert.equal(readTo(`${artifact}-instruction`, 'planning-review')?.kind, 'required', artifact);

@@ -7,4 +7,4 @@ type: template
 
 - [ ] 1.1 <task>
 
-After the last task: [resume the command](../apply/command.md) and write the [receipt](../apply/instruction.md).
+After the last task: follow the `change.apply.completed` lifecycle action when configured; otherwise write the receipt as `artifacts[id=apply].instruction`. Follow the `apply:` block of `openspec/schemas/superspec/schema.yaml`; then verify as it says.

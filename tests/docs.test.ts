@@ -531,6 +531,8 @@ test('README links resolve to generated docs and keep install and attribution cu
   assert.match(text, /(?:do not|never) edit (?:the )?generated/i);
   assert.match(text, /compatible with OpenSpec CLI 2\.3\.0 or newer \(2\.3\.0 tested\) and Superpowers 7\.0\.2/);
   assert.match(text, /supports project-scoped or machine-wide skills/);
+  assert.match(text, /change\.apply\.completed/);
+  assert.match(text, /register the `change\.apply\.completed` lifecycle action/);
   for (const marker of ['danielhanold/superspec', 'e1c8f41', 'obra/superpowers', 'f2cbfbe']) {
     assert.ok(text.includes(marker), `README lost attribution marker ${marker}`);
   }
@@ -603,6 +605,8 @@ test('rendered workflow and fork guides cover required behavior and differences'
     'Checked tree',
     'apply:',
     'tasks.md',
+    'entrypoints/apply-completed.md',
+    'change.apply.completed',
     'Session checkout',
     'Design',
     'templates',
@@ -693,6 +697,9 @@ test('rendered workflow and fork guides cover required behavior and differences'
   assert.match(installation, /Project scope is recommended \(self-contained and reproducible\); machine-wide installation is allowed/);
   assert.match(installation, /Commit `openspec\/` and any project-scoped skill folders/);
   assert.doesNotMatch(installation, /not a machine-wide folder/);
+  assert.match(installation, /change\.apply\.completed/);
+  assert.match(installation, /superspec-apply-completed/);
+  assert.match(installation, /openspec\/schemas\/superspec\/entrypoints\/apply-completed\.md/);
 });
 
 test('runtime output never links to external sites or human documentation', () => {

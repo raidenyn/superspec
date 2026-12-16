@@ -24,7 +24,7 @@ Sources live under `src/`, with one unique `id` and `type` frontmatter pair per 
 openspec/schemas/superspec/
 ├── schema.yaml
 ├── templates/            # apply, brainstorm, design, finalize, plan, proposal, spec, tasks, verify
-├── entrypoints/          # reviewer-selection, breakdown-review, head-review, ship-resume
+├── entrypoints/          # reviewer-selection, breakdown-review, head-review, ship-resume, apply-completed
 ├── rules/                # mode, outcomes, question-boundary, reviewer
 ├── procedures/           # planning, guard, round, fix, check, recovery, apply, convergence, shipping
 └── references/           # checked-tree, records, planning-inputs, claude-code, opencode, failure, terms

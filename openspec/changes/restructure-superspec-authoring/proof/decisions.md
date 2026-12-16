@@ -42,7 +42,7 @@ Append new rows with the next free ID when a migration finds another one.
 | D29 | contradiction | Unstamped manual copy | Root README's manual copy leaves no `.superspec-source.yaml`; the consumer's update mode then stops with "no stamp: this copy needs migration", and migrate replaces the folder → state the stamp or defer to the skill | Following the README produces a copy the documented updater refuses | README, `superspec-setup` update and migrate | **owner approved 2026-12-16 — implemented: README and installation guide state the stamp is required and an unstamped manual copy must use the skill's migrate flow** |
 | D30 | contradiction | Project scope | Root README line 81 presents `--scope project` as optional, while the setup skill always passes it (`openspec init --scope project`) and stops if a skill lands in a machine-wide folder → allow project scope (`--scope project`, recommended) or machine-wide skill installation and describe both consistently | Two install instructions disagree on a flag with a machine-wide side effect | README, `docs/guides/installation.md`, `superspec-setup` step 2 | **owner approved 2026-12-16 — implemented in README and installation guide: project scope recommended, machine-wide allowed; consumer `superspec-setup` must stop requiring `--scope project`/blocking machine-wide placement, tracked in issue #195** |
 | D31 | preserve | Consumer hooks are reminders, not the schema gates | The finalize-pending predicate compares the newest apply and verify iterations and suppresses only on a ticked FAIL in the same iteration; a missing or stale verify still leaves the change pending. The head-review check accepts exempt commits after the recorded sha. The schema requires PASS/PASS_WITH_WARNINGS with every task ticked, and step 9's done condition names the PR's current head → keep both texts distinct; neither may be narrowed to the other | A hook predicate read as the obligation (or the reverse) silently weakens one side | `stops.mts` 328–362, `head-review.mts` 63–73 and 251–297; finalize Gate and step 9 | preserve (see [consumers.md §6a](consumers.md)) |
-| D32 | contradiction | The post-tick pointer runs a command that omits its content | `repo-superspec-finalize` says to run `openspec instructions apply` after the last task; the CLI then prints only "All tracked tasks are complete." and no `apply:` block (fixture: 170 lines while unticked, 23 when ticked). The schema's fallbacks are the `tasks.md` closing line and the `verify` instruction pointing at `schema.yaml` → record the conflict; C7 is not compatible until evidence shows the block or an approved bridge correction lands | A consumer follows C7 and gets an instruction-less answer | C7, D14, [baseline §4.1](baseline.md#41-operation-level-inventory-recovery-and-selection-branches), schema 343–350 | pending owner approval / evidence |
+| D32 | contradiction | The post-tick pointer runs a command that omits its content | `repo-superspec-finalize` says to run `openspec instructions apply` after the last task; the CLI then prints only "All tracked tasks are complete." and no `apply:` block (fixture: 170 lines while unticked, 23 when ticked). The schema's fallbacks were the `tasks.md` closing line and the `verify` instruction pointing at `schema.yaml` → resolve with A5 option 2: an OpenSpec `change.apply.completed` lifecycle action and a plain-text repository-root task fallback | A consumer follows C7 and gets an instruction-less answer | C7, D14, [baseline §4.1](baseline.md#41-operation-level-inventory-recovery-and-selection-branches), schema 343–350 | **resolved 2026-12-16 by A5 option 2 — lifecycle action in `openspec/config.yaml` points to `entrypoints/apply-completed.md`; tasks template keeps plain-text fallback naming `artifacts[id=apply].instruction` and `apply:` in `schema.yaml`; consumer setup lifecycle block tracked in issue #195** |
 | D33 | consumer patch | Executable consumer contracts pin recipe and recovery text | `children.mts` classifies a child as a reviewer only for Claude Code `--permission-mode plan` or an OpenCode agent config with edit deny, and its tests pin the capture snippet; `head-review.test.mts` and the `head-review-coverage` spec pin the step-9 recovery sentence verbatim → moving host recipes or renaming step 9 requires coordinated consumer spec and test changes (P7, P8), not "tests unchanged" | The restructure cannot land these changes and keep the consumer green without editing it | `src/hooked-rules/lib/children.mts` 303–321, `children.test.mts` 63–70 and 139–142, `head-review.test.mts` 89–97, `head-review-coverage/spec.md` 102 | pending owner approval; bridge-first |
 
 ## Task 11 evidence — post-review HEAD movement (D10)
@@ -67,10 +67,11 @@ owner's words and date. Until an answer exists the migration keeps the baseline 
    already points to the published `superspec-setup` skill; the stamp is stated as
    required and unstamped copies must migrate; project scope is recommended and
    machine-wide skill installation is allowed); D20 is separately answerable.
-4. **D32** — the post-tick pointer conflict. D10 and D23 were answered 2026-12-16 (moved-head
-   re-review rule; required-checks-only Ready gate adopted globally in the fork monitor,
-   consumer-local edit retired and tracked in bridge issue #195); Task 15 needs the
-   remaining answer before a consumer update or a C7 compatibility claim.
+4. **None remaining** — D10, D23 and D32 were answered 2026-12-16 (moved-head re-review
+   rule; required-checks-only Ready gate adopted globally in the fork monitor, consumer-local
+   edit retired and tracked in bridge issue #195; A5 option 2 lifecycle hook plus plain-text
+   fallback adopted, resolving D32). Task 15 still needs the bridge release before a
+   consumer update or a C7 compatibility claim.
 5. **D7, D14, D16, D17, D18, D31, D33** — preserves and deduplications that are safe only
    while every constraint stays visible in Tasks 4–11.
 
@@ -123,7 +124,7 @@ The owner approved the change design, proposal and specs and authorized implemen
 - **D20** template gloss: the authored spec template uses the English `must contain SHALL or MUST` wording; cosmetic owner disposition remains recorded above.
 - **D23** was **owner approved 2026-12-16 and implemented**: `src/shipping/procedures/monitor.md` and `monitor-fixes.md` now own all three hunks globally — monitoring fixes only failed required checks (a failed non-required check goes in the report, not fixed, no fix commit), and the Ready gate requires no conflict/unaddressed write-access comment, every required base check reported for the PR head from rulesets and classic protection together, reads no checks when none are required, otherwise gates on `gh pr checks <n> --required` (0 green, 8 pending, 1 failing; non-required checks not waited for). Conflict and unaddressed-comment behavior is unchanged. The consumer-local edit is fully retired; bridge issue #195 is to remove/reconcile it and rebase/retest the patch on current `f6e6575…` (not modified here).
 - **D28** was **owner approved 2026-12-16 and implemented**: the staged README and installation guide already direct installation to the published `superspec-setup` skill with no manual fallback; no runtime or doc behavior change was needed. **D29** was **owner approved 2026-12-16 and implemented**: the staged documentation states the `.superspec-source.yaml` install stamp and that an unstamped manual copy must migrate through the skill; no runtime behavior change. **D30** was **owner approved 2026-12-16 and implemented**: README and installation guide allow project-scoped (`--scope project`, recommended) or machine-wide skill installation, and the commit line says any project-scoped skill folders; the consumer `superspec-setup` skill change is tracked in issue #195 (not modified here), and no fork runtime behavior changed.
-- **D32** post-tick pointer conflict: active post-tick implementation handoff is verified by the Task 6 tests and copy validation; the archived `tasks.md` relative closing-link depth is the accepted A5 limitation recorded in [review.md](review.md), with the residual risk limited to manually following the archived copy link.
+- **D32** was resolved 2026-12-16 by A5 option 2: the root `openspec/config.yaml` registers the `change.apply.completed` lifecycle action and trigger pointing to `openspec/schemas/superspec/entrypoints/apply-completed.md` (authored at `src/entrypoints/apply-completed.md`), and `tasks.md` carries a plain-text repository-root fallback naming `artifacts[id=apply].instruction` and `apply:` in `openspec/schemas/superspec/schema.yaml`, readable active or archived; the consumer `superspec-setup`/bridge must write the lifecycle block, tracked in issue #195 (external repo not modified).
 - **D1, D11–D18, D25–D27 and D31 preserves** were honored; no behavior outside the approved change was adopted.
 
 ## Task 14 final review status (2026-12-15)
@@ -132,7 +133,7 @@ The final source review findings I1/I2/M1 were fixed in commit `c317725` (monito
 
 Owner-confirm items remain open where the historical rows say pending or where this evidence records a bounded gap:
 
-- **A5** (archived `tasks.md` relative closing link one level deeper) is **controller-accepted for the candidate and awaits owner confirmation**, with the residual risk limited to a reader manually following the archived copy link; active post-tick handoff is test/copy verified.
+- **A5** was **owner approved 2026-12-16 (option 2) and implemented**: the tasks template no longer uses clickable relative handoff links; its closing line is a plain-text repository-root fallback naming `artifacts[id=apply].instruction` and `apply:` in `openspec/schemas/superspec/schema.yaml`, readable from active and archived changes, and the OpenSpec `change.apply.completed` lifecycle action is the primary post-tick handoff. A5 is no longer an accepted limitation; consumer setup must add the lifecycle block, tracked in issue #195.
 - **D10** was **owner approved 2026-12-16 and implemented (static tests only)**: moved PR head after review is recorded without a new review only for automatic clean merges without conflict resolution or manual edits, verified by empty `git rev-list --first-parent --no-merges <reviewed>..<PR head>` and empty `git show --format= --remerge-diff <merge>` per first-parent merge; conflict-resolution, monitoring-fix, other non-merge or unexpected changes are reviewed again on the synced PR head before recording. Cleared-stop resume derives `<reviewed>` from the commit that wrote `check round: clean`, never current HEAD. Selfhost rehearsal never moves the head; owner waiver covers only PR17/marker gap.
 - **D19** was **owner approved 2026-12-16 and implemented**: authored README/installation docs state OpenSpec CLI 2.3.0 or newer (2.3.0 tested; compatible with 2.3+) and Superpowers 7.0.2; CI pins 2.3.0; consumer `superspec-setup` 2.2.0 wording tracked in issue #195, not modified here.
 - **D23** was **owner approved 2026-12-16 and implemented**: `monitor.md` and `monitor-fixes.md` now carry all three consumer-local hunks (failed-required-check fix with non-required report, and the required-checks-only Ready gate); the consumer-local edit is fully retired and bridge issue #195 is to remove/reconcile it and rebase/retest the patch on current `f6e6575…` (not modified here).
@@ -167,8 +168,10 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   installation guide allow project scope (recommended) or machine-wide skill
   installation; the consumer `superspec-setup` skill must stop requiring
   `--scope project`/blocking machine-wide placement, tracked in issue #195.
-- **A5** remains pending/awaiting owner decisions as recorded
-  above; no unapproved behavior was adopted at cutover. The local activation, build and
+- **A5** was **owner approved 2026-12-16 (option 2) and implemented**: lifecycle hook
+  primary plus plain-text repository-root fallback; D32 resolved and A5 no longer a
+  limitation; consumer setup lifecycle block tracked in issue #195.
+- No owner decisions remain pending; no unapproved behavior was adopted at cutover. The local activation, build and
   self-hosting rehearsal are recorded in [cutover.md](cutover.md).
 
 
@@ -235,9 +238,10 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   issue #194 marker mapping holds. `authoring-check` required-check confirmation
   is satisfied: active ruleset `main` (id `29661843`) requires `authoring-check`
   on the default branch (confirmed 2026-12-16).
-- **A5** remains pending/awaiting owner decisions; the disposable update owner
-  answer confirms the retired consumer-local edit and the adopted required-only
-  gate; no other consumer policy was adopted into the schema.
+- **A5** was later **owner approved 2026-12-16 (option 2)** and implemented
+  (lifecycle hook plus plain-text fallback, resolving D32); the disposable update
+  owner answer confirms the retired consumer-local edit and the adopted
+  required-only gate; no other consumer policy was adopted into the schema.
 
 
 ## C17 owner decision — option 1 child-role markers (2026-12-16)
@@ -279,10 +283,9 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   and installation guide already direct installation there and keep no stale
   "planned" statement or manual copy fallback. No runtime or doc behavior change
   is required.
-- **Disposition:** D28 is implemented and no longer a pending gate. A5 remains
-  pending/awaiting owner decisions; task 4.3 remains unticked; the external
-  bridge release gates #194/#195 remain open, and the external repo was not
-  modified.
+- **Disposition:** D28 is implemented and no longer a pending gate. A5 was later
+  approved 2026-12-16 (option 2); task 4.3 remains unticked; the external bridge
+  release gates #194/#195 remain open, and the external repo was not modified.
 
 ## D29 owner decision — unstamped manual copy (2026-12-16)
 
@@ -290,10 +293,9 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   installation guide already state that `.superspec-source.yaml` is required and
   that a stamp-less manual copy is not supported; it must use the skill's migrate
   flow. No runtime or doc behavior change is required.
-- **Disposition:** D29 is implemented and no longer a pending gate. A5 remains
-  pending/awaiting owner decisions; task 4.3 remains unticked; the external
-  bridge release gates #194/#195 remain open, and the external repo was not
-  modified.
+- **Disposition:** D29 is implemented and no longer a pending gate. A5 was later
+  approved 2026-12-16 (option 2); task 4.3 remains unticked; the external bridge
+  release gates #194/#195 remain open, and the external repo was not modified.
 
 ## D30 owner decision — project scope and machine-wide setup (2026-12-16)
 
@@ -308,5 +310,22 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   tracked in `raidenyn/agentic-development-skills` issue #195 (external repo not
   modified).
 - **Disposition:** D30 is implemented and no longer a pending gate. No fork
-  runtime behavior changed; A5 remains pending/awaiting owner confirmation; task
-  4.3 remains unticked; the external bridge release gates #194/#195 remain open.
+  runtime behavior changed; A5 was later approved 2026-12-16 (option 2); task 4.3
+  remains unticked; the external bridge release gates #194/#195 remain open.
+
+## A5 owner decision — post-tick handoff option 2 (2026-12-16)
+
+- **Owner decision:** owner approved A5 option 2 on 2026-12-16. The OpenSpec
+  `change.apply.completed` lifecycle action and trigger in `openspec/config.yaml`
+  are the primary post-tick handoff, pointing to
+  `openspec/schemas/superspec/entrypoints/apply-completed.md`. The tasks template
+  replaces clickable relative handoff links with a plain-text repository-root
+  fallback naming `artifacts[id=apply].instruction` and `apply:` in
+  `openspec/schemas/superspec/schema.yaml`, readable from active and archived
+  changes. The entry point owns writing the apply receipt and running verify and
+  convergence.
+- **Disposition:** A5 is implemented and is no longer an accepted limitation; D32
+  is resolved. Consumer setup must write or keep the lifecycle action and trigger
+  in `openspec/config.yaml`, tracked in `raidenyn/agentic-development-skills`
+  issue #195 (external repo not modified). Task 4.3 remains unticked; the external
+  bridge release gates #194/#195 remain open.

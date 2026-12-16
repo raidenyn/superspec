@@ -23,6 +23,9 @@ const SAMPLE_CHANGE_DIR = `openspec/changes/${SAMPLE}`;
 const APPLY_RECEIPT_KEY = 'artifacts[id=apply].instruction';
 const APPLY_COMMAND_KEY = 'apply:';
 const RECEIPT_TEMPLATE = 'apply.md';
+const LIFECYCLE_ACTION_ID = 'superspec-apply-completed';
+const APPLY_COMPLETED_ENTRYPOINT = 'openspec/schemas/superspec/entrypoints/apply-completed.md';
+const POST_TICK_PREFIX = 'After the last task:';
 
 const EXTERNAL_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 
@@ -88,6 +91,7 @@ type CliJson = {
   name?: unknown;
   items?: unknown;
   summary?: unknown;
+  lifecycle?: unknown;
 };
 
 const execFileAsync = promisify(execFile);
@@ -717,10 +721,92 @@ function handoffRole(handoff: Handoff): HandoffRole {
 
 /**
  * After every task is ticked the CLI omits the implementation command, so the
- * copied task template and verify instruction must still hand off to the top
- * level `apply` key. The task template also hands off to the receipt. Validate
- * each handoff by its labelled role, so swapping the two destinations fails
- * even though both manifest keys are present and otherwise valid.
+ * copied tasks template keeps a plain-text repository-root fallback naming the
+ * manifest path and the receipt and command keys. It must not rely on a
+ * clickable relative link, which would resolve one level deeper after archive.
+ */
+function checkTasksPostTickFallback(
+  files: Map<string, string>,
+  manifest: Manifest,
+  diagnostics: string[],
+): void {
+  const tasks = manifest.artifacts.find((artifact) => artifact.id === 'tasks');
+  if (!tasks) {
+    diagnostics.push(
+      `${SCHEMA_MANIFEST} artifacts[id=tasks]: missing the task artifact that carries the post-tick fallback`,
+    );
+    return;
+  }
+  if (tasks.template.length === 0) {
+    diagnostics.push(
+      `${SCHEMA_MANIFEST} artifacts[id=tasks].template: missing template name`,
+    );
+    return;
+  }
+  const templatePath = `${TEMPLATE_DIR}/${tasks.template}`;
+  if (!files.has(templatePath)) {
+    diagnostics.push(
+      `${templatePath}: plain-text post-tick fallback is missing; the copied schema has no task template`,
+    );
+    return;
+  }
+  const lines = (files.get(templatePath) ?? '')
+    .split(/\r?\n/)
+    .filter((line) => line.startsWith(POST_TICK_PREFIX));
+  if (lines.length !== 1) {
+    diagnostics.push(
+      `${templatePath}: expected one plain-text post-tick closing line starting "${POST_TICK_PREFIX}"`,
+    );
+    return;
+  }
+  const line = lines[0] ?? '';
+  if (/\]\([^)]*\)/.test(line)) {
+    diagnostics.push(`${templatePath}: post-tick fallback must be plain text, not a Markdown link`);
+  }
+  if (!line.includes(SCHEMA_MANIFEST)) {
+    diagnostics.push(
+      `${templatePath}: post-tick fallback is missing the exact manifest path "${SCHEMA_MANIFEST}"`,
+    );
+  }
+  const sentences = line.split(/\.\s+/);
+  const receiptRole = sentences.some(
+    (sentence) => /\breceipt\b/i.test(sentence) && sentence.includes(APPLY_RECEIPT_KEY),
+  );
+  const commandRole = sentences.some(
+    (sentence) =>
+      /\b(?:follow|resume|command)\b/i.test(sentence) &&
+      sentence.includes(APPLY_COMMAND_KEY) &&
+      sentence.includes(SCHEMA_MANIFEST),
+  );
+  if (!receiptRole) {
+    diagnostics.push(
+      `${templatePath}: post-tick fallback receipt role is missing; expected a receipt sentence with "${APPLY_RECEIPT_KEY}"`,
+    );
+  }
+  if (!commandRole) {
+    diagnostics.push(
+      `${templatePath}: post-tick fallback command role is missing; expected a follow or command sentence with "${APPLY_COMMAND_KEY}"`,
+    );
+  }
+  if (!/\bverify\b/i.test(line)) {
+    diagnostics.push(`${templatePath}: post-tick fallback is missing the verify step`);
+  }
+  if (handoffInstruction(manifest, APPLY_RECEIPT_KEY) === undefined) {
+    diagnostics.push(
+      `${templatePath}: post-tick fallback key "${APPLY_RECEIPT_KEY}" does not resolve in ${SCHEMA_MANIFEST}`,
+    );
+  }
+  if (handoffInstruction(manifest, APPLY_COMMAND_KEY) === undefined) {
+    diagnostics.push(
+      `${templatePath}: post-tick fallback key "${APPLY_COMMAND_KEY}" does not resolve in ${SCHEMA_MANIFEST}`,
+    );
+  }
+}
+
+/**
+ * The tasks template carries a plain-text fallback; the verify instruction keeps
+ * its Markdown command-role handoff to the top-level apply key. Validate the
+ * verify handoff by its labelled role so pointing it at the receipt fails.
  */
 function checkPostTickHandoffs(
   files: Map<string, string>,
@@ -729,67 +815,7 @@ function checkPostTickHandoffs(
   bodies: ApplyBodies,
   diagnostics: string[],
 ): void {
-  const tasks = manifest.artifacts.find((artifact) => artifact.id === 'tasks');
-  if (!tasks) {
-    diagnostics.push(
-      `${SCHEMA_MANIFEST} artifacts[id=tasks]: missing the task artifact that carries the post-tick handoffs`,
-    );
-  } else if (tasks.template.length === 0) {
-    diagnostics.push(
-      `${SCHEMA_MANIFEST} artifacts[id=tasks].template: missing template name`,
-    );
-  } else {
-    const templatePath = `${TEMPLATE_DIR}/${tasks.template}`;
-    if (!files.has(templatePath)) {
-      diagnostics.push(
-        `${templatePath}: post-tick handoff is missing; the copied schema has no task template`,
-      );
-    } else {
-      const taskHandoffs = handoffs.filter((handoff) => handoff.source === templatePath);
-      const commands = taskHandoffs.filter((handoff) => handoffRole(handoff) === 'command');
-      const receipts = taskHandoffs.filter((handoff) => handoffRole(handoff) === 'receipt');
-
-      if (commands.length === 0) {
-        diagnostics.push(
-          `${templatePath}: command handoff is missing; expected ${SCHEMA_MANIFEST} "${APPLY_COMMAND_KEY}"`,
-        );
-      }
-      if (receipts.length === 0) {
-        diagnostics.push(
-          `${templatePath}: receipt handoff is missing; expected ${SCHEMA_MANIFEST} "${APPLY_RECEIPT_KEY}"`,
-        );
-      }
-
-      for (const handoff of commands) {
-        if (handoff.key !== APPLY_COMMAND_KEY) {
-          diagnostics.push(
-            `${templatePath}: command handoff "${handoff.label}" targets "${handoff.key}", expected "${APPLY_COMMAND_KEY}" (top-level apply)`,
-          );
-        } else if (
-          bodies.command !== undefined &&
-          !sameText(handoff.value, bodies.command)
-        ) {
-          diagnostics.push(
-            `${templatePath}: command handoff "${handoff.label}" does not point at the top-level apply instruction`,
-          );
-        }
-      }
-      for (const handoff of receipts) {
-        if (handoff.key !== APPLY_RECEIPT_KEY) {
-          diagnostics.push(
-            `${templatePath}: receipt handoff "${handoff.label}" targets "${handoff.key}", expected "${APPLY_RECEIPT_KEY}"`,
-          );
-        } else if (
-          bodies.receipt !== undefined &&
-          !sameText(handoff.value, bodies.receipt)
-        ) {
-          diagnostics.push(
-            `${templatePath}: receipt handoff "${handoff.label}" does not point at the apply receipt instruction`,
-          );
-        }
-      }
-    }
-  }
+  checkTasksPostTickFallback(files, manifest, diagnostics);
 
   const verifyArtifacts = manifest.artifacts.filter((artifact) => artifact.id === 'verify');
   if (verifyArtifacts.length === 0) {
@@ -923,7 +949,22 @@ async function prepareConsumer(root: string, files: Map<string, string>): Promis
     await writeFile(target, text);
   }
 
-  await writeFile(join(root, 'openspec/config.yaml'), 'schema: superspec\n');
+  await writeFile(
+    join(root, 'openspec/config.yaml'),
+    `schema: superspec
+lifecycle:
+  actions:
+    ${LIFECYCLE_ACTION_ID}:
+      title: Finish Superspec apply
+      description: Write the apply receipt and verify the change
+      instructions: |
+        After the last task, follow \`${APPLY_COMPLETED_ENTRYPOINT}\`.
+  triggers:
+    - on: change.apply.completed
+      action: ${LIFECYCLE_ACTION_ID}
+      mode: auto
+`,
+  );
   const change = join(root, `openspec/changes/${SAMPLE}`);
   await mkdir(join(change, 'specs/demo'), { recursive: true });
   await writeFile(join(change, '.openspec.yaml'), 'schema: superspec\ncreated: 2026-01-01\n');
@@ -1135,6 +1176,27 @@ async function checkCli(
       );
     }
     checkCliTasks(postArgs, postJson.tasks, SAMPLE_TASK_COUNT, true, diagnostics);
+    const lifecycle = isRecord(postJson.lifecycle) ? postJson.lifecycle : undefined;
+    const completed =
+      lifecycle !== undefined && Array.isArray(lifecycle.completed)
+        ? lifecycle.completed
+        : [];
+    const action = completed.find(
+      (entry): entry is Fields =>
+        isRecord(entry) && entry.id === LIFECYCLE_ACTION_ID && entry.mode === 'auto',
+    );
+    if (action === undefined) {
+      diagnostics.push(
+        `${CLI} ${postArgs.join(' ')}: expected lifecycle.completed action "${LIFECYCLE_ACTION_ID}" in auto mode`,
+      );
+    } else if (
+      typeof action.instructions !== 'string' ||
+      !action.instructions.includes(APPLY_COMPLETED_ENTRYPOINT)
+    ) {
+      diagnostics.push(
+        `${CLI} ${postArgs.join(' ')}: lifecycle action "${LIFECYCLE_ACTION_ID}" does not point to ${APPLY_COMPLETED_ENTRYPOINT}`,
+      );
+    }
     if (commandBody !== undefined) {
       if (typeof postJson.instruction !== 'string') {
         diagnostics.push(`${CLI} ${postArgs.join(' ')}: the response has no post-tick instruction`);

@@ -24,6 +24,21 @@ Configure the repository as part of setup:
 - Set `schema: superspec` in `openspec/config.yaml`.
 - Write `openspec/decision-policy.md`. It says what the agent decides, what it lists in the pull request under "Decided without you", and when it asks or stops. Without it the agent has no permission to decide after brainstorm.
 - On GitHub, enable auto-merge if you want the ship flow to arm it. Require an approval on the base branch if a person must review first: a ready pull request with nothing left to wait for merges immediately when auto-merge is armed.
+- Configure OpenSpec's `change.apply.completed` lifecycle action in `openspec/config.yaml`; `superspec-setup` is to write or keep it (tracked in issue #195). Until then add:
+
+```yaml
+lifecycle:
+  actions:
+    superspec-apply-completed:
+      title: Finish Superspec apply
+      description: Write the apply receipt and verify the change
+      instructions: |
+        After the last task, follow `openspec/schemas/superspec/entrypoints/apply-completed.md`.
+  triggers:
+    - on: change.apply.completed
+      action: superspec-apply-completed
+      mode: auto
+```
 
 Verify and commit:
 
