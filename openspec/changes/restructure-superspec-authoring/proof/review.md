@@ -130,7 +130,8 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
 - The Task 14 comparison table's host recipe/CLI trial and restriction rows describe
   pre-PR17 behavior and are superseded for runtime by the PR17 port. The historical
   review findings remain valid for the earlier candidate; the PR17 review mechanism
-  itself has static tests/review but no fresh-agent trial after the port (owner gap).
+  itself has static tests/review but no fresh-agent trial after the port; the owner
+  waived that trial gap on 2026-12-16 (static tests and scripted rehearsal accepted).
 - **Task 15 review findings disposition:**
   - **I1:** cutover draft gate added to `brainstorm.md` under “Decided without you”
     and recorded with PR-body wording in [cutover.md](cutover.md); the cutover PR
@@ -203,9 +204,10 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
   retirement before publishing the schema to consumers. C17 is **already live on
   published main `92b4d03` via PR17** (`cutover/consumer-c17-main.txt` shows the
   same `writer` classification): a consumer updating today meets C17 without this
-  cutover. The external bridge release/merge remains an owner gate; a fresh-agent
-  PR17 review-mechanism trial (or owner acceptance of static/scripted evidence) is
-  still open.
+  cutover. The external bridge release/merge remains an owner gate. The
+  PR17/marker fresh-agent trial gap is waived by the owner (2026-12-16):
+  static tests and the scripted self-hosting rehearsal are accepted as evidence;
+  the waiver does not resolve C17 or replace #194/#195 bridge release.
 - **C17 owner decision — option 1 explicit child-role markers (2026-12-16):** the
   owner chose option 1: every child prompt Superspec starts for a review or the
   writable post-cap fixer carries one exact marker as its first non-whitespace
@@ -227,9 +229,10 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
   consumer classifier still sees in-session calls as `writer` (`consumer-c17.txt`),
   Task 4.3 remains unticked; the cutover PR will be opened as a draft with no
   ready/auto-merge/merge until the gates hold, and no C17-fixed claim is made.
-- **Fresh-agent coverage remains open:** Trials 1–5 predate both the PR17 port and
-  the child-role marker contract; the Task 15 rehearsal is a scripted simulation
-  (mock subagent/`gh`, locally copied bridge skills). A focused fresh-agent trial
-  or explicit owner acceptance remains an owner gap.
+- **Fresh-agent coverage waived (owner, 2026-12-16):** Trials 1–5 predate both the
+  PR17 port and the child-role marker contract; the Task 15 rehearsal is a
+  scripted simulation (mock subagent/`gh`, locally copied bridge skills). The
+  owner accepted static tests and scripted evidence for this gap. C17/bridge
+  release remains open.
 - Trial 5 (and Trials 1–4) remain recorded historical trials for the pre-PR17
   candidate; see [trial.md](trial.md).

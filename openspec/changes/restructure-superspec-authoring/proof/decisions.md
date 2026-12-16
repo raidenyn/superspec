@@ -176,9 +176,10 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   marker contract; current candidate is `15cc6442…` (source `3c5f1c3…`). The Task
   15 self-hosting rehearsal is a scripted
   simulation (mock in-session subagent tool and mock `gh`; bridge skills copied
-  locally, not host-loaded), not a fresh agent session. A focused fresh-agent
-  trial of the PR17 review mechanism with bridge skills, or explicit owner
-  acceptance of static/scripted evidence, is required (owner decision/gap).
+  locally, not host-loaded), not a fresh agent session. **Owner waiver
+  (2026-12-16):** static tests and the scripted rehearsal are accepted as evidence
+  for this PR17/marker fresh-agent gap; the waiver does not resolve C17 or replace
+  #194/#195 bridge release, and task 4.3 stays unticked.
 - **D24/D33 consumer bridge:** patch unchanged by the marker option (digest
   `c23d965a3b722712ce31df8e436647c495b67fc9539cd4d5f32d77593437ff6a`; wording fix
   for `breakdown-review.md` and the procedures it links, and the guard scenario
@@ -237,6 +238,7 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   blocked until issue #194 is released**, no C17-fixed claim is made, Task 4.3
   remains unticked; the cutover PR will be opened as a draft with no
   ready/auto-merge/merge until the gates hold.
-- **Fresh-agent gap:** Trials 1–5 predate PR17 and the marker contract; the Task
-  15 rehearsal is a scripted simulation (mock subagent/`gh`, local bridge copy),
-  not host-loaded fresh-agent evidence.
+- **Fresh-agent gap waived:** Trials 1–5 predate PR17 and the marker contract; the
+  Task 15 rehearsal is a scripted simulation (mock subagent/`gh`, local bridge
+  copy). On 2026-12-16 the owner accepted static tests and the scripted rehearsal
+  as evidence; this does not resolve C17 or replace the #194/#195 bridge release.

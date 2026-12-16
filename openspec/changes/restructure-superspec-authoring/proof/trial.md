@@ -221,9 +221,11 @@ Use the controlled local environment: prefix `PATH` with `/tmp/opencode/trial-bi
   (see [cutover/consumer-c17-main.txt](cutover/consumer-c17-main.txt)); a consumer
   updating today to main meets C17 without this cutover.
 - No fabricated trial is recorded here. A fresh-agent trial of the PR17/marker
-  review mechanism with host-loaded bridge skills is **not yet run** and is
-  recorded as an owner decision/gap in [decisions.md](decisions.md) and
-  [review.md](review.md).
+  review mechanism with host-loaded bridge skills was **not run**. On 2026-12-16
+  the owner accepted static tests and the scripted self-hosting rehearsal as
+  evidence for this gap; the waiver is recorded in [decisions.md](decisions.md)
+  and [review.md](review.md) and does not resolve C17 or replace the bridge
+  release (#194/#195).
   The Task 15 self-hosting rehearsal is clearly a scripted simulation (mock
   in-session subagent tool and mock `gh`, local bridge-skill copy), not a fresh
   agent session; see [cutover.md](cutover.md).

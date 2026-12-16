@@ -37,6 +37,7 @@ Source: criteria
 
 Mode: per-artifact (criteria).
 - Cutover draft gate: open the cutover PR as a draft and keep it a draft; do not run `gh pr ready`, arm auto-merge or merge until the external `raidenyn/agentic-development-skills` bridge patch is released and merged (including the C17 option 1 child-role marker mapping tracked in issue #194). `authoring-check` is confirmed required on the integration branch by active ruleset `main` (id `29661843`, strict required checks).
+- Owner waiver (2026-12-16): accept static tests and the scripted self-hosting rehearsal as evidence for the post-PR17/marker fresh-agent trial gap; #194/#195 bridge release remains a gate and task 4.3 stays unticked.
 
 ## Open Questions
 

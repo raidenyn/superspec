@@ -294,13 +294,13 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   `openspec/changes/archive/2026-12-16-restructure-superspec-authoring/`,
   archived `finalize.md` final state `pr-open`, step 9 head review recorded, next
   unfinished step step 10 Ready (not run).
-- **Owner gap/decision (I2):** no fresh-agent session with host-loaded bridge
-  skills exercised this candidate. Trials 1–5 predate both PR17 and the child-role
-  marker contract; a focused fresh-agent trial of the PR17/marker review
-  mechanism with bridge skills (and/or explicit owner acceptance of
-  scripted-only validation) is still required before relying on the rehearsal as
-  agent-behavior evidence. This does not impose a mid-task upgrade gate on
-  consumers.
+- **Owner waiver (I2, 2026-12-16):** no fresh-agent session with host-loaded bridge
+  skills exercised this candidate; Trials 1–5 predate PR17 and the child-role
+  marker contract. The owner explicitly accepted the static tests and scripted
+  self-hosting rehearsal as evidence for the PR17/marker review-mechanism gap.
+  This waiver does not resolve C17 or replace the external bridge release
+  (#194/#195), does not tick task 4.3, and does not impose a mid-task upgrade gate
+  on consumers.
 
 ## Real checkout post-switch resume point (I5)
 
@@ -411,10 +411,10 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   main meets C17 without this cutover. The owner decision is shared with PR17 and
   still blocks publishing this candidate until #194 releases.
 - **Branch protection — confirmed:** `.github/workflows/authoring.yml` defines job id/name `authoring-check`. On 2026-12-16 the active ruleset `main` (id `29661843`) was confirmed to require status check `authoring-check` on the default branch (`strict_required_status_checks_policy: true`), with pull-request and linear-history rules. No push/PR was made.
-- **Fresh-agent validation gap:** Trials 1–5 predate PR17 and the child-role
-  marker contract; the self-hosting rehearsal is a scripted simulation. Owner
-  decision/focused fresh-agent trial for PR17 + marker review execution with
-  bridge skills remains open.
+- **Fresh-agent validation waiver (2026-12-16):** Trials 1–5 predate PR17 and the
+  child-role marker contract; the self-hosting rehearsal is a scripted
+  simulation. The owner accepted static tests and the scripted rehearsal as
+  evidence for this gap. The external bridge release (#194/#195) remains a gate.
 - **Pending owner decisions:** Task 4.3 stays unticked pending the C17/issue #194
   release; D10, D19, D23, D28–D30, A5 and the PR17/marker items recorded in
   [decisions.md](decisions.md), [review.md](review.md) and [trial.md](trial.md)
