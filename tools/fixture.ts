@@ -1304,7 +1304,10 @@ function copiedSchema(output: Output, diagnostics: string[]): Map<string, string
  * sources and repository docs are never read. Returns diagnostics; an empty
  * array means the copy is valid.
  */
-export async function verifyCopy(output: Output): Promise<string[]> {
+export async function verifyCopy(
+  output: Output,
+  options: { cli?: boolean } = {},
+): Promise<string[]> {
   const diagnostics: string[] = [];
   const files = copiedSchema(output, diagnostics);
   if (files.size === 0) {
@@ -1328,7 +1331,7 @@ export async function verifyCopy(output: Output): Promise<string[]> {
 
   // A copy that already fails static resolution cannot become valid through
   // the CLI; report the actionable static findings without paying for it.
-  if (diagnostics.length > 0) {
+  if (diagnostics.length > 0 || options.cli === false) {
     return diagnostics;
   }
 

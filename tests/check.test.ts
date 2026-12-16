@@ -695,10 +695,12 @@ test('stages valid pre-commit, PR CI and agent verification activation drafts', 
   const commands = steps.map((step) => step.run ?? '').join('\n');
   assert.match(commands, /pnpm install --frozen-lockfile/);
   assert.match(commands, /@fission-ai\/openspec@2\.3\.0/);
-  assert.match(commands, /pnpm check/);
+  assert.match(commands, /pnpm check:full/);
+  assert.doesNotMatch(commands, /pnpm check\s*$/m);
 
   const agents = await readFile(activationFile('AGENTS.md'), 'utf8');
   assert.match(agents, /pnpm check/);
+  assert.match(agents, /pnpm check:full/);
   assert.match(agents, /no\s+suppressions/i);
   assert.match(agents, /edit .*src/i);
   assert.match(agents, /do not edit .*generated/i);

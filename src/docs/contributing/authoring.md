@@ -40,7 +40,7 @@ Runtime units never consume documentation. Docs may include or quote runtime rul
 ## Gates and commands
 
 - `pnpm build` validates and writes owned outputs; `pnpm build --out <dir>` stages a clean copy outside the checkout. Never write through symlinks.
-- `pnpm check` runs type-checking, static tests and output comparison; it fails on stale or missing outputs, malformed OpenSpec output, duplicate IDs, unresolved references, orphans, cycles (including conditional edges), duplicate authored prose, dependency violations and every budget. No suppressions; no live agent, search or network is required after install. Run it before commit, in CI and in agent verification.
+- `pnpm check` is the fast turn check (<5 seconds): type-check, fast unit tests, output comparison and static copy check. `pnpm check:full` is the final gate and CI check, adding all tests and CLI validation. Both fail on stale/missing or malformed outputs, duplicate IDs, unresolved references, orphans, cycles, duplicate prose, dependency violations and budgets. No suppressions; no network or agents.
 - `pnpm stats` reports total reachable words per root; it does not gate.
 - Budgets: every authored and rendered body is at most 500 words and fewer than 500 lines; instruction plus template at most 800 words; each step, entry point or conditional target at most 1,500 words with at most two successive required hops. Conditional reads reset limits; shared required files count once per unit, inline copies every time.
 

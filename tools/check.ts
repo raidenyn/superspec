@@ -288,7 +288,10 @@ function budgetDiagnostic(report: Report, project: Project): string {
  * the owned schema and reserved documentation trees, enforce the budgets and
  * validate the copy-only OpenSpec delivery.
  */
-export async function diagnose(root: string): Promise<string[]> {
+export async function diagnose(
+  root: string,
+  options: { cli?: boolean } = {},
+): Promise<string[]> {
   const projectRoot = resolve(root);
   const diagnostics: string[] = [];
 
@@ -337,7 +340,7 @@ export async function diagnose(root: string): Promise<string[]> {
   }
 
   try {
-    diagnostics.push(...(await verifyCopy(output)));
+    diagnostics.push(...(await verifyCopy(output, options)));
   } catch (error) {
     diagnostics.push(`copy validation: ${messageOf(error)}`);
   }
@@ -352,18 +355,24 @@ export async function diagnose(root: string): Promise<string[]> {
 export async function check(
   root: string,
   report: DiagnosticSink = writeStderr,
+  options: { cli?: boolean } = {},
 ): Promise<number> {
-  const diagnostics = await diagnose(root);
+  const diagnostics = await diagnose(root, options);
   for (const diagnostic of diagnostics) {
     report(diagnostic);
   }
   return diagnostics.length === 0 ? 0 : 1;
 }
 
-function parseArguments(argv: string[]): string | undefined {
+function parseArguments(argv: string[]): { root: string | undefined; cli: boolean } {
   let root: string | undefined;
+  let cli = true;
   for (const argument of argv) {
     if (argument === '--') {
+      continue;
+    }
+    if (argument === '--fast') {
+      cli = false;
       continue;
     }
     if (argument.startsWith('-')) {
@@ -374,12 +383,12 @@ function parseArguments(argv: string[]): string | undefined {
     }
     root = argument;
   }
-  return root;
+  return { root, cli };
 }
 
 async function runCli(argv: string[], root = process.cwd()): Promise<number> {
-  const argument = parseArguments(argv);
-  return check(resolve(root, argument ?? '.'));
+  const { root: argument, cli } = parseArguments(argv);
+  return check(resolve(root, argument ?? '.'), writeStderr, { cli });
 }
 
 const invoked = process.argv[1];
