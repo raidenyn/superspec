@@ -15,8 +15,8 @@ was pushed, no PR was opened and no live consumer was upgraded.
   living specs are authoritative and PR17's review-execution semantics were
   ported into the authored `src/` sources, tests and change deltas.
 - Source revision containing the PR17 port, review fixes, C17 child-role markers and D10 moved-head rule:
-  `c1db8e746a3e7a8a38dc4b40206313bc04d42235` (`feat(authoring): implement D10
-  moved-head re-review rule`, after child-role markers `3c5f1c3…`, PR17 port
+  `c1db8e746a3e7a8a38dc4b40206313bc04d42235` (`fix(authoring): correct D10
+  moved-head review findings`, after child-role markers `3c5f1c3…`, PR17 port
   `077da77…` and review fixes `6fb9c9c…`);
   evidence and Task 15 evidence updates are committed after it.
 - Candidate schema tree digest (recipe
@@ -423,19 +423,24 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
 - **D10 owner decision (2026-12-16, static tests only):** owner approved the
   moved-head rule in `src/shipping/procedures/moved-head.md` (conditionally linked
   from head review and both cleared-stop paths). The reviewed head is local HEAD
-  after review-owned fix/listing commits and before tests/push (same baseline for
-  cleared paths). Automatic clean merge(s) without conflict resolution or manual
-  edits — including a base merge or push-retry pull-merge bringing remote commits;
-  evidence empty `git show --remerge-diff <merge>` per merge, no non-merge commit,
-  no manual edit — need no new review and record the current PR head. Conflict
+  after review-owned fix/listing commits and before tests/push; for a cleared stop
+  `<reviewed>` is the commit carrying `check round: clean` and its listings,
+  derived from that commit on resume and never current HEAD (other cleared paths
+  use local HEAD after their own commits). Automatic clean merge(s) without
+  conflict resolution or manual edits — including a base merge or push-retry
+  pull-merge bringing remote commits; evidence empty
+  `git rev-list --first-parent --no-merges <reviewed>..<PR head>` and empty
+  `git show --format= --remerge-diff <merge>` per first-parent merge, no manual
+  edit — need no new review and record the current PR head. Conflict
   resolution, monitoring code/comment/check fixes, other non-merge or unexpected
   changes require a new head review after syncing to the PR head and confirming
   `git rev-parse HEAD` equals `gh pr view <n> --json headRefOid`, with fresh
   rounds/outcome/model/head; prior rounds do not carry over. D10 is no longer
-  pending. D10 has static test evidence only: the scripted self-hosting rehearsal
-  never moves the PR head, and the owner waiver covers only the PR17/marker gap,
-  not D10 runtime. Head-review entry restores the caller sentence within budget
-  (496 rendered/1494 unit).
+  pending. D10 has static test evidence only (including a real git comparison
+  test for clean merge vs fix/conflict commits): the scripted self-hosting
+  rehearsal never moves the PR head, and the owner waiver covers only the
+  PR17/marker gap, not D10 runtime. Head-review entry restores the caller sentence
+  within budget (496 rendered/1494 unit).
 - **Pending owner decisions:** Task 4.3 stays unticked pending the C17/issue #194
   release; D19, D23, D28–D30, A5 and the PR17/marker items recorded in
   [decisions.md](decisions.md), [review.md](review.md) and [trial.md](trial.md)

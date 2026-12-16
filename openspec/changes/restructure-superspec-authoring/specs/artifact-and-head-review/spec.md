@@ -80,10 +80,10 @@ Head review SHALL commit round fixes, including post-cap fixes and listings befo
 #### Scenario: Automatic clean merge moves the head
 - **WHEN** after the head review ends and tests, push and monitor hold the ready gate, the PR head
   differs from the reviewed head only by one or more clean base merges or push-retry pull-merges
-  bringing remote commits, with no conflict resolution, no manual edits and no other commits
-- **THEN** each merge's `git show --remerge-diff <merge>` is empty and the range has no non-merge
-  commit, no new head review runs, and the normal `Head review:` line names the current PR head with
-  the review's outcome
+  bringing remote commits, with no conflict resolution, no manual edits and no other first-parent changes
+- **THEN** `git rev-list --first-parent --no-merges <reviewed>..<PR head>` is empty and each
+  first-parent merge commit has empty `git show --format= --remerge-diff <merge>`, no new head review
+  runs, and the normal `Head review:` line names the current PR head with the review's outcome
 
 #### Scenario: Own fix or listing after the last round is the reviewed head
 - **WHEN** the head review commits its own low-finding fix or listing after the last completed round
@@ -92,10 +92,21 @@ Head review SHALL commit round fixes, including post-cap fixes and listings befo
   normal `Head review:` line records it with no new head review
 
 #### Scenario: Cleared stop commits its own fix before tests
-- **WHEN** a cleared head stop commits its own check-round fix or listings and tests, push and
-  monitor leave the PR head at that local HEAD
-- **THEN** the reviewed head is local HEAD after those commits and before tests and push, and the
-  normal `Head review:` line records it with no new head review
+- **WHEN** a cleared head stop commits its own check-round fix or listings with archived
+  `brainstorm.md` carrying `check round: clean`
+- **THEN** that commit is the reviewed head `<reviewed>` (local HEAD after the commit, before tests
+  and push), and if tests, push and monitor leave the PR head there the normal `Head review:` line
+  records it with no new head review
+
+#### Scenario: Resumed clean cleared stop uses saved reviewed head
+- **WHEN** a cleared head stop committed its listings with archived `brainstorm.md` carrying
+  `check round: clean`, then a monitoring commit moved the PR head before the line was recorded,
+  and the stop resumes
+- **THEN** no check round reruns, `<reviewed>` is derived from the commit that wrote
+  `check round: clean` (never current HEAD) using
+  `git log -1 --format=%H -G '^check round: clean' -- <archived brainstorm>` or a saved SHA, and
+  after tests, push and monitor moved-head compares the PR head with `<reviewed>` and requires a
+  new head review for the unreviewed monitoring fix before recording the line
 
 #### Scenario: Conflict resolution moves the head
 - **WHEN** the PR head after the head review includes a conflict-resolution commit made while
