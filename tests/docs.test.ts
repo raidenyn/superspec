@@ -173,7 +173,6 @@ function inlineText(node: MarkdownNode): string {
 function slug(text: string): string {
   return text
     .toLowerCase()
-    .replace(/<[^>]*>/g, '')
     .replace(/[^\p{L}\p{N}\s_-]/gu, '')
     .trim()
     .replace(/\s+/g, '-');
