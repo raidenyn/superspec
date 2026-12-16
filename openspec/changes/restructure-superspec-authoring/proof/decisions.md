@@ -202,8 +202,9 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   PR17 supersedes pre-PR17 host recipes/restrictions/trial expectations.
 - **Cutover draft gate (I1):** the cutover PR will be opened as a draft with no
   `gh pr ready`, auto-merge or merge until the external bridge release with the
-  issue #194 marker mapping and the `authoring-check` required-branch
-  confirmation hold.
+  issue #194 marker mapping holds. `authoring-check` required-check confirmation
+  is satisfied: active ruleset `main` (id `29661843`) requires `authoring-check`
+  on the default branch (confirmed 2026-12-16).
 - **D10, D19, D23, D28–D30, A5** remain pending/awaiting owner decisions; the
   disposable update owner answer remains test-only and no consumer policy was
   adopted into the schema.

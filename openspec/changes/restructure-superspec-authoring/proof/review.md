@@ -135,8 +135,10 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
   - **I1:** cutover draft gate added to `brainstorm.md` under “Decided without you”
     and recorded with PR-body wording in [cutover.md](cutover.md); the cutover PR
     will be opened as a draft with no `gh pr ready`, auto-merge or merge until the
-    external bridge release (including issue #194 marker mapping) and
-    `authoring-check` required-branch confirmation.
+    external bridge release (including issue #194 marker mapping) holds.
+    `authoring-check` required-check confirmation is satisfied: **confirmed
+    2026-12-16** by active ruleset `main` (id `29661843`) requiring
+    `authoring-check` on the default branch.
   - **I2:** the self-hosting rehearsal is labeled a **scripted simulation** (mock
     in-session subagent tool and mock `gh`, locally copied bridge skills, no fresh
     agent session); the fresh-agent validation owner gap is recorded in

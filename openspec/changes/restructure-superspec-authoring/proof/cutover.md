@@ -54,17 +54,16 @@ owner gates hold:
 1. the external `raidenyn/agentic-development-skills` bridge patch, including the
    C17 option 1 child-role marker mapping tracked in issue #194, is released and
    merged; and
-2. the repository administrator confirms that `authoring-check` is required on
-   the integration branch by the active ruleset or branch protection (recorded in
-   the PR).
+2. ~~the repository administrator confirms that `authoring-check` is required on
+   the integration branch by the active ruleset or branch protection~~ — **confirmed 2026-12-16**: active ruleset `main` (id `29661843`) on `raidenyn/superspec` requires status check `authoring-check` on the default branch (`strict_required_status_checks_policy: true`), with pull-request and linear-history rules.
 
 Recorded in `brainstorm.md` under “Decided without you”. PR-body wording to use:
 
 > Draft gate: open this pull request as a draft and do not ready, auto-merge or
 > merge it until the external `raidenyn/agentic-development-skills` bridge release
 > is merged (including the C17 option 1 child-role marker mapping tracked in issue
-> #194) and the repository administrator confirms `authoring-check` is required on
-> the integration branch in the active ruleset or branch protection.
+> #194). `authoring-check` is confirmed required on the integration branch by the
+> active ruleset `main` (id `29661843`).
 
 ## Consumer bridge patch (proposed external change; release is an owner gate)
 
@@ -383,8 +382,9 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
 ## Owner gates before consumer publication and merge
 
 - **Cutover draft gate (I1):** the cutover PR will be opened as a draft; no
-  `gh pr ready`, auto-merge or merge until both gates below hold and are recorded
-  in the PR.
+  `gh pr ready`, auto-merge or merge until the bridge/C17 gate below holds and is
+  recorded in the PR. `authoring-check` branch protection is confirmed (active
+  ruleset `main`, id `29661843`, strict required check).
 - **C17 owner decision (option 1) and issue #194:** the owner chose explicit
   child-role markers: Superspec emits the exact markers from
   `references/child-role.md` for review children and the writable post-cap fixer
@@ -410,11 +410,7 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   published main `92b4d03` (which has no markers); a consumer updating today to
   main meets C17 without this cutover. The owner decision is shared with PR17 and
   still blocks publishing this candidate until #194 releases.
-- **Branch protection:** `.github/workflows/authoring.yml` defines job id/name
-  `authoring-check`. The repository administrator must require
-  `authoring-check` on the integration branch after its first successful PR run
-  and confirm the active ruleset or branch protection before merge; this is not
-  configured here and no push/PR was made.
+- **Branch protection — confirmed:** `.github/workflows/authoring.yml` defines job id/name `authoring-check`. On 2026-12-16 the active ruleset `main` (id `29661843`) was confirmed to require status check `authoring-check` on the default branch (`strict_required_status_checks_policy: true`), with pull-request and linear-history rules. No push/PR was made.
 - **Fresh-agent validation gap:** Trials 1–5 predate PR17 and the child-role
   marker contract; the self-hosting rehearsal is a scripted simulation. Owner
   decision/focused fresh-agent trial for PR17 + marker review execution with
