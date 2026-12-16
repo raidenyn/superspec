@@ -1,0 +1,14 @@
+layout=new-entrypoints entrypoints=true
+skills/task-run/SKILL.md: entrypoints/reviewer-selection.md (entry present)
+skills/task-run/SKILL.md: entrypoints/ship-resume.md (entry present)
+skills/task-run/references/item-run.md: entrypoints/reviewer-selection.md (entry present)
+skills/task-run/references/workflow-run.md: entrypoints/ship-resume.md (entry present)
+skills/rfc-breakdown/SKILL.md: entrypoints/breakdown-review.md (entry present)
+skills/milestone-breakdown/SKILL.md: entrypoints/breakdown-review.md (entry present)
+skills/milestone-breakdown/SKILL.md: entrypoints/reviewer-selection.md (entry present)
+skills/task-run/references/care-github.md: entrypoints/ship-resume.md (entry present)
+skills/superspec-setup/references/superspec-reminder.md: entrypoints/ship-resume.md (entry present)
+.agents/hooked-rules/superspec-reminder.md: entrypoints/ship-resume.md (entry present)
+skills/task-run/references/care-github.md: entrypoints/ship-resume.md (entry present)
+.agents/hooked-rules/repo-superspec-finalize.md: apply: (schema.yaml top-level apply exists)
+routes-ok

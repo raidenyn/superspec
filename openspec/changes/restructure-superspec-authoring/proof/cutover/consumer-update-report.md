@@ -1,8 +1,8 @@
-# Superspec update 2026-12-15
+# Superspec update 2026-12-16
 
 - Source: https://github.com/raidenyn/superspec
 - Base: 80a310b4d1df3e68cf3d3daa8e852de1a24ea928 (install stamp)
-- Fork commit: dc4f0dfbc2e944227b7ea4b95e3951c0f77385d6
+- Fork commit: 077da777f251fc58d22be2ae02a81530ff3b58cb
 - Consistency check: 3 changed files read, 1 finding (owner answered: required-only Ready-gate policy kept in the moved monitoring owner)
 
 | Source file | Change | Kind | Destination file | Owner's answer |
@@ -65,7 +65,6 @@
 | openspec/schemas/superspec/references/claude-code.md | taken from the fork | taken from the fork | openspec/schemas/superspec/references/claude-code.md | - |
 | openspec/schemas/superspec/references/executor-instructions.md | taken from the fork | taken from the fork | openspec/schemas/superspec/references/executor-instructions.md | - |
 | openspec/schemas/superspec/references/failure.md | taken from the fork | taken from the fork | openspec/schemas/superspec/references/failure.md | - |
-| openspec/schemas/superspec/references/mapping-trial.md | taken from the fork | taken from the fork | openspec/schemas/superspec/references/mapping-trial.md | - |
 | openspec/schemas/superspec/references/mode-criteria.md | taken from the fork | taken from the fork | openspec/schemas/superspec/references/mode-criteria.md | - |
 | openspec/schemas/superspec/references/opencode.md | taken from the fork | taken from the fork | openspec/schemas/superspec/references/opencode.md | - |
 | openspec/schemas/superspec/references/planning-inputs.md | taken from the fork | taken from the fork | openspec/schemas/superspec/references/planning-inputs.md | - |

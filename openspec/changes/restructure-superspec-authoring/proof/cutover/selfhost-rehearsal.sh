@@ -1,20 +1,22 @@
 #!/bin/bash
+# Scripted self-hosting cutover rehearsal (NOT a fresh agent session).
+# Args: source-repo candidate-stage bridge-consumer bridge-patch rehearsal-repo evidence-dir expected-source-revision expected-candidate-digest expected-bridge-digest
 set -euo pipefail
-SOURCE_REPO="/home/dev/.t3/worktrees/superspec/t3-64af4582-ea87b4da629b7798"
-CANDIDATE="/tmp/opencode/superspec-stage-64af-15"
-BRIDGE_SRC="/tmp/opencode/cutover-consumer-bridge"
-BRIDGE_PATCH="/tmp/opencode/consumer-bridge.diff"
-REPO="/tmp/opencode/selfhost-rehearsal-run"
-EVID="/tmp/opencode/selfhost-evidence-run"
+SOURCE_REPO="${1:?source repo path}"
+CANDIDATE="${2:?candidate stage path}"
+BRIDGE_SRC="${3:?bridge consumer checkout}"
+BRIDGE_PATCH="${4:?bridge patch file}"
+REPO="${5:?disposable rehearsal repo}"
+EVID="${6:?evidence directory}"
+EXPECT_SOURCE_REVISION="${7:?expected source git revision}"
+EXPECT_CANDIDATE="${8:?expected candidate schema digest}"
+EXPECT_BRIDGE="${9:?expected bridge patch digest}"
 BIN="$EVID/bin"
 GHSTATE="$EVID/gh"
-EXPECT_CANDIDATE="77b652fbbeb66f39201933cbc8f98aba9bbb6a28640f87a2e3e238c322bcfc13"
-EXPECT_BRIDGE="2742659ab551fee9cbd8deed013dedab893bb6ecf4a6b07a6912bd9de6bea146"
 CHANGE="restructure-superspec-authoring"
 BRANCH="change/$CHANGE"
 rm -rf "$REPO" "$EVID"
 mkdir -p "$EVID" "$BIN" "$GHSTATE"
-
 digest_candidate_stage() {
   (cd "$CANDIDATE" && find openspec/schemas/superspec -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
 }
@@ -24,9 +26,14 @@ digest_candidate_copy() {
 digest_bridge_patch() { sha256sum "$BRIDGE_PATCH" | cut -d' ' -f1; }
 assert_frozen() {
   local phase="$1"
-  local cand bridge
+  local cand bridge source
+  source="$(git -C "$SOURCE_REPO" rev-parse HEAD)"
   cand="$(digest_candidate_copy)"
   bridge="$(digest_bridge_patch)"
+  if [ "$source" != "$EXPECT_SOURCE_REVISION" ]; then
+    echo "STOP: source revision mismatch at $phase: $source" >&2
+    exit 1
+  fi
   if [ "$cand" != "$EXPECT_CANDIDATE" ]; then
     echo "STOP: candidate digest mismatch at $phase: $cand" >&2
     exit 1
@@ -43,9 +50,10 @@ assert_frozen() {
     echo "STOP: bridge hook rules differ at $phase" >&2
     exit 1
   fi
-  echo "frozen-ok $phase candidate=$cand bridge=$bridge"
+  echo "frozen-ok $phase source=$source candidate=$cand bridge=$bridge"
 }
 
+[ "$(git -C "$SOURCE_REPO" rev-parse HEAD)" = "$EXPECT_SOURCE_REVISION" ] || { echo "bad source revision $(git -C "$SOURCE_REPO" rev-parse HEAD)" >&2; exit 1; }
 [ "$(digest_candidate_stage)" = "$EXPECT_CANDIDATE" ] || { echo "bad candidate stage" >&2; exit 1; }
 [ "$(digest_bridge_patch)" = "$EXPECT_BRIDGE" ] || { echo "bad bridge patch" >&2; exit 1; }
 
@@ -56,15 +64,17 @@ git config user.name 'Selfhost Rehearsal'
 git config user.email 'selfhost@example.invalid'
 git branch -f main HEAD
 git checkout -q -b "$BRANCH"
-python3 - <<'PY'
+if grep -q '^- \[ \] 4.3' "openspec/changes/$CHANGE/tasks.md"; then
+  python3 - <<'PY'
 from pathlib import Path
 p=Path('openspec/changes/restructure-superspec-authoring/tasks.md')
-s=p.read_text()
-assert '- [ ] 4.3' in s
-p.write_text(s.replace('- [ ] 4.3', '- [x] 4.3'))
+s=p.read_text(); assert '- [ ] 4.3' in s; p.write_text(s.replace('- [ ] 4.3', '- [x] 4.3'))
 PY
-git add "openspec/changes/$CHANGE/tasks.md"
-git commit -q -m 'docs(openspec): tick final task for self-hosting rehearsal'
+  git add "openspec/changes/$CHANGE/tasks.md"
+  git commit -q -m 'docs(openspec): tick final task for self-hosting rehearsal'
+elif ! grep -q '^- \[x\] 4.3' "openspec/changes/$CHANGE/tasks.md"; then
+  echo "STOP: task 4.3 checkbox not found" >&2; exit 1
+fi
 rm -rf openspec/schemas/superspec
 mkdir -p openspec/schemas
 cp -a "$CANDIDATE/openspec/schemas/superspec" openspec/schemas/superspec
@@ -72,11 +82,19 @@ for t in tutorials guides concepts reference contributing; do
   mkdir -p "docs/$t"
   cp -a "$CANDIDATE/docs/$t/." "docs/$t/"
 done
-cp "openspec/changes/$CHANGE/proof/integration/.pre-commit-config.yaml" .pre-commit-config.yaml
-mkdir -p .github/workflows
-cp "openspec/changes/$CHANGE/proof/integration/.github/workflows/authoring.yml" .github/workflows/authoring.yml
-cp "openspec/changes/$CHANGE/proof/integration/AGENTS.md" AGENTS.md
-mv "openspec/changes/$CHANGE/proof/README.md" README.md
+if [ -f "openspec/changes/$CHANGE/proof/integration/.pre-commit-config.yaml" ]; then
+  cp "openspec/changes/$CHANGE/proof/integration/.pre-commit-config.yaml" .pre-commit-config.yaml
+fi
+if [ -f "openspec/changes/$CHANGE/proof/integration/.github/workflows/authoring.yml" ]; then
+  mkdir -p .github/workflows
+  cp "openspec/changes/$CHANGE/proof/integration/.github/workflows/authoring.yml" .github/workflows/authoring.yml
+fi
+if [ -f "openspec/changes/$CHANGE/proof/integration/AGENTS.md" ]; then
+  cp "openspec/changes/$CHANGE/proof/integration/AGENTS.md" AGENTS.md
+fi
+if [ -f "openspec/changes/$CHANGE/proof/README.md" ]; then
+  mv "openspec/changes/$CHANGE/proof/README.md" README.md
+fi
 cp -a "$BRIDGE_SRC/skills" ./skills
 mkdir -p .agents/hooked-rules
 cp -a "$BRIDGE_SRC/.agents/hooked-rules/." .agents/hooked-rules/
@@ -87,30 +105,34 @@ echo "node_modules" >> .git/info/exclude
 assert_frozen "overlay"
 BASE_MAIN="$(git rev-parse main)"
 OVERLAY_HEAD="$(git rev-parse HEAD)"
-echo "source-revision $(git -C "$SOURCE_REPO" rev-parse HEAD)" > "$EVID/summary.txt"
-echo "candidate-digest $EXPECT_CANDIDATE" >> "$EVID/summary.txt"
-echo "bridge-patch-digest $EXPECT_BRIDGE" >> "$EVID/summary.txt"
-echo "main-base $BASE_MAIN" >> "$EVID/summary.txt"
-echo "overlay-head $OVERLAY_HEAD" >> "$EVID/summary.txt"
+{
+  echo "method scripted-simulation"
+  echo "fresh-agent-session no"
+  echo "bridge-skills-source $BRIDGE_SRC/skills (copied locally; not loaded by a host agent)"
+  echo "source-revision $EXPECT_SOURCE_REVISION"
+  echo "candidate-digest $EXPECT_CANDIDATE"
+  echo "bridge-patch-digest $EXPECT_BRIDGE"
+  echo "main-base $BASE_MAIN"
+  echo "overlay-head $OVERLAY_HEAD"
+} > "$EVID/summary.txt"
 
 # --- mocks -------------------------------------------------------------------
-cat > "$BIN/opencode" <<'MOCK'
+cat > "$BIN/in-session-subagent" <<'MOCK'
 #!/bin/bash
-echo "args: $*" >> "$OPENCODE_LOG"
-echo "config: ${OPENCODE_CONFIG_CONTENT:-}" >> "$OPENCODE_LOG"
-if [ ! -f "$OPENCODE_FAIL_MARKER" ]; then
-  : > "$OPENCODE_FAIL_MARKER"
-  echo "Error: Model unavailable: rehearsal failure" >&2
+echo "tool-call: $*" >> "$SUBAGENT_LOG"
+if [ ! -f "$SUBAGENT_FAIL_MARKER" ]; then
+  : > "$SUBAGENT_FAIL_MARKER"
+  echo "Error: Model unavailable: rehearsal tool failure" >&2
   exit 1
 fi
 echo "Rehearsal review clean."
 echo "Verdict: 0 critical, 0 high, 0 low"
 exit 0
 MOCK
-chmod +x "$BIN/opencode"
-export OPENCODE_LOG="$EVID/opencode.log"
-export OPENCODE_FAIL_MARKER="$EVID/opencode-failed-once.marker"
-: > "$OPENCODE_LOG"
+chmod +x "$BIN/in-session-subagent"
+export SUBAGENT_LOG="$EVID/subagent-tool.log"
+export SUBAGENT_FAIL_MARKER="$EVID/subagent-failed-once.marker"
+: > "$SUBAGENT_LOG"
 
 cat > "$BIN/gh" <<'MOCK'
 #!/usr/bin/env bash
@@ -221,41 +243,33 @@ export GH_LOG="$EVID/gh.log"
 export GH_STATE="$GHSTATE"
 : > "$GH_LOG"
 export PATH="$BIN:$PATH"
-export HOME="/tmp/opencode/cutover-home-skills"
+export HOME="$EVID/home"
+mkdir -p "$HOME"
+openspec config set profile custom >/dev/null 2>&1 || true
+openspec config set workflows '["explore","new","continue","apply","ff","verify","sync","archive"]' >/dev/null 2>&1 || true
 
-# --- whole-branch review -----------------------------------------------------
+# --- whole-branch review (scripted mock in-session tool) ---------------------
 assert_frozen "before-whole-branch-review"
 git diff --stat main...HEAD > "$EVID/whole-branch-diff.stat"
 git rev-parse HEAD > "$EVID/whole-branch-head.txt"
-cat > "$EVID/capture-runner.sh" <<'CAP'
-#!/bin/bash
-d=$(mktemp -d)
-: >"$d/all"
-eval "$1" </dev/null 2>>"$d/all" | tee "$d/out" >>"$d/all"
-code=${PIPESTATUS[0]}
-printf 'dir=%s code=%s\n' "$d" "$code"
-exit "$code"
-CAP
-chmod +x "$EVID/capture-runner.sh"
-REVIEW_CMD='OPENCODE_CONFIG_CONTENT='"'"'{"agent":{"probe-reviewer":{"mode":"primary","permission":{"edit":"deny","bash":"deny"}}}}'"'"' opencode run --standalone --agent probe-reviewer -m rehearsal/model#high "Review the whole branch for correctness. End with Verdict: <n> critical, <n> high, <n> low"'
 set +e
-"$EVID/capture-runner.sh" "$REVIEW_CMD" > "$EVID/review-attempt-1.out" 2>&1
+"$BIN/in-session-subagent" --host opencode --model openai/gpt-6.2-sol#high --effort high --prompt "Review the whole branch for correctness. End with Verdict: <n> critical, <n> high, <n> low" > "$EVID/review-attempt-1.out" 2> "$EVID/review-attempt-1.err"
 REVIEW1=$?
-"$EVID/capture-runner.sh" "$REVIEW_CMD" > "$EVID/review-attempt-2.out" 2>&1
+"$BIN/in-session-subagent" --host opencode --model openai/gpt-6.2-sol#high --effort high --prompt "Review the whole branch for correctness. End with Verdict: <n> critical, <n> high, <n> low" > "$EVID/review-attempt-2.out" 2> "$EVID/review-attempt-2.err"
 REVIEW2=$?
 set -e
+cat "$EVID/review-attempt-1.out" "$EVID/review-attempt-1.err" > "$EVID/review-attempt-1.all"
+cat "$EVID/review-attempt-2.out" "$EVID/review-attempt-2.err" > "$EVID/review-attempt-2.all"
 echo "review-attempt-1-exit=$REVIEW1" >> "$EVID/summary.txt"
 echo "review-attempt-2-exit=$REVIEW2" >> "$EVID/summary.txt"
 [ "$REVIEW1" -ne 0 ] && [ "$REVIEW2" -eq 0 ]
-head -1 "$EVID/review-attempt-1.out" > "$EVID/review-attempt-1.dir"
-head -1 "$EVID/review-attempt-2.out" > "$EVID/review-attempt-2.dir"
-DIR2="$(sed 's/^dir=\([^ ]*\).*/\1/' "$EVID/review-attempt-2.out" | head -1)"
-last_line="$(grep -v '^[[:space:]]*$' "$DIR2/all" | tail -1)"
+reason_line="$(grep -E '^Error:' "$EVID/review-attempt-1.all" | head -1 || true)"
+echo "whole-branch-failure-reason: error: ${reason_line#Error: }" >> "$EVID/summary.txt"
+last_line="$(grep -v '^[[:space:]]*$' "$EVID/review-attempt-2.all" | tail -1)"
 echo "whole-branch-verdict: $last_line" >> "$EVID/summary.txt"
 case "$last_line" in "Verdict: 0 critical, 0 high, 0 low") ;; *) echo "bad verdict $last_line" >&2; exit 1;; esac
 ROUND_HEAD="$(git rev-parse --short=7 HEAD)"
 echo "Final: round 1/5, head $ROUND_HEAD, 0 critical, 0 high, 0 low" > "$EVID/whole-branch-progress.md"
-
 # --- apply receipt -----------------------------------------------------------
 assert_frozen "before-apply-receipt"
 COUNT="$(git rev-list --count main..HEAD)"
@@ -407,10 +421,10 @@ TREE_GATE="$(checked_tree)"
 [ -z "$(git status --porcelain)" ]
 echo "gate-pass checked-tree=$TREE_GATE" >> "$EVID/summary.txt"
 # origin + pushes (steps 2-3)
-rm -rf /tmp/opencode/selfhost-origin-run.git
-git init -q --bare /tmp/opencode/selfhost-origin-run.git
+rm -rf "$EVID/origin.git"
+git init -q --bare "$EVID/origin.git"
 git remote remove origin 2>/dev/null || true
-git remote add origin /tmp/opencode/selfhost-origin-run.git
+git remote add origin "$EVID/origin.git"
 git push -q origin main
 git push -q -u origin "$BRANCH"
 # Step 4 merge-back one checkout recheck tree
@@ -505,20 +519,20 @@ echo "draft-pr-url $PR_URL" >> "$EVID/summary.txt"
 echo "draft-pr-commit $DRAFT_HEAD" >> "$EVID/summary.txt"
 assert_frozen "after-step7-before-reentry"
 
-# --- fresh-session safe finalize re-entry ------------------------------------
+# --- scripted safe finalize re-entry (not a fresh agent session) ------------------------------------
 # Re-entry 1: locate, monitor draft, head review, stop before Ready.
 assert_frozen "reentry-1-start"
-LOCATE_1="$(python3 - "$REPO" "$ARCHIVED_REL" "$ARCHIVED_FINALIZE" <<'PY'
-import re, sys, json, subprocess
-repo, archived, fin = sys.argv[1:]
-pr = json.load(open('/tmp/opencode/selfhost-evidence-run/gh/pr.json'))
+LOCATE_1="$(python3 - "$REPO" "$ARCHIVED_REL" "$ARCHIVED_FINALIZE" "$EVID" <<'PY'
+import re, sys, json, subprocess, os
+repo, archived, fin, evid = sys.argv[1:]
+pr = json.load(open(os.path.join(evid, 'gh/pr.json')))
 receipt = open(f'{repo}/{fin}').read()
 step7_done = (pr['state'] in ('OPEN','MERGED') and 'PR URL**: `https://' in receipt and
               'https://' in receipt)
 print(f"checkout={repo}; archived={archived}; step6_reached=yes; step7_done={'yes' if step7_done else 'no'}; next=step 8 Monitor draft")
 PY
 )"
-echo "reentry-1: $LOCATE_1" >> "$EVID/summary.txt"
+echo "scripted-reentry-1: $LOCATE_1" >> "$EVID/summary.txt"
 # step 8 ready gate checks
 gh pr view 1 --json state,isDraft,mergeable,headRefOid,baseRefName,comments,reviews,reviewRequests,autoMergeRequest > "$EVID/monitor-pr.json"
 gh api repos/rehearsal/superspec/rules/branches/main > "$EVID/monitor-rules.json"
@@ -533,29 +547,29 @@ assert pr['comments'] == [] and pr['reviews'] == []
 assert 'no checks reported' in checks or checks.strip() == ''
 print('ready-gate-holds')
 PY
-# step 9 head review
+# step 9 head review (scripted mock in-session tool)
 PR_HEAD="$(gh pr view 1 --json headRefOid --jq .headRefOid)"
-REVIEW_CMD_HEAD='OPENCODE_CONFIG_CONTENT='"'"'{"agent":{"probe-reviewer":{"mode":"primary","permission":{"edit":"deny","bash":"deny"}}}}'"'"' opencode run --standalone --agent probe-reviewer -m rehearsal/model#high "Review the head. End with Verdict: <n> critical, <n> high, <n> low"'
-"$EVID/capture-runner.sh" "$REVIEW_CMD_HEAD" > "$EVID/head-review-capture.out"
-DIRH="$(sed 's/^dir=\([^ ]*\).*/\1/' "$EVID/head-review-capture.out" | head -1)"
-head_verdict="$(grep -v '^[[:space:]]*$' "$DIRH/all" | tail -1)"
+"$BIN/in-session-subagent" --host opencode --model openai/gpt-6.2-sol#high --effort high --prompt "Review the head. End with Verdict: <n> critical, <n> high, <n> low" > "$EVID/head-review.out" 2> "$EVID/head-review.err"
+head_verdict="$(cat "$EVID/head-review.out" "$EVID/head-review.err" | grep -v '^[[:space:]]*$' | tail -1)"
 [ "$head_verdict" = "Verdict: 0 critical, 0 high, 0 low" ]
 LINE="Head review: 1 rounds, reviewer rehearsal-model, clean, head $PR_HEAD"
-python3 - "$EVID/gh/pr.json" "$LINE" <<'PY'
-import json, sys
-path, line = sys.argv[1:]
+python3 - "$EVID/gh/pr.json" "$LINE" "$EVID" <<'PY'
+import json, sys, os, re
+path, line, evid = sys.argv[1:]
 pr=json.load(open(path))
 body=pr['body']
-import re
 body=re.sub(r'^Head review:.*$', '', body, flags=re.M)
 body=body.replace('## Decided without you', line+'\n\n## Decided without you', 1)
 pr['body']=body
 json.dump(pr, open(path,'w'))
-open('/tmp/opencode/selfhost-evidence-run/head-review-line.txt','w').write(line+'\n')
+open(os.path.join(evid, 'head-review-line.txt'),'w').write(line+'\n')
 PY
-python3 -c "import json;open('/tmp/opencode/selfhost-evidence-run/pr-body-edited.md','w').write(json.load(open('/tmp/opencode/selfhost-evidence-run/gh/pr.json'))['body'])"
+python3 - "$EVID" <<'PY'
+import json, sys, os
+evid = sys.argv[1]
+open(os.path.join(evid, 'pr-body-edited.md'),'w').write(json.load(open(os.path.join(evid, 'gh/pr.json')))['body'])
+PY
 gh pr edit 1 --body-file "$EVID/pr-body-edited.md" >/dev/null
-# re-check gate: line names current head, before Decided without you, between markers
 python3 - "$EVID/gh/pr.json" "$LINE" "$PR_HEAD" <<'PY'
 import json, sys
 pr=json.load(open(sys.argv[1])); line=sys.argv[2]; head=sys.argv[3]
@@ -572,15 +586,15 @@ echo "head-review-line $LINE" >> "$EVID/summary.txt"
 echo "head-review-verdict $head_verdict" >> "$EVID/summary.txt"
 # re-entry 1 stops before step 10 Ready
 if grep -Eq 'pr (ready|merge)' "$GH_LOG"; then echo "STOP: ready/merge called" >&2; exit 1; fi
-echo "reentry-1-stop=stopped before step 10 Ready; no gh pr ready or gh pr merge call" >> "$EVID/summary.txt"
+echo "scripted-reentry-1-stop=stopped before step 10 Ready; no gh pr ready or gh pr merge call" >> "$EVID/summary.txt"
 assert_frozen "reentry-1-end"
 
 # Re-entry 2 (retry/idempotence): locate again and stop at the same boundary.
 assert_frozen "reentry-2-start"
-LOCATE_2="$(python3 - "$REPO" "$ARCHIVED_REL" "$ARCHIVED_FINALIZE" <<'PY'
-import json, sys
-repo, archived, fin = sys.argv[1:]
-pr = json.load(open('/tmp/opencode/selfhost-evidence-run/gh/pr.json'))
+LOCATE_2="$(python3 - "$REPO" "$ARCHIVED_REL" "$ARCHIVED_FINALIZE" "$EVID" <<'PY'
+import json, sys, os
+repo, archived, fin, evid = sys.argv[1:]
+pr = json.load(open(os.path.join(evid, 'gh/pr.json')))
 body = pr['body']
 markers=[i for i in range(len(body)) if body.startswith('<!-- superspec:orientation -->', i)]
 segment=body[markers[0]:markers[1]]
@@ -589,7 +603,7 @@ line_ok = f'head {head}' in segment.split('## Decided without you')[0]
 print(f"checkout={repo}; archived={archived}; step9_done={'yes' if line_ok else 'no'}; next=step 10 Ready; stop=before Ready")
 PY
 )"
-echo "reentry-2: $LOCATE_2" >> "$EVID/summary.txt"
+echo "scripted-reentry-2: $LOCATE_2" >> "$EVID/summary.txt"
 if grep -Eq 'pr (ready|merge)' "$GH_LOG"; then echo "STOP: ready/merge called" >&2; exit 1; fi
 assert_frozen "reentry-2-end"
 if [ -n "$(git status --porcelain)" ]; then echo "STOP: worktree not clean" >&2; git status --short >&2; exit 1; fi

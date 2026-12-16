@@ -1,0 +1,65 @@
+=== base consumer ab476ab686308dccf6e4a3cd86de64bcab4f25f6
+=== bridge commit c9e7d456a356e8d421eea799b4cc05619bb4d6bf
+=== local edit commit ccc6b9b9df4ebd72f1cc09b00fc009c20cd047f7
+=== prepare
+base: 80a310b4d1df3e68cf3d3daa8e852de1a24ea928
+theirs: 077da777f251fc58d22be2ae02a81530ff3b58cb
+work: /tmp/opencode/cutover-consumer-release-pr17/.git/superspec-update
+report: openspec/superspec-updates/2026-12-16-077da77.md
+=== merge
+conflict 1
+from-fork 75
+from-ours 1
+unchanged 4
+conflict	schema.yaml
+from-ours	templates/design.md
+=== apply before resolution
+apply-before-exit=1
+stop: conflict markers are left in the result
+=== resolve conflict and owner local policy edit
+=== apply after resolution
+?? openspec/schemas/superspec/rules/mode.md
+?? openspec/schemas/superspec/rules/outcomes.md
+?? openspec/schemas/superspec/rules/reviewer.md
+=== checks
+Note: OpenSpec collects anonymous usage stats. Opt out: OPENSPEC_TELEMETRY=0 or openspec config set telemetry.enabled false
+Note: Schema commands are experimental and may change.
+✓ Schema 'superspec' is valid
+Totals: 34 passed, 0 failed (34 items)
+=== report
+?? openspec/schemas/superspec/rules/reviewer.md
+?? openspec/superspec-updates/2026-12-16-077da77.md
+=== update result
+update-commit=bdb8a9c4fd63014df2be1b538a2d67d16ca28fa1
+bdb8a9c4 chore: update the Superspec schema to 077da77
+ccc6b9b9 docs: local design template note
+c9e7d456 feat: bridge superspec entrypoints
+# Written by superspec-setup: the fork commit this schema copy came from.
+# superspec-setup reads it as the base of a three-way update. Do not edit.
+source: https://github.com/raidenyn/superspec
+ref: main
+commit: 077da777f251fc58d22be2ae02a81530ff3b58cb
+installed: 2026-12-16
+local-edit-preserved=1
+owner-monitor-edit=2
+report=openspec/superspec-updates/2026-12-16-077da77.md
+=== rollback schema first
+revert-schema-commit=2a441a6c77af4d7c3d7b4059270479c1fe13f3e9
+# Written by superspec-setup: the fork commit this schema copy came from.
+# superspec-setup reads it as the base of a three-way update. Do not edit.
+source: https://github.com/raidenyn/superspec
+ref: main
+commit: 80a310b4d1df3e68cf3d3daa8e852de1a24ea928
+installed: 2026-12-05
+entrypoints-absent
+rules-review-present
+Totals: 34 passed, 0 failed (34 items)
+B1+S0 finalize instruction sha256=9bd1d3eda9a7537642f2cdc0fe6b01ee0803df5d17b75f517fa9006894b0b09b len=26893
+=== rollback skills
+revert-skills-commit=07ea155e83eb49c36cc54e0ec7535d7bb939873a
+diff-vs-base:
+ openspec/schemas/superspec/templates/design.md | 2 ++
+ 1 file changed, 2 insertions(+)
+B0+S0 finalize instruction sha256=9bd1d3eda9a7537642f2cdc0fe6b01ee0803df5d17b75f517fa9006894b0b09b len=26893
+Totals: 34 passed, 0 failed (34 items)
+=== status

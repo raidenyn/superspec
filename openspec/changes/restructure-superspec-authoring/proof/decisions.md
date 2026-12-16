@@ -148,3 +148,41 @@ No unapproved behavioral change is adopted by this final evidence; no credential
 - **D19, D23, D28–D30, D10 and A5** remain pending/awaiting owner decisions as recorded
   above; no unapproved behavior was adopted at cutover. The local activation, build and
   self-hosting rehearsal are recorded in [cutover.md](cutover.md).
+
+
+## Task 15 review fixes and PR17 impact (2026-12-16)
+
+- **PR17 merge (`91b3d91`, baseline main `92b4d03`) is authoritative:** merged
+  living specs were reconciled with the authored restructuring and the change delta
+  specs; the review mechanism now uses the session host's in-session subagent
+  tool, trusted, with host-tool model/effort forms, variant rerun, tool-call
+  failure reasons and no CLI recipes/read-only restrictions/containment/SIGKILL/
+  narrowing. The old host-recipe restrictions are no longer part of the delivered
+  schema. `mapping-trial.md` was removed. D2/D5/D6 layout decisions remain
+  implemented; D3's host recipes are replaced by host tool mapping/failure
+  references.
+- **C17 is not continued-compatible under PR17:** the consumer
+  `writable-child-guard` classifier recognized old `claude -p --permission-mode
+  plan` and OpenCode `OPENCODE_CONFIG_CONTENT` edit-deny recipe commands; PR17
+  removes those commands and directs ordinary in-session subagent calls, which the
+  unchanged classifier classifies as `writer` (see `proof/cutover.md` and
+  `proof/cutover/consumer-c17.txt`). **Owner-approved consumer replacement or
+  retirement is required** before publishing the schema to consumers; no false
+  compatibility claim is made.
+- **Review-mechanism trial coverage is stale after PR17:** Trial 5 (candidate
+  `77b652…`, source `c317725`) predates the PR17 port; current candidate is
+  `da16b19…` (source `077da77…`). The Task 15 self-hosting rehearsal is a scripted
+  simulation (mock in-session subagent tool and mock `gh`; bridge skills copied
+  locally, not host-loaded), not a fresh agent session. A focused fresh-agent
+  trial of the PR17 review mechanism with bridge skills, or explicit owner
+  acceptance of static/scripted evidence, is required (owner decision/gap).
+- **D24/D33 consumer bridge:** patch updated (digest
+  `238857e8956bc95614ff7a54778af029d0520563ebc7a22461adf4e48e712876`, wording fix
+  for `breakdown-review.md` and the procedures it links); external release/merge
+  remains an owner/PR gate; external checkout untouched at `ab476ab…`.
+- **Cutover draft gate (I1):** PR stays draft with no `gh pr ready`, auto-merge or
+  merge until the external bridge release (with C17 decision) and the
+  `authoring-check` required-branch confirmation hold.
+- **D10, D19, D23, D28–D30, A5** remain pending/awaiting owner decisions; the
+  disposable update owner answer remains test-only and no consumer policy was
+  adopted into the schema.

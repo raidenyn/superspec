@@ -1,10 +1,9 @@
 #!/bin/bash
 # Run the actual superspec-setup onboard blocks from the bridge-patched SKILL.md
 set -euo pipefail
-name="$1"; gitconfig="$2"
-repo="/tmp/opencode/cutover-setup-$name"
-home="/tmp/opencode/cutover-setup-home-$name"
-log="/tmp/opencode/setup-$name.log"
+name="$1"; gitconfig="$2"; bridge="${3:-/tmp/opencode/cutover-consumer-bridge}"; log="${4:-/tmp/opencode/setup-$name.log}"
+repo="${5:-/tmp/opencode/cutover-setup-$name}"
+home="${6:-/tmp/opencode/cutover-setup-home-$name}"
 rm -rf "$repo" "$home"
 mkdir -p "$home/.claude/plugins/superspec-test"
 for n in brainstorming executing-plans finishing-a-development-branch requesting-code-review subagent-driven-development test-driven-development using-git-worktrees writing-plans; do
@@ -17,9 +16,9 @@ export GIT_CONFIG_GLOBAL="$gitconfig"
 mkdir -p "$repo"
 cd "$repo"
 git init -q -b main
-cp -a /tmp/opencode/cutover-consumer-bridge/skills ./skills
+cp -a "$bridge"/skills ./skills
 mkdir -p .agents/hooked-rules
-cp -a /tmp/opencode/cutover-consumer-bridge/.agents/hooked-rules/. .agents/hooked-rules/
+cp -a "$bridge"/.agents/hooked-rules/. .agents/hooked-rules/
 printf '# Fresh consumer\n' > README.md
 git add -A
 git commit -q -m 'chore: initial consumer with bridge skills'
@@ -82,7 +81,7 @@ done
 echo "names checked: $(grep -rohE 'superpowers:[a-z0-9-]+' openspec/schemas/superspec | sed 's/^superpowers://' | sort -u | tr '\n' ' ')"
 echo "=== step 6 policy"
 test -f openspec/decision-policy.md && echo "kept: openspec/decision-policy.md" \
-  || { cp "/tmp/opencode/cutover-consumer-bridge/skills/superspec-setup/references/decision-policy.md" openspec/decision-policy.md && echo "wrote: openspec/decision-policy.md"; }
+  || { cp ""$bridge"/skills/superspec-setup/references/decision-policy.md" openspec/decision-policy.md && echo "wrote: openspec/decision-policy.md"; }
 echo "=== step 7 reminder"
 test -f .agents/harness/hooked-rules/cli.mjs && echo "harness" || echo "no harness"
 if grep -Eq 'openspec instructions.*openspec/decision-policy\.md|openspec/decision-policy\.md.*openspec instructions' AGENTS.md 2>/dev/null; then

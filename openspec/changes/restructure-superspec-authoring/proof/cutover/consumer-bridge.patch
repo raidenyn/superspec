@@ -21,7 +21,7 @@ index bc26141d..a5038b2a 100644
 -After archive, reread `finalize` in `openspec/schemas/superspec/schema.yaml`.
 +After archive, follow `openspec/schemas/superspec/entrypoints/ship-resume.md` when present, else reread `finalize` in `openspec/schemas/superspec/schema.yaml`.
 diff --git a/openspec/specs/task-run-thread/spec.md b/openspec/specs/task-run-thread/spec.md
-index 23791218..67c7e133 100644
+index 23791218..eddf487b 100644
 --- a/openspec/specs/task-run-thread/spec.md
 +++ b/openspec/specs/task-run-thread/spec.md
 @@ -313,7 +313,7 @@ It MUST NOT wait for a free slot.
@@ -87,12 +87,12 @@ index 23791218..67c7e133 100644
  - `milestone-breakdown` step 2 "How a task is started … ask the person once": from the repository's instructions; a repository that does not say is a question.
  - `milestone-breakdown` step 3 blocking questions, step 5 the overrun choice, and any finding for a follow-up RFC: asked under the Decision policy, the waiting tasks unwritten.
 -- `milestone-breakdown` step 8 "Review the list with the person": replaced by the independent review, whatever the task count, by the Superspec Review rule with `Review rounds` rounds and findings classed critical, high or low. A review that cannot run for good, or that ends with a critical or high finding open, MUST be asked, and nothing published before the answer.
-+- `milestone-breakdown` step 8 "Review the list with the person": replaced by the independent review, whatever the task count, by the Superspec breakdown review operation (`entrypoints/breakdown-review.md` when present, else the Superspec Review rule) with `Review rounds` rounds and findings classed critical, high or low. A review that cannot run for good, or that ends with a critical or high finding open, MUST be asked, and nothing published before the answer.
++- `milestone-breakdown` step 8 "Review the list with the person": replaced by the independent review, whatever the task count, through the Superspec breakdown review operation (`entrypoints/breakdown-review.md` when present, else the Superspec Review rule) and the procedures it links, with `Review rounds` rounds and findings classed critical, high or low. A review that cannot run for good, or that ends with a critical or high finding open, MUST be asked, and nothing published before the answer.
  - `milestone-breakdown` step 9 "ask where they keep tasks": the tracker the planning item is on, through `task-publishing`.
  - `rfc-breakdown` › "Nothing is published before the person approves" and Continue step 5's review: as the independent review above. Continue "the person confirmed every condition": the item's Ready status is the confirmation. Continue step 1 "If there is neither, ask the person": a question.
  - `rfc-breakdown/references/outline-template.md`, the planning item's Steps 2, 4, 5 and "Done when": each SHALL say what a conductor run does instead, for planning items published from now on.
 diff --git a/openspec/specs/unattended-run-setup/spec.md b/openspec/specs/unattended-run-setup/spec.md
-index 1ca2703c..8542dd19 100644
+index 1ca2703c..4a75ce2f 100644
 --- a/openspec/specs/unattended-run-setup/spec.md
 +++ b/openspec/specs/unattended-run-setup/spec.md
 @@ -7,15 +7,15 @@ This repository's readiness for unattended conductor runs: its Superspec copy fo
@@ -100,24 +100,24 @@ index 1ca2703c..8542dd19 100644
  
  ### Requirement: Superspec copy at the fork's main
 -This repository's `openspec/schemas/superspec/` SHALL be the fork `raidenyn/superspec` at a `main` commit that has the Review rule in `rules/review.md` and the rule for a reviewer whose model cannot run, plus the local additions its update report lists. It SHALL change only through `superspec-setup` update mode. Its `.superspec-source.yaml` stamp SHALL name the fork commit of the newest report in `openspec/superspec-updates/`.
-+This repository's `openspec/schemas/superspec/` SHALL be the fork `raidenyn/superspec` at a `main` commit that has the review decisions in its stable entry points (`entrypoints/breakdown-review.md`, `entrypoints/reviewer-selection.md`, `entrypoints/head-review.md` when present, else `rules/review.md`) and the rule for a reviewer whose model cannot run, plus the local additions its update report lists. It SHALL change only through `superspec-setup` update mode. Its `.superspec-source.yaml` stamp SHALL name the fork commit of the newest report in `openspec/superspec-updates/`.
++This repository's `openspec/schemas/superspec/` SHALL be the fork `raidenyn/superspec` at a `main` commit that has the review decisions in the stable entry points (`entrypoints/reviewer-selection.md`, `entrypoints/head-review.md`, `entrypoints/breakdown-review.md`) and the procedures and rules they link when present, else `rules/review.md`, including the rule for a reviewer whose model cannot run, plus the local additions its update report lists. It SHALL change only through `superspec-setup` update mode. Its `.superspec-source.yaml` stamp SHALL name the fork commit of the newest report in `openspec/superspec-updates/`.
  
  #### Scenario: Updated copy has the review step
 -- **WHEN** `openspec/schemas/superspec/rules/review.md` and `schema.yaml` are read after the update
 -- **THEN** `rules/review.md` has the fork's Review rule and Review guard, and `schema.yaml`'s finalize step names the head review
-+- **WHEN** `openspec/schemas/superspec/entrypoints/breakdown-review.md` (when present, else `rules/review.md`) and `schema.yaml` are read after the update
-+- **THEN** the review entry has the fork's breakdown review and Review guard, and `schema.yaml`'s finalize instruction names the head review
++- **WHEN** `openspec/schemas/superspec/entrypoints/reviewer-selection.md`, `entrypoints/head-review.md`, `entrypoints/breakdown-review.md` and the procedures and rules they link (when present, else `rules/review.md`) and `schema.yaml` are read after the update
++- **THEN** the entry points and the procedures they link have the fork's Review rule and Review guard, and `schema.yaml`'s finalize instruction names the head review
  
  #### Scenario: Updated copy has the unavailable-reviewer rule
 -- **WHEN** `openspec/schemas/superspec/rules/review.md` is read after the update
 -- **THEN** its Review rule says a failed round is retried once and then the review runs on the session's own model, the writable fix gets the same retry, fallback and stop, and the schema folder contains no "decide by the policy"
-+- **WHEN** the review entry (`entrypoints/breakdown-review.md` when present, else `rules/review.md`) is read after the update
-+- **THEN** it says a failed round is retried once and then the review runs on the session's own model, the writable fix gets the same retry, fallback and stop, and the schema folder contains no "decide by the policy"
++- **WHEN** the review entry points and the procedures and rules they link (when present, else `rules/review.md`) are read after the update
++- **THEN** the review rule says a failed round is retried once and then the review runs on the session's own model, the writable fix gets the same retry, fallback and stop, and the schema folder contains no "decide by the policy"
  
  #### Scenario: Stamp names the installed commit
  - **WHEN** `openspec/schemas/superspec/.superspec-source.yaml` is read after the update
 diff --git a/skills/milestone-breakdown/SKILL.md b/skills/milestone-breakdown/SKILL.md
-index 296faac0..5285dfe5 100644
+index 296faac0..9ea26773 100644
 --- a/skills/milestone-breakdown/SKILL.md
 +++ b/skills/milestone-breakdown/SKILL.md
 @@ -267,7 +267,7 @@ Applies when `$(git rev-parse --git-dir)/agent-harness/conductor-run.json` exist
@@ -134,12 +134,12 @@ index 296faac0..5285dfe5 100644
  ### The review
  
 -Step 8 "Review the list with the person" is replaced by the independent review, whatever the task count, by the Superspec Review rule (`openspec/schemas/superspec/rules/review.md`) with `Review rounds` rounds and findings classed critical, high or low. A review that cannot run for good, or that ends with a critical or high finding open, is a question, and nothing is published before the answer. The review's records — reviewer, rounds, outcome and open findings — go into the milestone plan's checks in `00-plan.md` and the thread's last message. Step 7's independent review and step 8 are this one review: the "Independent review rounds" setting is the instruction's `Review rounds`, and step 7's ask whether to run one more round or accept your own check, with the self-check fallback, is replaced by the question rule above.
-+Step 8 "Review the list with the person" is replaced by the independent review, whatever the task count, by the Superspec breakdown review operation (`openspec/schemas/superspec/entrypoints/breakdown-review.md` when present, else the Superspec Review rule in `openspec/schemas/superspec/rules/review.md`) with `Review rounds` rounds and findings classed critical, high or low. A review that cannot run for good, or that ends with a critical or high finding open, is a question, and nothing is published before the answer. The review's records — reviewer, rounds, outcome and open findings — go into the milestone plan's checks in `00-plan.md` and the thread's last message. Step 7's independent review and step 8 are this one review: the "Independent review rounds" setting is the instruction's `Review rounds`, and step 7's ask whether to run one more round or accept your own check, with the self-check fallback, is replaced by the question rule above.
++Step 8 "Review the list with the person" is replaced by the independent review, whatever the task count, through the Superspec breakdown review operation (`openspec/schemas/superspec/entrypoints/breakdown-review.md` when present, else the Superspec Review rule in `openspec/schemas/superspec/rules/review.md`) and the procedures it links, with `Review rounds` rounds and findings classed critical, high or low. A review that cannot run for good, or that ends with a critical or high finding open, is a question, and nothing is published before the answer. The review's records — reviewer, rounds, outcome and open findings — go into the milestone plan's checks in `00-plan.md` and the thread's last message. Step 7's independent review and step 8 are this one review: the "Independent review rounds" setting is the instruction's `Review rounds`, and step 7's ask whether to run one more round or accept your own check, with the self-check fallback, is replaced by the question rule above.
  
  ### Where tasks are kept
  
 diff --git a/skills/rfc-breakdown/SKILL.md b/skills/rfc-breakdown/SKILL.md
-index 7fb8da19..39130214 100644
+index 7fb8da19..504a5d5a 100644
 --- a/skills/rfc-breakdown/SKILL.md
 +++ b/skills/rfc-breakdown/SKILL.md
 @@ -230,7 +230,7 @@ Continue step 1's "If there is neither, ask the person" is a question under `ope
@@ -147,7 +147,7 @@ index 7fb8da19..39130214 100644
  ### Step 5's review
  
 -Continue step 5's review is the independent review, by the Superspec Review rule (`openspec/schemas/superspec/rules/review.md`) with `Review rounds` rounds and findings classed critical, high or low, as `milestone-breakdown` › "In a conductor run" says.
-+Continue step 5's review is the independent review, by the Superspec breakdown review operation (`openspec/schemas/superspec/entrypoints/breakdown-review.md` when present, else the Superspec Review rule in `openspec/schemas/superspec/rules/review.md`) with `Review rounds` rounds and findings classed critical, high or low, as `milestone-breakdown` › "In a conductor run" says.
++Continue step 5's review is the independent review, through the Superspec breakdown review operation (`openspec/schemas/superspec/entrypoints/breakdown-review.md` when present, else the Superspec Review rule in `openspec/schemas/superspec/rules/review.md`) and the procedures it links, with `Review rounds` rounds and findings classed critical, high or low, as `milestone-breakdown` › "In a conductor run" says.
  
  ## Output
  

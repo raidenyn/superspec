@@ -1,0 +1,14 @@
+layout=baseline-rules entrypoints=false
+skills/task-run/SKILL.md: rules/review.md (rules/review.md exists)
+skills/task-run/SKILL.md: schema.yaml (schema.yaml finalize exists)
+skills/task-run/references/item-run.md: rules/review.md (rules/review.md exists)
+skills/task-run/references/workflow-run.md: finalize (schema.yaml finalize exists)
+skills/rfc-breakdown/SKILL.md: rules/review.md (rules/review.md exists)
+skills/milestone-breakdown/SKILL.md: rules/review.md (rules/review.md exists)
+skills/milestone-breakdown/SKILL.md: rules/review.md (rules/review.md exists)
+skills/task-run/references/care-github.md: schema.yaml (schema.yaml finalize exists)
+skills/superspec-setup/references/superspec-reminder.md: schema.yaml (schema.yaml finalize exists)
+.agents/hooked-rules/superspec-reminder.md: schema.yaml (schema.yaml finalize exists)
+skills/task-run/references/care-github.md: schema.yaml (schema.yaml finalize exists)
+.agents/hooked-rules/repo-superspec-finalize.md: apply: (schema.yaml top-level apply exists)
+routes-ok

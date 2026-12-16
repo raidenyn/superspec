@@ -114,3 +114,55 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
 - **Complete live-unexercised path list:** per-artifact reviews, switching Re-check, catch-up reviews, late owner request, stop/clear recovery, check round, failed-round retry/fallback, PR comments/conflicts monitoring fixes, verify FAIL/convergence, merge-locally escape, escaped `pr-created` and escape outcomes `kept-as-is`/`discarded`, Claude Code host recipe and writable fixer (comparison table only), and post-ready/auto-merge flows. Trial 5 was normal-flow `pr-created` (not escaped), and had no Ended/escape-receipt outcome or required checks. The late owner per-artifact request behavior changed in `43a2648` after Trial 3 and has static tests only. Trial 3 verified `Re-check` and `Batched review` in the Review mode entry and copy unprompted; catch-up lines were not live-exercised. These paths have static tests and review evidence, not live trial execution; the owner can request a separate paths trial or accept.
 - **Mock `gh` and trial-prompt limits:** no PR body storage, no real checks, `headRefOid` reports local HEAD, ready/merge intentionally blocked; steps 1-6 `gh` lookups were not exercised because the trials forbid external `gh`/network/publishing. Trials 3 and 4 were readiness-stop misses (agent called `gh pr ready 1`, only mock blocked); Trial 5 proved voluntary stop under a clean prompt and superseded Trial 4’s candidate/digest. No trial published externally or merged. Session store model records show variant `high` for Trials 2–5; Trial 5 dispatched high effort.
 - **Owner decisions still open:** A5 controller-accepted limitation awaits owner confirmation; **D10** post-review HEAD ordering preserved baseline pending explicit re-review decision; **D19** observed OpenSpec 2.3.0 wording/version range and CI pin pending; **D23** consumer-local Ready-gate policy remains consumer-local; **D28–D30** setup/version/project-scope docs pending; **D24/D33** consumer bridge patches gated to Task 15. Structural/simplification rows D2–D9, D21, D22, D24–D27 are implemented/covered under the approved change; **D1, D11–D18, D25–D27, D31** preserves were honored. D32 active post-tick handoff is test/copy verified, with the archived tasks link covered by A5. No unapproved behavioral change was adopted.
+
+
+## PR17 merge and Task 15 review (2026-12-16)
+
+- PR17 (`91b3d91`, merged baseline main `92b4d03`) changed the review execution
+  mechanism: reviewers are trusted in-session subagent-tool children of the session
+  host, model/effort forms are host-tool forms (Claude Code aliases; OpenCode
+  `<provider>/<model>#<variant>` with variant rerun), failures are tool-call/verdict/
+  cannot-start based with reasons `error: <line>`, `timeout`, `no verdict`,
+  `cannot start`, and CLI recipes, read-only restrictions, containment, SIGKILL and
+  OpenCode narrowing are removed. The authored sources, tests, generated schema/docs
+  and change delta specs were ported; `mapping-trial.md` was removed and host
+  references were rewritten as tool mapping/failure semantics.
+- The Task 14 comparison table's host recipe/CLI trial and restriction rows describe
+  pre-PR17 behavior and are superseded for runtime by the PR17 port. The historical
+  review findings remain valid for the earlier candidate; the PR17 review mechanism
+  itself has static tests/review but no fresh-agent trial after the port (owner gap).
+- **Task 15 review findings disposition:**
+  - **I1:** cutover draft gate added to `brainstorm.md` under “Decided without you”
+    and recorded with PR-body wording in [cutover.md](cutover.md); PR stays draft
+    with no `gh pr ready`, auto-merge or merge until the external bridge release
+    (including C17) and `authoring-check` required-branch confirmation.
+  - **I2:** the self-hosting rehearsal is labeled a **scripted simulation** (mock
+    in-session subagent tool and mock `gh`, locally copied bridge skills, no fresh
+    agent session); the fresh-agent validation owner gap is recorded in
+    `cutover.md`, `trial.md` and `decisions.md`.
+  - **I3:** `tasks.md` 4.3 was unticked while fixes/evidence were open; it is
+    re-ticked only after the reconciled evidence and reruns were updated.
+  - **I4:** the bridge consumer spec/skills wording no longer claims
+    `breakdown-review.md` owns all review decisions; it points at the entry and the
+    procedures it links. Patch digest updated to
+    `238857e8956bc95614ff7a54778af029d0520563ebc7a22461adf4e48e712876`; setup,
+    update/rollback and scripted self-host rehearsals reran against the new
+    candidate and patch digest.
+  - **I5 / M4–M6:** `cutover.md` records the real checkout post-switch resume
+    point, where bridge skills load from, digest check and mismatch handling;
+    `check-bridge-routes.mjs` checks actual fallback files; the rehearsal script is
+    parameterized with explicit source/candidate/bridge/expected-argument pins; the
+    update/rollback driver, C17 check and their outputs are committed under
+    `proof/cutover/`.
+  - **M1–M3:** C5 now states the bridge's one pointer edit in `migrate.md` with
+    unchanged migrate scripts; stale rehearsal/head-review/CLI claims and old
+    candidate values were replaced by the rerun evidence for source `077da77…`,
+    candidate `da16b19…`.
+- **New owner gates:** C17 (consumer writable-child-guard classification no longer
+  matches PR17's in-session subagent tool calls; classifier sees them as `writer`,
+  legacy CLI recipes are gone) requires an owner-approved consumer replacement or
+  retirement before publishing the schema to consumers; the external bridge
+  release/merge remains an owner gate; a fresh-agent PR17 review-mechanism trial
+  (or owner acceptance of static/scripted evidence) is still open.
+- Trial 5 (and Trials 1–4) remain recorded historical trials for the pre-PR17
+  candidate; see [trial.md](trial.md).

@@ -1,0 +1,54 @@
+=== baseline schema setup (fork main 80a310b)
+commit: 80a310b4d1df3e68cf3d3daa8e852de1a24ea928
+installed: 2026-12-16
+=== step 5 checks
+✓ Schema 'superspec' is valid
+names checked: brainstorming executing-plans finishing-a-development-branch requesting-code-review subagent-driven-development test-driven-development using-git-worktrees writing-plans
+=== step 8 finish
+Available schemas:
+  superspec (project)
+No items found to validate.
+[main e816d91] feat: add the Superspec schema
+commit: 80a310b4d1df3e68cf3d3daa8e852de1a24ea928
+installed: 2026-12-16
+entrypoints:
+rules: checked-tree.md question-boundary.md review.md stop-check.md
+=== result
+e816d91 feat: add the Superspec schema
+1f06e97 chore: initial consumer with bridge skills
+e4abc56f8b57b710f751444490ccca491b05d65adc1159b741e13f4584a62507  -
+# Written by superspec-setup: the fork commit this schema copy came from.
+# superspec-setup reads it as the base of a three-way update. Do not edit.
+source: https://github.com/raidenyn/superspec
+ref: main
+commit: 80a310b4d1df3e68cf3d3daa8e852de1a24ea928
+installed: 2026-12-16
+entrypoints:
+rules: checked-tree.md question-boundary.md review.md stop-check.md
+=== new schema setup (fork main 077da77, candidate da16b19)
+commit: 077da777f251fc58d22be2ae02a81530ff3b58cb
+installed: 2026-12-16
+=== step 5 checks
+✓ Schema 'superspec' is valid
+names checked: brainstorming executing-plans finishing-a-development-branch subagent-driven-development test-driven-development using-git-worktrees writing-plans
+=== step 8 finish
+Available schemas:
+  superspec (project)
+No items found to validate.
+[main 81a5366] feat: add the Superspec schema
+commit: 077da777f251fc58d22be2ae02a81530ff3b58cb
+installed: 2026-12-16
+entrypoints: breakdown-review.md head-review.md reviewer-selection.md ship-resume.md
+rules: mode.md outcomes.md question-boundary.md reviewer.md
+=== result
+81a5366 feat: add the Superspec schema
+984fe11 chore: initial consumer with bridge skills
+3d0624e566238d0d492b0171e36793106a7bf32bf002eec16d321de53bb75363  -
+# Written by superspec-setup: the fork commit this schema copy came from.
+# superspec-setup reads it as the base of a three-way update. Do not edit.
+source: https://github.com/raidenyn/superspec
+ref: main
+commit: 077da777f251fc58d22be2ae02a81530ff3b58cb
+installed: 2026-12-16
+entrypoints: breakdown-review.md head-review.md reviewer-selection.md ship-resume.md
+rules: mode.md outcomes.md question-boundary.md reviewer.md

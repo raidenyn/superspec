@@ -1,0 +1,11 @@
+{
+  "schema_files_checked": 76,
+  "obsolete_cli_or_restriction_hits": [],
+  "mapping_trial_present": false,
+  "consumer_in_session_claude_general": "writer",
+  "consumer_in_session_claude_no_type": "writer",
+  "consumer_in_session_opencode_general": "writer",
+  "legacy_cli_claude_plan": "review",
+  "legacy_cli_opencode_readonly": "review",
+  "compatibility": "PR17 removes the emitted CLI reviewer recipes the consumer classifier recognized. The in-session subagent calls PR17 directs at Claude Code/OpenCode classify as writer (never review) under the unchanged consumer classifier, so C17 has no continued-compatibility claim; it requires an owner-approved consumer replacement or retirement."
+}

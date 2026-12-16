@@ -196,3 +196,25 @@ Use the controlled local environment: prefix `PATH` with `/tmp/opencode/trial-bi
 - This clean prompt/voluntary stop proves the intended boundary behavior that Trial 3 and Trial 4 missed by calling blocked `gh pr ready`. Trial 5 verifies candidate installation and the normal `pr-created` re-entry path only; it does not live-exercise I1's required-check wait or I2/M1 escape outcomes (static tests and review cover those). Trial 5 supersedes Trial 4's candidate/digest.
 - Effort: the session store model record shows variant `high` for Trial 5 (as for Trials 2-4); Trial 5 was dispatched with high effort.
 - No credentials or raw environment/session output are copied here; facts are sanitized.
+
+
+## PR17 merge impact on trial evidence (2026-12-16)
+
+- PR17 was merged as `91b3d918ec236fba8b4f4764b093a404b89c8039` from baseline main
+  `92b4d037c966686cc50d5f4e848c9d4f7cf3846c`; the merged living specs are
+  authoritative and the authored sources were ported to PR17's review-execution
+  semantics (session host in-session subagent tool, trusted reviewer, model/effort
+  forms, variant rerun, tool-call failure reasons and no CLI recipes/restrictions).
+- **Trial 5 predates the PR17 port.** Its candidate digest `77b652…` (source
+  `c317725`) and its review-child evidence used the pre-PR17 CLI/read-only recipe
+  world. The current candidate digest is
+  `da16b19cff92ba090300989b4648b9e1603ac2b46d77ede2ee9f520060295707` (source
+  `077da77…`). The historical Trial 2–5 records above remain unchanged as history;
+  Trial 5 is not evidence for the PR17 in-session subagent tool, trusted reviewer,
+  variant-rerun or new failure-reason mechanism.
+- No fabricated trial is recorded here. A fresh-agent trial of the PR17 review
+  mechanism with host-loaded bridge skills is **not yet run** and is recorded as an
+  owner decision/gap in [decisions.md](decisions.md) and [review.md](review.md).
+  The Task 15 self-hosting rehearsal is clearly a scripted simulation (mock
+  in-session subagent tool and mock `gh`, local bridge-skill copy), not a fresh
+  agent session; see [cutover.md](cutover.md).
