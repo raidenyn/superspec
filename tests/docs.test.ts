@@ -529,6 +529,7 @@ test('README links resolve to generated docs and keep install and attribution cu
   assert.match(text, /src\/docs/);
   assert.match(text, /openspec\/schemas\/superspec/);
   assert.match(text, /(?:do not|never) edit (?:the )?generated/i);
+  assert.match(text, /compatible with OpenSpec CLI 2\.3\+ \(tested with 2\.3\.0\) and Superpowers 7\.0\.2/);
   for (const marker of ['danielhanold/superspec', 'e1c8f41', 'obra/superpowers', 'f2cbfbe']) {
     assert.ok(text.includes(marker), `README lost attribution marker ${marker}`);
   }
@@ -679,12 +680,9 @@ test('rendered workflow and fork guides cover required behavior and differences'
   );
 
   const installation = prose(rendered('docs/guides/installation.md'));
-  assert.match(installation, /OpenSpec CLI 2\.3\.0/);
-  assert.doesNotMatch(
-    installation,
-    /CI pins/i,
-    'installation must not describe the planned CI pin as active',
-  );
+  assert.match(installation, /OpenSpec CLI 2\.3\+ \(tested with 2\.3\.0; compatible with 2\.3\+\)/);
+  assert.match(installation, /CI pins 2\.3\.0/);
+  assert.doesNotMatch(installation, /Other versions are not checked/);
 });
 
 test('runtime output never links to external sites or human documentation', () => {

@@ -29,7 +29,7 @@ Append new rows with the next free ID when a migration finds another one.
 | D16 | preserve | Schema identity and stamp contract | `name: SuperSpec`, `version: 6`, folder `openspec/schemas/superspec/`; the consumer's `.superspec-source.yaml` (`source`, `ref`, `commit`, `installed`) is not part of the fork | Consumers' onboarding requirement pins name/folder/stamp | `superspec-setup`, `superspec-migration` | preserve |
 | D17 | preserve | The PR orientation marker and record grammar | `<!-- superspec:orientation -->` at least twice, one `Head review: … head <sha>` line between the first two and before `## Decided without you` | Machine-consumed by the consumer's head-review check | `head-review` hook, task-run care | preserve |
 | D18 | preserve | Receipt fields and folder naming the harness reads | `apply.md` `**Iteration**:`; `verify.md`'s same-iteration Overall Decision glyphs `❌ FAIL`, `✅ PASS`, `⚠️ PASS WITH WARNINGS`; `finalize.md` presence anywhere; archive directory `YYYY-MM-DD-<name>/` | The consumer's finalize-pending stop predicate parses exactly these (it never reads `**Checked head**`/`**Checked tree**`); a template rewrite can silently disable it | `hooked-rules` stop predicate, `repo-superspec-finalize` | preserve |
-| D19 | contradiction | Tested OpenSpec version | Root README lines 10 and 60 and the setup skill name OpenSpec 2.2.0 as tested, while the installed CLI here is 2.3.0 and plan Task 13 pins CI to 2.3.0 → state one tested range, pin CI to 2.3.0 | Two versions are claimed for the same tested surface, so a reader cannot tell what is supported | README, `docs/guides/installation.md`, `superspec-setup` | pending owner approval (version range) |
+| D19 | contradiction | Tested OpenSpec version | Root README lines 10 and 60 and the setup skill name OpenSpec 2.2.0 as tested, while the installed CLI here is 2.3.0 and plan Task 13 pins CI to 2.3.0 → state OpenSpec CLI 2.3+ (2.3.0 tested), compatible with 2.3+, and pin CI to 2.3.0; the consumer `superspec-setup` 2.2.0 wording update is tracked in `raidenyn/agentic-development-skills` issue #195 (not modified here) | Two versions are claimed for the same tested surface, so a reader cannot tell what is supported | README, `docs/guides/installation.md`, `superspec-setup` | **owner approved 2026-12-16 — implemented in README and installation guide; CI pins 2.3.0; consumer skill tracked in issue #195** |
 | D20 | defect | Stray gloss in a delivered template | `templates/spec.md` comment reads `<!-- requirement text — 須含 SHALL 或 MUST -->` → `must contain SHALL or MUST` | A non-English token in a delivered instruction; no behavior change either way | Specs step, OpenSpec validation (does not read comments) | pending owner approval (cosmetic) |
 | D21 | simplification | Budget split boundaries | No budgets; `finalize` 4,079 words and `rules/review.md` 5,579 → split at the owners in [baseline §3–§5](baseline.md): finalize keeps the step skeleton and resume locator; shipping procedures take gate/merge/archive/draft/monitor/head-review/resume; the review rule splits as D2 | The 500/800/1,500-word gates need boundaries that cut, not merely rename; boundaries must follow the decisions, not the old line numbers | All consumers of finalize and review | pending owner approval (boundaries per domain) |
 | D22 | simplification | Doc topic split | `docs/workflow-details.md` (178 lines) and `INTEGRATION.md` (138) become concepts, reference and contributing pages; integration rationale folds into the fork guide (Task 12 file list has no separate integration page) | Budgets and one home per topic; keeps attribution | Readers, `docs/project-layout.md` redirects | pending owner approval |
@@ -61,9 +61,10 @@ owner's words and date. Until an answer exists the migration keeps the baseline 
    and D33.
 2. **D2, D8, D9, D21** — the review split and the duplicated machinery. Tasks 9–11 depend on
    the file owners; the split must keep every obligation of [baseline §3–§5](baseline.md).
-3. **D4, D22, D19, D20, D28, D29, D30** — documentation movement, the four version/install
-   contradictions and the template gloss. Task 12 depends on them; D19, D28, D29 and D30 are
-   separately answerable.
+3. **D4, D22, D20, D28, D29, D30** — documentation movement and the remaining
+   version/install contradictions and template gloss. D19 was answered 2026-12-16
+   (OpenSpec CLI 2.3+ with 2.3.0 tested; CI pins 2.3.0; consumer setup wording
+   tracked in issue #195); D28, D29 and D30 are separately answerable.
 4. **D23, D32** — the consumer's local Ready-gate policy and the post-tick pointer conflict.
    D10 was answered 2026-12-16 (owner approved moved-head re-review rule); Task 15 needs the
    others before a consumer update or a C7 compatibility claim.
@@ -77,7 +78,7 @@ rewritten capabilities are already defined by the change's delta specs; this log
 records the ownership and simplification choices the migration makes inside them, plus the
 behavior that must survive it.
 
-## Task 12 evidence — documentation migration and pending wording (D19, D22, D28–D30)
+## Task 12 evidence — documentation migration and wording decisions (D22, D28–D30; D19 decided 2026-12-16)
 
 Documentation was migrated into authored sources under `src/docs/` with no
 runtime or live `docs/` change. The [documentation migration record](docs-migration.md)
@@ -85,11 +86,11 @@ maps every old page and schema document to its replacement and records the
 Task 15 redirect/replacement dispositions while preserving `docs/superpowers/`
 and `docs/assets/` untouched.
 
-- **D19** remains **pending owner approval**. The authored installation guide
-  and staged root README state OpenSpec CLI 2.3.0 as observed at baseline; the
-  planned Task 13 CI pin is not described as active in the published docs, and
-  the stale 2.2.0 claim is not repeated. Updating the
-  `superspec-setup` skill or other runtime wording is not done here.
+- **D19** was **owner approved 2026-12-16 and implemented**: README and the
+  installation guide state OpenSpec CLI 2.3+ (tested with 2.3.0; compatible
+  with 2.3+) and Superpowers 7.0.2, and CI pins 2.3.0. Updating the consumer
+  `superspec-setup` 2.2.0 wording is tracked in
+  `raidenyn/agentic-development-skills` issue #195 and is not done here.
 - **D28, D29, D30** remain **pending owner approval**. The installation guide
   and staged README use the published `superspec-setup` skill, document the
   `.superspec-source.yaml` stamp/update/migrate path, and state the observed
@@ -104,7 +105,7 @@ The owner approved the change design, proposal and specs and authorized implemen
 
 - **Structural and simplification rows D2–D9, D21, D22, D24–D27** are implemented or covered under the approved change: the review rule is split across reachable domain owners (D2), host recipes live in the authored references (D3), human schema prose moved to authored docs (D4), the emitted domain layout and four entry points exist (D5–D6), the convergence/review/recording/head-review duplicate owners have one authored owner each (D7–D9), budgets govern the split (D21), the doc topic split is authored (D22), and the preserve/maintainer constraints D25–D27 remain in force. D24/D33 consumer-skill and consumer-contract patches remain gated behind Task 15's bridge-first release order, as recorded in those rows.
 - **D10** was **owner approved 2026-12-16 and implemented (static tests only)**: `src/shipping/procedures/moved-head.md` defines `<reviewed>` as local HEAD after review-owned fix/listing commits and before tests/push (for a cleared stop, the commit with `check round: clean` and its listings, derived from that commit on resume and never current HEAD), records a moved PR head without a new review only for automatic clean merges without conflict resolution or manual edits (including base/pull-merge bringing remote commits; `git rev-list --first-parent --no-merges <reviewed>..<PR head>` empty and `git show --format= --remerge-diff <merge>` empty), and requires a new head review after syncing to the PR head for conflict-resolution, monitoring-fix, other non-merge or unexpected changes (`tests/shipping.test.ts` covers the conditional links, criteria, git behavior, budgets and decision log). The scripted self-hosting rehearsal never moves the PR head; D10 remains static evidence only, and the owner waiver covers only the PR17/marker gap.
-- **D19** remains **pending owner decision**: the authored installation guide and staged root README use the observed OpenSpec 2.3.0 baseline wording and do not repeat the stale 2.2.0 claim; the final supported version range wording and CI pin are recorded for owner disposition, not changed as runtime behavior.
+- **D19** was **owner approved 2026-12-16 and implemented**: README and the installation guide state OpenSpec CLI 2.3+ (tested with 2.3.0; compatible with 2.3+) and Superpowers 7.0.2; CI pins 2.3.0. The consumer `superspec-setup` 2.2.0 wording update is tracked in bridge issue #195 and not modified here.
 - **D20** template gloss: the authored spec template uses the English `must contain SHALL or MUST` wording; cosmetic owner disposition remains recorded above.
 - **D23** remains **pending owner decision**: the consumer's local Ready-gate policy (required-check gating) remains consumer-local and was not adopted into the fork; no behavioral change is made on the consumer's behalf.
 - **D28–D30** remain **pending owner decision**: the staged documentation describes the published `superspec-setup` path, the `.superspec-source.yaml` stamp/update/migrate path and the observed `--scope project` requirement without changing runtime or setup behavior.
@@ -119,7 +120,7 @@ Owner-confirm items remain open where the historical rows say pending or where t
 
 - **A5** (archived `tasks.md` relative closing link one level deeper) is **controller-accepted for the candidate and awaits owner confirmation**, with the residual risk limited to a reader manually following the archived copy link; active post-tick handoff is test/copy verified.
 - **D10** was **owner approved 2026-12-16 and implemented (static tests only)**: moved PR head after review is recorded without a new review only for automatic clean merges without conflict resolution or manual edits, verified by empty `git rev-list --first-parent --no-merges <reviewed>..<PR head>` and empty `git show --format= --remerge-diff <merge>` per first-parent merge; conflict-resolution, monitoring-fix, other non-merge or unexpected changes are reviewed again on the synced PR head before recording. Cleared-stop resume derives `<reviewed>` from the commit that wrote `check round: clean`, never current HEAD. Selfhost rehearsal never moves the head; owner waiver covers only PR17/marker gap.
-- **D19** remains pending owner decision: authored docs use observed OpenSpec 2.3.0 wording/version range; no runtime version change adopted.
+- **D19** was **owner approved 2026-12-16 and implemented**: authored README/installation docs state OpenSpec CLI 2.3+ (tested with 2.3.0; compatible with 2.3+) and Superpowers 7.0.2; CI pins 2.3.0; consumer `superspec-setup` 2.2.0 wording tracked in issue #195, not modified here.
 - **D23** remains pending owner decision: the consumer-local Ready-gate required-check policy remains consumer-local.
 - **D28–D30** remain pending owner decision: staged docs describe the published setup/stamp/project-scope behavior without runtime change.
 - **D24/D33** consumer bridge patches remain gated to Task 15's bridge-first release order.
@@ -138,7 +139,7 @@ No unapproved behavioral change is adopted by this final evidence; no credential
 - **C1–C17:** every consumer contract has tested replacement revision, continued
   compatibility or pending owner gate evidence in [cutover.md](cutover.md); no
   owner-approved retirement was used.
-- **D19, D23, D28–D30 and A5** remain pending/awaiting owner decisions as recorded
+- **D23, D28–D30 and A5** remain pending/awaiting owner decisions as recorded
   above; no unapproved behavior was adopted at cutover. The local activation, build and
   self-hosting rehearsal are recorded in [cutover.md](cutover.md).
 
@@ -199,7 +200,7 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   issue #194 marker mapping holds. `authoring-check` required-check confirmation
   is satisfied: active ruleset `main` (id `29661843`) requires `authoring-check`
   on the default branch (confirmed 2026-12-16).
-- **D19, D23, D28–D30, A5** remain pending/awaiting owner decisions; the
+- **D23, D28–D30, A5** remain pending/awaiting owner decisions; the
   disposable update owner answer remains test-only and no consumer policy was
   adopted into the schema.
 

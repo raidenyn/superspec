@@ -2,7 +2,7 @@
 
 Spec-driven development with OpenSpec governance and Superpowers execution discipline, so one change stays traceable from idea to spec to TDD-verified code and a merged pull request.
 
-SuperSpec is an opinionated OpenSpec schema. OpenSpec owns the artifact pipeline and lifecycle; Superpowers supplies brainstorming, planning, TDD, subagent execution and review skills. Each phase invokes the right skill at the right time, with no OpenSpec fork and no modification to Superpowers skills. Schema version 6; observed with OpenSpec CLI 2.3.0 and Superpowers 7.0.2.
+SuperSpec is an opinionated OpenSpec schema. OpenSpec owns the artifact pipeline and lifecycle; Superpowers supplies brainstorming, planning, TDD, subagent execution and review skills. Each phase invokes the right skill at the right time, with no OpenSpec fork and no modification to Superpowers skills. Schema version 6; compatible with OpenSpec CLI 2.3+ (tested with 2.3.0) and Superpowers 7.0.2.
 
 ## Install
 

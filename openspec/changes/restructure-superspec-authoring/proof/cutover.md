@@ -442,7 +442,13 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   rehearsal never moves the PR head, and the owner waiver covers only the
   PR17/marker gap, not D10 runtime. Head-review entry restores the caller sentence
   within budget (496 rendered/1494 unit).
+- **D19 owner decision (2026-12-16):** owner approved OpenSpec CLI 2.3+
+  compatibility (tested with 2.3.0; compatible with 2.3+) and Superpowers 7.0.2.
+  README and the installation guide state this wording and CI pins 2.3.0; the
+  consumer `superspec-setup` 2.2.0 wording update is tracked in
+  `raidenyn/agentic-development-skills` issue #195 and not modified here. D19 is
+  no longer pending.
 - **Pending owner decisions:** Task 4.3 stays unticked pending the C17/issue #194
-  release; D19, D23, D28–D30, A5 and the PR17/marker items recorded in
+  release; D23, D28–D30, A5 and the PR17/marker items recorded in
   [decisions.md](decisions.md), [review.md](review.md) and [trial.md](trial.md)
   remain pending/awaiting owner confirmation.

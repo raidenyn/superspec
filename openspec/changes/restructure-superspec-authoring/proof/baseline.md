@@ -426,8 +426,9 @@ host's in-session subagent tool starts reviewers, trusted as it is, with no CLI
 recipes, read-only restrictions, containment, SIGKILL or narrowing. The baseline
 sections above remain the historical Task 1 inventory; the current candidate is
 digest `f73046fe…` from source `bd65ab0…` (after PR17 port `077da77…` and review
-fixes `6fb9c9c…`), with the C17 option 1 child-role marker contract and the D10
-moved-head re-review rule implemented and consumer mapping pending `raidenyn/agentic-development-skills` issue #194;
+fixes `6fb9c9c…`), with the C17 option 1 child-role marker contract, the D10
+moved-head re-review rule and the D19 OpenSpec 2.3+ compatibility wording
+(2.3.0 tested; CI pins 2.3.0) implemented and consumer mapping pending `raidenyn/agentic-development-skills` issue #194;
 Task 4.3 remains unticked (C17 already live on published main `92b4d03` via PR17)
 and the fresh-agent review-mechanism/marker trial gap is recorded in
 [cutover.md](cutover.md).

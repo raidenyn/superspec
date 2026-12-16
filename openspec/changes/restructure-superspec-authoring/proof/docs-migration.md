@@ -57,18 +57,16 @@ reserved documentation trees were built with `pnpm build`, which removed
 `openspec/schemas/superspec/README.md`, `INTEGRATION.md` and the old `rules/`
 files. `docs/superpowers/` (6 files) and `docs/assets/` (9 images) remain
 untouched and outside build ownership. D22 is implemented/published under the
-approved change; the D19/D28/D29/D30 wording dispositions remain recorded below
-as owner-pending.
+approved change; D19 is implemented, and the D28/D29/D30 wording dispositions
+remain recorded below as owner-pending.
 
 ## Pending owner wording and contradictions
 
-- **D19 (pending owner approval):** the live root README and setup skill name
-  OpenSpec 2.2.0, while the baseline CLI is 2.3.0 and the planned Task 13 CI
-  pin is 2.3.0. The installation guide and staged README state **2.3.0** as the
-  CLI observed at baseline; the planned CI pin is not described as active, and
-  the 2.2.0 claim is not repeated. Changing the `superspec-setup`
-  skill or live README wording remains pending the owner's version-range
-  choice. No runtime behavior changes.
+- **D19 (owner approved 2026-12-16 — implemented):** README and the
+  installation guide state OpenSpec CLI 2.3+ (**2.3.0 tested**, compatible with
+  2.3+) and Superpowers 7.0.2, and CI pins 2.3.0. The consumer `superspec-setup`
+  2.2.0 wording update is tracked in `raidenyn/agentic-development-skills` issue
+  #195 and is not modified here. No runtime behavior changes.
 - **D28 (pending owner approval):** the staged README and guide direct
   installation to the published `superspec-setup` skill instead of the stale
   "planned" statement; no runtime behavior changes.
