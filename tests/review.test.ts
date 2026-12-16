@@ -237,12 +237,13 @@ test('apply-completed entry carries shared obligations, whole-branch review gap 
   assert.equal(readTo('apply-completed', 'apply-review-branch')?.kind, 'conditional');
   assert.equal(readTo('apply-completed', 'apply-receipt-step')?.kind, 'required');
   assert.equal(readTo('apply-completed', 'convergence')?.kind, 'required');
-  matches(entry, /if a whole-branch review is still outstanding, complete it/);
-  matches(entry, /do not write the receipt while a commit after the whole-branch review is unreviewed, and resume the ledger loop/);
-  matches(entry, /No `apply\.md` receipt: write it by the \[receipt procedure\]\([^)]*\) per `templates\/apply\.md` with `Iteration: 1`/);
+  matches(entry, /Before writing the first receipt.*complete any outstanding whole-branch review|No `apply\.md` receipt: before writing the first receipt, complete any outstanding whole-branch review/);
+  matches(entry, /Do not write the receipt while a commit after the whole-branch review is unreviewed, except after the cap and except commits of the verify loop after the first receipt/);
+  matches(entry, /resume the ledger loop if it was interrupted/);
+  matches(entry, /No `apply\.md` receipt: before writing the first receipt.*write `apply\.md` by the \[receipt procedure\]\([^)]*\) per `templates\/apply\.md` with `Iteration: 1`/);
   matches(entry, /Receipt exists, but `verify\.md` is missing or its `Iteration` differs from `apply\.md`: produce `verify\.md`/);
   matches(entry, /Same-iteration `verify\.md` Overall Decision is `PASS` or `PASS_WITH_WARNINGS`: rewrite nothing; go to finalize \(`openspec instructions finalize`\), which follows \[ship resume\]/);
-  matches(entry, /Same-iteration `verify\.md` Overall Decision is `FAIL`: follow convergence/);
+  matches(entry, /Same-iteration `verify\.md` Overall Decision is `FAIL`: follow convergence .* this verify-loop path continues without a new whole-branch review/);
   matches(entry, /iteration > 5 stops and reports/);
   assert.ok(
     state().graph.edges.some(
@@ -262,6 +263,29 @@ test('apply-completed entry carries shared obligations, whole-branch review gap 
         edge.destination?.kind === 'cli',
     ),
   );
+});
+
+test('apply-completed FAIL re-entry keeps verify-loop convergence ownership without whole-branch re-review', () => {
+  const entry = body('apply-completed');
+  const proseEntry = prose(entry);
+  const passAt = proseEntry.indexOf('Same-iteration `verify.md` Overall Decision is `PASS`');
+  const failAt = proseEntry.indexOf('Same-iteration `verify.md` Overall Decision is `FAIL`');
+  assert.ok(passAt >= 0 && failAt > passAt, 'FAIL must follow the passing-verify state');
+
+  matches(
+    entry,
+    /No `apply\.md` receipt: before writing the first receipt, complete any outstanding whole-branch review/,
+  );
+  matches(
+    entry,
+    /Do not write the receipt while a commit after the whole-branch review is unreviewed, except after the cap and except commits of the verify loop after the first receipt/,
+  );
+  matches(
+    entry,
+    /FAIL`: follow convergence — fix code or artifacts or add tasks, commit, write the next receipt iteration and verify again; this verify-loop path continues without a new whole-branch review; iteration > 5 stops and reports/,
+  );
+  assert.equal(readTo('apply-completed', 'apply-review')?.kind, 'conditional');
+  assert.equal(readTo('apply-completed', 'apply-review-branch')?.kind, 'conditional');
 });
 
 test('a round asks for the verdict and hands every finding to the fix owner', () => {

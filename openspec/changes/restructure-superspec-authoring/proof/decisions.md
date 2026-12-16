@@ -56,7 +56,7 @@ Append new rows with the next free ID when a migration finds another one.
 The following order is the one the migration hits; each answer is recorded in place with the
 owner's words and date. Until an answer exists the migration keeps the baseline behavior.
 
-1. **D3, D5, D6, D24** — the runtime layout, the four entry points and the consumer bridge.
+1. **D3, D5, D6, D24** — the runtime layout, the five entry points and the consumer bridge.
    Tasks 8 and 9 cannot name real paths without D5/D6; Task 15 cannot cut over without D24
    and D33.
 2. **D2, D8, D9, D21** — the review split and the duplicated machinery. Tasks 9–11 depend on
@@ -113,13 +113,14 @@ removals: the owner instruction 2026-12-16 overrides D25, removes historical
   fork runtime behavior changed.
 - **D22** remains **pending owner approval**. The topic split uses
   `concepts/workflow.md`, `concepts/flow.md`, `reference/layout.md` and
-  `reference/fork.md`; old pages are replaced/redirected only at Task 15.
+  `reference/fork.md`; old pages were removed by the D25 owner override 2026-12-16, with
+  no redirect stubs remaining.
 
 ## Implementation status (Task 14)
 
 The owner approved the change design, proposal and specs and authorized implementation of the Superspec authoring restructuring. Historical decision rows above remain unchanged; this section records their implementation disposition for the implemented candidate (source `43a2648`, evidence `82956da`).
 
-- **Structural and simplification rows D2–D9, D21, D22, D24–D27** are implemented or covered under the approved change: the review rule is split across reachable domain owners (D2), host recipes live in the authored references (D3), human schema prose moved to authored docs (D4), the emitted domain layout and four entry points exist (D5–D6), the convergence/review/recording/head-review duplicate owners have one authored owner each (D7–D9), budgets govern the split (D21), the doc topic split is authored (D22), and the preserve/maintainer constraints D25–D27 remain in force. D24/D33 consumer-skill and consumer-contract patches remain gated behind Task 15's bridge-first release order, as recorded in those rows.
+- **Structural and simplification rows D2–D9, D21, D22, D24–D27** are implemented or covered under the approved change: the review rule is split across reachable domain owners (D2), host recipes live in the authored references (D3), human schema prose moved to authored docs (D4), the emitted domain layout and five entry points exist (D5–D6; A5 added `apply-completed`), the convergence/review/recording/head-review duplicate owners have one authored owner each (D7–D9), budgets govern the split (D21), the doc topic split is authored (D22), and the preserve/maintainer constraints D26–D27 remain in force. **D25 was overridden by the owner on 2026-12-16** (historical docs/assets/stubs removed, not preserved). D24/D33 consumer-skill and consumer-contract patches remain gated behind Task 15's bridge-first release order, as recorded in those rows.
 - **D10** was **owner approved 2026-12-16 and implemented (static tests only)**: `src/shipping/procedures/moved-head.md` defines `<reviewed>` as local HEAD after review-owned fix/listing commits and before tests/push (for a cleared stop, the commit with `check round: clean` and its listings, derived from that commit on resume and never current HEAD), records a moved PR head without a new review only for automatic clean merges without conflict resolution or manual edits (including base/pull-merge bringing remote commits; `git rev-list --first-parent --no-merges <reviewed>..<PR head>` empty and `git show --format= --remerge-diff <merge>` empty), and requires a new head review after syncing to the PR head for conflict-resolution, monitoring-fix, other non-merge or unexpected changes (`tests/shipping.test.ts` covers the conditional links, criteria, git behavior, budgets and decision log). The scripted self-hosting rehearsal never moves the PR head; D10 remains static evidence only, and the owner waiver covers only the PR17/marker gap.
 - **D19** was **owner approved 2026-12-16 and implemented**: README and the installation guide state OpenSpec CLI 2.3.0 or newer (2.3.0 tested; compatible with 2.3+) and Superpowers 7.0.2; CI pins 2.3.0. The consumer `superspec-setup` 2.2.0 wording update is tracked in bridge issue #195 and not modified here.
 - **D20** template gloss: the authored spec template uses the English `must contain SHALL or MUST` wording; cosmetic owner disposition remains recorded above.

@@ -114,14 +114,14 @@ The `change.apply.completed` lifecycle action and trigger in `openspec/config.ya
 - **THEN** the agent writes `apply.md` by the receipt procedure and follows the verify instruction and convergence loop
 
 ### Requirement: Apply completion entry is safe on re-entry
-The apply-completed entry SHALL begin with the shared question boundary and stop check, complete any outstanding whole-branch review before writing the receipt, and act only on the first matching state: no receipt (write iteration 1), missing or stale verify (verify and converge), same-iteration PASS or PASS_WITH_WARNINGS (go to finalize with no receipt rewrite), or FAIL (converge to the next receipt iteration and verify; iteration > 5 stops and reports).
+The apply-completed entry SHALL begin with the shared question boundary and stop check and act only on the first matching state. Only while no receipt exists, it SHALL require any outstanding whole-branch review and forbid a receipt for an unreviewed commit, except after the cap and verify-loop commits after the first receipt. FAIL SHALL continue convergence to the next receipt and verify without a new whole-branch review; iteration > 5 stops.
 
-#### Scenario: Shared obligations and whole-branch review precede the receipt
-- **WHEN** the lifecycle action or tasks fallback runs after the last task
-- **THEN** the entry starts with the question boundary and stop check, and completes any outstanding whole-branch review before writing a receipt
+#### Scenario: Shared obligations and whole-branch review precede the first receipt
+- **WHEN** the lifecycle action or tasks fallback runs after the last task and no `apply.md` receipt exists
+- **THEN** the entry starts with the question boundary and stop check, completes any outstanding whole-branch review before writing the receipt, and keeps the after-cap and verify-loop exceptions
 
 #### Scenario: No receipt yet
-- **WHEN** `apply.md` does not exist after the whole-branch review is complete
+- **WHEN** `apply.md` does not exist and the whole-branch review is complete (or excepted after the cap)
 - **THEN** the entry writes iteration 1 by the receipt procedure before verify
 
 #### Scenario: Re-entry after passing verify
@@ -132,6 +132,6 @@ The apply-completed entry SHALL begin with the shared question boundary and stop
 - **WHEN** `apply.md` exists but `verify.md` is missing or its `Iteration` differs from `apply.md`
 - **THEN** it produces verify by the verify instruction and convergence without rewriting the receipt first
 
-#### Scenario: Failing verify
-- **WHEN** `verify.md` has the same iteration and Overall Decision `FAIL`
-- **THEN** convergence fixes code or artifacts or adds tasks, commits, writes the next receipt iteration and verifies again, stopping and reporting at iteration > 5
+#### Scenario: Failing verify continues convergence without re-review
+- **WHEN** `verify.md` has the same iteration and Overall Decision `FAIL`, including after convergence adds tasks and the lifecycle action fires again
+- **THEN** convergence fixes code or artifacts or adds tasks, commits, writes the next receipt iteration and verifies again without a new whole-branch review, stopping and reporting at iteration > 5
