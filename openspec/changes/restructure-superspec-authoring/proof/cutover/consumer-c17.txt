@@ -1,5 +1,5 @@
 {
-  "schema_files_checked": 77,
+  "schema_files_checked": 78,
   "obsolete_cli_or_restriction_hits": [],
   "mapping_trial_present": false,
   "child_role_marker_reference_present": true,

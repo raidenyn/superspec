@@ -142,7 +142,7 @@ For tasks 7–12, exercise the migrated subset with a test-only workflow and min
 
 **Files:** `src/steps/finalize/{instruction,template}.md`, `src/shipping/procedures/{gate,merge,archive,draft,monitor,head-review,resume}.md`, `tests/shipping.test.ts`.
 
-- [ ] Check draft → monitor → head review → ready ordering, no readiness on pending stop, ancestry check before cleared recovery, and changed-tree refusal across one and two checkouts. Capture post-review HEAD movement in the decision log; retain baseline ordering and recording pending explicit approval. Run red.
+- [ ] Check draft → monitor → head review → ready ordering, no readiness on pending stop, ancestry check before cleared recovery, and changed-tree refusal across one and two checkouts. Capture post-review HEAD movement in the decision log; owner approved D10 moved-head re-review rule (2026-12-16). Run red.
 - [ ] Port shipping including escape hatch, merge-back, archived receipts, monitoring fixes, clean-check reuse and re-entry. Reuse shared recovery and checked-tree owners. Remove remaining stand-ins and verify the full runtime package.
 - [ ] Run green and commit.
 

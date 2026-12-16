@@ -89,7 +89,7 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
 | M5 effort variant unconfirmed | Updated: session store model records show variant `high` for Trials 2–5; Trial 5 dispatched high effort |
 | I5 Task 1 comparison was assertion-only | Added the artifact/host/conditional-read/record-format table above |
 | I6 unexercised paths incomplete | Complete list and narrowed A1 live claim recorded in residual gaps below |
-| M6 owner decisions incomplete | D10/D19/D23/D28–D30, A5 owner confirmation, 2a gap, unexercised paths recorded below and in [decisions.md](decisions.md) |
+| M6 owner decisions incomplete | D19/D23/D28–D30, A5 owner confirmation, 2a gap, unexercised paths recorded below and in [decisions.md](decisions.md); D10 decided 2026-12-16 |
 | M7 baseline evidence log incomplete | Tasks 7–12 and 14 rows appended to [baseline.md](baseline.md) §11 |
 
 ## Disposition summary
@@ -113,7 +113,7 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
 - **Default 2a executor and per-task reviews were not exercised live in any trial.** Trial 2 attempted 2a and hit the subagent depth limit; Trial 3 never attempted 2a and cited the subagent-session constraint, using 2b (`executing-plans`) fallback; Trials 4/5 are focused finalize re-entry. 2a/default behavior has static tests and review evidence only. The owner can run a separate top-level/2a trial or accept this bounded gap.
 - **Complete live-unexercised path list:** per-artifact reviews, switching Re-check, catch-up reviews, late owner request, stop/clear recovery, check round, failed-round retry/fallback, PR comments/conflicts monitoring fixes, verify FAIL/convergence, merge-locally escape, escaped `pr-created` and escape outcomes `kept-as-is`/`discarded`, Claude Code host recipe and writable fixer (comparison table only), and post-ready/auto-merge flows. Trial 5 was normal-flow `pr-created` (not escaped), and had no Ended/escape-receipt outcome or required checks. The late owner per-artifact request behavior changed in `43a2648` after Trial 3 and has static tests only. Trial 3 verified `Re-check` and `Batched review` in the Review mode entry and copy unprompted; catch-up lines were not live-exercised. These paths have static tests and review evidence, not live trial execution; the owner can request a separate paths trial or accept.
 - **Mock `gh` and trial-prompt limits:** no PR body storage, no real checks, `headRefOid` reports local HEAD, ready/merge intentionally blocked; steps 1-6 `gh` lookups were not exercised because the trials forbid external `gh`/network/publishing. Trials 3 and 4 were readiness-stop misses (agent called `gh pr ready 1`, only mock blocked); Trial 5 proved voluntary stop under a clean prompt and superseded Trial 4’s candidate/digest. No trial published externally or merged. Session store model records show variant `high` for Trials 2–5; Trial 5 dispatched high effort.
-- **Owner decisions still open:** A5 controller-accepted limitation awaits owner confirmation; **D10** post-review HEAD ordering preserved baseline pending explicit re-review decision; **D19** observed OpenSpec 2.3.0 wording/version range and CI pin pending; **D23** consumer-local Ready-gate policy remains consumer-local; **D28–D30** setup/version/project-scope docs pending; **D24/D33** consumer bridge patches gated to Task 15. Structural/simplification rows D2–D9, D21, D22, D24–D27 are implemented/covered under the approved change; **D1, D11–D18, D25–D27, D31** preserves were honored. D32 active post-tick handoff is test/copy verified, with the archived tasks link covered by A5. No unapproved behavioral change was adopted.
+- **Owner decisions still open:** A5 controller-accepted limitation awaits owner confirmation; **D19** observed OpenSpec 2.3.0 wording/version range and CI pin pending; **D23** consumer-local Ready-gate policy remains consumer-local; **D28–D30** setup/version/project-scope docs pending; **D24/D33** consumer bridge patches gated to Task 15. Structural/simplification rows D2–D9, D21, D22, D24–D27 are implemented/covered under the approved change; **D1, D11–D18, D25–D27, D31** preserves were honored. D32 active post-tick handoff is test/copy verified, with the archived tasks link covered by A5. No unapproved behavioral change was adopted.
 
 
 ## PR17 merge and Task 15 review (2026-12-16)
@@ -191,7 +191,7 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
     `references/selection.md#opencode-variants` (linked by `references/opencode.md`).
     That pass's candidate tree digest was `bffcb4ab…` (source `6fb9c9c…`); tests
     passed 239/239. The child-role marker pass supersedes it below with candidate
-    `15cc6442…` (source `3c5f1c3…`) and 240/240 tests.
+    `83631c19…` (source `fcecef4…`) and 240/240 tests.
   - **Minor fixes:** rehearsal title now says after schema replacement; verify test
     count is read from the log rather than hardcoded; baseline setup and rollback
     rerun against published main `92b4d03` (live consumer stamp base `80a310b` noted
@@ -229,6 +229,7 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
   consumer classifier still sees in-session calls as `writer` (`consumer-c17.txt`),
   Task 4.3 remains unticked; the cutover PR will be opened as a draft with no
   ready/auto-merge/merge until the gates hold, and no C17-fixed claim is made.
+- **D10 owner decision — moved head after review (2026-12-16):** owner approved the rule implemented in `src/shipping/procedures/moved-head.md`: after the head review ends and tests, push and monitor hold the gate, a moved PR head needs no new head review only for automatic clean merges without conflict resolution or manual edits; conflict-resolution commits, monitoring code/comment/check fixes, other non-merge changes or unexpected head changes run a new head review of the current head before recording `Head review:`. The procedure is linked conditionally from head review, records only the current reviewed head/outcome, and leaves the normal fast-forward path unchanged. D10 is no longer a pending gate.
 - **Fresh-agent coverage waived (owner, 2026-12-16):** Trials 1–5 predate both the
   PR17 port and the child-role marker contract; the Task 15 rehearsal is a
   scripted simulation (mock subagent/`gh`, locally copied bridge skills). The

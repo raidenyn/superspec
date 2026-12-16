@@ -43,4 +43,4 @@ Mode: per-artifact (criteria).
 
 Which existing statements conflict, and which legacy branches still have consumers? Resolve from the inventory and owner decisions before rewriting each affected domain.
 
-Pending owner decision: a push retry or monitoring fix can change HEAD between review and recording. Preserve existing behavior; separately consider repeating review before attributing the result to that new head.
+D10 is decided (2026-12-16): a moved PR head is recorded without a new review only for automatic clean merges; conflict-resolution, monitoring-fix or unexpected changes are reviewed again before recording.

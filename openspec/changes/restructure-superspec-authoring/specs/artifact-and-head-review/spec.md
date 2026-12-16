@@ -36,7 +36,7 @@ correctly and completely and is ready to merge.
 - **THEN** the head review runs as for any other change
 
 ### Requirement: The head review is recorded and resumable
-Head review SHALL commit round fixes, including post-cap fixes and listings before checking, push once at the end, wait for the ready gate again and record the result in the PR orientation. Only `Head review: ` naming the current PR head counts, never `Head review stopped`; merged, closed or non-draft PRs are done. Later operations SHALL follow this ordering regardless of numbering.
+Head review SHALL commit round fixes, including post-cap fixes and listings before checking, push once at the end, wait for the ready gate again and record the result in the PR orientation. Only `Head review: ` naming the current PR head counts, never `Head review stopped`; merged, closed or non-draft PRs are done. Later operations SHALL follow this ordering regardless of numbering. A moved PR head needs no new review only for clean merges without conflict; all other changes are reviewed again.
 
 #### Scenario: Record format
 - **WHEN** the gate holds again
@@ -76,6 +76,36 @@ Head review SHALL commit round fixes, including post-cap fixes and listings befo
 - **WHEN** the head review's reviewer on `opencode/openai/gpt-6.2-sol#medium` failed twice and the
   session's model finished the review
 - **THEN** the line reads `reviewer <session model> (fallback from opencode/openai/gpt-6.2-sol#medium)`
+
+#### Scenario: Automatic clean merge moves the head
+- **WHEN** after the head review ends and tests, push and monitor hold the ready gate, the PR head
+  differs from the reviewed head only by clean merge commits with no conflict resolution and no
+  manual edits or other changes
+- **THEN** no new head review runs and the normal `Head review:` line names the current PR head with
+  the review's outcome
+
+#### Scenario: Conflict resolution moves the head
+- **WHEN** the PR head after the head review includes a conflict-resolution commit made while
+  resolving conflicts during a pull or merge
+- **THEN** a new head review of the current head runs with normal rounds, check and stop rules before
+  the line is recorded, and the new outcome and current head are recorded only when that review is
+  eligible
+
+#### Scenario: Monitoring fix moves the head
+- **WHEN** a monitoring code fix, comment or check fix, or other non-merge change moves the PR head
+  after the head review
+- **THEN** a new head review of the current head runs before recording the line, and the recorded
+  head and outcome are the new review's
+
+#### Scenario: Unexpected head change needs review
+- **WHEN** the current PR head differs from the reviewed head and the change is not proven to be an
+  automatic clean merge
+- **THEN** the flow runs a new head review of the current head instead of treating the change as an
+  automatic clean merge, and records only the reviewed head and its outcome
+
+#### Scenario: Unchanged head after monitor
+- **WHEN** tests, push and monitor leave the PR head equal to the reviewed head
+- **THEN** the normal `Head review:` line is recorded with no new review
 
 ### Requirement: The fork lists the reviews as a difference from upstream
 The published fork guide SHALL list the planning and head reviews as a difference from

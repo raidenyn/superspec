@@ -62,6 +62,7 @@ const SHIPPING_UNITS = [
   ['ship-escape', 'shipping/procedures/escape.md', 'procedure'],
   ['ship-head-stopped', 'shipping/procedures/head-stopped.md', 'procedure'],
   ['head-review', 'shipping/procedures/head-review.md', 'procedure'],
+  ['moved-head', 'shipping/procedures/moved-head.md', 'procedure'],
   ['ship-head-review-stop', 'shipping/procedures/head-review-stop.md', 'procedure'],
   ['ship-head-review-clear', 'shipping/procedures/head-review-clear.md', 'procedure'],
   [
@@ -85,6 +86,7 @@ const EMITTED_PROCEDURES = [
   'review-request.md',
   'escape.md',
   'head-stopped.md',
+  'moved-head.md',
   'head-review-stop.md',
   'head-review-clear.md',
   'head-review-clear-other.md',
@@ -638,15 +640,23 @@ test('head review links shared check and round, keeps inputs and listings, and s
   assert.ok(outcomes.includes('`owner cleared`'));
 });
 
-test('post-review HEAD movement preserves baseline ordering and the decision log records it', async () => {
+test('post-review HEAD movement uses the conditional moved-head rule and records the D10 decision', async () => {
   const headReview = body('head-review');
+  const moved = body('moved-head');
   const stop = body('ship-head-review-stop');
 
+  assert.ok(
+    state().graph.edges.some(
+      (edge) => edge.from === 'head-review' && edge.to === 'moved-head' && edge.kind === 'conditional',
+    ),
+  );
+  assert.equal(readTo('head-review-entry', 'moved-head')?.kind, 'conditional');
   ordered(headReview, [
     'When review ends without stop',
     'run tests',
     'push once',
     'monitor until ready gate holds',
+    'follow [moved head]',
     'write `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>`',
   ]);
   ordered(headReview, [
@@ -654,19 +664,36 @@ test('post-review HEAD movement preserves baseline ordering and the decision log
     "commit post-cap fixes yours/reviewer's once checked with listings before check round so diff shows",
     'after check commit listings',
   ]);
+  matches(headReview, /if PR head moved, follow \[moved head\]\([^)]*\)/);
+  assert.ok(!/automatic clean merge|conflict-resolution|monitoring code fix/i.test(prose(headReview)), 'moved-head owns the criteria');
   matches(headReview, /sha PR head/);
   matches(stop, /write no `Head review:` line, commit and push nothing further, undo nothing and keep the PR a draft/);
-  assert.ok(
-    !/re-?review .* before recording/i.test(prose(headReview)),
-    'Task 11 must not mandate a new re-review before recording (D10 pending approval)',
+
+  matches(moved, /PR head differs from the reviewed head after the head review.s tests, push and monitor/);
+  matches(moved, /The reviewed head is the head reviewed by the last completed head-review round, including the check round/);
+  matches(moved, /If the current PR head equals the reviewed head, record the normal `Head review:` line/);
+  matches(moved, /\*\*Automatic clean merge:\*\* the only changes are one or more clean merges, such as a push-retry pull-merge or a base merge, completed with no conflict resolution and no manual edits or other changes/);
+  matches(moved, /No new head review runs: record the normal `Head review:` line naming the current PR head and keep the review\'s outcome/);
+  matches(moved, /\*\*Conflict resolution or monitoring change:\*\* any conflict-resolution commit \(manual conflicts resolved during a pull or merge\), any monitoring code fix, comment or check fix, or any other non-merge change requires a new head review of the current head/);
+  matches(moved, /Run the normal head-review rounds, check, stop and recording rules again on the current head; record the new outcome and current head only once that review is eligible/);
+  matches(moved, /\*\*Unexpected change:\*\* any head change not accounted for as an automatic clean merge above requires a new head review the same way/);
+  matches(moved, /Never record a `Head review:` line naming a head that has not been reviewed; do not attribute conflict-resolution, monitoring-fix or unexpected commits to the earlier review/);
+
+  const reports = measure(state().graph, state().output);
+  const mandatory = reports.find(
+    (report) => report.source === 'unit' && report.id === 'head-review-entry' && report.metric === 'unit-words',
   );
+  assert.ok(mandatory);
+  assert.ok(!mandatory.contributors.some((contributor) => contributor.id === 'moved-head'), 'moved-head must stay conditional');
 
   const decisions = await readFile(resolveProofFile(ROOT, 'decisions.md'), 'utf8');
   assert.ok(decisions.includes('D10'), 'D10 post-review HEAD movement row is missing');
   assert.match(decisions, /Task 11 evidence/);
   assert.match(decisions, /post-review HEAD movement/i);
-  assert.match(decisions, /baseline ordering/i);
-  assert.match(decisions, /pending owner approval/i);
+  assert.match(decisions, /owner approved 2026-12-16/i);
+  assert.match(decisions, /automatic clean merge/i);
+  assert.match(decisions, /conflict resolution/i);
+  assert.match(decisions, /implemented/i);
   assert.match(decisions, /rendered inside `openspec\/schemas\/superspec\/entrypoints\/head-review\.md`/);
   assert.ok(!decisions.includes('rendered at `openspec/schemas/superspec/procedures/head-review.md`'));
 });
@@ -821,6 +848,7 @@ test('every shipping source, required path and conditional target fits its budge
     'ship-head-review-stop',
     'ship-head-review-clear',
     'ship-head-review-clear-other',
+    'moved-head',
   ]) {
     assert.ok(conditionalTargets.has(id), `${id} should be a conditional target`);
     for (const metric of ['unit-words', 'unit-hops'] as const) {

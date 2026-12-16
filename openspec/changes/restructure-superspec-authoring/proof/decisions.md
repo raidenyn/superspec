@@ -20,7 +20,7 @@ Append new rows with the next free ID when a migration finds another one.
 | D7 | duplicate owner | Convergence loop written twice | `schema.yaml` verify instruction 390–403 and `apply:` block step 4, 989–1003 → one owner, `src/verification/procedures/convergence.md`; both callers reach it | Two copies of the PASS/FAIL routing can drift; the migration must not make a third | Verify, apply, finalize | pending owner approval |
 | D8 | duplicate owner | Head review machinery restated in finalize | Finalize step 9 (615–742) restates Review rule steps 6–8 nearly verbatim → `src/shipping/procedures/head-review.md` holds the guard, ancestry, clear paths and record; `review/procedures/{fix,check,recovery}.md` hold the shared machinery; finalize gives only the head's slots | The 4,079-word finalize instruction exists mostly because of this copy; a single owner is the point of the change | Finalize, task-run care, the head-review hook's recovery message | pending owner approval |
 | D9 | duplicate owner | Recording and outcome formats in three places | `rules/review.md` Recording (56–76), step 9 outcome (234–240), `rules/stop-check.md` (57–67) and the `review-mode-selection` requirement → `review/references/records.md` for line grammar and `review/rules/outcomes.md` for the four values; callers reference them | One grammar and one outcome table, or each caller drifts | Planning, batched/catch-up, apply, head; PR body copies | pending owner approval |
-| D10 | pending owner decision | HEAD can move between review and recording | Finalize step 9 writes the `Head review:` line only after the review ended without a stop: tests, one push (Push rule), monitor until the ready gate holds again, then the line with `<sha>` the PR head ([schema.yaml](../../../schemas/superspec/schema.yaml) 726–741). Push can pull-merge (755–758) and Monitoring commits fixes, merges the base and pushes (759–775), so the recorded head can hold commits the reviewer never saw and nothing re-reviews them; the done condition only requires the line to name the current head, so a later head change forces another review, but the earlier record already attributed a review to unreviewed commits. → **no change proposed**; a mandatory re-review before recording is a separate unapproved proposal. The consumer's care route is stricter for its own turns: a line after a plain fast-forward push, and when Push had to pull-merge no line is written and the merged head is reviewed (`care-github.md:127`) | Repeating review is a behavior change; the current ordering is fail-safe only for readiness, not for attribution | Finalize steps 8–11, task-run care, the head-review hook | pending owner approval; behavior preserved either way |
+| D10 | owner decision | HEAD can move between review and recording | Finalize step 9 writes the `Head review:` line only after the review ended without a stop: tests, one push (Push rule), monitor until the ready gate holds again, then the line with `<sha>` the PR head ([schema.yaml](../../../schemas/superspec/schema.yaml) 726–741). Push can pull-merge (755–758) and Monitoring commits fixes, merges the base and pushes (759–775), so the recorded head can hold commits the reviewer never saw; the done condition only requires the line to name the current head. → **owner approved 2026-12-16:** a moved PR head after review needs no new head review only for automatic clean merges without conflict resolution or manual edits; conflict-resolution commits, monitoring code/comment/check fixes, other non-merge changes or unexpected head changes require a new head review of the current head before recording. The consumer's care route is stricter for its own turns: a line after a plain fast-forward push, and when Push had to pull-merge no line is written and the merged head is reviewed (`care-github.md:127`) | Closes D10 attribution risk; normal fast-forward path unchanged | Finalize steps 8–11, task-run care, the head-review hook | **owner approved 2026-12-16 — implemented** in `src/shipping/procedures/moved-head.md`, conditionally linked from head review |
 | D11 | preserve | Two caps coexist | Apply task reviews keep the executor's fix-loop cap and breaker; only the whole-branch loop counts against the Review-rule cap (`rules/review.md` 117–119, 293–295; AP-1/AP-5) | Confusing on one reading; deliberate and machine-visible in the ledger | Both executors, apply procedure | preserve — migration must keep both explicit |
 | D12 | preserve | Missing or invalid mode is `per-artifact` | `rules/review.md` 47–52; stubs say so | Fail-safe default; consumers resume from it | Every planning step, guard, apply pre-flight | preserve |
 | D13 | preserve | Interrupted per-artifact plan review is not resumed | `rules/review.md` 419–420 | Deliberate scope limit; resuming it would change behavior | Plan, apply guard | preserve |
@@ -47,16 +47,9 @@ Append new rows with the next free ID when a migration finds another one.
 
 ## Task 11 evidence — post-review HEAD movement (D10)
 
-**D10 disposition remains unchanged:** pending owner approval; Task 11 preserved the baseline behavior without adding a mandatory re-review before recording.
+**D10 owner approved 2026-12-16 and implemented:** after the head review ends and tests, push and monitor hold the ready gate, a moved PR head needs no new head review only for automatic clean merges without conflict resolution or manual edits; conflict-resolution commits, monitoring code/comment/check fixes, other non-merge changes or unexpected head changes require a new head review of the current head before recording `Head review:`. The rule lives once in `src/shipping/procedures/moved-head.md`, conditionally linked from `src/shipping/procedures/head-review.md` and rendered inside `openspec/schemas/superspec/entrypoints/head-review.md` (the entry point includes the procedure; only the entry point is emitted), and is tested in `tests/shipping.test.ts`.
 
-The shipped instructions retain the baseline ordering in `src/shipping/procedures/head-review.md`, rendered inside `openspec/schemas/superspec/entrypoints/head-review.md` (the entry point includes the procedure; only the entry point is emitted):
-
-1. The review ends without a stop (a clean round or the check round).
-2. The author runs the tests and pushes once by the Push rule (`src/shipping/procedures/monitor.md`).
-3. Monitoring runs until the ready gate holds again; that loop's own fixes, conflict merge commits and pushes can move the PR head after the review.
-4. Only then is `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>` written to the PR orientation section, with `<sha>` the PR head at that moment.
-
-Thus a push pull-merge or monitoring fix can still move `HEAD` between the reviewed head and the recorded `<sha>`, and the record can attribute the review to commits the reviewer did not see; the done condition still requires the line to name the current PR head, so a later move forces another review, as at baseline. This is fail-safe for readiness but not for attribution; a mandatory re-review before recording remains a separate unapproved proposal under D10. `tests/shipping.test.ts` asserts this retained ordering, the absence of a mandated re-review before recording, and this evidence entry.
+The shipped instructions retain the normal fast-forward path and the recording order: review ends without a stop, tests run, push once by the Push rule, monitor until the ready gate holds, then `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>` is written. When the PR head moved, moved-head classifies the change: automatic clean merge(s) without conflicts or manual edits may record the current PR head with no new review; conflict-resolution commits, monitoring fixes, other non-merge changes or unexpected changes run normal head-review rounds, check, stop and recording again on the current head, recording the new outcome and head only when eligible. The normal fast-forward path is unchanged.
 
 ## Rows that need an explicit owner answer before a migration depends on them
 
@@ -71,9 +64,9 @@ owner's words and date. Until an answer exists the migration keeps the baseline 
 3. **D4, D22, D19, D20, D28, D29, D30** — documentation movement, the four version/install
    contradictions and the template gloss. Task 12 depends on them; D19, D28, D29 and D30 are
    separately answerable.
-4. **D10, D23, D32** — post-review HEAD movement, the consumer's local Ready-gate policy and
-   the post-tick pointer conflict. Task 11 records the first; Task 15 needs the others before
-   a consumer update or a C7 compatibility claim.
+4. **D23, D32** — the consumer's local Ready-gate policy and the post-tick pointer conflict.
+   D10 was answered 2026-12-16 (owner approved moved-head re-review rule); Task 15 needs the
+   others before a consumer update or a C7 compatibility claim.
 5. **D7, D14, D16, D17, D18, D31, D33** — preserves and deduplications that are safe only
    while every constraint stays visible in Tasks 4–11.
 
@@ -110,7 +103,7 @@ and `docs/assets/` untouched.
 The owner approved the change design, proposal and specs and authorized implementation of the Superspec authoring restructuring. Historical decision rows above remain unchanged; this section records their implementation disposition for the implemented candidate (source `43a2648`, evidence `82956da`).
 
 - **Structural and simplification rows D2–D9, D21, D22, D24–D27** are implemented or covered under the approved change: the review rule is split across reachable domain owners (D2), host recipes live in the authored references (D3), human schema prose moved to authored docs (D4), the emitted domain layout and four entry points exist (D5–D6), the convergence/review/recording/head-review duplicate owners have one authored owner each (D7–D9), budgets govern the split (D21), the doc topic split is authored (D22), and the preserve/maintainer constraints D25–D27 remain in force. D24/D33 consumer-skill and consumer-contract patches remain gated behind Task 15's bridge-first release order, as recorded in those rows.
-- **D10** remains **pending explicit owner decision**: the baseline post-review HEAD ordering was preserved in the shipped head-review procedure; no mandatory re-review before recording was adopted (`tests/shipping.test.ts` pins the preserved ordering and this evidence).
+- **D10** was **owner approved 2026-12-16 and implemented**: the moved-head rule in `src/shipping/procedures/moved-head.md` records a moved PR head without a new review only for automatic clean merges without conflict resolution; conflict-resolution commits, monitoring fixes, other non-merge changes or unexpected changes run a new head review before recording (`tests/shipping.test.ts` covers the conditional link, criteria and decision log).
 - **D19** remains **pending owner decision**: the authored installation guide and staged root README use the observed OpenSpec 2.3.0 baseline wording and do not repeat the stale 2.2.0 claim; the final supported version range wording and CI pin are recorded for owner disposition, not changed as runtime behavior.
 - **D20** template gloss: the authored spec template uses the English `must contain SHALL or MUST` wording; cosmetic owner disposition remains recorded above.
 - **D23** remains **pending owner decision**: the consumer's local Ready-gate policy (required-check gating) remains consumer-local and was not adopted into the fork; no behavioral change is made on the consumer's behalf.
@@ -125,7 +118,7 @@ The final source review findings I1/I2/M1 were fixed in commit `c317725` (monito
 Owner-confirm items remain open where the historical rows say pending or where this evidence records a bounded gap:
 
 - **A5** (archived `tasks.md` relative closing link one level deeper) is **controller-accepted for the candidate and awaits owner confirmation**, with the residual risk limited to a reader manually following the archived copy link; active post-tick handoff is test/copy verified.
-- **D10** remains pending owner decision: post-review HEAD ordering is preserved at baseline and no mandatory re-review before recording was adopted.
+- **D10** was **owner approved 2026-12-16 and implemented**: moved PR head after review is recorded without a new review only for automatic clean merges without conflict resolution; conflict-resolution, monitoring-fix, other non-merge or unexpected changes are reviewed again before recording.
 - **D19** remains pending owner decision: authored docs use observed OpenSpec 2.3.0 wording/version range; no runtime version change adopted.
 - **D23** remains pending owner decision: the consumer-local Ready-gate required-check policy remains consumer-local.
 - **D28–D30** remain pending owner decision: staged docs describe the published setup/stamp/project-scope behavior without runtime change.
@@ -145,7 +138,7 @@ No unapproved behavioral change is adopted by this final evidence; no credential
 - **C1–C17:** every consumer contract has tested replacement revision, continued
   compatibility or pending owner gate evidence in [cutover.md](cutover.md); no
   owner-approved retirement was used.
-- **D19, D23, D28–D30, D10 and A5** remain pending/awaiting owner decisions as recorded
+- **D19, D23, D28–D30 and A5** remain pending/awaiting owner decisions as recorded
   above; no unapproved behavior was adopted at cutover. The local activation, build and
   self-hosting rehearsal are recorded in [cutover.md](cutover.md).
 
@@ -173,7 +166,7 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   before publishing the schema to consumers; no false compatibility claim is made.
 - **Review-mechanism trial coverage is stale after PR17:** Trial 5 (candidate
   `77b652…`, source `c317725`) predates the PR17 port and the later child-role
-  marker contract; current candidate is `15cc6442…` (source `3c5f1c3…`). The Task
+  marker contract; current candidate is `83631c19…` (source `fcecef4…`). The Task
   15 self-hosting rehearsal is a scripted
   simulation (mock in-session subagent tool and mock `gh`; bridge skills copied
   locally, not host-loaded), not a fresh agent session. **Owner waiver
@@ -206,7 +199,7 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   issue #194 marker mapping holds. `authoring-check` required-check confirmation
   is satisfied: active ruleset `main` (id `29661843`) requires `authoring-check`
   on the default branch (confirmed 2026-12-16).
-- **D10, D19, D23, D28–D30, A5** remain pending/awaiting owner decisions; the
+- **D19, D23, D28–D30, A5** remain pending/awaiting owner decisions; the
   disposable update owner answer remains test-only and no consumer policy was
   adopted into the schema.
 
@@ -226,8 +219,8 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   owner is `references/child-role.md`; procedures/callers link it and name the
   role.
 - **Superspec implementation:** emitted in authored sources, generated schema
-  (`references/child-role.md`) and tests; candidate digest `15cc6442…` (source
-  `3c5f1c3…`, 77 schema files), generated docs digest `ef75bcba…`; schema.yaml
+  (`references/child-role.md`) and tests; candidate digest `83631c19…` (source
+  `fcecef4…`, 78 schema files), generated docs digest `ad54a645…`; schema.yaml
   unchanged. Cutover setup/update/rollback/C17/selfhost evidence rerun against
   this candidate.
 - **Consumer bridge and blocker:** the consumer classifier mapping is tracked in
