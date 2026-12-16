@@ -234,7 +234,7 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   owns reasons; `references/selection.md#opencode-variants` owns variant
   rerun/listing) and candidate digest became `bffcb4ab…` (source `6fb9c9c…`),
   later superseded by the child-role marker pass below.
-  Task 4.3 was unticked at this point pending the C17 option 1 consumer bridge issue #194 release/merge; it was later completed under the owner merge-first override 2026-12-16 (decision recorded below). Baseline setup and
+  Task 4.3 was unticked at this point pending the C17 option 1 consumer bridge issue #194 release/merge; it was later completed under the owner merge-first override 2026-12-16 (decision recorded above). Baseline setup and
   rollback were rerun against published main `92b4d03` (not the live consumer's
   older stamp base `80a310b`); the real resume point records whole-branch review,
   apply receipt, verify and finalize through step 9 with stop before step 10, plus
@@ -277,9 +277,10 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   (https://github.com/raidenyn/agentic-development-skills/issues/194, added to
   project #6), pending another session; the external repo was not modified. The unchanged consumer
   classifier still classifies in-session calls as `writer`; **C17 is unresolved /
-  blocked until issue #194 is released**, no C17-fixed claim is made, Task 4.3
-  remains unticked; the cutover PR will be opened as a draft with no
-  ready/auto-merge/merge until the gates hold.
+  blocked until issue #194 is released**, no C17-fixed claim is made. At that
+  point Task 4.3 was unticked and the cutover PR was to be opened as a draft with
+  no ready/auto-merge/merge until the gates hold; both are superseded by the
+  2026-12-16 merge-first override above.
 - **Fresh-agent gap waived:** Trials 1–5 predate PR17 and the marker contract; the
   Task 15 rehearsal is a scripted simulation (mock subagent/`gh`, local bridge
   copy). On 2026-12-16 the owner accepted static tests and the scripted rehearsal
@@ -293,7 +294,7 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   "planned" statement or manual copy fallback. No runtime or doc behavior change
   is required.
 - **Disposition:** D28 is implemented and no longer a pending gate. A5 was later
-  approved 2026-12-16 (option 2); task 4.3 remains unticked; the external bridge
+  approved 2026-12-16 (option 2); task 4.3 was then unticked (completed under the 2026-12-16 merge-first override); the external bridge
   release gates #194/#195 remain open, and the external repo was not modified.
 
 ## D29 owner decision — unstamped manual copy (2026-12-16)
@@ -303,7 +304,7 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   that a stamp-less manual copy is not supported; it must use the skill's migrate
   flow. No runtime or doc behavior change is required.
 - **Disposition:** D29 is implemented and no longer a pending gate. A5 was later
-  approved 2026-12-16 (option 2); task 4.3 remains unticked; the external bridge
+  approved 2026-12-16 (option 2); task 4.3 was then unticked (completed under the 2026-12-16 merge-first override); the external bridge
   release gates #194/#195 remain open, and the external repo was not modified.
 
 ## D30 owner decision — project scope and machine-wide setup (2026-12-16)
@@ -320,7 +321,8 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   modified).
 - **Disposition:** D30 is implemented and no longer a pending gate. No fork
   runtime behavior changed; A5 was later approved 2026-12-16 (option 2); task 4.3
-  remains unticked; the external bridge release gates #194/#195 remain open.
+  was then unticked (completed under the 2026-12-16 merge-first override); the
+  external bridge release gates #194/#195 remain open.
 
 ## A5 owner decision — post-tick handoff option 2 (2026-12-16)
 
@@ -345,7 +347,7 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   fallback/fixture validation) and is no longer an accepted limitation; D32 is
   resolved. Consumer setup must write or keep the lifecycle action and trigger in
   `openspec/config.yaml`, tracked in `raidenyn/agentic-development-skills` issue
-  #195 (external repo not modified). Task 4.3 remains unticked; the external
+  #195 (external repo not modified). Task 4.3 was then unticked (completed under the 2026-12-16 merge-first override); the external
   bridge release gates #194/#195 remain open.
 
 ## D25 owner override — historical docs removed (2026-12-16)
@@ -360,5 +362,5 @@ No unapproved behavioral change is adopted by this final evidence; no credential
 - **Disposition:** D25's historical preservation is overridden and these files
   are not preserved; the upstream attribution stays in the root README and fork
   guide. Docs wording and tests now assert obsolete paths are absent and `docs/`
-  matches only generated outputs. Task 4.3 remains unticked; #194/#195 remain
+  matches only generated outputs. Task 4.3 was then unticked (completed under the 2026-12-16 merge-first override); #194/#195 remain
   open; external repo not modified.

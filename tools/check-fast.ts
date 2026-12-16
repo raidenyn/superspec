@@ -8,9 +8,6 @@ export const FAST_TESTS = [
   'tests/budget.test.ts',
   'tests/check-fast.test.ts',
   'tests/graph.test.ts',
-  'tests/planning.test.ts',
-  'tests/review.test.ts',
-  'tests/routing.test.ts',
   'tests/source.test.ts',
 ];
 
@@ -31,7 +28,7 @@ function run(command: string, args: string[]): Promise<number> {
 async function main(): Promise<void> {
   const codes = await Promise.all([
     run(process.execPath, [join(ROOT, 'node_modules/typescript/bin/tsc'), '--noEmit']),
-    run(process.execPath, ['--test', ...FAST_TESTS]),
+    run(process.execPath, ['--test', `--test-concurrency=${FAST_TESTS.length}`, ...FAST_TESTS]),
     run(process.execPath, [join(ROOT, 'tools/check.ts'), '--fast']),
   ]);
   process.exitCode = codes.some((code) => code !== 0) ? 1 : 0;

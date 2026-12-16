@@ -438,6 +438,6 @@ and lifecycle-block installation pending `raidenyn/agentic-development-skills`
 issue #194/#195; historical `docs/superpowers/`, `docs/assets/` and obsolete
 pages/stubs were removed by the 2026-12-16 owner instruction, leaving `docs/`
 with current generated docs only;
-Task 4.3 remains unticked (C17 already live on published main `92b4d03` via PR17)
-and the fresh-agent review-mechanism/marker trial gap is recorded in
-[cutover.md](cutover.md).
+Task 4.3 was then unticked (C17 already live on published main `92b4d03` via PR17;
+completed under the 2026-12-16 merge-first override) and the fresh-agent
+review-mechanism/marker trial gap is recorded in [cutover.md](cutover.md).

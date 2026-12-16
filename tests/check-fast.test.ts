@@ -27,5 +27,8 @@ test('fast test list matches package.json test:fast', async () => {
   const pkg = JSON.parse(
     await readFile(new URL('../package.json', import.meta.url), 'utf8'),
   ) as { scripts?: Record<string, string> };
-  assert.equal(pkg.scripts?.['test:fast'], `node --test ${FAST_TESTS.join(' ')}`);
+  assert.equal(
+    pkg.scripts?.['test:fast'],
+    `node --test --test-concurrency=${FAST_TESTS.length} ${FAST_TESTS.join(' ')}`,
+  );
 });

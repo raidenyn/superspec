@@ -145,8 +145,9 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
     agent session); the fresh-agent validation owner gap is recorded in
     `cutover.md`, `trial.md` and `decisions.md`.
   - **I3:** `tasks.md` 4.3 was unticked while fixes/evidence were open; it
-    **remains unticked pending the C17 option 1 consumer bridge issue #194 release/merge** and was not re-ticked in
-    this pass.
+    **was then unticked pending the C17 option 1 consumer bridge issue #194 release/merge**
+    and was not re-ticked in this pass (later completed under the 2026-12-16
+    merge-first override).
   - **I4:** the bridge consumer spec/skills wording no longer claims
     `breakdown-review.md` owns all review decisions; it points at the entry and the
     procedures it links. In the second pass the updated-copy scenario was corrected
@@ -183,7 +184,7 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
   - **Bridge patch guard claim:** fixed in `consumer-bridge.patch`; digest
     `c23d965a…`, 364 lines, checked in disposable consumer full suite (424/557/
     1413 tests plus unit/package suites 497/478/453/518, all pass).
-  - **Task 4.3:** remains unticked pending the C17 option 1 consumer bridge issue #194 release/merge.
+  - **Task 4.3:** was then unticked pending the C17 option 1 consumer bridge issue #194 release/merge (later completed under the 2026-12-16 merge-first override).
   - **Shared review decisions deduplicated:** failed-round definition owned by
     `procedures/fallback.md` (referenced by `references/failure.md`), failure
     reason list owned by `references/failure.md` (linked by
@@ -226,11 +227,12 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
   (https://github.com/raidenyn/agentic-development-skills/issues/194, added to
   project #6) in another session; the external repo was not modified. **C17 remains
   unresolved/blocked until issue #194 is released**; the current unchanged
-  consumer classifier still sees in-session calls as `writer` (`consumer-c17.txt`),
-  Task 4.3 remains unticked; the cutover PR will be opened as a draft with no
-  ready/auto-merge/merge until the gates hold, and no C17-fixed claim is made.
-- **D25 owner override — historical docs removed (2026-12-16):** owner instructed that historical docs are not supported and `docs/` contains only current information. Removed `docs/project-layout.md`, `docs/workflow.md`, `docs/workflow-details.md`, `docs/workflow-mermaid.md`, `docs/superpowers/` and `docs/assets/`; no redirect stubs remain; `docs/` contains only generated `docs/{tutorials,guides,concepts,reference,contributing}/` files and the root `README.md` stays outside `docs/`. Tests and proof updated; D25 historical preservation is overridden, while upstream attribution stays. Task 4.3 remains unticked.
-- **A5 owner decision — post-tick handoff option 2 (2026-12-16):** owner approved option 2. The OpenSpec `change.apply.completed` lifecycle action and trigger in `openspec/config.yaml` point to `openspec/schemas/superspec/entrypoints/apply-completed.md` as the primary post-tick handoff; that entry point owns the apply receipt, verify instruction and convergence. The tasks template uses a plain-text repository-root fallback naming the `apply-completed` lifecycle target and `artifacts[id=apply].instruction` and `apply:` in `openspec/schemas/superspec/schema.yaml`, with no clickable relative link, readable from active and archived changes. The entry starts with the shared question boundary and stop check, completes any outstanding whole-branch review before the first receipt (except after the cap and verify-loop commits after the first receipt), and acts only on the first matching state so re-entry is idempotent (no receipt writes iteration 1; missing/stale verify runs verify; same-iteration PASS/PASS_WITH_WARNINGS goes to finalize without rewriting; FAIL converges through the next receipt and verify without whole-branch re-review and stops above iteration 5). D32 is resolved and A5 is no longer an accepted limitation; consumer `superspec-setup` must install the lifecycle block, tracked in `raidenyn/agentic-development-skills` issue #195 (external repo not modified). Task 4.3 remains unticked.
+  consumer classifier still sees in-session calls as `writer` (`consumer-c17.txt`).
+  At that point Task 4.3 was unticked and the cutover PR was to open as a draft
+  with no ready/auto-merge/merge until the gates hold; both are superseded by the
+  2026-12-16 merge-first override, and no C17-fixed claim is made.
+- **D25 owner override — historical docs removed (2026-12-16):** owner instructed that historical docs are not supported and `docs/` contains only current information. Removed `docs/project-layout.md`, `docs/workflow.md`, `docs/workflow-details.md`, `docs/workflow-mermaid.md`, `docs/superpowers/` and `docs/assets/`; no redirect stubs remain; `docs/` contains only generated `docs/{tutorials,guides,concepts,reference,contributing}/` files and the root `README.md` stays outside `docs/`. Tests and proof updated; D25 historical preservation is overridden, while upstream attribution stays. Task 4.3 was then unticked (later completed under the 2026-12-16 merge-first override).
+- **A5 owner decision — post-tick handoff option 2 (2026-12-16):** owner approved option 2. The OpenSpec `change.apply.completed` lifecycle action and trigger in `openspec/config.yaml` point to `openspec/schemas/superspec/entrypoints/apply-completed.md` as the primary post-tick handoff; that entry point owns the apply receipt, verify instruction and convergence. The tasks template uses a plain-text repository-root fallback naming the `apply-completed` lifecycle target and `artifacts[id=apply].instruction` and `apply:` in `openspec/schemas/superspec/schema.yaml`, with no clickable relative link, readable from active and archived changes. The entry starts with the shared question boundary and stop check, completes any outstanding whole-branch review before the first receipt (except after the cap and verify-loop commits after the first receipt), and acts only on the first matching state so re-entry is idempotent (no receipt writes iteration 1; missing/stale verify runs verify; same-iteration PASS/PASS_WITH_WARNINGS goes to finalize without rewriting; FAIL converges through the next receipt and verify without whole-branch re-review and stops above iteration 5). D32 is resolved and A5 is no longer an accepted limitation; consumer `superspec-setup` must install the lifecycle block, tracked in `raidenyn/agentic-development-skills` issue #195 (external repo not modified). Task 4.3 was then unticked (later completed under the 2026-12-16 merge-first override).
 - **D30 owner decision — project scope and machine-wide setup (2026-12-16):** owner approved D30. Setup supports project scope (`--scope project`) or machine-wide skill installation; project scope is recommended (self-contained and reproducible), machine-wide allowed. README and the installation guide state this, and the commit line says `openspec/` and any project-scoped skill folders. The consumer `superspec-setup` skill must stop requiring `--scope project` and stopping on machine-wide skill placement, tracked in `raidenyn/agentic-development-skills` issue #195 (external repo not modified). No fork runtime behavior changed; D30 is no longer a pending gate, and A5 was later approved 2026-12-16 (option 2).
 - **D29 owner decision — unstamped manual copy (2026-12-16):** owner approved D29. The staged README and installation guide already state that `.superspec-source.yaml` is required and an unstamped manual copy is unsupported and must use the skill's migrate flow; no runtime or doc behavior change was needed. D29 is no longer a pending gate; A5 was later approved 2026-12-16 (option 2).
 - **D28 owner decision — setup availability (2026-12-16):** owner approved D28. The published `superspec-setup` skill is the supported install/update path; the root README and installation guide already direct installation there and keep no stale "planned" statement or manual copy fallback, so no runtime or doc behavior change was needed. D28 is no longer a pending gate; A5 was later approved 2026-12-16 (option 2).
@@ -273,8 +275,9 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
   generated schema+docs digest
   `c72bfa86f497a6075dab7f714667d80d68a6c101d23dd78560af0cca41c6db89`; the
   bridge patch digest remains `c23d965a…` (drift against live `f6e6575…` tracked
-  in issue #195). Task 4.3 remains unticked; #194/#195 remain open; no push, PR,
-  merge or external edits.
+  in issue #195). At that point Task 4.3 was unticked, #194/#195 were open, and
+  no push/PR/merge/external edits had been made; the 2026-12-16 merge-first
+  override later completed Task 4.3 and authorized this PR.
 
 ## Owner merge-first override (2026-12-16)
 
