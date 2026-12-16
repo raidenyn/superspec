@@ -8,8 +8,7 @@ How the Superspec schema decides between one batched review of the planning arti
 
 ### Requirement: Brainstorm decides the review mode by criteria
 The `brainstorm` instruction SHALL tell the agent, once the approach is agreed and before going on to
-the proposal, to decide the review mode itself, without asking the owner, by the Review mode section of
-`openspec/schemas/superspec/rules/review.md`, and to write the Review mode entry in the change's
+the proposal, to decide the review mode itself, without asking the owner, by the shared review-mode criteria, and to write the Review mode entry in the change's
 `brainstorm.md`. The mode SHALL be `batch` only when every criterion holds; a failed or unsure criterion
 SHALL make it `per-artifact`. The criteria SHALL be:
 1. Scope: 2 or fewer capabilities touched, new or modified.
@@ -154,7 +153,7 @@ a batched review as `Batched review: <rounds> rounds, <outcome>` and a catch-up 
 `capped`, `fixed after cap` or `owner cleared` as the Review rule defines them, and `<rounds>` not
 counting the check round. A batched or catch-up review that stops for the owner (a stray write or
 `fix failed` after the cap, or a finding open after the check round) SHALL write no result line. When the
-owner has cleared its `Stopped:` entry, the stop check of `rules/stop-check.md` SHALL write it, replacing
+owner has cleared its `Stopped:` entry, the shared stop check SHALL write it, replacing
 `Catch-up review: pending` or adding the `Batched review:` line, with the cap that review used as `<rounds>`
 (the run mark's `reviewRounds`, else 5; the current cap if a changed run mark hides it):
 - after a cleared stray-write or `fix failed` entry, only once the check round run from the stop list has
@@ -205,10 +204,9 @@ changes, its copy under "Decided without you" SHALL be replaced, not added to.
 - **THEN** the entry gains `Re-check: holds`
 
 ### Requirement: A review guard resumes interrupted reviews
-`rules/review.md` SHALL have a Review guard section, and the `plan` step (before invoking
+The distribution SHALL provide a shared review guard, and the `plan` step (before invoking
 superpowers:writing-plans) and the start of the apply phase (the `apply` artifact instruction and
-pre-flight step 0 of the `apply:` block) SHALL run it, after the stop check of
-`openspec/schemas/superspec/rules/stop-check.md`. The guard SHALL, in order:
+pre-flight of the `apply:` block) SHALL run it, after the shared stop check. The guard SHALL, in order:
 1. with `Source: criteria` and `tasks.md` present, finish a switch that is not finished: the entry has a
    `Re-check: switched` or `Catch-up review:` line and a part of the switch is missing from the entry or
    from "Decided without you", or the entry is no longer a valid `batch` entry while "Decided without you"

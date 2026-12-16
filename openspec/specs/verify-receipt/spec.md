@@ -7,14 +7,14 @@ The verify step records the tree its checks ran on, finalize ships only that tre
 ## Requirements
 
 ### Requirement: The checked tree is defined once
-The schema folder SHALL contain `openspec/schemas/superspec/rules/checked-tree.md`, which defines the
+The copied schema SHALL provide one shared reference file defining the
 checked tree of a checkout for a change: the hash `git write-tree` prints, at the checkout's top level,
 for a temporary index under `$(git rev-parse --git-dir)` that was filled with `git read-tree HEAD` and
 `git add -A`, then had `openspec/changes/<change-name>/apply.md`, `verify.md`, `finalize.md`,
 `retrospective.md` and `brainstorm.md` removed with `git rm -r --cached --ignore-unmatch`. The commands
 SHALL be chained so that a failed one prints no hash and the recipe exits non-zero; the temporary index
 SHALL be deleted before and after, and the checkout's own index and working tree SHALL NOT change. The
-`verify` instruction and finalize step 1 SHALL name this file, and `schema.yaml` SHALL NOT contain a copy
+`verify` instruction and finalize Gate SHALL resolve that same file, and `schema.yaml` SHALL NOT contain a copy
 of the recipe.
 
 #### Scenario: Committing the excluded files and the ticks keeps the hash
@@ -30,7 +30,7 @@ of the recipe.
 
 #### Scenario: One copy of the recipe
 - **WHEN** `schema.yaml` is searched for `GIT_INDEX_FILE`
-- **THEN** there is no match, and `rules/checked-tree.md` contains it
+- **THEN** there is no match, and the shared checked-tree reference contains it
 
 ### Requirement: Verify runs its checks on the recorded tree
 The `verify` instruction SHALL have the verifier, in the apply worktree (`apply.md`'s `Worktree`, or the
@@ -51,7 +51,7 @@ check 5 FAIL, and verify SHALL NOT commit code. `verify.md` SHALL record the val
 
 #### Scenario: The record comes before the skill
 - **WHEN** `openspec instructions verify` is read
-- **THEN** the paragraph naming `rules/checked-tree.md` comes before the sentence that invokes
+- **THEN** the checked-tree record precedes the call to
   `openspec-verify-change`
 
 #### Scenario: The tree changes during the checks
@@ -67,26 +67,25 @@ check 5 FAIL, and verify SHALL NOT commit code. `verify.md` SHALL record the val
 - **THEN** it has `Checked head` and `Checked tree` fields
 
 ### Requirement: The finalize Gate ships only the checked tree
-Finalize step 1 (Gate) SHALL, while no `finalize.md` exists here or archived, compute the checked tree
-in the apply worktree and compare it with `verify.md`'s `Checked tree`; when there is no apply worktree,
-the checkout holding `apply.md` SHALL stand in for it in every clause of the step, the clean-worktree
-clause included, which SHALL name any file it finds. When the
+Until `finalize.md` exists locally or archived, the Gate SHALL compare the apply worktree's checked tree
+with `verify.md`'s `Checked tree`. If that worktree is absent, use the checkout holding `apply.md`
+throughout, including the cleanliness check, which SHALL name every file found. When the
 session checkout is not the apply worktree and contains the worktree branch (`git merge-base
 --is-ancestor <worktree branch> HEAD` there succeeds), the Gate SHALL compare `git rev-parse HEAD` of
 the two. A missing `Checked tree`, or a different value or head, SHALL be a
 failed step whose report names both values and says to write the receipt and run verify again, after
 bringing the session checkout's commits and any uncommitted notes in its `brainstorm.md` into the apply
 worktree for a head mismatch. While no `finalize.md`
-exists here or archived and the session checkout is not the apply worktree, step 4 SHALL NOT be done
+exists locally or archived and the checkouts differ, merge back SHALL NOT be done
 until the session checkout's HEAD equals the worktree branch's head, and a session checkout ahead of
-it SHALL be a failed step with the Gate's report. While no `finalize.md` exists here or archived and the
-session checkout is the apply worktree, step 4 SHALL NOT be done until its checked tree equals
-`Checked tree`. Before any test, merge or commit, step 4 SHALL check the
+it SHALL fail with the Gate's report. Before that receipt, in one checkout,
+merge back SHALL NOT be done until its checked tree equals
+`Checked tree`. Before any test, merge or commit, merge back SHALL check the
 tree again: in one checkout, its checked tree against `Checked tree`; in two, whether the session
 checkout is ahead. The Gate's clean-worktree clause SHALL exempt
-`brainstorm.md` as well as `retrospective.md`. Until step 4 is done, finalize SHALL note its calls in the
-apply worktree's `brainstorm.md`, and step 4 SHALL commit a changed one there before its fast-forward;
-later calls go into the session checkout's copy, which step 5 commits.
+`brainstorm.md` as well as `retrospective.md`. Until merge back is done, finalize SHALL note its calls in the
+apply worktree's `brainstorm.md`, and merge back SHALL commit a changed one there before its fast-forward;
+later calls go into the session checkout's copy, which receipt creation commits.
 
 #### Scenario: Code committed in the apply worktree after verify
 - **WHEN** a code fix is committed in the apply worktree after `verify.md` was written, and finalize is
@@ -95,26 +94,26 @@ later calls go into the session checkout's copy, which step 5 commits.
   verify again
 
 #### Scenario: Code committed in the session checkout after step 4
-- **WHEN** step 4 is done and a fix is then committed in the session checkout, which is not the apply
+- **WHEN** merge back is done and a fix is then committed in the session checkout, which is not the apply
   worktree, and finalize is entered again before `finalize.md` exists
 - **THEN** the Gate fails before any test runs because the two heads differ, and the report says to bring the session
   checkout's commits into the apply worktree, write the receipt and verify again
 
 #### Scenario: Session checkout ahead at step 4
-- **WHEN** step 3 pulled commits that contain the worktree branch and more, so step 4's fast-forward
+- **WHEN** feature branch preparation pulled commits that contain the worktree branch and more, so merge back's fast-forward
   changes nothing
-- **THEN** step 4 is a failed step, before step 5 runs, and its report gives both heads and the Gate's
+- **THEN** merge back is a failed step, before receipt creation runs, and its report gives both heads and the Gate's
   recovery
 
 #### Scenario: Single checkout, step 3 pulled commits
-- **WHEN** the session checkout is the apply worktree and step 3's pull brings in a commit that changes
+- **WHEN** the session checkout is the apply worktree and feature branch preparation's pull brings in a commit that changes
   the checked tree
-- **THEN** step 4 is not done, runs, and fails with the Gate's report before step 5 runs, also when finalize is entered again
+- **THEN** merge back is not done, runs, and fails with the Gate's report before receipt creation runs, also when finalize is entered again
 
 #### Scenario: Step 4 stays done after the receipt
 - **WHEN** `finalize.md` exists and the session checkout is ahead of the worktree branch by the receipt
   commit
-- **THEN** step 4 is done and the flow resumes at the first later step not done
+- **THEN** merge back is done and the flow resumes at the first later step not done
 
 #### Scenario: Apply worktree removed
 - **WHEN** the apply worktree no longer exists, its commits are in the session checkout holding
@@ -131,7 +130,7 @@ later calls go into the session checkout's copy, which step 5 commits.
 #### Scenario: A call noted before the merge reaches the pull request
 - **WHEN** the session checkout and the apply worktree are different checkouts and the Gate notes a call
   under "Decided without you" in the apply worktree's `brainstorm.md`
-- **THEN** step 4 commits it before its fast-forward, the checked tree is unchanged, and the call appears
+- **THEN** merge back commits it before its fast-forward, the checked tree is unchanged, and the call appears
   in the archived `brainstorm.md`
 
 #### Scenario: An older receipt
