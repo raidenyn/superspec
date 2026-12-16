@@ -5,8 +5,8 @@ Note: Schema commands are experimental and may change.
 ✓ Schema 'superspec' is valid
 names checked: brainstorming executing-plans finishing-a-development-branch requesting-code-review subagent-driven-development test-driven-development using-git-worktrees writing-plans
 === result
-f2b88c7 feat: add the Superspec schema
-f94679e chore: initial consumer with bridge skills
+258352a feat: add the Superspec schema
+ec8f5e4 chore: initial consumer with bridge skills
 318aecded71b0f6bfecaecea7e24911090b8fa2b1d9c9f94dda0debb64cf2c9a  -
 # Written by superspec-setup: the fork commit this schema copy came from.
 # superspec-setup reads it as the base of a three-way update. Do not edit.
@@ -17,21 +17,21 @@ installed: 2026-12-16
 entrypoints:
 rules: checked-tree.md question-boundary.md review.md stop-check.md
 
-=== candidate schema setup (fork main 9eee070, candidate 9e92839)
-commit: 9eee0706efe8da309a311a2aec079652dce12e8b
+=== candidate schema setup (fork main 315eece, candidate e34108e)
+commit: 315eece313565cdaeb84e8bc19778c02eba30d8a
 === step 5 checks
 Note: Schema commands are experimental and may change.
 ✓ Schema 'superspec' is valid
 names checked: brainstorming executing-plans finishing-a-development-branch subagent-driven-development test-driven-development using-git-worktrees writing-plans
 === result
-6320763 feat: add the Superspec schema
-ff76fb5 chore: initial consumer with bridge skills
-af3d7868dd14c14411a3afb7e43b31b204bb006ae78946bb556ff74c60d187ad  -
+a804514 feat: add the Superspec schema
+535bd55 chore: initial consumer with bridge skills
+df5a38b24b53d2a7df772c92ec8b3beb7fed5c7a6c7f0532a9d8d046f72154ae  -
 # Written by superspec-setup: the fork commit this schema copy came from.
 # superspec-setup reads it as the base of a three-way update. Do not edit.
 source: https://github.com/raidenyn/superspec
 ref: main
-commit: 9eee0706efe8da309a311a2aec079652dce12e8b
+commit: 315eece313565cdaeb84e8bc19778c02eba30d8a
 installed: 2026-12-16
 entrypoints: apply-completed.md breakdown-review.md head-review.md reviewer-selection.md ship-resume.md
 rules: mode.md outcomes.md question-boundary.md reviewer.md

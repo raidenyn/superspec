@@ -2,7 +2,7 @@
 
 - Source: https://github.com/raidenyn/superspec
 - Base: 92b4d037c966686cc50d5f4e848c9d4f7cf3846c (install stamp)
-- Fork commit: 9eee0706efe8da309a311a2aec079652dce12e8b
+- Fork commit: 315eece313565cdaeb84e8bc19778c02eba30d8a
 - Consistency check: 3 changed files read, 1 finding (owner answered: the consumer's local required-check edit is retired; all three hunks are now the fork's — procedures/monitor.md and monitor-fixes.md own the required-only gate, failed-required-check fix and non-required report)
 
 | Source file | Change | Kind | Destination file | Owner's answer |
