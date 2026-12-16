@@ -3,11 +3,12 @@
 Date: 2026-12-16. Scope: local cutover in this checkout after merging PR17 into the
 authoring restructuring, plus tested consumer and self-hosting rehearsals in
 disposable copies. The external consumer checkout
-`/home/dev/repos/agentic-development-skills` was read-only and clean at
-`ab476ab686308dccf6e4a3cd86de64bcab4f25f6` when these rehearsals ran; it was not
-modified here (it later advanced externally to
-`f6e6575b8b42361456966e75fa31c7198073c271`, PR #196). No external branch was
-pushed, no PR was opened and no live consumer was upgraded.
+`/home/dev/repos/agentic-development-skills` was read-only and was fast-forwarded
+externally to `f6e6575b8b42361456966e75fa31c7198073c271` (PR #196) at 07:22 UTC on
+2026-12-16, before source commit `67480a3` (07:58 UTC) and this D23 evidence rerun.
+It was not modified here. The D23 rehearsals ran afterwards in disposable clones
+pinned to the earlier revision `ab476ab686308dccf6e4a3cd86de64bcab4f25f6`; no
+external branch was pushed, no PR was opened and no live consumer was upgraded.
 
 ## Revisions, digests and recipes
 
@@ -40,7 +41,13 @@ pushed, no PR was opened and no live consumer was upgraded.
   marker option; the consumer marker-mapping bridge is tracked separately in
   `raidenyn/agentic-development-skills` issue #194
   (https://github.com/raidenyn/agentic-development-skills/issues/194, added to
-  project #6) and is pending another session.
+  project #6) and is pending another session. **Drift (2026-12-16):** this patch
+  no longer applies to the current live consumer `f6e6575…`; `git apply --check`
+  fails on four files: `openspec/specs/task-run-thread/spec.md`,
+  `skills/task-run/SKILL.md`, `skills/task-run/references/care-github.md` and
+  `skills/task-run/references/workflow-run.md`. It must be rebased and retested on
+  `f6e6575…`; issue #195 tracks that rebase/retest. The evidence below applies to
+  `ab476ab` only.
 - Disposable fork revisions: baseline `main` at
   `92b4d037c966686cc50d5f4e848c9d4f7cf3846c` (published fork main; the live
   consumer's older stamp base is `80a310b…`) and test `main` at
@@ -162,10 +169,10 @@ Commands ran in disposable copies; scripts and outputs are committed under
 `consumer-c17.txt`, `consumer-c17-main.txt`.
 
 Baseline tests use published fork main `92b4d03` (the merge of PR17), not the
-live consumer's older stamp base `80a310b`; the external consumer checkout at
-`/home/dev/repos/agentic-development-skills` was not upgraded and at rehearsal
-time was at `ab476ab` with its `80a310b` stamp (later externally advanced to
-`f6e6575…`, PR #196). The bridge patch is unchanged by the
+live consumer's older stamp base `80a310b`; the live external checkout was
+already at `f6e6575…` (externally fast-forwarded at 07:22 UTC on 2026-12-16,
+before source `67480a3` at 07:58 UTC) when these D23 rehearsals ran, which cloned
+the earlier `ab476ab` revision with its `80a310b` stamp. The bridge patch is unchanged by the
 child-role marker option; consumer marker mapping is pending issue #194 in
 another session. D23's update rehearsal retires the consumer's local Ready-gate
 edit because `procedures/monitor.md` now owns the required-checks-only gate;
@@ -235,9 +242,10 @@ consumer copy (external repo not modified).
   `c17_status=unresolved`, `consumer_marker_mapping` pending issue #194; no fixed
   claim is made.
 - **Never upgraded a live consumer:** all of the above ran in `/tmp/opencode`
-  disposable copies; `/home/dev/repos/agentic-development-skills` was clean at
-  `ab476ab` during these rehearsals (later externally advanced to `f6e6575…`,
-  PR #196). The old baseline run used `80a310b` only as the live consumer's
+  disposable copies cloned at the earlier `ab476ab` revision; the live checkout
+  was already at `f6e6575…` (externally fast-forwarded at 07:22 UTC on 2026-12-16,
+  before source `67480a3` at 07:58 UTC) and was not touched. The old baseline run
+  used `80a310b` only as the live consumer's
   stamp base; the baseline fixture here uses published main `92b4d03`.
 
 ## Self-hosting rehearsal (scripted simulation; after schema replacement)
@@ -455,7 +463,8 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   within budget (496 rendered/1494 unit).
 - **D19 owner decision (2026-12-16):** owner approved OpenSpec CLI 2.3+
   compatibility (tested with 2.3.0; compatible with 2.3+) and Superpowers 7.0.2.
-  README and the installation guide state this wording and CI pins 2.3.0; the
+  The README and installation guide state OpenSpec CLI 2.3.0 or newer (2.3.0
+  tested; compatible with 2.3+), and CI pins 2.3.0; the
   consumer `superspec-setup` 2.2.0 wording update is tracked in
   `raidenyn/agentic-development-skills` issue #195 and not modified here. D19 is
   no longer pending.
@@ -464,9 +473,13 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   unaddressed write-access comment; every required base check reported for the PR
   head from rulesets and classic protection together; none required means no check
   gates and none is read; otherwise `gh pr checks <n> --required`, 0 green, 8
-  pending, 1 failing, non-required checks not waited). The consumer-local Ready-gate
-  edit is retired; `raidenyn/agentic-development-skills` issue #195 should
-  remove/reconcile it and was not modified here. D23 is no longer pending.
+  pending, 1 failing, non-required checks not waited). Monitoring fixes only
+  failed required checks; a failed non-required check goes in the report, not
+  fixed (no fix commit), while conflict and unaddressed-comment behavior stays
+  unchanged. All three hunks of the consumer-local edit are retired;
+  `raidenyn/agentic-development-skills` issue #195 should remove/reconcile it and
+  rebase/retest the bridge patch on the current `f6e6575…` checkout; the external
+  repo was not modified. D23 is no longer pending.
 - **Pending owner decisions:** Task 4.3 stays unticked pending the C17/issue #194
   release; D28–D30, A5 and the PR17/marker items recorded in
   [decisions.md](decisions.md), [review.md](review.md) and [trial.md](trial.md)

@@ -63,10 +63,11 @@ remain recorded below as owner-pending.
 ## Pending owner wording and contradictions
 
 - **D19 (owner approved 2026-12-16 — implemented):** README and the
-  installation guide state OpenSpec CLI 2.3+ (**2.3.0 tested**, compatible with
-  2.3+) and Superpowers 7.0.2, and CI pins 2.3.0. The consumer `superspec-setup`
-  2.2.0 wording update is tracked in `raidenyn/agentic-development-skills` issue
-  #195 and is not modified here. No runtime behavior changes.
+  installation guide state OpenSpec CLI 2.3.0 or newer (**2.3.0 tested**,
+  compatible with 2.3+) and Superpowers 7.0.2, and CI pins 2.3.0. The consumer
+  `superspec-setup` 2.2.0 wording update is tracked in
+  `raidenyn/agentic-development-skills` issue #195 and is not modified here. No
+  runtime behavior changes.
 - **D28 (pending owner approval):** the staged README and guide direct
   installation to the published `superspec-setup` skill instead of the stale
   "planned" statement; no runtime behavior changes.

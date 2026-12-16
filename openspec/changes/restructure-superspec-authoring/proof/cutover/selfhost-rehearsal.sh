@@ -555,7 +555,13 @@ classic=open(sys.argv[3]).read().strip()
 required=set()
 for rule in rules:
     if rule.get('type')=='required_status_checks':
-        required.update(rule.get('parameters',{}).get('required_status_checks',[]))
+        for entry in rule.get('parameters', {}).get('required_status_checks', []):
+            if isinstance(entry, dict):
+                context = entry.get('context') or entry.get('name')
+                if context:
+                    required.add(context)
+            elif entry:
+                required.add(str(entry))
 if classic:
     try:
         parsed = json.loads(classic)

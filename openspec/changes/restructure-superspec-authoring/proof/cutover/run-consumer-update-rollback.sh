@@ -65,12 +65,16 @@ APPLY_BEFORE=$?
 set -e
 echo "apply-before-exit=$APPLY_BEFORE"
 tail -1 "$WORK/../apply-before.out"
-echo "=== resolve conflict: take fork schema and retire consumer local Ready-gate edit"
+echo "=== resolve conflict: take fork schema and retire consumer local required-check edit (all three hunks)"
 work=.git/superspec-update
 cp "$work/theirs/schema.yaml" "$work/result/schema.yaml"
 echo "=== apply after resolution"
 sh "$WORK/../update-apply.sh" > "$WORK/../apply.out" 2>&1
 tail -3 "$WORK/../apply.out"
+echo "=== fork-owned policy files"
+cmp -s "$work/theirs/schema.yaml" openspec/schemas/superspec/schema.yaml && echo "schema-from-fork=1"
+cmp -s "$work/theirs/procedures/monitor.md" openspec/schemas/superspec/procedures/monitor.md && echo "monitor-from-fork=1"
+cmp -s "$work/theirs/procedures/monitor-fixes.md" openspec/schemas/superspec/procedures/monitor-fixes.md && echo "monitor-fixes-from-fork=1"
 echo "=== checks"
 openspec schema validate superspec
 for name in $(grep -rohE 'superpowers:[a-z0-9-]+' openspec/schemas/superspec | sed 's/^superpowers://' | sort -u); do
@@ -88,7 +92,7 @@ REPORT_PATH="openspec/superspec-updates/$DATE-$(printf '%s' "$THEIRS" | cut -c1-
   echo "- Source: https://github.com/raidenyn/superspec"
   echo "- Base: $BASE (install stamp)"
   echo "- Fork commit: $THEIRS"
-  echo "- Consistency check: 3 changed files read, 1 finding (owner answered: the consumer's local required-only Ready-gate edit is retired; the fork's procedures/monitor.md now owns the required-checks-only gate globally)"
+  echo "- Consistency check: 3 changed files read, 1 finding (owner answered: the consumer's local required-check edit is retired; all three hunks are now the fork's — procedures/monitor.md and monitor-fixes.md own the required-only gate, failed-required-check fix and non-required report)"
   echo
   echo "| Source file | Change | Kind | Destination file | Owner's answer |"
   echo "|---|---|---|---|---|"
@@ -106,8 +110,8 @@ REPORT_PATH="openspec/superspec-updates/$DATE-$(printf '%s' "$THEIRS" | cut -c1-
     esac
     ans="-"
     if [ "$rel" = schema.yaml ]; then
-      ch="conflict; owner took the fork's schema and retired the local Ready-gate edit (the fork's procedures/monitor.md now owns the required-only gate)"
-      ans="take the fork's schema; retire the local Ready-gate edit since the fork now implements it"
+      ch="conflict; owner took the fork's schema and retired the local required-check edit (the fork's monitor.md and monitor-fixes.md now own all three hunks)"
+      ans="take the fork's schema; retire the local required-check edit since the fork now implements all three hunks"
     fi
     printf '| %s | %s | %s | %s | %s |\n' "$src" "$ch" "$k" "$dest" "$ans"
   done < "$work/status"
@@ -126,6 +130,8 @@ git log --oneline -3
 cat openspec/schemas/superspec/.superspec-source.yaml
 echo "local-edit-preserved=$(grep -c 'consumer local edit: keep this design note' openspec/schemas/superspec/templates/design.md)"
 echo "fork-required-gate=$(grep -c 'none required: no check gates, read none' openspec/schemas/superspec/procedures/monitor.md)"
+echo "fork-required-fix=$(grep -c 'Failed required check/conflict/unaddressed' openspec/schemas/superspec/procedures/monitor.md)"
+echo "fork-nonrequired-report=$(grep -c 'not required goes in the report' openspec/schemas/superspec/procedures/monitor-fixes.md)"
 echo "report=$REPORT"
 cp "$REPORT" "$WORK/../update-report.md"
 echo "=== rollback schema first"

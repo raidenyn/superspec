@@ -598,6 +598,10 @@ The ready gate SHALL hold only with no conflict, no unaddressed write-access com
 - **WHEN** the base branch's rulesets and classic protection require no status checks
 - **THEN** the ready gate reads no check result and holds when there is no conflict and no unaddressed write-access comment
 
+#### Scenario: Required check not yet reported
+- **WHEN** the base branch requires a check and no result for it is reported for the PR head
+- **THEN** the ready gate waits until the required check is reported for the PR head before reading `gh pr checks <n> --required`
+
 #### Scenario: Required checks are reported
 - **WHEN** the base branch requires a check and it is reported for the PR head
 - **THEN** the gate reads `gh pr checks <n> --required` and holds only on exit 0; exit 8 waits and exit 1 fails the gate
@@ -605,3 +609,18 @@ The ready gate SHALL hold only with no conflict, no unaddressed write-access com
 #### Scenario: Non-required check is pending or failing
 - **WHEN** a check not required by the base branch is still running or has failed
 - **THEN** the ready gate does not wait for it and it does not gate the PR
+
+### Requirement: Monitoring fixes only failed required checks
+Monitoring SHALL fix failed required checks and SHALL NOT fix a failed check that is not required; a failed non-required check SHALL be reported in the report with no fix commit. Conflict resolution and unaddressed write-access comment handling SHALL stay unchanged.
+
+#### Scenario: Required check fails
+- **WHEN** a check required by the base branch fails for the PR head
+- **THEN** monitoring fixes it, commits the fix, runs the tests and pushes
+
+#### Scenario: Non-required check fails
+- **WHEN** a check not required by the base branch fails
+- **THEN** monitoring reports it and makes no fix commit for it
+
+#### Scenario: Conflict or unaddressed comment
+- **WHEN** the PR has a conflict or an unaddressed write-access comment
+- **THEN** monitoring resolves conflicts or replies/resolves the thread as before

@@ -127,13 +127,16 @@ The consumer's copy is not a plain mirror:
   lines is a contradiction the owner must answer, and an answered-then-reapplied edit must
   survive the move. Under migrate, the folder is replaced by the fork's and the edit must be
   re-applied through a placement answer.
-- **D23 owner decision (2026-12-16):** the required-checks-only Ready gate is adopted globally
-  in the fork's `src/shipping/procedures/monitor.md` (no conflict, no unaddressed write-access
-  comment; every required base check reported from rulesets and classic protection together;
-  with none required no check gates and none is read; otherwise `gh pr checks <n> --required`,
-  non-required checks not waited). The consumer-local Ready-gate edit is retired; the consumer
-  bridge release tracked in issue #195 should remove/reconcile it. The external repo was not
-  modified.
+- **D23 owner decision (2026-12-16):** all three hunks of the consumer-local edit are adopted
+  globally in the fork's `src/shipping/procedures/monitor.md` and `monitor-fixes.md`: monitoring
+  fixes only failed required checks (a failed non-required check goes in the report, not fixed,
+  no fix commit), and the Ready gate requires no conflict and no unaddressed write-access
+  comment, waits for every required base check reported from rulesets and classic protection
+  together, reads none when none are required, otherwise gates on `gh pr checks <n> --required`
+  (non-required checks not waited). Conflict and unaddressed-comment behavior is unchanged. The
+  consumer-local edit is fully retired; the consumer bridge release tracked in issue #195
+  should remove/reconcile it and rebase/retest the bridge patch on current `f6e6575…` (the patch
+  fails `git apply --check` on four files there). The external repo was not modified.
 - A second, implicit divergence: other copies may also have edited the delivered
   `README.md`/`INTEGRATION.md`. The update's logical consistency check reports references to
   steps that no longer exist, which D4/D5 will trigger in any such copy; migrate reports the
@@ -203,4 +206,4 @@ Keeping them separate is a constraint on the migration and the consumer patch:
 | C16 run mark and reviewer precedence | the mark is written only by task-run; a start instruction's sentence covers planning reviews; the owner's thread line wins over it; the refresh in phase `plan` retargets the next round; withdrawal and `none` list the default; the schema's reviewer rule reads the same cell |
 | C17 host recipe classification | candidate emits one of the three exact child-role markers as the first non-whitespace line of review children and the writable post-cap fixer (`references/child-role.md`); `check-c17.mjs` runs all three marked prompts on Claude Code and OpenCode; consumer classifier mapping is tracked in issue #194 (project #6) and remains unresolved until released |
 | C10–C13, C15 skills | the consumer's own test suites pass; a dry planning and care turn routes by the patched names; `reviewModel`/`reviewRounds` still reach the reviewer and cap |
-| Local edit (D23) | after update, the consumer-local Ready-gate edit is retired and the fork's required-only Ready gate is present; the owner's answer records the retirement; issue #195 removes/reconciles the consumer copy |
+| Local edit (D23) | after update, the consumer-local edit is fully retired and the fork's required-only gate plus failed-required-check/non-required-report policy are present; the owner's answer records the retirement; issue #195 removes/reconciles the consumer copy and rebases/retests the bridge patch on `f6e6575…` |
