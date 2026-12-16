@@ -1,36 +1,36 @@
 method scripted-simulation
 fresh-agent-session no
 bridge-skills-source /tmp/opencode/cutover-consumer-bridge/skills (copied locally; not loaded by a host agent)
-source-revision d3910f52153f10685e681148c2218fad75170bd5
-candidate-digest 65638b2a840cbd32674bccef3f0852796928a867983360b4e43f40713e172acf
+source-revision bd65ab03413169af8722fee415a7b8dd2891ecc5
+candidate-digest f73046fe46338672d47bcb32b4624a7546ca602bf626ddacf1f83a8537accc18
 bridge-patch-digest c23d965a3b722712ce31df8e436647c495b67fc9539cd4d5f32d77593437ff6a
-main-base d3910f52153f10685e681148c2218fad75170bd5
-overlay-head 6634915569b593681764a845b1f6ab19420ec909
+main-base bd65ab03413169af8722fee415a7b8dd2891ecc5
+overlay-head 7626e64952c6011bb730dbb59c1893c22922564d
 review-attempt-1-exit=1
 review-attempt-2-exit=0
 whole-branch-failure-reason: error: Model unavailable: rehearsal tool failure
 whole-branch-verdict: Verdict: 0 critical, 0 high, 0 low
-apply-receipt-head a5162f07cf361155907a87f999185bffe54bdd13
+apply-receipt-head 424b1d4dea713a2a2d13f9479755c24077eb3dc6
 verify-test-count 242
-checked-tree 696d34a12898c42d3896bd6846fda84e9c890e82
-verify-head a5162f07cf361155907a87f999185bffe54bdd13
-verify-commit-head f65283585a702cb24bb57a376cbb4aecc4993655
-gate-pass checked-tree=696d34a12898c42d3896bd6846fda84e9c890e82
-archive-head cfb4c64ceada031b1929288eee1cdd31eef0d3a3
+checked-tree 2c2ae35983a52f80525c4c7323b05232812a044f
+verify-head 424b1d4dea713a2a2d13f9479755c24077eb3dc6
+verify-commit-head 5d80d7a5c0f121e1fb092109efa2341d7935dd0e
+gate-pass checked-tree=2c2ae35983a52f80525c4c7323b05232812a044f
+archive-head 59e78db323ae92583fc9f44973f8f43d14580eb6
 archived-path openspec/changes/archive/2026-12-16-restructure-superspec-authoring
 draft-pr-url https://github.com/rehearsal/superspec/pull/1
-draft-pr-commit 5ece61ba0b772a0094dbb3e4adf21b4babf109ed
-scripted-reentry-1: checkout=/tmp/opencode/selfhost-rehearsal-d10r2; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step6_reached=yes; step7_done=yes; next=step 8 Monitor draft
-head-review-line Head review: 1 rounds, reviewer rehearsal-model, clean, head 5ece61ba0b772a0094dbb3e4adf21b4babf109ed
+draft-pr-commit 71fcad82dbc33a6e64e96c84b64472a39422b6c8
+scripted-reentry-1: checkout=/tmp/opencode/selfhost-rehearsal-d10r3; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step6_reached=yes; step7_done=yes; next=step 8 Monitor draft
+head-review-line Head review: 1 rounds, reviewer rehearsal-model, clean, head 71fcad82dbc33a6e64e96c84b64472a39422b6c8
 head-review-verdict Verdict: 0 critical, 0 high, 0 low
 scripted-reentry-1-stop=stopped before step 10 Ready; no gh pr ready or gh pr merge call
-scripted-reentry-2: checkout=/tmp/opencode/selfhost-rehearsal-d10r2; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step9_done=yes; next=step 10 Ready; stop=before Ready
-final-head 5ece61ba0b772a0094dbb3e4adf21b4babf109ed
+scripted-reentry-2: checkout=/tmp/opencode/selfhost-rehearsal-d10r3; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step9_done=yes; next=step 10 Ready; stop=before Ready
+final-head 71fcad82dbc33a6e64e96c84b64472a39422b6c8
 mock-gh-calls:
-pr create --draft --base main --head change/restructure-superspec-authoring --title feat: superspec authoring restructuring --body-file /tmp/opencode/selfhost-evidence-d10r2/pr-body.md
+pr create --draft --base main --head change/restructure-superspec-authoring --title feat: superspec authoring restructuring --body-file /tmp/opencode/selfhost-evidence-d10r3/pr-body.md
 pr view 1 --json state,isDraft,mergeable,headRefOid,baseRefName,comments,reviews,reviewRequests,autoMergeRequest
 api repos/rehearsal/superspec/rules/branches/main
 api repos/rehearsal/superspec/branches/main --jq .protection.required_status_checks.contexts
 pr checks 1
 pr view 1 --json headRefOid --jq .headRefOid
-pr edit 1 --body-file /tmp/opencode/selfhost-evidence-d10r2/pr-body-edited.md
+pr edit 1 --body-file /tmp/opencode/selfhost-evidence-d10r3/pr-body-edited.md
