@@ -17,23 +17,24 @@ external branch was pushed, no PR was opened and no live consumer was upgraded.
   request #17 from raidenyn/docs/skill-subagent-review-guidelines`). Merged
   living specs are authoritative and PR17's review-execution semantics were
   ported into the authored `src/` sources, tests and change deltas.
-- Source revision containing the PR17 port, review fixes, C17 child-role markers, D10 moved-head rule, D19 OpenSpec 2.3+ docs and D23 required-check gate/monitor fixes:
-  `11c26d40417c43e75e8fc4cb74860926d0bd1b35` (`fix(authoring): fix only failed required checks and address D23 review`, after D23 gate `67480a3…`, D19 docs `eae7ef0…`, D10 inline lookup `bd65ab0…`, child-role markers `3c5f1c3…`, PR17 port
-  `077da77…` and review fixes `6fb9c9c…`; supersedes source `67480a3…`, `eae7ef0…` and `bd65ab0…`);
-  evidence and Task 15 evidence updates are committed after it.
+- Source revision containing the PR17 port, review fixes, C17 child-role markers, D10 moved-head rule, D19 OpenSpec 2.3+ docs, D23 required-check gate/monitor fixes and the tutorial wording fix:
+  `ac590210f5f8272b5e037a73d0f3f2f360fe9769` (`docs(tutorial): say failing required checks`, after D23 review fixes `11c26d4…`, D23 gate `67480a3…`, D19 docs `eae7ef0…`, D10 inline lookup `bd65ab0…`, child-role markers `3c5f1c3…`, PR17 port
+  `077da77…` and review fixes `6fb9c9c…`; supersedes source `11c26d4…`, `67480a3…`, `eae7ef0…` and `bd65ab0…`);
+  evidence and Task 15 evidence updates are committed after it. D23 evidence ran at `11c26d4…`; this docs-only fix leaves the candidate schema digest unchanged and changes only the generated docs digest.
 - Candidate schema tree digest (recipe
   `find openspec/schemas/superspec -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum`):
   `f6b8103befc9ab2c29f8b7b6feeb1186a36bcf3031fa3193b0bccce8523df4bf`
-  (78 schema files; supersedes `1c2c0b35…`, `f73046fe…`, `15cc6442…`, `bffcb4ab…`,
-  `da16b19…` and the pre-PR17 Trial 5 digest `77b652…`).
+  (78 schema files; unchanged by the docs-only tutorial fix; supersedes `1c2c0b35…`,
+  `f73046fe…`, `15cc6442…`, `bffcb4ab…`, `da16b19…` and the pre-PR17 Trial 5
+  digest `77b652…`).
 - Candidate `schema.yaml` SHA-256:
   `75de7da33678d3362ffab3ab629e7c9f63a5ec7932e19eb5daf7f189415490dc`
   (unchanged by the PR17 port, deduplication and marker contract; the behavior
   lives in the delivered rule, procedure and reference Markdown). Generated schema
   + reserved docs digest (same files recipe including
   `openspec/schemas/superspec` and the five reserved `docs/` trees):
-  `9149780e01ecbd4f6caf3f3a116130e9f216d2c7592ca799804d52d9d28bf574`
-  (supersedes docs digests `b5844233…`, `ef4f52c0…` and `7a46aa71…`).
+  `8b9d8d9c8a04412d5c4dd28987b38246b78b03987b74f3081ab21b877addf038`
+  (supersedes docs digests `9149780e…`, `b5844233…`, `ef4f52c0…` and `7a46aa71…`).
 - Consumer bridge patch: [cutover/consumer-bridge.patch](cutover/consumer-bridge.patch),
   SHA-256 `c23d965a3b722712ce31df8e436647c495b67fc9539cd4d5f32d77593437ff6a`,
   364 lines, 15 files changed against consumer revision `ab476ab…`. It was
@@ -52,7 +53,7 @@ external branch was pushed, no PR was opened and no live consumer was upgraded.
   `92b4d037c966686cc50d5f4e848c9d4f7cf3846c` (published fork main; the live
   consumer's older stamp base is `80a310b…`) and test `main` at
   `11c26d40417c43e75e8fc4cb74860926d0bd1b35` (candidate schema tree digest
-  `f6b8103b…`; never pushed). GitHub clone URLs were mapped to these local
+  `f6b8103b…`; never pushed; D23 evidence source). GitHub clone URLs were mapped to these local
   repositories only inside disposable test environments.
 
 ## Cutover draft gate (I1)
@@ -330,7 +331,7 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
 ## Real checkout post-switch resume point (I5)
 
 - This checkout (`docs/review-skill-format`) is at source commit
-  `11c26d40417c43e75e8fc4cb74860926d0bd1b35` plus the Task 15 evidence commit;
+  `ac590210f5f8272b5e037a73d0f3f2f360fe9769` plus the Task 15 evidence commit;
   the generated schema matches tested candidate `f6b8103b…` (78 files), built by
   `pnpm build` (`Wrote 85 files`: 78 schema + 7 docs), and the activation files
   (`.pre-commit-config.yaml`, `.github/workflows/authoring.yml`, `AGENTS.md`) and
@@ -367,9 +368,9 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
 - **Digest check and mismatch handling:** `pnpm build` must reproduce schema
   digest `f6b8103befc9ab2c29f8b7b6feeb1186a36bcf3031fa3193b0bccce8523df4bf` and
   generated-docs digest
-  `9149780e01ecbd4f6caf3f3a116130e9f216d2c7592ca799804d52d9d28bf574`; the
+  `8b9d8d9c8a04412d5c4dd28987b38246b78b03987b74f3081ab21b877addf038`; the
   source revision must be
-  `11c26d40417c43e75e8fc4cb74860926d0bd1b35`; the bridge patch digest must be
+  `ac590210f5f8272b5e037a73d0f3f2f360fe9769`; the bridge patch digest must be
   `c23d965a3b722712ce31df8e436647c495b67fc9539cd4d5f32d77593437ff6a`. If a
   source/schema/docs/bridge digest differs from these recorded values, stop: do
   not proceed to consumer publication or merge; rebuild from the recorded source
@@ -384,14 +385,15 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   staged drafts; root `README.md` is the moved staged draft (369 words, 39
   lines); the four obsolete pages are short pointer stubs; `docs/superpowers/`
   and `docs/assets/` are clean and untouched.
-- `pnpm build` after the D10 moved-head rule, D19 docs wording and D23
-  required-check gate/monitor fixes:
+- `pnpm build` after the D10 moved-head rule, D19 docs wording, D23
+  required-check gate/monitor fixes and the tutorial `failing required checks`
+  wording fix:
   `Wrote 85 files` (78 schema + 7 docs); removed
   `openspec/schemas/superspec/references/mapping-trial.md` (obsolete CLI trial);
   added `openspec/schemas/superspec/references/child-role.md` and
   `openspec/schemas/superspec/procedures/moved-head.md`; schema digest
-  `f6b8103b…`; generated schema+docs digest `9149780e…`; a repeated build left
-  generated paths clean (no stale/orphan output).
+  `f6b8103b…` (unchanged); generated schema+docs digest `8b9d8d9c…`; a repeated
+  build left generated paths clean (no stale/orphan output).
 - `pnpm check`: exit 0 (typecheck, 242/242 tests, static check, budgets and
   copy-only validation).
 - `pnpm test`: exit 0, 242/242 tests.
