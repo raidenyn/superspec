@@ -366,8 +366,8 @@ the runtime owners (pending owner approval, [decisions.md D3](decisions.md)).
 | `docs/project-layout.md` (48 lines) | `src/docs/reference/layout.md` | Must list the emitted layout, not `src/` |
 | `openspec/schemas/superspec/README.md` (1,331 words) | `src/docs/reference/fork.md` (purpose and fork differences) and `src/docs/reference/layout.md` (usage) | Requirement AR-8 names "the published fork guide"; the emitted schema folder stops holding it (pending owner approval, [decisions.md D4](decisions.md)) |
 | `openspec/schemas/superspec/INTEGRATION.md` (2,323 words) | `src/docs/reference/fork.md` (integration rationale, touch points, borrowed logic) and the two host references (restrictions) | Its "the rules win" claim conflicts with `rules/review.md` deferring to it for recipes; see D3 |
-| `docs/superpowers/plans/*`, `docs/superpowers/specs/*` (6 files) | preserved in place | Historical; the target build must not own `docs/superpowers/` |
-| `docs/assets/*` (9 images) | preserved in place | Referenced by the root README; outside reserved doc trees |
+| `docs/superpowers/plans/*`, `docs/superpowers/specs/*` (6 files) | removed 2026-12-16 | Owner override of D25: historical docs are not supported or preserved; `docs/` holds only current generated docs |
+| `docs/assets/*` (9 images) | removed 2026-12-16 | Owner override of D25: unreferenced brand assets removed; not preserved |
 | `src/docs/tutorials/first-change.md`, `src/docs/guides/installation.md`, `src/docs/contributing/authoring.md` | new | First change, installation/update pointer, authoring targets for maintainers |
 
 ## 10. Completeness checks performed
@@ -434,7 +434,9 @@ moved-head re-review rule, the D19 OpenSpec 2.3+ compatibility wording
 failed-required-check monitoring fix, and A5 option 2 (lifecycle primary plus
 plain-text task fallback, D32 resolved) implemented and consumer mapping/local-edit
 and lifecycle-block installation pending `raidenyn/agentic-development-skills`
-issue #194/#195;
+issue #194/#195; historical `docs/superpowers/`, `docs/assets/` and obsolete
+pages/stubs were removed by the 2026-12-16 owner instruction, leaving `docs/`
+with current generated docs only;
 Task 4.3 remains unticked (C17 already live on published main `92b4d03` via PR17)
 and the fresh-agent review-mechanism/marker trial gap is recorded in
 [cutover.md](cutover.md).

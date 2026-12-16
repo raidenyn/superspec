@@ -62,8 +62,8 @@ async function liveState(): Promise<Map<string, string | undefined>> {
     'README.md',
     '.pre-commit-config.yaml',
     'openspec/schemas/superspec/schema.yaml',
-    'docs/workflow.md',
-    'docs/superpowers/plans/2026-05-26-pattern-a-finalize.md',
+    'openspec/config.yaml',
+    'docs/guides/installation.md',
   ]) {
     const file = join(ROOT, path);
     state.set(path, existsSync(file) ? await readFile(file, 'utf8') : undefined);

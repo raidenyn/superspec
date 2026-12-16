@@ -5,7 +5,7 @@ type: doc
 
 # Authoring Superspec
 
-Runtime schema and published docs are generated from typed Markdown sources in `src/`. Edit sources, never generated files: `openspec/schemas/superspec/` and `docs/{tutorials,guides,concepts,reference,contributing}/` are build outputs. The root README and historical docs are hand-managed.
+Runtime schema and published docs are generated from typed Markdown sources in `src/`. Edit sources, never generated files: `openspec/schemas/superspec/` and `docs/{tutorials,guides,concepts,reference,contributing}/` are build outputs. The root README is hand-managed; `docs/` contains only current generated documentation.
 
 ## Source format
 
@@ -44,8 +44,8 @@ Runtime units never consume documentation. Docs may include or quote runtime rul
 - `pnpm stats` reports total reachable words per root; it does not gate.
 - Budgets: every authored and rendered body is at most 500 words and fewer than 500 lines; instruction plus template at most 800 words; each step, entry point or conditional target at most 1,500 words with at most two successive required hops. Conditional reads reset limits; shared required files count once per unit, inline copies every time.
 
-Optional `repo-search` or ordinary search helps find owners; no persistent index is generated. Check candidates against current sources because archived copies can rank.
+Optional `repo-search` or search helps find owners; no persistent index is generated. Check candidates against current sources; archived copies can rank.
 
 ## Change discipline
 
-The build is maintainer-only: consumers copy the schema without Node, pnpm or TypeScript. Keep orchestration and external skill changes outside this repository. Behavior changes or simplifications require recorded owner approval in the change decision log; preserve baseline behavior until approved and state pending owner wording honestly. Documentation must account for both planning review modes. See [layout](../reference/layout.md).
+The build is maintainer-only: consumers copy the schema without Node, pnpm or TypeScript. Keep orchestration and external skill changes outside this repository. Behavior changes or simplifications require recorded owner approval in the change decision log; preserve baseline behavior until approved and state pending wording honestly. Documentation must account for both planning review modes. See [layout](../reference/layout.md).

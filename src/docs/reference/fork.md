@@ -21,6 +21,6 @@ Fork of `danielhanold/superspec` at `e1c8f41`; finalize step 4 borrows the test/
 - **Session checkout**: `apply.md` records `Session checkout` and branch; a session in its own worktree keeps it; apply reviews read the run mark there.
 - **Ship flow and escape**: finalize gates the tree, merges back, writes a receipt, archives, opens a draft PR, monitors fixes, runs head review, then marks ready, requests review, arms auto-merge and watches. A missing worktree or detached HEAD takes the `superpowers:finishing-a-development-branch` escape hatch (`pr-created`, `merge-locally`, `kept-as-is`, `discarded`); no worktree or branch is removed; the integration branch stays untouched except an owner merge.
 - **Templates**: `brainstorm.md` adds "Decided without you" and Review mode; `apply.md` records the session checkout and branch; `verify.md` and `finalize.md` follow; templates keep names, including `spec.md`.
-- **Documents**: no human guides ship; historical docs stay.
+- **Documents**: only current generated docs; root README.
 
 See [layout](layout.md).

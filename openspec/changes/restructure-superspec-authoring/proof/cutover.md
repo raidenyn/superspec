@@ -159,7 +159,7 @@ gate.
 | C14 conductor settings | Candidate `rules/reviewer.md` keeps `reviewRounds` else 5 and task-review caps; consumer conductor settings tests passed. | Continued compatibility. |
 | C15 item-run / close-run | Patched `item-run.md` cites reviewer-selection entry with fallback and keeps the "schema's steps" sentence; patched `workflow-run.md` cites ship-resume entry with fallback; `close-run.md` unchanged. Consumer task-run tests passed. | Bridge replacement for references; owner release gate. |
 | C16 run mark and reviewer precedence | Candidate `rules/reviewer.md` keeps owner instruction > run mark cell (`<git dir>/agent-harness/conductor-run.json`, `reviewModel`) > separate child on session model, and cap `reviewRounds` else 5. `rules/reviewer.md` names both fields; routing and consumer tests passed. | Continued compatibility. |
-| C17 host recipe / child classification | PR17 removes every emitted CLI reviewer recipe and restriction/containment text (`cutover/consumer-c17.txt`: 78 schema files checked, 0 obsolete CLI/restriction hits, `mapping-trial.md` absent). The candidate now emits the option 1 exact child-role markers (`references/child-role.md`): `child_role_marker_reference_present=true`, all three exact marker strings present once, `child_role_markers_present=true`, `all_three_marker_strings_owned_once=true`. The unchanged consumer classifier still sees generic in-session subagent calls as `writer` (`consumer_in_session_claude_general=writer`, no type=`writer`, OpenCode general=`writer`), and all three markers on both hosts also classify as `writer` (`consumer_marked_claude` and `consumer_marked_opencode`: `reviewer-docs`, `reviewer-implementation` and `writer` all `writer`); legacy CLI rules still classify the removed CLI commands as `review` (`legacy_cli_claude_plan=review`, `legacy_cli_opencode_readonly=review`). The same writer classification is observed against published main `92b4d03` (`cutover/consumer-c17-main.txt`: no markers there, same writer fields): a consumer updating today to main already meets C17 without this cutover. Owner chose **option 1 explicit marker replacement**; consumer bridge implementation is tracked in `raidenyn/agentic-development-skills` issue #194 (added to project #6), pending another session. C17 is **unresolved/blocked**, not fixed, until #194 is released. | **Owner decision option 1 recorded; issue #194 release required**; task 4.3 remains unticked and consumer schema publication stays blocked. |
+| C17 host recipe / child classification | PR17 removes every emitted CLI reviewer recipe and restriction/containment text (`cutover/consumer-c17.txt`: 79 schema files checked, 0 obsolete CLI/restriction hits, `mapping-trial.md` absent). The candidate now emits the option 1 exact child-role markers (`references/child-role.md`): `child_role_marker_reference_present=true`, all three exact marker strings present once, `child_role_markers_present=true`, `all_three_marker_strings_owned_once=true`. The unchanged consumer classifier still sees generic in-session subagent calls as `writer` (`consumer_in_session_claude_general=writer`, no type=`writer`, OpenCode general=`writer`), and all three markers on both hosts also classify as `writer` (`consumer_marked_claude` and `consumer_marked_opencode`: `reviewer-docs`, `reviewer-implementation` and `writer` all `writer`); legacy CLI rules still classify the removed CLI commands as `review` (`legacy_cli_claude_plan=review`, `legacy_cli_opencode_readonly=review`). The same writer classification is observed against published main `92b4d03` (`cutover/consumer-c17-main.txt`: no markers there, same writer fields): a consumer updating today to main already meets C17 without this cutover. Owner chose **option 1 explicit marker replacement**; consumer bridge implementation is tracked in `raidenyn/agentic-development-skills` issue #194 (added to project #6), pending another session. C17 is **unresolved/blocked**, not fixed, until #194 is released. | **Owner decision option 1 recorded; issue #194 release required**; task 4.3 remains unticked and consumer schema publication stays blocked. |
 
 ## Consumer setup and stamped-update rehearsal details
 
@@ -340,10 +340,12 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
 - This checkout (`docs/review-skill-format`) is at source commit
   `9ffa7747235ce123b2a622bec4e396ed32f26a46` plus the Task 15 evidence commit;
   the generated schema matches tested candidate `9e92839c…` (79 files), built by
-  `pnpm build` (`Wrote 85 files`: 78 schema + 7 docs), and the activation files
+  `pnpm build` (`Wrote 86 files`: 79 schema + 7 docs), and the activation files
   (`.pre-commit-config.yaml`, `.github/workflows/authoring.yml`, `AGENTS.md`) and
-  root `README.md` are active. `docs/superpowers/` and `docs/assets/` remain
-  untouched.
+  root `README.md` are active. The 2026-12-16 owner instruction removed
+  historical `docs/superpowers/` and `docs/assets/` with the obsolete pages and
+  stubs; `docs/` contains only current generated documentation trees, and the
+  root `README.md` is outside `docs/`.
 - **Post-switch resume point:** Task 4.3 is unticked pending the C17 option 1
   consumer bridge issue #194 release/merge; there is no
   `apply.md`/`verify.md`/`finalize.md` for this authoring change in the live
@@ -390,8 +392,8 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
 - Activated `proof/integration/.pre-commit-config.yaml`,
   `.github/workflows/authoring.yml` and `AGENTS.md` remain byte-identical to the
   staged drafts; root `README.md` is the moved staged draft (382 words, 39
-  lines); the four obsolete pages are short pointer stubs; `docs/superpowers/`
-  and `docs/assets/` are clean and untouched.
+  lines); the obsolete pages and stubs are removed; `docs/superpowers/` and
+  `docs/assets/` are removed; `docs/` contains only current generated docs.
 - `pnpm build` after the D10 moved-head rule, D19 docs wording, D23
   required-check gate/monitor fixes, the tutorial `failing required checks`
   wording fix, D30 setup-scope docs and A5 lifecycle/fallback:
@@ -523,6 +525,12 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   or archived. D32 is resolved and A5 is no longer an accepted limitation;
   consumer `superspec-setup` must install the lifecycle block, tracked in issue
   #195 (external repo not modified).
+- **D25 owner override (2026-12-16):** owner instructed that historical docs
+  are not supported; removed `docs/project-layout.md`, `docs/workflow.md`,
+  `docs/workflow-details.md`, `docs/workflow-mermaid.md`, `docs/superpowers/`
+  and `docs/assets/`; no redirect stubs remain; `docs/` contains only current
+  generated documentation trees and root `README.md` stays outside `docs/`.
+  Historical preservation D25 is overridden; attribution remains.
 - **Pending owner decisions:** Task 4.3 stays unticked pending the C17/issue #194
   release; the PR17/marker items recorded in
   [decisions.md](decisions.md), [review.md](review.md) and [trial.md](trial.md)

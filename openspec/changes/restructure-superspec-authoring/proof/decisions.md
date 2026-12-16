@@ -35,7 +35,7 @@ Append new rows with the next free ID when a migration finds another one.
 | D22 | simplification | Doc topic split | `docs/workflow-details.md` (178 lines) and `INTEGRATION.md` (138) become concepts, reference and contributing pages; integration rationale folds into the fork guide (Task 12 file list has no separate integration page) | Budgets and one home per topic; keeps attribution | Readers, `docs/project-layout.md` redirects | pending owner approval |
 | D23 | consumer contract | The consumer's local required-check edit | Consumer copy of `schema.yaml` fixes only failed required checks (non-required failures reported), gates the Ready gate only on required checks (`gh pr checks --required`; none required → no check gates), commit `19b38300`; the fork's text has no such rule → adopt all three hunks globally in `src/shipping/procedures/monitor.md` and `monitor-fixes.md` and retire the consumer-local edit | It is a deliberate consumer policy, backed by consumer specs (`task-run-thread`, `conductor-workflow`); the fork must not silently drop it or silently change every fork consumer | Consumer schema copy, its three-way update, `task-run` care | **owner approved 2026-12-16 — implemented globally in `monitor.md`/`monitor-fixes.md`; consumer-local edit fully retired; bridge issue #195 to remove/reconcile and rebase/retest the patch on `f6e6575…`** |
 | D24 | consumer patch | The consumer skills must be patched before the new paths exist | They cite `rules/review.md` and finalize step numbers ([consumers.md §2](consumers.md)) → cite `entrypoints/*` and operations; widen the Superpowers-name check beyond `schema.yaml` + `templates/*` | A schema release without the bridge breaks the three skills and the consumer's install check | `superspec-setup`, `task-run`, `rfc-breakdown`, `milestone-breakdown` | pending owner approval; gated by Task 15's bridge-first release order |
-| D25 | preserve | History and attribution | `docs/superpowers/{plans,specs}` (6 files), `docs/assets` (9 images), the fork's upstream attribution (`danielhanold/superspec` at `e1c8f41`, borrowed finalize logic from `obra/superpowers` at `f2cbfbe`) | The build must not own or delete these; the fork guide and root README keep the attribution | Readers, license, inbound links | preserve |
+| D25 | preserve (overridden) | History and attribution | `docs/superpowers/{plans,specs}` (6 files), `docs/assets` (9 images), the fork's upstream attribution (`danielhanold/superspec` at `e1c8f41`, borrowed finalize logic from `obra/superpowers` at `f2cbfbe`) | Originally the build was not to own or delete these; **owner instruction 2026-12-16: do not support historical docs — remove historical docs/assets/stubs and keep `docs/` to current generated docs, while keeping attribution in the fork guide and root README** | Readers, license, old links | **owner override 2026-12-16 — historical docs/assets/stubs removed; not preserved; attribution kept** |
 | D26 | preserve | Review Focus invariants | (1) relative links survive file and CLI delivery; (2) a conditional reset does not hide a content cycle; (3) a shared file reached by a longer route still fails depth; (4) a session after the last tick still finds the implementation command; (5) a stopped head review never marks a draft ready | Each has a test or validation in Tasks 3, 5, 6 and 9–11; dropping one changes behavior | Build gates, tests | preserve |
 | D27 | preserve | Authoring tools stay maintainer-only | Consumers copy the committed schema and need no Node, pnpm or TypeScript; no persistent discovery index; `repo-search` optional contributor advice | Distribution contract in the proposal and design | All consumers | preserve |
 | D28 | contradiction | Setup availability | Root README line 56 calls `superspec-setup` "planned" and tells readers to copy the schema by hand, while the skill is published and is the supported install/update path → point installation at the skill and keep only a minimal fallback | A reader trusts a stale statement over the supported path | README, `docs/guides/installation.md`, `superspec-setup` | **owner approved 2026-12-16 — implemented: README and installation guide already direct installation to the published `superspec-setup` skill with no manual fallback** |
@@ -87,8 +87,9 @@ behavior that must survive it.
 Documentation was migrated into authored sources under `src/docs/` with no
 runtime or live `docs/` change. The [documentation migration record](docs-migration.md)
 maps every old page and schema document to its replacement and records the
-Task 15 redirect/replacement dispositions while preserving `docs/superpowers/`
-and `docs/assets/` untouched.
+removals: the owner instruction 2026-12-16 overrides D25, removes historical
+`docs/superpowers/` and `docs/assets/` with the obsolete pages/stubs, and keeps
+`docs/` to current generated docs only (root `README.md` outside `docs/`).
 
 - **D19** was **owner approved 2026-12-16 and implemented**: README and the
   installation guide state OpenSpec CLI 2.3.0 or newer (2.3.0 tested; compatible
@@ -125,7 +126,7 @@ The owner approved the change design, proposal and specs and authorized implemen
 - **D23** was **owner approved 2026-12-16 and implemented**: `src/shipping/procedures/monitor.md` and `monitor-fixes.md` now own all three hunks globally — monitoring fixes only failed required checks (a failed non-required check goes in the report, not fixed, no fix commit), and the Ready gate requires no conflict/unaddressed write-access comment, every required base check reported for the PR head from rulesets and classic protection together, reads no checks when none are required, otherwise gates on `gh pr checks <n> --required` (0 green, 8 pending, 1 failing; non-required checks not waited for). Conflict and unaddressed-comment behavior is unchanged. The consumer-local edit is fully retired; bridge issue #195 is to remove/reconcile it and rebase/retest the patch on current `f6e6575…` (not modified here).
 - **D28** was **owner approved 2026-12-16 and implemented**: the staged README and installation guide already direct installation to the published `superspec-setup` skill with no manual fallback; no runtime or doc behavior change was needed. **D29** was **owner approved 2026-12-16 and implemented**: the staged documentation states the `.superspec-source.yaml` install stamp and that an unstamped manual copy must migrate through the skill; no runtime behavior change. **D30** was **owner approved 2026-12-16 and implemented**: README and installation guide allow project-scoped (`--scope project`, recommended) or machine-wide skill installation, and the commit line says any project-scoped skill folders; the consumer `superspec-setup` skill change is tracked in issue #195 (not modified here), and no fork runtime behavior changed.
 - **D32** was resolved 2026-12-16 by A5 option 2: the root `openspec/config.yaml` registers the `change.apply.completed` lifecycle action and trigger pointing to `openspec/schemas/superspec/entrypoints/apply-completed.md` (authored at `src/entrypoints/apply-completed.md`), and `tasks.md` carries a plain-text repository-root fallback naming `artifacts[id=apply].instruction` and `apply:` in `openspec/schemas/superspec/schema.yaml`, readable active or archived; the consumer `superspec-setup`/bridge must write the lifecycle block, tracked in issue #195 (external repo not modified).
-- **D1, D11–D18, D25–D27 and D31 preserves** were honored; no behavior outside the approved change was adopted.
+- **D1, D11–D18, D26, D27 and D31 preserves** were honored; **D25's historical preservation was overridden by the owner on 2026-12-16** (historical docs/assets/stubs removed, not preserved; upstream attribution kept). No behavior outside the approved change was adopted.
 
 ## Task 14 final review status (2026-12-15)
 
@@ -329,3 +330,18 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   in `openspec/config.yaml`, tracked in `raidenyn/agentic-development-skills`
   issue #195 (external repo not modified). Task 4.3 remains unticked; the external
   bridge release gates #194/#195 remain open.
+
+## D25 owner override — historical docs removed (2026-12-16)
+
+- **Owner instruction:** do not support historical docs; `docs/` contains only
+  actual current information. `docs/project-layout.md`, `docs/workflow.md`,
+  `docs/workflow-details.md`, `docs/workflow-mermaid.md`, `docs/superpowers/`
+  (historical plans/specs) and `docs/assets/` (unreferenced brand images) were
+  removed; no redirect stubs remain. `docs/` contains only current generated
+  documentation under the five reserved trees, with the root `README.md` outside
+  `docs/`.
+- **Disposition:** D25's historical preservation is overridden and these files
+  are not preserved; the upstream attribution stays in the root README and fork
+  guide. Docs wording and tests now assert obsolete paths are absent and `docs/`
+  matches only generated outputs. Task 4.3 remains unticked; #194/#195 remain
+  open; external repo not modified.

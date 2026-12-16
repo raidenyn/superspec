@@ -5,7 +5,7 @@ type: doc
 
 # Authored sources and installed layout
 
-Superspec has two trees: hand-authored sources under `src/`, and generated outputs under `openspec/schemas/superspec/` and the reserved `docs/` trees. Edit `src/` and rebuild; never edit generated files. Consumers receive only the copied schema folder. This repository's root README and historical `docs/superpowers/` and `docs/assets/` are hand-managed and not generated.
+Superspec has two trees: hand-authored sources under `src/`, and generated outputs under `openspec/schemas/superspec/` and the reserved `docs/` trees. Edit `src/` and rebuild; never edit generated files. Consumers receive only the copied schema folder. The root README is hand-managed outside `docs/`; `docs/` contains only current generated documentation from the five reserved trees.
 
 ## Authored sources
 
@@ -36,4 +36,4 @@ No persistent discovery index is generated or required. Optional `repo-search` o
 
 ## Updates and rollback
 
-Install and update the whole schema folder through `superspec-setup`; updates three-way merge files, preserve non-conflicting local edits and ask on clashes (see [installation](../guides/installation.md)). Moving an internal file changes its installed path, so coordinate direct-path consumers and cite stable entry points. To roll back, restore the previous schema commit and stamp; upgrades happen between tasks, not mid-task. The published docs are in `docs/{tutorials,guides,concepts,reference,contributing}/`; old pages are mapped in the migration record, and the fork differences are in the [fork guide](fork.md#reviews).
+Install and update the whole schema folder through `superspec-setup`; updates three-way merge files, preserve non-conflicting local edits and ask on clashes (see [installation](../guides/installation.md)). Moving an internal file changes its installed path, so coordinate direct-path consumers and cite stable entry points. To roll back, restore the previous schema commit and stamp; upgrades happen between tasks, not mid-task. The published docs are in `docs/{tutorials,guides,concepts,reference,contributing}/`; the fork differences are in the [fork guide](fork.md#reviews).

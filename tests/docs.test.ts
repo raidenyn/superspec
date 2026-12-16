@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, posix } from 'node:path';
+import { join, posix, relative } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -519,8 +519,7 @@ test('README links resolve to generated docs and keep install and attribution cu
     if (isExternal(url)) {
       continue;
     }
-    assert.ok(url.startsWith('docs/assets/'), `README image outside preserved assets: ${url}`);
-    assert.ok(existsSync(join(ROOT, url)), `README image is missing: ${url}`);
+    assert.fail(`README references a removed local asset: ${url}`);
   }
 
   const text = prose(draft);
@@ -721,7 +720,7 @@ test('runtime output never links to external sites or human documentation', () =
   }
 });
 
-test('migration record maps old pages, redirects, preserved files and pending owner wording', async () => {
+test('migration record maps old pages, removals and pending owner wording', async () => {
   const migration = prose(await readFile(resolveMigration(ROOT), 'utf8'));
   for (const item of [
     'docs/workflow.md',
@@ -748,16 +747,42 @@ test('migration record maps old pages, redirects, preserved files and pending ow
   ]) {
     assert.ok(migration.includes(item), `migration record is missing ${item}`);
   }
-  assert.match(migration, /redirect|replace/i);
+  assert.match(migration, /remov/i);
   assert.match(migration, /2\.3\.0/);
   assert.match(migration, /superspec-setup/);
-  assert.match(migration, /preserv/i);
-  assert.ok(
-    existsSync(join(ROOT, 'docs/superpowers/plans/2026-05-26-pattern-a-finalize.md')),
-    'historical docs/superpowers must remain preserved',
+  assert.doesNotMatch(migration, /preserved historical files/i);
+});
+
+test('docs/ contains only current generated documentation trees and no obsolete historical paths', async () => {
+  const obsolete = [
+    'docs/project-layout.md',
+    'docs/workflow.md',
+    'docs/workflow-details.md',
+    'docs/workflow-mermaid.md',
+    'docs/superpowers',
+    'docs/assets',
+  ];
+  for (const path of obsolete) {
+    assert.ok(!existsSync(join(ROOT, path)), `${path} must be removed`);
+  }
+  const docsRoot = join(ROOT, 'docs');
+  assert.ok(existsSync(docsRoot), 'docs/ is missing');
+  const allowedTrees = ['tutorials', 'guides', 'concepts', 'reference', 'contributing'];
+  const top = await readdir(docsRoot, { withFileTypes: true });
+  assert.deepEqual(
+    top.map((entry) => entry.name).sort(),
+    [...allowedTrees].sort(),
+    'docs/ must contain only the five generated documentation trees',
   );
-  assert.ok(
-    existsSync(join(ROOT, 'docs/assets/superspec-logo.png')),
-    'historical docs/assets must remain preserved',
-  );
+  for (const entry of top) {
+    assert.ok(entry.isDirectory(), `docs/${entry.name} must be a generated tree directory`);
+  }
+  const actual: string[] = [];
+  for (const entry of await readdir(docsRoot, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    actual.push(`docs/${relative(docsRoot, join(entry.parentPath, entry.name)).split('\\').join('/')}`);
+  }
+  actual.sort();
+  const expected = [...state().output.files.keys()].filter((path) => path.startsWith('docs/')).sort();
+  assert.deepEqual(actual, expected, 'docs/ must contain exactly the current generated outputs');
 });
