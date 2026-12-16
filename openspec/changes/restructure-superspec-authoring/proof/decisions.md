@@ -200,7 +200,7 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   before publishing the schema to consumers; no false compatibility claim is made.
 - **Review-mechanism trial coverage is stale after PR17:** Trial 5 (candidate
   `77b652…`, source `c317725`) predates the PR17 port and the later child-role
-  marker contract; current candidate is `e34108e2…` (source `315eece…`, docs digest `51795658…`). The Task
+  marker contract; current candidate is `418e30dd…` (source `22caf4f…`, docs digest `c72bfa86…`). The Task
   15 self-hosting rehearsal is a scripted
   simulation (mock in-session subagent tool and mock `gh`; bridge skills copied
   locally, not host-loaded), not a fresh agent session. **Owner waiver
@@ -261,8 +261,8 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   owner is `references/child-role.md`; procedures/callers link it and name the
   role.
 - **Superspec implementation:** emitted in authored sources, generated schema
-  (`references/child-role.md`) and tests; candidate digest `e34108e2…` (source
-  `315eece…`, 79 schema files), generated docs digest `51795658…`; schema.yaml
+  (`references/child-role.md`) and tests; candidate digest `418e30dd…` (source
+  `22caf4f…`, 79 schema files), generated docs digest `c72bfa86…`; schema.yaml
   unchanged. Cutover setup/update/rollback/C17/selfhost evidence rerun against
   this candidate.
 - **Consumer bridge and blocker:** the consumer classifier mapping is tracked in
@@ -331,11 +331,14 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   verify runs verify; same-iteration PASS/PASS_WITH_WARNINGS goes to finalize
   without rewriting; FAIL converges through the next receipt iteration and
   verify, stopping above iteration 5), so re-entry is safe.
-- **Disposition:** A5 is implemented (including H1/H2 entry-point review fixes and
-  M1/M2 fallback/fixture validation) and is no longer an accepted limitation; D32
-  is resolved. Consumer setup must write or keep the lifecycle action and trigger
-  in `openspec/config.yaml`, tracked in `raidenyn/agentic-development-skills`
-  issue #195 (external repo not modified). Task 4.3 remains unticked; the external
+- **Disposition:** A5 is implemented (including H1/H2 and N1 entry-point review
+  fixes — the whole-branch review/receipt guard applies only before the first
+  receipt with the after-cap and verify-loop exceptions, and FAIL re-entry
+  continues convergence without whole-branch re-review — and M1/M2
+  fallback/fixture validation) and is no longer an accepted limitation; D32 is
+  resolved. Consumer setup must write or keep the lifecycle action and trigger in
+  `openspec/config.yaml`, tracked in `raidenyn/agentic-development-skills` issue
+  #195 (external repo not modified). Task 4.3 remains unticked; the external
   bridge release gates #194/#195 remain open.
 
 ## D25 owner override — historical docs removed (2026-12-16)

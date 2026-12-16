@@ -208,8 +208,8 @@ Use the controlled local environment: prefix `PATH` with `/tmp/opencode/trial-bi
 - **Trial 5 predates the PR17 port and the child-role marker contract.** Its
   candidate digest `77b652…` (source `c317725`) and its review-child evidence used
   the pre-PR17 CLI/read-only recipe world. The current candidate digest is
-  `e34108e2f750ec6b509e0917f232de54df93564e767ef6b8aa6118a2795cf3d3` (source
-  `315eece…`), which emits the option 1 child-role markers owned by
+  `418e30ddd8815cdf3d89be18b1e7177da730e42e93c944b62736f8966972cca8` (source
+  `22caf4f…`), which emits the option 1 child-role markers owned by
   `references/child-role.md`; consumer classifier mapping is pending
   `raidenyn/agentic-development-skills` issue #194
   (https://github.com/raidenyn/agentic-development-skills/issues/194, added to

@@ -191,7 +191,7 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
     `references/selection.md#opencode-variants` (linked by `references/opencode.md`).
     That pass's candidate tree digest was `bffcb4ab…` (source `6fb9c9c…`); tests
     passed 239/239. The child-role marker pass supersedes it below with candidate
-    `e34108e2…` (source `315eece…`) and 245/245 tests.
+    `418e30dd…` (source `22caf4f…`) and 246/246 tests.
   - **Minor fixes:** rehearsal title now says after schema replacement; verify test
     count is read from the log rather than hardcoded; baseline setup and rollback
     rerun against published main `92b4d03` (live consumer stamp base `80a310b` noted
@@ -230,7 +230,7 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
   Task 4.3 remains unticked; the cutover PR will be opened as a draft with no
   ready/auto-merge/merge until the gates hold, and no C17-fixed claim is made.
 - **D25 owner override — historical docs removed (2026-12-16):** owner instructed that historical docs are not supported and `docs/` contains only current information. Removed `docs/project-layout.md`, `docs/workflow.md`, `docs/workflow-details.md`, `docs/workflow-mermaid.md`, `docs/superpowers/` and `docs/assets/`; no redirect stubs remain; `docs/` contains only generated `docs/{tutorials,guides,concepts,reference,contributing}/` files and the root `README.md` stays outside `docs/`. Tests and proof updated; D25 historical preservation is overridden, while upstream attribution stays. Task 4.3 remains unticked.
-- **A5 owner decision — post-tick handoff option 2 (2026-12-16):** owner approved option 2. The OpenSpec `change.apply.completed` lifecycle action and trigger in `openspec/config.yaml` point to `openspec/schemas/superspec/entrypoints/apply-completed.md` as the primary post-tick handoff; that entry point owns the apply receipt, verify instruction and convergence. The tasks template uses a plain-text repository-root fallback naming the `apply-completed` lifecycle target and `artifacts[id=apply].instruction` and `apply:` in `openspec/schemas/superspec/schema.yaml`, with no clickable relative link, readable from active and archived changes. The entry starts with the shared question boundary and stop check, completes any outstanding whole-branch review before the receipt, and acts only on the first matching state so re-entry is idempotent (no receipt writes iteration 1; missing/stale verify runs verify; same-iteration PASS/PASS_WITH_WARNINGS goes to finalize without rewriting; FAIL converges and stops above iteration 5). D32 is resolved and A5 is no longer an accepted limitation; consumer `superspec-setup` must install the lifecycle block, tracked in `raidenyn/agentic-development-skills` issue #195 (external repo not modified). Task 4.3 remains unticked.
+- **A5 owner decision — post-tick handoff option 2 (2026-12-16):** owner approved option 2. The OpenSpec `change.apply.completed` lifecycle action and trigger in `openspec/config.yaml` point to `openspec/schemas/superspec/entrypoints/apply-completed.md` as the primary post-tick handoff; that entry point owns the apply receipt, verify instruction and convergence. The tasks template uses a plain-text repository-root fallback naming the `apply-completed` lifecycle target and `artifacts[id=apply].instruction` and `apply:` in `openspec/schemas/superspec/schema.yaml`, with no clickable relative link, readable from active and archived changes. The entry starts with the shared question boundary and stop check, completes any outstanding whole-branch review before the first receipt (except after the cap and verify-loop commits after the first receipt), and acts only on the first matching state so re-entry is idempotent (no receipt writes iteration 1; missing/stale verify runs verify; same-iteration PASS/PASS_WITH_WARNINGS goes to finalize without rewriting; FAIL converges through the next receipt and verify without whole-branch re-review and stops above iteration 5). D32 is resolved and A5 is no longer an accepted limitation; consumer `superspec-setup` must install the lifecycle block, tracked in `raidenyn/agentic-development-skills` issue #195 (external repo not modified). Task 4.3 remains unticked.
 - **D30 owner decision — project scope and machine-wide setup (2026-12-16):** owner approved D30. Setup supports project scope (`--scope project`) or machine-wide skill installation; project scope is recommended (self-contained and reproducible), machine-wide allowed. README and the installation guide state this, and the commit line says `openspec/` and any project-scoped skill folders. The consumer `superspec-setup` skill must stop requiring `--scope project` and stopping on machine-wide skill placement, tracked in `raidenyn/agentic-development-skills` issue #195 (external repo not modified). No fork runtime behavior changed; D30 is no longer a pending gate, and A5 was later approved 2026-12-16 (option 2).
 - **D29 owner decision — unstamped manual copy (2026-12-16):** owner approved D29. The staged README and installation guide already state that `.superspec-source.yaml` is required and an unstamped manual copy is unsupported and must use the skill's migrate flow; no runtime or doc behavior change was needed. D29 is no longer a pending gate; A5 was later approved 2026-12-16 (option 2).
 - **D28 owner decision — setup availability (2026-12-16):** owner approved D28. The published `superspec-setup` skill is the supported install/update path; the root README and installation guide already direct installation there and keep no stale "planned" statement or manual copy fallback, so no runtime or doc behavior change was needed. D28 is no longer a pending gate; A5 was later approved 2026-12-16 (option 2).
@@ -244,3 +244,34 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
   release remains open.
 - Trial 5 (and Trials 1–4) remain recorded historical trials for the pre-PR17
   candidate; see [trial.md](trial.md).
+
+## A5 review fixes — N1, L2, N3 (2026-12-16)
+
+- **N1 (Medium) fixed `22caf4f`:** `src/entrypoints/apply-completed.md` now scopes
+  the whole-branch review/receipt guard to the no-receipt state (state 1) and
+  mirrors the exceptions in `review-branch-end.md`: a receipt is not forbidden
+  after the cap or for verify-loop commits after the first receipt. State 4
+  (`FAIL`) continues convergence to the next receipt iteration and verify
+  without a whole-branch re-review; `iteration > 5` stops and reports. The
+  `shared-schema-rules` delta requirement/scenarios mirror the first-receipt
+  scope, after-cap and verify-loop exceptions, and FAIL re-entry ownership;
+  `tests/review.test.ts` pins the new wording and adds a FAIL re-entry test
+  (246/246 tests pass).
+- **L2 fixed:** `proof/decisions.md` now says five entry points (including
+  `apply-completed`), D26–D27 remain in force with D25 overridden by the owner on
+  2026-12-16, and old pages are recorded as removed under that override rather
+  than replaced/redirected. Other proof "four entry points" mentions are either
+  historical rows (D6, baseline row 9) or the four-file bridge-patch drift.
+- **N3 fixed:** `proof/baseline.md` labels `9eee070` as D25 historical docs
+  removal and `315eece` as A5 review; the current source is `22caf4f`.
+- **Evidence rerun:** `pnpm build` wrote 86 files; `pnpm check` and `pnpm test`
+  pass 246/246; `openspec validate --all --json` exits 0 (7 valid, 32 warnings);
+  disposable archive exits 0 (12 added / 20 modified, archived specs 8/8 valid);
+  consumer setup, stamped update/rollback, C17, route and scripted self-host
+  rehearsals rerun exit 0 against source `22caf4f` with candidate digest
+  `418e30ddd8815cdf3d89be18b1e7177da730e42e93c944b62736f8966972cca8` and
+  generated schema+docs digest
+  `c72bfa86f497a6075dab7f714667d80d68a6c101d23dd78560af0cca41c6db89`; the
+  bridge patch digest remains `c23d965a…` (drift against live `f6e6575…` tracked
+  in issue #195). Task 4.3 remains unticked; #194/#195 remain open; no push, PR,
+  merge or external edits.
