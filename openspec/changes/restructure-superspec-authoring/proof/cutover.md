@@ -17,23 +17,23 @@ external branch was pushed, no PR was opened and no live consumer was upgraded.
   request #17 from raidenyn/docs/skill-subagent-review-guidelines`). Merged
   living specs are authoritative and PR17's review-execution semantics were
   ported into the authored `src/` sources, tests and change deltas.
-- Source revision containing the PR17 port, review fixes, C17 child-role markers, D10 moved-head rule, D19 OpenSpec 2.3+ docs and D23 required-checks-only Ready gate:
-  `67480a34c1f96539ea0a00f86fe04f7ea992a2e4` (`feat(authoring): adopt required-checks-only Ready gate (D23)`, after D19 docs `eae7ef0…`, D10 inline lookup `bd65ab0…`, child-role markers `3c5f1c3…`, PR17 port
-  `077da77…` and review fixes `6fb9c9c…`; supersedes source `eae7ef0…` and `bd65ab0…`);
+- Source revision containing the PR17 port, review fixes, C17 child-role markers, D10 moved-head rule, D19 OpenSpec 2.3+ docs and D23 required-check gate/monitor fixes:
+  `11c26d40417c43e75e8fc4cb74860926d0bd1b35` (`fix(authoring): fix only failed required checks and address D23 review`, after D23 gate `67480a3…`, D19 docs `eae7ef0…`, D10 inline lookup `bd65ab0…`, child-role markers `3c5f1c3…`, PR17 port
+  `077da77…` and review fixes `6fb9c9c…`; supersedes source `67480a3…`, `eae7ef0…` and `bd65ab0…`);
   evidence and Task 15 evidence updates are committed after it.
 - Candidate schema tree digest (recipe
   `find openspec/schemas/superspec -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum`):
-  `1c2c0b3514da2676456b241542776288a84b3f03b507d2aa5ed5c5253dd96389`
-  (78 schema files; supersedes `f73046fe…`, `15cc6442…`, `bffcb4ab…`, `da16b19…`
-  and the pre-PR17 Trial 5 digest `77b652…`).
+  `f6b8103befc9ab2c29f8b7b6feeb1186a36bcf3031fa3193b0bccce8523df4bf`
+  (78 schema files; supersedes `1c2c0b35…`, `f73046fe…`, `15cc6442…`, `bffcb4ab…`,
+  `da16b19…` and the pre-PR17 Trial 5 digest `77b652…`).
 - Candidate `schema.yaml` SHA-256:
   `75de7da33678d3362ffab3ab629e7c9f63a5ec7932e19eb5daf7f189415490dc`
   (unchanged by the PR17 port, deduplication and marker contract; the behavior
   lives in the delivered rule, procedure and reference Markdown). Generated schema
   + reserved docs digest (same files recipe including
   `openspec/schemas/superspec` and the five reserved `docs/` trees):
-  `b5844233cf718e86bb5512f267dfcfec399136b8ba20a8c85cd74e2f05aab6e1`
-  (supersedes docs digests `ef4f52c0…` and `7a46aa71…`).
+  `9149780e01ecbd4f6caf3f3a116130e9f216d2c7592ca799804d52d9d28bf574`
+  (supersedes docs digests `b5844233…`, `ef4f52c0…` and `7a46aa71…`).
 - Consumer bridge patch: [cutover/consumer-bridge.patch](cutover/consumer-bridge.patch),
   SHA-256 `c23d965a3b722712ce31df8e436647c495b67fc9539cd4d5f32d77593437ff6a`,
   364 lines, 15 files changed against consumer revision `ab476ab…`. It was
@@ -51,8 +51,8 @@ external branch was pushed, no PR was opened and no live consumer was upgraded.
 - Disposable fork revisions: baseline `main` at
   `92b4d037c966686cc50d5f4e848c9d4f7cf3846c` (published fork main; the live
   consumer's older stamp base is `80a310b…`) and test `main` at
-  `67480a34c1f96539ea0a00f86fe04f7ea992a2e4` (candidate schema tree digest
-  `1c2c0b35…`; never pushed). GitHub clone URLs were mapped to these local
+  `11c26d40417c43e75e8fc4cb74860926d0bd1b35` (candidate schema tree digest
+  `f6b8103b…`; never pushed). GitHub clone URLs were mapped to these local
   repositories only inside disposable test environments.
 
 ## Cutover draft gate (I1)
@@ -142,10 +142,10 @@ gate.
 
 | Consumer | Tested revision / observed behavior | Disposition |
 |---|---|---|
-| C1 setup folder and stamp | Actual setup flow blocks from bridge `SKILL.md` ran in fresh disposable consumers against published baseline main (`92b4d03`, commit `abab972`, folder digest with stamp `318aecde…`) and candidate (`67480a3`, commit `4ccd673`, digest with stamp `eabf229e…`): both copied `openspec/schemas/superspec/` whole and wrote `source`, `ref`, `commit`, `installed` correctly (`92b4d03` / `67480a3`, `2026-12-16`). | Continued compatibility; bridge keeps folder/stamp contract. |
+| C1 setup folder and stamp | Actual setup flow blocks from bridge `SKILL.md` ran in fresh disposable consumers against published baseline main (`92b4d03`, commit `f69746d`, folder digest with stamp `318aecde…`) and candidate (`11c26d4`, commit `6292594`, digest with stamp `3b88474c…`): both copied `openspec/schemas/superspec/` whole and wrote `source`, `ref`, `commit`, `installed` correctly (`92b4d03` / `11c26d4`, `2026-12-16`). | Continued compatibility; bridge keeps folder/stamp contract. |
 | C2 setup name check | Widened recursive loop checked 8 names on baseline and 7 on candidate; baseline also checks `requesting-code-review` visible in its human docs. On candidate, removing fake `test-driven-development` made the widened loop print `not on disk: superpowers:test-driven-development`; old `schema.yaml` + `templates/*` glob saw only 4 names and printed none. | Bridge replacement tested locally (widened check); owner release gate. |
 | C3 setup checks and commit | Both setup runs printed `openspec schemas` including `superspec`, `openspec validate --all` exit 0, and step 8 committed the added files through the skill's baseline-path pathspec commit. | Continued compatibility. |
-| C4 stamped update | Actual update blocks from bridge `references/update.md` ran against local candidate fork (`base` `92b4d03` published main, `theirs` `67480a3`): `merge` exit 0 with 77 `from-fork`, 4 `unchanged`, 1 `from-ours` (`templates/design.md`), 1 `conflict` (`schema.yaml`); `apply` refused with `stop: conflict markers are left in the result`; after owner resolution retired the consumer-local Ready-gate edit, `apply`, checks (`openspec schema validate superspec` exit 0, widened name loop 0 findings, `openspec validate --all` exit 0, 34 passed / 0 failed), report and commit all exited 0. Commit `b254bf1f` (`chore: update the Superspec schema to 67480a3`) rewrote stamp `commit` to `67480a34c1f96539ea0a00f86fe04f7ea992a2e4` and `installed` to `2026-12-16`, kept `source`/`ref`, preserved the local design-template edit, and recorded the owner answer for the conflict; the fork's `procedures/monitor.md` carries the required-checks-only gate. Report: [cutover/consumer-update-report.md](cutover/consumer-update-report.md); full log: [cutover/consumer-update-rollback.txt](cutover/consumer-update-rollback.txt). | Bridge tested with three-way update, local edit, owner clash resolution, deletions/additions, stamp and report; D23 local edit retired. |
+| C4 stamped update | Actual update blocks from bridge `references/update.md` ran against local candidate fork (`base` `92b4d03` published main, `theirs` `11c26d4`): `merge` exit 0 with 77 `from-fork`, 4 `unchanged`, 1 `from-ours` (`templates/design.md`), 1 `conflict` (`schema.yaml`); `apply` refused with `stop: conflict markers are left in the result`; after owner resolution retired all three hunks of the consumer-local required-check edit, `apply`, checks (`openspec schema validate superspec` exit 0, widened name loop 0 findings, `openspec validate --all` exit 0, 34 passed / 0 failed), report and commit all exited 0. Commit `b8710e03` (`chore: update the Superspec schema to 11c26d4`) rewrote stamp `commit` to `11c26d40417c43e75e8fc4cb74860926d0bd1b35` and `installed` to `2026-12-16`, kept `source`/`ref`, preserved the local design-template edit, and recorded the owner answer for the conflict; the fork's `procedures/monitor.md` and `monitor-fixes.md` carry the required-only gate, failed-required-check fix and non-required report. Report: [cutover/consumer-update-report.md](cutover/consumer-update-report.md); full log: [cutover/consumer-update-rollback.txt](cutover/consumer-update-rollback.txt). | Bridge tested with three-way update, local edit, owner clash resolution, deletions/additions, stamp and report; D23 consumer-local edit fully retired (all three hunks). |
 | C5 migrate | The bridge changes one reminder pointer sentence in `skills/superspec-setup/references/migrate.md`; migrate scripts and replacement logic are unchanged, and the new file set is handled by that replacement/report path. Consumer migrate integration tests pass in the full suite above. | Continued compatibility by unchanged migration behavior; bridge pointer text tested by suite. |
 | C6 finalize pointer / reminder | Bridge reminder template, `.agents/hooked-rules` copy and non-handler `AGENTS.md` line point to `entrypoints/ship-resume.md` when present, else `finalize` in `schema.yaml`. Route check on baseline and candidate (`cutover/route-check-baseline.txt`, `cutover/route-check-new.txt`) verified the actual fallback files (`rules/review.md`, `schema.yaml` finalize, `schema.yaml` top-level `apply`) and entry points. | Bridge replacement tested; baseline continued compatibility. |
 | C7 post-tick pointer | Baseline and candidate disposable repos: after all tasks ticked, `openspec instructions apply --change posttick-check --json` printed `All tracked tasks are complete.` and no `apply:` block; both `schema.yaml` files have a top-level `apply:` key. The bridge-patched `repo-superspec-finalize.md` directs that case to the top-level `apply:` instruction. | Bridge correction tested locally (resolves the D32 contradiction); owner release gate. |
@@ -174,23 +174,25 @@ already at `f6e6575…` (externally fast-forwarded at 07:22 UTC on 2026-12-16,
 before source `67480a3` at 07:58 UTC) when these D23 rehearsals ran, which cloned
 the earlier `ab476ab` revision with its `80a310b` stamp. The bridge patch is unchanged by the
 child-role marker option; consumer marker mapping is pending issue #194 in
-another session. D23's update rehearsal retires the consumer's local Ready-gate
-edit because `procedures/monitor.md` now owns the required-checks-only gate;
-`raidenyn/agentic-development-skills` issue #195 should remove/reconcile that
-consumer copy (external repo not modified).
+another session. D23's update rehearsal retires all three hunks of the
+consumer's local required-check edit because `procedures/monitor.md` and
+`monitor-fixes.md` now own the required-checks-only gate, the failed-required-check
+fix and the non-required report; `raidenyn/agentic-development-skills` issue #195
+should remove/reconcile that consumer copy and rebase/retest the drifted bridge
+patch on `f6e6575…` (external repo not modified).
 
 - **Fresh setup, published baseline schema (bridge skills):** local fork
-  `main` = `92b4d03`. Result commit `abab972`; stamp
+  `main` = `92b4d03`. Result commit `f69746d`; stamp
   `commit: 92b4d037c966686cc50d5f4e848c9d4f7cf3846c`, `installed: 2026-12-16`;
   folder digest with stamp
   `318aecded71b0f6bfecaecea7e24911090b8fa2b1d9c9f94dda0debb64cf2c9a`;
   no `entrypoints/`, four baseline `rules/` files; step 5 checked 8 names; step 8
   `openspec schemas` listed `superspec`, `validate --all` exit 0.
-- **Fresh setup, candidate schema (bridge skills):** local fork `main` = `67480a3`.
-  Result commit `4ccd673`; stamp
-  `commit: 67480a34c1f96539ea0a00f86fe04f7ea992a2e4`, `installed: 2026-12-16`;
+- **Fresh setup, candidate schema (bridge skills):** local fork `main` = `11c26d4`.
+  Result commit `6292594`; stamp
+  `commit: 11c26d40417c43e75e8fc4cb74860926d0bd1b35`, `installed: 2026-12-16`;
   folder digest with stamp
-  `eabf229ed96b1f573dd2b2f1964566679bbfd1d2264712c41baaf5ebe2d53000`;
+  `3b88474ce623a27d64de2e5eaa4d25ef4930b0f091a6ba25675dc12e32b90294`;
   four `entrypoints/` and four `rules/`; step 5 checked 7 names; `openspec schemas`
   listed `superspec`, `validate --all` exit 0.
 - **Route checks:** `node proof/cutover/check-bridge-routes.mjs` on the baseline
@@ -203,30 +205,34 @@ consumer copy (external repo not modified).
   `/tmp/opencode/cutover-consumer-main-r2` (clone of `ab476ab` at `f0b03c3f`,
   schema replaced with published main `92b4d03` plus the consumer's local policy
   edit; test-only fixture). The update work clone
-  `/tmp/opencode/cutover-consumer-release-d23` committed the current bridge
-  patch as `751b8ff4` and a nonconflicting local edit in
-  `openspec/schemas/superspec/templates/design.md` as `bf78bcfe`. Running the
+  `/tmp/opencode/cutover-consumer-release-d23r` committed the current bridge
+  patch as `de069389` and a nonconflicting local edit in
+  `openspec/schemas/superspec/templates/design.md` as `58fdfafa`. Running the
   actual `update.md` blocks with `GIT_CONFIG_GLOBAL` mapping to the local
   candidate fork:
-  - prepare: `base: 92b4d03…`, `theirs: 67480a3…`, `work:
-    .git/superspec-update`, `report: openspec/superspec-updates/2026-12-16-67480a3.md`.
+  - prepare: `base: 92b4d03…`, `theirs: 11c26d4…`, `work:
+    .git/superspec-update`, `report: openspec/superspec-updates/2026-12-16-11c26d4.md`.
   - merge: exit 0; 77 `from-fork`, 4 `unchanged`, 1 `from-ours`
     (`templates/design.md`), 1 `conflict` (`schema.yaml`).
   - apply before owner resolution: exit 1, `stop: conflict markers are left in the
     result`.
   - owner resolution in the disposable copy: took the fork's `schema.yaml` and
-    retired the consumer's local Ready-gate edit because the fork's
-    `procedures/monitor.md` now owns the required-checks-only gate globally
-    (`fork-required-gate=1`). `apply` exit 0; checks passed; report written and
-    committed (`b254bf1f`); stamp `commit`/`installed` updated with `source`/`ref`
-    kept; `templates/design.md` local edit preserved; owner answer recorded in
-    the report. (Test-only owner answer; D23 adopted globally and no other
-    consumer policy was adopted into the schema.)
-- **Rollback order:** first `git revert --no-edit b254bf1f` restored the schema and
-  stamp (`2dfde382`): stamp returned to `92b4d03…`, `installed: 2026-12-16`;
+    retired all three hunks of the consumer's local required-check edit because
+    the fork's `procedures/monitor.md` and `monitor-fixes.md` now own the
+    required-checks-only gate, the failed-required-check fix and the non-required
+    report (`schema-from-fork=1`, `monitor-from-fork=1`,
+    `monitor-fixes-from-fork=1`, `fork-required-gate=1`, `fork-required-fix=1`,
+    `fork-nonrequired-report=1`, no local reapply leftover). `apply` exit 0;
+    checks passed; report written and committed (`b8710e03`); stamp
+    `commit`/`installed` updated with `source`/`ref` kept; `templates/design.md`
+    local edit preserved; owner answer recorded in the report. (Test-only owner
+    answer; D23 adopted globally and no other consumer policy was adopted into
+    the schema.)
+- **Rollback order:** first `git revert --no-edit b8710e03` restored the schema and
+  stamp (`48a1298b`): stamp returned to `92b4d03…`, `installed: 2026-12-16`;
   entry points absent and `rules/review.md` present; bridge skills remained valid
   through fallbacks; `openspec validate --all` passed 34/34. Then
-  `git revert --no-edit 751b8ff4` restored the consumer skills (`ae53315f`);
+  `git revert --no-edit de069389` restored the consumer skills (`abb3ac37`);
   `git diff --stat f0b03c3f HEAD` showed only the local
   `templates/design.md` edit. A new change `post-rollback-check` resolved the
   original instructions: finalize instruction SHA-256 `9bd1d3ed…` length 26,893,
@@ -270,39 +276,39 @@ agent host. The open owner gap is recorded below and in `decisions.md`/
 candidate digest, bridge patch digest or copied bridge skills/hook rules before
 and after each phase, retry and re-entry; a mismatch exits nonzero.
 
-- **Frozen revision/digests:** source `67480a3…`, candidate
-  `1c2c0b3514da2676456b241542776288a84b3f03b507d2aa5ed5c5253dd96389`, bridge
+- **Frozen revision/digests:** source `11c26d4…`, candidate
+  `f6b8103befc9ab2c29f8b7b6feeb1186a36bcf3031fa3193b0bccce8523df4bf`, bridge
   patch `c23d965a3b722712ce31df8e436647c495b67fc9539cd4d5f32d77593437ff6a`.
-  Rehearsal copy: main base `67480a3…`, overlay head
-  `f45f5c58113a87cf6dd539912861a11392ad34cd`, on branch
+  Rehearsal copy: main base `11c26d4…`, overlay head
+  `ee8f610f2c3196811adc6966101581cb9f390a3d`, on branch
   `change/restructure-superspec-authoring`; baseline planning records present
   with Task 4.3 ticked in the copy (the live checkout keeps 4.3 unticked pending
   the C17 issue #194 bridge release).
 - **Whole-branch review:** scripted mock subagent call attempt 1 failed
   (`exit 1`, recorded reason `error: Model unavailable: rehearsal tool failure`);
   retry attempt 2 returned `Verdict: 0 critical, 0 high, 0 low`; ledger line
-  `Final: round 1/5, head f45f5c5…, 0 critical, 0 high, 0 low`.
+  `Final: round 1/5, head ee8f610…, 0 critical, 0 high, 0 low`.
 - **Receipt and verify:** wrote `apply.md` (iteration 1, range
-  `67480a3..f45f5c5`, 15/15 tasks) at commit `166ff80f…`; computed checked tree
-  `9aa2f136757382af7c5f926035c3594b9d1382c4`; ran `openspec validate --all
+  `11c26d4..ee8f610`, 15/15 tasks) at commit `b64284be…`; computed checked tree
+  `5c6fa1a88da1053a8754fa7793ade0330cf9491e`; ran `openspec validate --all
   --json` (all valid) and `pnpm check` (exit 0, 242 tests read from the log and
   static check), recomputed the same checked tree, wrote `verify.md` PASS,
-  committed at `ac229474…`; finalize Gate recheck passed with the same checked
+  committed at `232fa828…`; finalize Gate recheck passed with the same checked
   tree.
 - **Finalize and safe re-entry (scripted checks):** one-checkout finalize receipt
   committed; real `openspec archive restructure-superspec-authoring --yes --json`
   archived to
   `openspec/changes/archive/2026-12-16-restructure-superspec-authoring` and synced
-  specs (commit `b7df8cad…`); mock draft PR created at
+  specs (commit `229cc063…`); mock draft PR created at
   `https://github.com/rehearsal/superspec/pull/1` and receipt updated in archived
-  `finalize.md` (commit `af8deeccae83a90eb77b151df65a25f97c0e00de`). The
+  `finalize.md` (commit `1109a814bc6ba21efbb70e525b3bdcf882e8f862`). The
   scripted re-entry check reported:
-  `checkout=/tmp/opencode/selfhost-rehearsal-d23; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step6_reached=yes; step7_done=yes; next=step 8 Monitor draft`.
+  `checkout=/tmp/opencode/selfhost-rehearsal-d23r; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step6_reached=yes; step7_done=yes; next=step 8 Monitor draft`.
   Monitoring passed the ready gate from mock `gh` (ruleset and classic
   protection both returned no required checks, so no `gh pr checks` call was
   made); the mock head-review tool
   returned `Verdict: 0 critical, 0 high, 0 low` and wrote
-  `Head review: 1 rounds, reviewer rehearsal-model, clean, head af8deeccae83a90eb77b151df65a25f97c0e00de`
+  `Head review: 1 rounds, reviewer rehearsal-model, clean, head 1109a814bc6ba21efbb70e525b3bdcf882e8f862`
   in the PR orientation section between the markers and before `## Decided
   without you`. Scripted re-entry stopped before step 10 Ready; the mock `gh` log
   had no `gh pr ready` and no `gh pr merge` call. A second scripted re-entry
@@ -324,8 +330,8 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
 ## Real checkout post-switch resume point (I5)
 
 - This checkout (`docs/review-skill-format`) is at source commit
-  `67480a34c1f96539ea0a00f86fe04f7ea992a2e4` plus the Task 15 evidence commit;
-  the generated schema matches tested candidate `1c2c0b35…` (78 files), built by
+  `11c26d40417c43e75e8fc4cb74860926d0bd1b35` plus the Task 15 evidence commit;
+  the generated schema matches tested candidate `f6b8103b…` (78 files), built by
   `pnpm build` (`Wrote 85 files`: 78 schema + 7 docs), and the activation files
   (`.pre-commit-config.yaml`, `.github/workflows/authoring.yml`, `AGENTS.md`) and
   root `README.md` are active. `docs/superpowers/` and `docs/assets/` remain
@@ -359,11 +365,11 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   test host loading. Until the bridge is installed or waived, those phases would
   follow stale paths to the deleted `rules/review.md`.
 - **Digest check and mismatch handling:** `pnpm build` must reproduce schema
-  digest `1c2c0b3514da2676456b241542776288a84b3f03b507d2aa5ed5c5253dd96389` and
+  digest `f6b8103befc9ab2c29f8b7b6feeb1186a36bcf3031fa3193b0bccce8523df4bf` and
   generated-docs digest
-  `b5844233cf718e86bb5512f267dfcfec399136b8ba20a8c85cd74e2f05aab6e1`; the
+  `9149780e01ecbd4f6caf3f3a116130e9f216d2c7592ca799804d52d9d28bf574`; the
   source revision must be
-  `67480a34c1f96539ea0a00f86fe04f7ea992a2e4`; the bridge patch digest must be
+  `11c26d40417c43e75e8fc4cb74860926d0bd1b35`; the bridge patch digest must be
   `c23d965a3b722712ce31df8e436647c495b67fc9539cd4d5f32d77593437ff6a`. If a
   source/schema/docs/bridge digest differs from these recorded values, stop: do
   not proceed to consumer publication or merge; rebuild from the recorded source
@@ -375,16 +381,16 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
 
 - Activated `proof/integration/.pre-commit-config.yaml`,
   `.github/workflows/authoring.yml` and `AGENTS.md` remain byte-identical to the
-  staged drafts; root `README.md` is the moved staged draft (368 words, 39
+  staged drafts; root `README.md` is the moved staged draft (369 words, 39
   lines); the four obsolete pages are short pointer stubs; `docs/superpowers/`
   and `docs/assets/` are clean and untouched.
-- `pnpm build` after the D10 moved-head rule, D19 OpenSpec 2.3+ docs and D23
-  required-checks-only Ready gate:
+- `pnpm build` after the D10 moved-head rule, D19 docs wording and D23
+  required-check gate/monitor fixes:
   `Wrote 85 files` (78 schema + 7 docs); removed
   `openspec/schemas/superspec/references/mapping-trial.md` (obsolete CLI trial);
   added `openspec/schemas/superspec/references/child-role.md` and
   `openspec/schemas/superspec/procedures/moved-head.md`; schema digest
-  `1c2c0b35…`; generated schema+docs digest `b5844233…`; a repeated build left
+  `f6b8103b…`; generated schema+docs digest `9149780e…`; a repeated build left
   generated paths clean (no stale/orphan output).
 - `pnpm check`: exit 0 (typecheck, 242/242 tests, static check, budgets and
   copy-only validation).
@@ -396,7 +402,7 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   warnings on the reconciled MODIFIED blocks (Failed apply reviews / Reviewer
   and round cap), with **no OpenSpec errors and no archive refusal**. A
   disposable `openspec archive restructure-superspec-authoring --yes --json`
-  against a copy of `openspec/` succeeded (`specsUpdated: true`, 9 added, 20
+  against a copy of `openspec/` succeeded (`specsUpdated: true`, 10 added, 20
   modified, 0 removed) and the archived specs validated.
 - `git diff --check`: exit 0.
 

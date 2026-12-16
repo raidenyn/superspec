@@ -1,11 +1,11 @@
 === base consumer f0b03c3f5eaa121bf44a5f9ae68c8974a9d1d3db
-=== bridge commit 751b8ff435743c40eacb518252be156117ef4ee5
-=== local edit commit bf78bcfef626216bfd3c488f087b38795c86d0eb
+=== bridge commit de069389417f8d4b74c277e868f1fdcda3aa9dc0
+=== local edit commit 58fdfafa2befa6c2ff45e1e63caf8f49c2e35afd
 === prepare
 base: 92b4d037c966686cc50d5f4e848c9d4f7cf3846c
-theirs: 67480a34c1f96539ea0a00f86fe04f7ea992a2e4
-work: /tmp/opencode/cutover-consumer-release-d23/.git/superspec-update
-report: openspec/superspec-updates/2026-12-16-67480a3.md
+theirs: 11c26d40417c43e75e8fc4cb74860926d0bd1b35
+work: /tmp/opencode/cutover-consumer-release-d23r/.git/superspec-update
+report: openspec/superspec-updates/2026-12-16-11c26d4.md
 === merge
 conflict 1
 from-fork 77
@@ -16,11 +16,15 @@ from-ours	templates/design.md
 === apply before resolution
 apply-before-exit=1
 stop: conflict markers are left in the result
-=== resolve conflict: take fork schema and retire consumer local Ready-gate edit
+=== resolve conflict: take fork schema and retire consumer local required-check edit (all three hunks)
 === apply after resolution
 ?? openspec/schemas/superspec/rules/mode.md
 ?? openspec/schemas/superspec/rules/outcomes.md
 ?? openspec/schemas/superspec/rules/reviewer.md
+=== fork-owned policy files
+schema-from-fork=1
+monitor-from-fork=1
+monitor-fixes-from-fork=1
 === checks
 Note: OpenSpec collects anonymous usage stats. Opt out: OPENSPEC_TELEMETRY=0 or openspec config set telemetry.enabled false
 Note: Schema commands are experimental and may change.
@@ -28,23 +32,25 @@ Note: Schema commands are experimental and may change.
 Totals: 34 passed, 0 failed (34 items)
 === report
 ?? openspec/schemas/superspec/rules/reviewer.md
-?? openspec/superspec-updates/2026-12-16-67480a3.md
+?? openspec/superspec-updates/2026-12-16-11c26d4.md
 === update result
-update-commit=b254bf1f907f693fd1b4f7f6240a5e8e466f879e
-b254bf1f chore: update the Superspec schema to 67480a3
-bf78bcfe docs: local design template note
-751b8ff4 feat: bridge superspec entrypoints
+update-commit=b8710e0335a0dd072d271af30d8b61dc36ad365d
+b8710e03 chore: update the Superspec schema to 11c26d4
+58fdfafa docs: local design template note
+de069389 feat: bridge superspec entrypoints
 # Written by superspec-setup: the fork commit this schema copy came from.
 # superspec-setup reads it as the base of a three-way update. Do not edit.
 source: https://github.com/raidenyn/superspec
 ref: main
-commit: 67480a34c1f96539ea0a00f86fe04f7ea992a2e4
+commit: 11c26d40417c43e75e8fc4cb74860926d0bd1b35
 installed: 2026-12-16
 local-edit-preserved=1
 fork-required-gate=1
-report=openspec/superspec-updates/2026-12-16-67480a3.md
+fork-required-fix=1
+fork-nonrequired-report=1
+report=openspec/superspec-updates/2026-12-16-11c26d4.md
 === rollback schema first
-revert-schema-commit=2dfde38219c7ad34d766c347240f15de7fb55ab9
+revert-schema-commit=48a1298b722c994bd3da99ab0b691d2372d9a256
 # Written by superspec-setup: the fork commit this schema copy came from.
 # superspec-setup reads it as the base of a three-way update. Do not edit.
 source: https://github.com/raidenyn/superspec
@@ -56,7 +62,7 @@ rules-review-present
 Totals: 34 passed, 0 failed (34 items)
 B1+S0 finalize instruction sha256=9bd1d3eda9a7537642f2cdc0fe6b01ee0803df5d17b75f517fa9006894b0b09b len=26893
 === rollback skills
-revert-skills-commit=ae53315faa5786d140010163719b39e2cc6320fa
+revert-skills-commit=abb3ac378f70452b64303697a35f0c860e558479
 diff-vs-base:
  openspec/schemas/superspec/templates/design.md | 2 ++
  1 file changed, 2 insertions(+)

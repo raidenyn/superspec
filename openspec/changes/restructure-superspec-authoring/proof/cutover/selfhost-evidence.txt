@@ -1,35 +1,35 @@
 method scripted-simulation
 fresh-agent-session no
 bridge-skills-source /tmp/opencode/cutover-consumer-bridge/skills (copied locally; not loaded by a host agent)
-source-revision 67480a34c1f96539ea0a00f86fe04f7ea992a2e4
-candidate-digest 1c2c0b3514da2676456b241542776288a84b3f03b507d2aa5ed5c5253dd96389
+source-revision 11c26d40417c43e75e8fc4cb74860926d0bd1b35
+candidate-digest f6b8103befc9ab2c29f8b7b6feeb1186a36bcf3031fa3193b0bccce8523df4bf
 bridge-patch-digest c23d965a3b722712ce31df8e436647c495b67fc9539cd4d5f32d77593437ff6a
-main-base 67480a34c1f96539ea0a00f86fe04f7ea992a2e4
-overlay-head f45f5c58113a87cf6dd539912861a11392ad34cd
+main-base 11c26d40417c43e75e8fc4cb74860926d0bd1b35
+overlay-head ee8f610f2c3196811adc6966101581cb9f390a3d
 review-attempt-1-exit=1
 review-attempt-2-exit=0
 whole-branch-failure-reason: error: Model unavailable: rehearsal tool failure
 whole-branch-verdict: Verdict: 0 critical, 0 high, 0 low
-apply-receipt-head 166ff80ff9af0a0faa1986ef729bd404437eecf8
+apply-receipt-head b64284be8a692080a09db051d3bad946cf67446d
 verify-test-count 242
-checked-tree 9aa2f136757382af7c5f926035c3594b9d1382c4
-verify-head 166ff80ff9af0a0faa1986ef729bd404437eecf8
-verify-commit-head ac229474c94f703ae5632109051fa615a2a9f29b
-gate-pass checked-tree=9aa2f136757382af7c5f926035c3594b9d1382c4
-archive-head b7df8cad8e7a77b1385b88b40ccc191aed7047d3
+checked-tree 5c6fa1a88da1053a8754fa7793ade0330cf9491e
+verify-head b64284be8a692080a09db051d3bad946cf67446d
+verify-commit-head 232fa828804dc0f3ce43d48893b815203b631101
+gate-pass checked-tree=5c6fa1a88da1053a8754fa7793ade0330cf9491e
+archive-head 229cc063b0cc97ba9e9f1e9b7ce45de6c166c1b6
 archived-path openspec/changes/archive/2026-12-16-restructure-superspec-authoring
 draft-pr-url https://github.com/rehearsal/superspec/pull/1
-draft-pr-commit af8deeccae83a90eb77b151df65a25f97c0e00de
-scripted-reentry-1: checkout=/tmp/opencode/selfhost-rehearsal-d23; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step6_reached=yes; step7_done=yes; next=step 8 Monitor draft
-head-review-line Head review: 1 rounds, reviewer rehearsal-model, clean, head af8deeccae83a90eb77b151df65a25f97c0e00de
+draft-pr-commit 1109a814bc6ba21efbb70e525b3bdcf882e8f862
+scripted-reentry-1: checkout=/tmp/opencode/selfhost-rehearsal-d23r; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step6_reached=yes; step7_done=yes; next=step 8 Monitor draft
+head-review-line Head review: 1 rounds, reviewer rehearsal-model, clean, head 1109a814bc6ba21efbb70e525b3bdcf882e8f862
 head-review-verdict Verdict: 0 critical, 0 high, 0 low
 scripted-reentry-1-stop=stopped before step 10 Ready; no gh pr ready or gh pr merge call
-scripted-reentry-2: checkout=/tmp/opencode/selfhost-rehearsal-d23; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step9_done=yes; next=step 10 Ready; stop=before Ready
-final-head af8deeccae83a90eb77b151df65a25f97c0e00de
+scripted-reentry-2: checkout=/tmp/opencode/selfhost-rehearsal-d23r; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step9_done=yes; next=step 10 Ready; stop=before Ready
+final-head 1109a814bc6ba21efbb70e525b3bdcf882e8f862
 mock-gh-calls:
-pr create --draft --base main --head change/restructure-superspec-authoring --title feat: superspec authoring restructuring --body-file /tmp/opencode/selfhost-evidence-d23/pr-body.md
+pr create --draft --base main --head change/restructure-superspec-authoring --title feat: superspec authoring restructuring --body-file /tmp/opencode/selfhost-evidence-d23r/pr-body.md
 pr view 1 --json state,isDraft,mergeable,headRefOid,baseRefName,comments,reviews,reviewRequests,autoMergeRequest
 api repos/rehearsal/superspec/rules/branches/main
 api repos/rehearsal/superspec/branches/main --jq .protection.required_status_checks.contexts
 pr view 1 --json headRefOid --jq .headRefOid
-pr edit 1 --body-file /tmp/opencode/selfhost-evidence-d23/pr-body-edited.md
+pr edit 1 --body-file /tmp/opencode/selfhost-evidence-d23r/pr-body-edited.md

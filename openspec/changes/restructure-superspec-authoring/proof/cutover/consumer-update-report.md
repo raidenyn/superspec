@@ -2,8 +2,8 @@
 
 - Source: https://github.com/raidenyn/superspec
 - Base: 92b4d037c966686cc50d5f4e848c9d4f7cf3846c (install stamp)
-- Fork commit: 67480a34c1f96539ea0a00f86fe04f7ea992a2e4
-- Consistency check: 3 changed files read, 1 finding (owner answered: the consumer's local required-only Ready-gate edit is retired; the fork's procedures/monitor.md now owns the required-checks-only gate globally)
+- Fork commit: 11c26d40417c43e75e8fc4cb74860926d0bd1b35
+- Consistency check: 3 changed files read, 1 finding (owner answered: the consumer's local required-check edit is retired; all three hunks are now the fork's — procedures/monitor.md and monitor-fixes.md own the required-only gate, failed-required-check fix and non-required report)
 
 | Source file | Change | Kind | Destination file | Owner's answer |
 |---|---|---|---|---|
@@ -80,7 +80,7 @@
 | openspec/schemas/superspec/rules/review.md | taken from the fork | taken from the fork | deleted | - |
 | openspec/schemas/superspec/rules/reviewer.md | taken from the fork | taken from the fork | openspec/schemas/superspec/rules/reviewer.md | - |
 | openspec/schemas/superspec/rules/stop-check.md | taken from the fork | taken from the fork | deleted | - |
-| openspec/schemas/superspec/schema.yaml | conflict; owner took the fork's schema and retired the local Ready-gate edit (the fork's procedures/monitor.md now owns the required-only gate) | conflict | openspec/schemas/superspec/schema.yaml | take the fork's schema; retire the local Ready-gate edit since the fork now implements it |
+| openspec/schemas/superspec/schema.yaml | conflict; owner took the fork's schema and retired the local required-check edit (the fork's monitor.md and monitor-fixes.md now own all three hunks) | conflict | openspec/schemas/superspec/schema.yaml | take the fork's schema; retire the local required-check edit since the fork now implements all three hunks |
 | openspec/schemas/superspec/templates/brainstorm.md | taken from the fork | taken from the fork | openspec/schemas/superspec/templates/brainstorm.md | - |
 | openspec/schemas/superspec/templates/design.md | local edit kept | taken from ours | openspec/schemas/superspec/templates/design.md | - |
 | openspec/schemas/superspec/templates/finalize.md | taken from the fork | taken from the fork | openspec/schemas/superspec/templates/finalize.md | - |
