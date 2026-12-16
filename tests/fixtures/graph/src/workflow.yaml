@@ -1,0 +1,39 @@
+name: SuperSpec
+version: 6
+description: >
+  Fixture workflow for the dependency graph tests. It binds the apply pair,
+  a planning artifact and an external entry point with shared units.
+
+artifacts:
+  - id: brainstorm
+    generates: brainstorm.md
+    requires: []
+    description: Collaborative design exploration
+    template: steps/brainstorm/template.md
+    instruction: steps/brainstorm/instruction.md
+
+  - id: proposal
+    generates: proposal.md
+    requires: [brainstorm]
+    description: Initial proposal document
+    template: steps/proposal/template.md
+    instruction: steps/proposal/instruction.md
+
+  - id: tasks
+    generates: tasks.md
+    requires: [proposal]
+    description: Implementation task list
+    template: steps/tasks/template.md
+    instruction: steps/tasks/instruction.md
+
+  - id: apply
+    generates: apply.md
+    requires: [tasks]
+    description: Implementation receipt
+    template: steps/apply/template.md
+    instruction: steps/apply/instruction.md
+
+apply:
+  requires: [tasks]
+  tracks: tasks.md
+  instruction: steps/apply/command.md

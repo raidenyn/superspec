@@ -1,0 +1,60 @@
+name: SuperSpec
+version: 6
+description: >
+  Fixture workflow for the source loader tests. It mirrors the planning
+  prerequisites of the distributed schema and binds both apply roles.
+
+artifacts:
+  - id: brainstorm
+    generates: brainstorm.md
+    requires: []
+    description: Collaborative design exploration
+    template: steps/brainstorm/template.md
+    instruction: steps/brainstorm/instruction.md
+
+  - id: proposal
+    generates: proposal.md
+    requires: [brainstorm]
+    description: Initial proposal document
+    template: steps/proposal/template.md
+    instruction: steps/proposal/instruction.md
+
+  - id: design
+    generates: design.md
+    requires: [brainstorm]
+    description: Technical design document
+    template: steps/design/template.md
+    instruction: steps/design/instruction.md
+
+  - id: specs
+    generates: "specs/**/*.md"
+    requires: [proposal]
+    description: Capability spec deltas
+    template: steps/specs/template.md
+    instruction: steps/specs/instruction.md
+
+  - id: tasks
+    generates: tasks.md
+    requires: [specs, design]
+    description: Implementation task list
+    template: steps/tasks/template.md
+    instruction: steps/tasks/instruction.md
+
+  - id: plan
+    generates: plan.md
+    requires: [tasks]
+    description: Micro-task implementation plan
+    template: steps/plan/template.md
+    instruction: steps/plan/instruction.md
+
+  - id: apply
+    generates: apply.md
+    requires: [plan]
+    description: Implementation receipt
+    template: steps/apply/template.md
+    instruction: steps/apply/instruction.md
+
+apply:
+  requires: [plan]
+  tracks: tasks.md
+  instruction: steps/apply/command.md

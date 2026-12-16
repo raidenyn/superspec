@@ -31,7 +31,7 @@ SHALL be reviewed with `requesting-code-review/code-reviewer.md` over its range.
 - **THEN** the verdict counts at least 1 high
 
 ### Requirement: Failed apply reviews are retried, replaced and listed
-An apply review whose round fails by the Review rule (the call fails, no verdict, cannot start, or killed
+An apply review whose round fails by the shared Review rule (the call fails, no verdict, cannot start, or killed
 twice by the host's time limit) SHALL give no findings and SHALL be retried once on the same reviewer. After
 a failed retry, the rest of that review (that task's reviews, or the whole-branch review and its
 re-reviews) SHALL run on the session's own model and be listed as
@@ -106,12 +106,12 @@ subagent (or the session under 2b). Apply reviews SHALL list under "Decided with
 - **THEN** no reviewer is started writable, no `Stopped:` entry is written, and the finding is listed
 
 ### Requirement: Apply reviews start with the host's in-session subagent tool
-`openspec/schemas/superspec/rules/review.md` SHALL hold an "Apply reviews" section that covers every
+The delivered shared review procedure SHALL cover every
 review the apply phase's executor runs: under `superpowers:subagent-driven-development` (2a) each task
 review, each scoped re-review of the task fix loop, the whole-branch review and every whole-branch
 re-review; under `superpowers:executing-plans` (2b) the whole-branch review and its re-reviews. Each such
-review SHALL run on the reviewer the Review rule chooses, reading the run mark from the git dir of the
-session checkout recorded in apply's pre-flight step 0a (`git -C <Session checkout> rev-parse --git-dir`),
+review SHALL run on the reviewer the shared reviewer rule chooses, reading the run mark from the git dir of the
+session checkout recorded in apply's pre-flight (`git -C <Session checkout> rev-parse --git-dir`),
 not from a worktree created in step 1, as a separate child started with the session host's in-session
 subagent tool, with the apply worktree as its working directory. The reviewer SHALL be trusted: the tool
 is used as it is even where it cannot pin a model id or restrict writes. A chosen reviewer the tool

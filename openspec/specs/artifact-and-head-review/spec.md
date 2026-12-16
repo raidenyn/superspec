@@ -7,9 +7,9 @@ TBD - created by archiving change review-artifacts-and-head. Update Purpose afte
 
 ### Requirement: Planning artifacts are reviewed by a separate reviewer
 The `proposal`, `design`, `specs`, `tasks` and `plan` artifacts SHALL be reviewed by a separate reviewer
-by the Review rule of `openspec/schemas/superspec/rules/review.md`, according to the change's review
+by the shared Review rule, according to the change's review
 mode: in `per-artifact` mode each in its own step once written, in `batch` mode together in the `plan`
-step. Each of these steps' instructions SHALL carry the review stub naming that file and the step's role.
+step. Each of these steps' instructions SHALL carry a call to that rule specifying the step’s role.
 The Review rule SHALL name the round cap, the reviewer's fix after the cap and the listing under "Decided
 without you". The `brainstorm` instruction SHALL NOT add a review; deciding the review mode is not a
 review.
@@ -17,20 +17,19 @@ review.
 #### Scenario: Each planning step names the review
 - **WHEN** `openspec instructions <artifact> --change <name>` is run for each of proposal, design,
   specs, tasks and plan in a repository using the schema
-- **THEN** each output names `openspec/schemas/superspec/rules/review.md` and its role in the review, and
-  that file contains the Review rule naming the round cap, the fix by the reviewer after the cap, and the
+- **THEN** each output identifies its review role and resolves the shared rule specifying the round cap, the fix by the reviewer after the cap, and the
   listing under "Decided without you"
 
 #### Scenario: Plan is reviewed before the hand-off
 - **WHEN** the `plan` instruction is read
-- **THEN** its review stub, for either mode, comes before the instruction to go on to apply or send
+- **THEN** its review call, for either mode, comes before the instruction to go on to apply or send
   `task-run`'s phase report
 
 ### Requirement: The head is reviewed before the pull request is marked ready
 The `finalize` ship flow SHALL contain a step "Head review" after the draft is monitored until the ready
 gate holds and before the step that marks the pull request ready, in every review mode. It SHALL review
 `git diff origin/<base>...HEAD` after fetching the base, with the archived change folder, by the Review
-rule of `openspec/schemas/superspec/rules/review.md`, asking whether the head implements the change
+rule delivered with the schema, asking whether the head implements the change
 correctly and completely and is ready to merge.
 
 #### Scenario: The head review reads the remote base
@@ -42,13 +41,12 @@ correctly and completely and is ready to merge.
 - **THEN** the head review runs as for any other change
 
 ### Requirement: The head review is recorded and resumable
-The head review SHALL commit each round's fixes, and the fixes after the cap with their listings before
-the check round, push once at its end and wait for the ready gate again,
-then record `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>` in the orientation section
-of the PR body, where `<model>` is the reviewer of the last completed round, the check round included, written
-`<session model> (fallback from <cell>)` when that round ran on the fallback (a fallback used only by a fix with no check round after it does not change it), and `<rounds>` counts completed rounds only, the check round excluded. It SHALL be done when that line names the PR's current head, or the PR is merged, closed
-or no longer a draft. `<outcome>` SHALL be `clean`, `capped`, `fixed after cap` or `owner cleared`. Steps after it and every reference to the step range SHALL be renumbered.
-Only a line starting `Head review: ` SHALL count as done; a `Head review stopped` line SHALL NOT.
+Head review SHALL commit round fixes, including post-cap fixes and listings before checking, push once at the end, wait for the ready gate again and record the result in the PR orientation. Only `Head review: ` naming the current PR head counts, never `Head review stopped`; merged, closed or non-draft PRs are done. Later operations SHALL follow this ordering regardless of numbering. A moved PR head needs no new review only for clean merges without conflict; all other changes are reviewed again.
+
+#### Scenario: Record format
+- **WHEN** the gate holds again
+- **THEN** record `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>` with the PR head, completed rounds excluding the check and the last completed reviewer including the check
+- **AND** use `<session model> (fallback from <cell>)` for a fallback round, not a fallback used only for a fix without a subsequent check
 
 #### Scenario: The outcome values
 - **WHEN** the head review is recorded
@@ -84,8 +82,64 @@ Only a line starting `Head review: ` SHALL count as done; a `Head review stopped
   session's model finished the review
 - **THEN** the line reads `reviewer <session model> (fallback from opencode/openai/gpt-6.2-sol#medium)`
 
+#### Scenario: Automatic clean merge moves the head
+- **WHEN** after the head review ends and tests, push and monitor hold the ready gate, the PR head
+  differs from the reviewed head only by one or more clean base merges or push-retry pull-merges
+  bringing remote commits, with no conflict resolution, no manual edits and no other first-parent changes
+- **THEN** `git rev-list --first-parent --no-merges <reviewed>..<PR head>` is empty and each
+  first-parent merge commit has empty `git show --format= --remerge-diff <merge>`, no new head review
+  runs, and the normal `Head review:` line names the current PR head with the review's outcome
+
+#### Scenario: Own fix or listing after the last round is the reviewed head
+- **WHEN** the head review commits its own low-finding fix or listing after the last completed round
+  and tests, push and monitor do not otherwise move the PR head
+- **THEN** the reviewed head is local HEAD after those commits and before tests and push, and the
+  normal `Head review:` line records it with no new head review
+
+#### Scenario: Cleared stop commits its own fix before tests
+- **WHEN** a cleared head stop commits its own check-round fix or listings with archived
+  `brainstorm.md` carrying `check round: clean`
+- **THEN** that commit is the reviewed head `<reviewed>` (local HEAD after the commit, before tests
+  and push), and if tests, push and monitor leave the PR head there the normal `Head review:` line
+  records it with no new head review
+
+#### Scenario: Resumed clean cleared stop uses saved reviewed head
+- **WHEN** a cleared head stop committed its listings with archived `brainstorm.md` carrying
+  `check round: clean`, then a monitoring commit moved the PR head before the line was recorded,
+  and the stop resumes
+- **THEN** no check round reruns, `<reviewed>` is derived from the commit that wrote
+  `check round: clean` (never current HEAD) using
+  `git log --reverse --format=%H -S'check round: clean' <stopped sha>..HEAD -- <archived brainstorm> | head -1`, and
+  after tests, push and monitor moved-head compares the PR head with `<reviewed>` and requires a
+  new head review for the unreviewed monitoring fix before recording the line
+
+#### Scenario: Conflict resolution moves the head
+- **WHEN** the PR head after the head review includes a conflict-resolution commit made while
+  resolving conflicts during a pull or merge
+- **THEN** before round 1 of a new head review the flow fetches the feature branch, brings the
+  checkout to the PR head and confirms `git rev-parse HEAD` equals `gh pr view <n> --json headRefOid`,
+  stopping rather than reviewing a stale local diff, and the new review runs fresh rounds, check
+  and stop rules and records its own outcome, reviewer model and current head only when eligible,
+  with prior rounds not carried over
+
+#### Scenario: Monitoring fix moves the head
+- **WHEN** a monitoring code fix, comment or check fix, or other non-merge change moves the PR head
+  after the head review
+- **THEN** a new head review of the current head runs with fresh rounds before recording the line,
+  and the recorded outcome, reviewer model and head are that new review's
+
+#### Scenario: Unexpected head change needs review
+- **WHEN** the current PR head differs from the reviewed head and the change is not proven to be an
+  automatic clean merge under the rule above
+- **THEN** the flow runs a new head review of the current head instead of treating the change as an
+  automatic clean merge, and records only the reviewed head and its outcome
+
+#### Scenario: Unchanged head after monitor
+- **WHEN** tests, push and monitor leave the PR head equal to the reviewed head
+- **THEN** the normal `Head review:` line is recorded with no new review
+
 ### Requirement: Reviewer and round cap come from the run mark or defaults
-The review rule SHALL choose the reviewer of every review, first that applies: (1) a reviewer model the
+The delivered shared reviewer rule SHALL choose the reviewer of every review, first that applies: (1) a reviewer model the
 owner named for reviews in the task thread (outside a conductor run, the session), as a cell
 `<instance>/<model id>#<effort>` (only with all three parts) or a model id, alias or family name with
 an optional effort, a two-part value (split at the first `/`) being routed as a cell at the session's
@@ -247,19 +301,18 @@ same way.
 - **THEN** the fix runs on a child on the session's own model, and the switch is listed
 
 ### Requirement: The fork lists the reviews as a difference from upstream
-The schema README's "Fork" section SHALL list the planning and head reviews as a difference from
+The published fork guide SHALL list the planning and head reviews as a difference from
 upstream, including the review mode (batched or per-artifact review of planning artifacts), the reviewer
-order (owner's instruction, run mark's cell, session's model), the apply reviews and that the rule lives
-in `rules/review.md`; its "Executors" entry SHALL no longer call the executors' reviews the only ones nor
+order (owner's instruction, run mark's cell, session's model), the apply reviews and how to find the shared rule; its "Executors" entry SHALL no longer call the executors' reviews the only ones nor
 say apply requests no extra review, and the schema's name, folder and `version: 6` SHALL stay unchanged.
 
 #### Scenario: Fork section lists the reviews
-- **WHEN** the schema README's "Fork" section is read
+- **WHEN** the published fork guide is read
 - **THEN** it has an entry for the reviews by a separate reviewer that names the review mode, and the
   Executors entry does not say "the only ones"
 
 #### Scenario: Fork section names the reviewer order and apply reviews
-- **WHEN** the schema README's "Fork" section is read
+- **WHEN** the published fork guide is read
 - **THEN** its Reviews entry names the owner's instruction, the run mark's cell and the session's model
   in that order and the apply reviews, and its Executors entry does not contain "requests no extra
   review"
@@ -354,9 +407,9 @@ the step whatever the decision policy says, and nothing SHALL be undone automati
 - **THEN** HEAD has moved, the check reports a stray write and the step does not go on
 
 #### Scenario: Shared text
-- **WHEN** `openspec/schemas/superspec/rules/review.md` and finalize step 9 are read
+- **WHEN** the shared Review rule and finalize head review are read
 - **THEN** the Review rule holds the record-and-compare text once, the planning reviews take their slots
-  from its Planning inputs section, and finalize step 9 gives only the head's slots: the question asked,
+  from the shared planning inputs, and finalize head review gives only the head's slots: the question asked,
   the inputs, the allowed files, the stop's record and its side effects, and where the listing goes
 
 #### Scenario: Batched fix edits a file outside the review
@@ -386,8 +439,7 @@ artifact under review, or, for a batched or catch-up review, `batched review of 
 `catch-up review of <files>` with the planning files the finding or findings name, else, for a stray
 write or `fix failed`, the files the fixer reported changing, else the planning files under review; `<artifact>` is read from the last
 ` in ` of the line. The owner clears it by appending `, cleared` after dealing with it. The stop check,
-stated once in `openspec/schemas/superspec/rules/stop-check.md` and named by a stub right after the question
-boundary stub of every step after brainstorm, SHALL handle the line before anything else, the Review guard
+defined once and invoked immediately after the question boundary of every step after brainstorm, SHALL handle the line before anything else, the Review guard
 included (a stop made in the session and cleared mid-step: at that point). Without `, cleared` it SHALL
 report the line and stop; an uncleared `Stopped:` entry SHALL win over a cleared one. With `, cleared`:
 - a stray-write or `fix failed` entry: check the fix once, then run that review's check round from the
@@ -411,8 +463,7 @@ each entry of that stop's list with the owner's call or the check's result (afte
 stray-write or `fix failed` clear, the edit before the entry's replacement does it). A stray-write or
 `fix failed` stop without a stop list, written before this rule, SHALL be cleared as before it, with no check round, listing
 `Cleared stop without a stop list: no check round` under "Decided without you". The stop check reads the
-change's `brainstorm.md`, or the archived one once archived. The Planning inputs section of
-`rules/review.md` SHALL say the same for a stop cleared within the same session.
+change's `brainstorm.md`, or the archived one once archived. The shared planning inputs SHALL invoke that same stop check for a stop cleared within the same session.
 
 #### Scenario: Planning stop is visible to a fresh session
 - **WHEN** a fresh session enters any step after brainstorm and `brainstorm.md` holds a `Stopped:` line
@@ -463,10 +514,10 @@ take `<stopped sha>` from the last `, head ` of the line; the `Head review:` lin
 round on a cleared line SHALL name the check round's reviewer as `<model>`. Listings the guard writes on
 a cleared line SHALL be replaced or added, never added twice. The owner clears it by
 appending `, cleared`. Finalize SHALL check for an uncleared line on every entry, before any step,
-and step 9 SHALL handle a cleared one before any review round. With a cleared line, finalize SHALL first
+and handle cleared stops before any review round. First
 confirm the session checkout is on the feature branch (the receipt's `Branch`); if not, that is a failed
-step and it SHALL NOT switch. The flow SHALL then go straight to step 9's guard: no other earlier step is
-run or rechecked. The guard SHALL first confirm that `<stopped sha>` is an ancestor of HEAD; if not, an unknown commit
+step and it SHALL NOT switch. Go directly to the head review guard without rerunning or rechecking earlier steps.
+The guard SHALL confirm `<stopped sha>` is an ancestor of HEAD; if not, an unknown commit
 included, that is a failed step: it SHALL change nothing, leave the line and report it. Then:
 - a stray-write or `fix failed` line: it SHALL take the open and reviewer-fixed findings and the fixer's
   files from the stop list, SHALL commit only the fix's remaining changes (the fixer's listed files, the
@@ -492,7 +543,7 @@ included, that is a failed step: it SHALL change nothing, leave the line and rep
 Whenever a head stop is resolved, the "awaiting the owner" marks SHALL be replaced with the outcome or the
 owner's call in both the PR body and the archived `brainstorm.md`. A stray-write or `fix failed` stopped
 line without a stop list (no entry awaiting the owner names the reviewer in use), written
-before this rule, SHALL be cleared as before it, with no check round, and listed. Step 7 SHALL
+before this rule, SHALL be cleared as before it, with no check round, and listed. Draft PR creation SHALL
 keep the line when it rewrites the orientation section.
 
 #### Scenario: Stopped head review is not done
@@ -529,7 +580,7 @@ keep the line when it rewrites the orientation section.
   with the stop list in the PR body marked as awaiting the owner
 
 #### Scenario: Interrupted after a clean check round at the head
-- **WHEN** the step 9 guard finds, on a cleared stray-write line, that the archived `brainstorm.md`
+- **WHEN** the head review guard finds, on a cleared stray-write line, that the archived `brainstorm.md`
   committed since `<stopped sha>` has `check round: clean` in place of the stop list's marks
 - **THEN** it runs no check round, runs the tests, pushes, waits for the ready gate and writes the
   `Head review:` line naming the check round's reviewer
@@ -606,10 +657,7 @@ session host's in-session subagent tool cannot start a child on the reviewer's m
 killed by the host's time limit SHALL NOT count as failed; it SHALL be rerun once, that rerun SHALL be
 the round's retry, and if it is killed too the round has failed. A failed round SHALL give no findings, even if its output
 contains some, SHALL NOT count toward the round cap or the head review's `<rounds>`, and SHALL NOT end the review as a round with no
-critical or high finding. The rule SHALL be stated once, in the Review rule of
-`openspec/schemas/superspec/rules/review.md`, which every planning review (per artifact, batched or
-catch-up), every apply review (Apply reviews) and the head review (finalize step 9) follow; `schema.yaml`
-SHALL NOT repeat it.
+critical or high finding. The rule SHALL be stated once, in the delivered shared Review rule, which every planning review (per artifact, batched or catch-up), every apply review (Apply reviews) and the head review (finalize step 9) follow; `schema.yaml` SHALL NOT repeat it.
 
 #### Scenario: Provider error in the output
 - **WHEN** the reviewer call fails with an error naming `ChatGPT usage limit reached`
@@ -629,3 +677,65 @@ SHALL NOT repeat it.
   including its step 2 stub for the executor's reviews, are searched for
   `Verdict: <n> critical, <n> high, <n> low`
 - **THEN** none contains it, and `rules/review.md` does
+
+### Requirement: Review child prompts carry one role marker
+Every review child prompt and the writable post-cap fixer prompt SHALL carry exactly one role marker as its first non-whitespace line: `<!-- superspec:child-role=reviewer-docs -->`, `<!-- superspec:child-role=reviewer-implementation -->` or `<!-- superspec:child-role=writer -->`. Only that line counts; quoted material later is ignored, and other child prompts stay unmarked. Check rounds inherit the review's role; retries and fallbacks keep the failed child's role.
+
+#### Scenario: Planning and breakdown review prompts
+- **WHEN** Superspec starts a planning, batched, catch-up or breakdown review child
+- **THEN** its prompt's first non-whitespace line is `<!-- superspec:child-role=reviewer-docs -->`
+
+#### Scenario: Apply and head review prompts
+- **WHEN** Superspec starts an apply task, apply whole-branch or head review child
+- **THEN** its prompt's first non-whitespace line is `<!-- superspec:child-role=reviewer-implementation -->`
+
+#### Scenario: Writable post-cap fixer prompt
+- **WHEN** Superspec starts the writable post-cap fixer
+- **THEN** its prompt's first non-whitespace line is `<!-- superspec:child-role=writer -->`
+
+#### Scenario: First non-whitespace line only
+- **WHEN** a prompt has leading whitespace and quotes or includes other role markers later in its text or inputs
+- **THEN** only the first non-whitespace line counts, quoted material is ignored, and implementers or other child prompts stay unmarked
+
+#### Scenario: Check round inherits the role
+- **WHEN** a check round runs for a planning, batched, catch-up, breakdown or head review
+- **THEN** its prompt uses that review's marker
+
+#### Scenario: Retry and fallback keep the failed child's marker
+- **WHEN** a review round's child fails and is retried or falls back
+- **THEN** the retry and fallback prompts keep the review's marker
+- **AND** when the writable post-cap fixer's child fails and is retried or falls back, its retry and fallback prompts keep `<!-- superspec:child-role=writer -->`
+
+### Requirement: The ready gate waits only on required checks
+The ready gate SHALL hold only with no conflict, no unaddressed write-access comment and every required base check reported for the PR head, reading rulesets and classic protection together. With no required checks, no check SHALL gate the PR and no check result SHALL be read. Otherwise `gh pr checks <n> --required` SHALL gate: 0 green, 8 pending, 1 failing. A check that is not required SHALL NOT be waited for.
+
+#### Scenario: Base requires no checks
+- **WHEN** the base branch's rulesets and classic protection require no status checks
+- **THEN** the ready gate reads no check result and holds when there is no conflict and no unaddressed write-access comment
+
+#### Scenario: Required check not yet reported
+- **WHEN** the base branch requires a check and no result for it is reported for the PR head
+- **THEN** the ready gate waits until the required check is reported for the PR head before reading `gh pr checks <n> --required`
+
+#### Scenario: Required checks are reported
+- **WHEN** the base branch requires a check and it is reported for the PR head
+- **THEN** the gate reads `gh pr checks <n> --required` and holds only on exit 0; exit 8 waits and exit 1 fails the gate
+
+#### Scenario: Non-required check is pending or failing
+- **WHEN** a check not required by the base branch is still running or has failed
+- **THEN** the ready gate does not wait for it and it does not gate the PR
+
+### Requirement: Monitoring fixes only failed required checks
+Monitoring SHALL fix failed required checks and SHALL NOT fix a failed check that is not required; a failed non-required check SHALL be reported in the report with no fix commit. Conflict resolution and unaddressed write-access comment handling SHALL stay unchanged.
+
+#### Scenario: Required check fails
+- **WHEN** a check required by the base branch fails for the PR head
+- **THEN** monitoring fixes it, commits the fix, runs the tests and pushes
+
+#### Scenario: Non-required check fails
+- **WHEN** a check not required by the base branch fails
+- **THEN** monitoring reports it and makes no fix commit for it
+
+#### Scenario: Conflict or unaddressed comment
+- **WHEN** the PR has a conflict or an unaddressed write-access comment
+- **THEN** monitoring resolves conflicts or replies/resolves the thread as before

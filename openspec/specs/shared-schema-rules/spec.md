@@ -7,155 +7,135 @@ Instruction text that several Superspec steps share lives in rule files in the s
 ## Requirements
 
 ### Requirement: Shared instruction text lives in rule files
-The schema folder SHALL contain `openspec/schemas/superspec/rules/question-boundary.md`, holding the
-"Question boundary" paragraph of the step instructions verbatim,
-`openspec/schemas/superspec/rules/stop-check.md`, holding the `Stopped:` check paragraph of the step
-instructions verbatim plus the record of a cleared batched or catch-up review and the handling of the
-check round and the `open after check` stop, and
-`openspec/schemas/superspec/rules/review.md`, holding the sections Review mode, Recording, Review rule,
-Apply reviews, Planning inputs, Batched review, Re-check and Review guard. The Review rule SHALL be an ordered list of
-numbered steps — reviewer and cap, a round, a failed round, fixing a round's findings, end of the rounds,
-fix after the cap, check round, stop for the owner, outcome — holding the rules of the former "Separate
-review" paragraph of the planning instructions, with the check round added and its reviewer choice (owner's instruction, run mark's cell,
-session's own model) rewritten, except what differs per caller,
-which the caller supplies: its opening, the inputs, the question, `<step>` in the fallback
-listing, the files the writable fix may change, the stop record (which takes the stop reason
-`stray write <files>`, `fix failed (<reason>)` or `open after check <findings>`) and what follows the
-owner's `, cleared`, and the listing location. It SHALL define the outcome values `clean`, `capped`,
-`fixed after cap` and `owner cleared`, `capped` and `fixed after cap` requiring a check round with no
-critical or high finding, which finalize step 9 and the planning review lines use. Planning inputs SHALL
-be the reviewed artifacts, the change's task file when there is one, `brainstorm.md` and every artifact
-they depend on, directly or indirectly, with the question whether the change can be implemented correctly
-from these files alone in a fresh session, the listing in the change's `brainstorm.md`, the files the
-writable fix may change and the `Stopped:` record. Apply reviews SHALL hold how the apply phase's
-executor reviews (see the `apply-reviews` capability). `schema.yaml` SHALL NOT contain a full copy of any
-of these texts.
+Each shared decision SHALL have one authored owner. The installed schema SHALL deliver the question boundary, stop check, review mode, recording, review rounds, apply reviews, planning inputs, batch, re-check, recovery and guard through reachable units. Callers SHALL supply only context-specific inputs, question, step, writable scope, stop record, clearance continuation and listing destination. Generated repetitions SHALL come from composition.
 
 #### Scenario: One copy of the question boundary
-- **WHEN** `schema.yaml` is searched, ignoring line breaks, for "This also answers the questions and
-  pauses of every skill"
-- **THEN** there is no match, and `rules/question-boundary.md` contains that sentence
+- **WHEN** tracing question policy from each post-brainstorm step
+- **THEN** all use one source covering invoked skills' pauses and questions
+- **AND** decide only as `openspec/decision-policy.md` allows, ask or stop as directed, list specified calls under “Decided without you” in brainstorm for finalize to copy into the PR, and advance without asking whether to continue
 
 #### Scenario: One copy of the review rule
-- **WHEN** `schema.yaml` is searched, ignoring line breaks, for "Split the cell at the first `/`"
-- **THEN** there is no match, and `rules/review.md` contains it and "from these files alone in a fresh
-  session"
+- **WHEN** tracing planning and head reviewer selection
+- **THEN** both reach the same routing and precedence decisions
 
 #### Scenario: One copy of the stop check
-- **WHEN** `schema.yaml` is searched, ignoring line breaks, for "`, cleared` means check the fix it names
-  once against its `<artifact>`"
-- **THEN** there is no match, and `rules/stop-check.md` contains it
+- **WHEN** a planning stop is cleared
+- **THEN** every resuming step invokes the same recovery decision
 
 #### Scenario: Main's review rule is in the rule file
-- **WHEN** the instructions of proposal, design, specs, tasks, plan, apply and the `apply:` block are
-  searched for the `Verdict:` line, "Retry a failed round once on the same reviewer.", the
-  `Reviewer for <step>:` listing, `fix failed (<reason>)`, `open after check` and the stray-write
-  comparison
-- **THEN** none contains them, and `rules/review.md` contains each
+- **WHEN** inspecting the sources of planning and apply instructions
+- **THEN** verdict, retry, reviewer listing, stop reasons and stray-write comparisons each originate in their respective shared owners
 
 #### Scenario: Apply reviews in the rule file
-- **WHEN** `rules/review.md` is read
-- **THEN** it has an "Apply reviews" section after "Review rule" that contains "`whole-branch review`"
-  and "is round 1", and `schema.yaml`, searched ignoring line breaks, contains neither "is round 1" nor
-  "`Reviewer for <step>:`"
+- **WHEN** either executor runs
+- **THEN** one apply procedure defines whole-branch review and which round counts as round one
 
 #### Scenario: The Review rule is numbered steps
-- **WHEN** the Review rule section of `rules/review.md` is read
-- **THEN** after its opening sentence it is one ordered list whose steps name, in order, the reviewer and
-  cap, a round, a failed round, fixing, the end of the rounds, the fix after the cap, the check round, the
-  stop for the owner and the outcome, and every rule of the former paragraph is in one of them
+- **WHEN** planning and head review invoke the shared review procedure
+- **THEN** both resolve reviewer selection and cap, round, failure, fixes, convergence, post-cap fix, check, owner stop and outcome in operational order
+- **AND** outcomes remain `clean`, `capped`, `fixed after cap` and `owner cleared`; capped and fixed-after-cap require a check without open critical or high findings
 
 #### Scenario: The stop check holds the check round
-- **WHEN** `rules/stop-check.md` is read
-- **THEN** it contains `open after check`, says that a cleared stray-write or `fix failed` entry is
-  followed by the check round, says that clearing an `open after check` entry runs no check round, and
-  right after its searched sentence states that the sentence applies to a stray-write or `fix failed`
-  entry and that the check round runs between the check of the fix and the replacement of the entry
+- **WHEN** a listed stray-write or fix failure is cleared
+- **THEN** check the fix, run the check round and only then replace the entry on success; clearing `open after check` runs no further round
 
 #### Scenario: CLI accepts the folder
-- **WHEN** `openspec schemas` and `openspec validate --all` run with the `rules/` folder in place
-- **THEN** `superspec` is listed and validation reports no schema error
+- **WHEN** running `openspec schemas` and `openspec validate --all` in a valid fixture
+- **THEN** Superspec is listed and accepted
+
+#### Scenario: Planning inputs
+- **WHEN** a planning review begins
+- **THEN** it checks whether a fresh session can implement correctly from the reviewed artifacts, all dependencies, any input task file and brainstorm; listings and stops go in the change's brainstorm
 
 ### Requirement: Steps name the rule file in a stub
-Each step that uses a rule file SHALL carry a short stub that names the file by its full repository path,
-names this step's role in it, and says "If that file is missing, stop and report it." The question
-boundary stub SHALL replace the paragraph at the top of `proposal`, `design`, `specs`, `tasks`, `plan`,
-`apply`, `verify`, `finalize` and the top-level `apply:` block, and the stop check stub, naming
-`rules/stop-check.md`, SHALL follow it in each of these nine places, before any Review guard stub. The review stubs SHALL be in `brainstorm`
-(deciding the mode, before its hand-off sentence), at the end of `proposal`, `design`, `specs` and
-`tasks`, in `plan` as a guard before superpowers:writing-plans is invoked and before its hand-off
-paragraph, as a guard in the `apply` artifact instruction and at
-the start of pre-flight step 0 of the `apply:` block, in step 2 of the `apply:` block naming the Apply
-reviews section for executors 2a and 2b (in place of "The skill reviews each task and then the whole
-branch itself, so request no extra review."), and in finalize step 9.
+Delivered instructions SHALL make each applicable rule and caller role explicit through inclusion or a resolved read. After brainstorm, every artifact and the implementation command SHALL apply the question boundary and run the stop check before other work, including any review guard. Missing required content SHALL stop the step and identify the missing file.
 
 #### Scenario: Every step names its rule
-- **WHEN** `openspec instructions <artifact> --change <name>` is run for each of proposal, design, specs,
-  tasks, plan, verify and finalize, and `openspec instructions apply --change <name>` while a task is
-  unticked
-- **THEN** each output names `openspec/schemas/superspec/rules/question-boundary.md` and
-  `openspec/schemas/superspec/rules/stop-check.md` and contains "If that file is missing, stop and
-  report it."
+- **WHEN** inspecting each post-brainstorm output
+- **THEN** the question boundary and stop check are both actionable
 
 #### Scenario: The stop check comes before the Review guard
-- **WHEN** the `plan` and `apply` instructions and the `apply:` block are read
-- **THEN** each names `openspec/schemas/superspec/rules/stop-check.md` before its Review guard
+- **WHEN** a pending stop and interrupted review coexist
+- **THEN** handle the stop first
 
 #### Scenario: Brainstorm and the head review name the review rule
-- **WHEN** `openspec instructions brainstorm --change <name>` is run and finalize step 9 of `schema.yaml`
-  is read
-- **THEN** each names `openspec/schemas/superspec/rules/review.md` and contains "If that file is
-  missing, stop and report it."
+- **WHEN** entering brainstorm or head review
+- **THEN** the caller resolves mode selection or head review respectively
 
 #### Scenario: Plan runs the guard before writing the plan
-- **WHEN** `openspec instructions plan --change <name>` is run
-- **THEN** the output names the Review guard of `openspec/schemas/superspec/rules/review.md` before it
-  names superpowers:writing-plans
-
-#### Scenario: The apply artifact names both rules
-- **WHEN** `artifacts[id=apply].instruction` and the `apply:` block of the parsed `schema.yaml` are read
-- **THEN** each names `openspec/schemas/superspec/rules/question-boundary.md` and
-  `openspec/schemas/superspec/rules/review.md`
-
-#### Scenario: The executor's reviews name the rule
-- **WHEN** the `apply:` block of `schema.yaml` is read
-- **THEN** step 2 names the Apply reviews section of `openspec/schemas/superspec/rules/review.md` for 2a
-  and for 2b, contains "If that file is missing, stop and report it.", and no longer contains "so
-  request no extra review"
+- **WHEN** plan starts
+- **THEN** resolve interrupted reviews before invoking writing-plans
 
 #### Scenario: Review stubs name the default mode
-- **WHEN** a review stub of proposal, design, specs, tasks or plan is read
-- **THEN** it says a missing or invalid Review mode entry is `per-artifact`
+- **WHEN** inspecting delivered instructions
+- **THEN** brainstorm selects the mode before handoff; proposal, design, specs and tasks apply it after writing; plan guards before planning and reviews before handoff
+- **AND** missing or invalid mode defaults to `per-artifact`
+
+#### Scenario: The apply artifact names both rules
+- **WHEN** the receipt instruction or implementation preflight starts
+- **THEN** the guard follows the stop check; the implementation command resolves review duties for both executors and finalize resolves head review
+
+#### Scenario: The executor's reviews name the rule
+- **WHEN** either executor is selected
+- **THEN** resolve its apply reviews before dispatch, stopping if required content is missing
 
 #### Scenario: Missing rule file
-- **WHEN** an agent runs a step whose stub names a rule file that does not exist in the repository
-- **THEN** the agent stops and reports the missing file instead of going on
+- **WHEN** an obligatory rule cannot be loaded
+- **THEN** name the missing file and stop before dependent work
 
 ### Requirement: Docs describe the rule files
-`docs/project-layout.md` SHALL show the `rules/` folder and its four files, and describe `review.md` as
-also holding the apply reviews. Docs that say the rules are in
-`schema.yaml` SHALL say they are in `schema.yaml` and `rules/`. The schema README's "Fork" section SHALL
-have a "Rule files" entry, its "Question boundary" entry SHALL name `rules/question-boundary.md`, and its
-"Templates" entry SHALL name the Review mode section of `brainstorm.md`.
-`docs/workflow-details.md` and `INTEGRATION.md` SHALL say planning artifacts are reviewed by the review
-mode, and the brainstorm sections of `docs/workflow.md` and `docs/workflow-details.md` SHALL say
-brainstorm decides the review mode.
+Human documentation SHALL distinguish authored owners from generated files, explain installation layout, and direct readers to the current decision sources without duplicating policy.
 
 #### Scenario: Layout shows rules
-- **WHEN** `docs/project-layout.md` is read
-- **THEN** its tree and table list `rules/question-boundary.md`, `rules/review.md`,
-  `rules/stop-check.md` and `rules/checked-tree.md`
+- **WHEN** following the README to the guides
+- **THEN** a reader can locate the question boundary, stops, review responsibilities including apply, brainstorm mode selection, and checked-tree recipe without accessing historical documents
 
 #### Scenario: Layout describes apply reviews
-- **WHEN** `docs/project-layout.md` is read
-- **THEN** its description of `rules/review.md` names the apply reviews
+- **WHEN** locating executor responsibilities
+- **THEN** the layout directs readers to apply review guidance
 
 #### Scenario: No doc promises a review per artifact
-- **WHEN** `docs/` and the schema folder's `.md` files are searched for "reviews it once it is written"
-- **THEN** no match remains that does not name the review mode
+- **WHEN** documentation explains planning review timing
+- **THEN** it accounts for both modes
 
 #### Scenario: No doc says the rules are only in schema.yaml
-- **WHEN** `README.md`, `docs/workflow.md`, `docs/workflow-details.md`, `docs/workflow-mermaid.md`,
-  `openspec/schemas/superspec/README.md` and `openspec/schemas/superspec/INTEGRATION.md` are read
-- **THEN** every sentence that says where the rules live names `rules/` as well as `schema.yaml`, and
-  none says "and only there"
+- **WHEN** describing where to maintain rules
+- **THEN** identify authored sources rather than directing edits to the generated manifest
+
+### Requirement: Post-tick apply completion has a lifecycle hook and plain-text fallback
+The `change.apply.completed` lifecycle action and trigger in `openspec/config.yaml` SHALL be the primary post-tick handoff, pointing to `openspec/schemas/superspec/entrypoints/apply-completed.md`. The tasks template SHALL keep a plain-text repository-root fallback naming `artifacts[id=apply].instruction` and `apply:` in `openspec/schemas/superspec/schema.yaml`, with no clickable relative link, readable active or archived. That entry point SHALL own the apply receipt, verify and convergence.
+
+#### Scenario: Lifecycle hook after the last task
+- **WHEN** every task is ticked and the consumer has the lifecycle action configured
+- **THEN** `openspec instructions apply` returns `lifecycle.completed` naming the action that points to `openspec/schemas/superspec/entrypoints/apply-completed.md`
+
+#### Scenario: Plain-text fallback active or archived
+- **WHEN** `tasks.md` is copied into an active or archived change and no lifecycle action is configured
+- **THEN** its closing line remains plain text naming the repository-root manifest, the receipt key and the apply command key
+
+#### Scenario: Apply completion entry point
+- **WHEN** the fallback or lifecycle action is followed
+- **THEN** the agent writes `apply.md` by the receipt procedure and follows the verify instruction and convergence loop
+
+### Requirement: Apply completion entry is safe on re-entry
+The apply-completed entry SHALL begin with the shared question boundary and stop check and act only on the first matching state. Only while no receipt exists, it SHALL require any outstanding whole-branch review and forbid a receipt for an unreviewed commit, except after the cap and verify-loop commits after the first receipt. FAIL SHALL continue convergence to the next receipt and verify without a new whole-branch review; iteration > 5 stops.
+
+#### Scenario: Shared obligations and whole-branch review precede the first receipt
+- **WHEN** the lifecycle action or tasks fallback runs after the last task and no `apply.md` receipt exists
+- **THEN** the entry starts with the question boundary and stop check, completes any outstanding whole-branch review before writing the receipt, and keeps the after-cap and verify-loop exceptions
+
+#### Scenario: No receipt yet
+- **WHEN** `apply.md` does not exist and the whole-branch review is complete (or excepted after the cap)
+- **THEN** the entry writes iteration 1 by the receipt procedure before verify
+
+#### Scenario: Re-entry after passing verify
+- **WHEN** the entry runs with `apply.md` and a same-iteration `verify.md` whose Overall Decision is `PASS` or `PASS_WITH_WARNINGS`
+- **THEN** it rewrites no receipt and goes to finalize and ship resume
+
+#### Scenario: Missing or stale verify
+- **WHEN** `apply.md` exists but `verify.md` is missing or its `Iteration` differs from `apply.md`
+- **THEN** it produces verify by the verify instruction and convergence without rewriting the receipt first
+
+#### Scenario: Failing verify continues convergence without re-review
+- **WHEN** `verify.md` has the same iteration and Overall Decision `FAIL`, including after convergence adds tasks and the lifecycle action fires again
+- **THEN** convergence fixes code or artifacts or adds tasks, commits, writes the next receipt iteration and verifies again without a new whole-branch review, stopping and reporting at iteration > 5

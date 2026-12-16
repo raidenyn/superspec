@@ -1,0 +1,71 @@
+=== base consumer f0b03c3f5eaa121bf44a5f9ae68c8974a9d1d3db
+=== bridge commit a5e82091f816d6855752432d2847c5aca7cd09a8
+=== local edit commit 97632ccd1cb7d17b6fd60bdb72522b734a1e3cb7
+=== prepare
+base: 92b4d037c966686cc50d5f4e848c9d4f7cf3846c
+theirs: 22caf4f648fad54e906ddb592140009a7f568439
+work: /tmp/opencode/cutover-consumer-release-a5n/.git/superspec-update
+report: openspec/superspec-updates/2026-12-16-22caf4f.md
+=== merge
+conflict 1
+from-fork 78
+from-ours 1
+unchanged 4
+conflict	schema.yaml
+from-ours	templates/design.md
+=== apply before resolution
+apply-before-exit=1
+stop: conflict markers are left in the result
+=== resolve conflict: take fork schema and retire consumer local required-check edit (all three hunks)
+=== apply after resolution
+?? openspec/schemas/superspec/rules/mode.md
+?? openspec/schemas/superspec/rules/outcomes.md
+?? openspec/schemas/superspec/rules/reviewer.md
+=== fork-owned policy files
+schema-from-fork=1
+monitor-from-fork=1
+monitor-fixes-from-fork=1
+=== checks
+Note: OpenSpec collects anonymous usage stats. Opt out: OPENSPEC_TELEMETRY=0 or openspec config set telemetry.enabled false
+Note: Schema commands are experimental and may change.
+✓ Schema 'superspec' is valid
+Totals: 34 passed, 0 failed (34 items)
+=== report
+?? openspec/schemas/superspec/rules/reviewer.md
+?? openspec/superspec-updates/2026-12-16-22caf4f.md
+=== update result
+update-commit=9a746feef5e1d1e292ee0f9624fe376f955a6daa
+9a746fee chore: update the Superspec schema to 22caf4f
+97632ccd docs: local design template note
+a5e82091 feat: bridge superspec entrypoints
+# Written by superspec-setup: the fork commit this schema copy came from.
+# superspec-setup reads it as the base of a three-way update. Do not edit.
+source: https://github.com/raidenyn/superspec
+ref: main
+commit: 22caf4f648fad54e906ddb592140009a7f568439
+installed: 2026-12-16
+local-edit-preserved=1
+fork-required-gate=1
+fork-required-fix=1
+fork-nonrequired-report=1
+report=openspec/superspec-updates/2026-12-16-22caf4f.md
+=== rollback schema first
+revert-schema-commit=871b39343b0811eb4f31125685e5f0ce91a925fc
+# Written by superspec-setup: the fork commit this schema copy came from.
+# superspec-setup reads it as the base of a three-way update. Do not edit.
+source: https://github.com/raidenyn/superspec
+ref: main
+commit: 92b4d037c966686cc50d5f4e848c9d4f7cf3846c
+installed: 2026-12-16
+entrypoints-absent
+rules-review-present
+Totals: 34 passed, 0 failed (34 items)
+B1+S0 finalize instruction sha256=9bd1d3eda9a7537642f2cdc0fe6b01ee0803df5d17b75f517fa9006894b0b09b len=26893
+=== rollback skills
+revert-skills-commit=f0a8e3c1f593d99176a1c62299748d68ca93a45c
+diff-vs-base:
+ openspec/schemas/superspec/templates/design.md | 2 ++
+ 1 file changed, 2 insertions(+)
+B0+S0 finalize instruction sha256=9bd1d3eda9a7537642f2cdc0fe6b01ee0803df5d17b75f517fa9006894b0b09b len=26893
+Totals: 34 passed, 0 failed (34 items)
+=== status
