@@ -57,8 +57,8 @@ reserved documentation trees were built with `pnpm build`, which removed
 `openspec/schemas/superspec/README.md`, `INTEGRATION.md` and the old `rules/`
 files. `docs/superpowers/` (6 files) and `docs/assets/` (9 images) remain
 untouched and outside build ownership. D22 is implemented/published under the
-approved change; D19 is implemented, and the D28/D29/D30 wording dispositions
-remain recorded below as owner-pending.
+approved change; D19 and D28 are implemented, and the D29/D30 wording
+dispositions remain recorded below as owner-pending.
 
 ## Pending owner wording and contradictions
 
@@ -68,9 +68,10 @@ remain recorded below as owner-pending.
   `superspec-setup` 2.2.0 wording update is tracked in
   `raidenyn/agentic-development-skills` issue #195 and is not modified here. No
   runtime behavior changes.
-- **D28 (pending owner approval):** the staged README and guide direct
-  installation to the published `superspec-setup` skill instead of the stale
-  "planned" statement; no runtime behavior changes.
+- **D28 (owner approved 2026-12-16 — implemented):** the staged README and guide
+  already direct installation to the published `superspec-setup` skill as the
+  supported path instead of the stale "planned" statement or a manual copy
+  fallback; no runtime or doc behavior change was needed.
 - **D29 (pending owner approval):** the guide states the
   `.superspec-source.yaml` install stamp and that an unstamped manual copy
   must be migrated through the skill; no runtime behavior changes.

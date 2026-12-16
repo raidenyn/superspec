@@ -488,7 +488,12 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   `raidenyn/agentic-development-skills` issue #195 should remove/reconcile it and
   rebase/retest the bridge patch on the current `f6e6575…` checkout; the external
   repo was not modified. D23 is no longer pending.
+- **D28 owner decision (2026-12-16):** owner approved D28 setup availability.
+  The published `superspec-setup` skill is the supported install/update path;
+  README and the installation guide already direct installation there and keep no
+  stale "planned" statement or manual fallback. No runtime or doc behavior change
+  was needed; D28 is no longer pending.
 - **Pending owner decisions:** Task 4.3 stays unticked pending the C17/issue #194
-  release; D28–D30, A5 and the PR17/marker items recorded in
+  release; D29–D30, A5 and the PR17/marker items recorded in
   [decisions.md](decisions.md), [review.md](review.md) and [trial.md](trial.md)
   remain pending/awaiting owner confirmation.
