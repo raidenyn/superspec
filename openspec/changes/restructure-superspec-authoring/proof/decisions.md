@@ -33,7 +33,7 @@ Append new rows with the next free ID when a migration finds another one.
 | D20 | defect | Stray gloss in a delivered template | `templates/spec.md` comment reads `<!-- requirement text — 須含 SHALL 或 MUST -->` → `must contain SHALL or MUST` | A non-English token in a delivered instruction; no behavior change either way | Specs step, OpenSpec validation (does not read comments) | pending owner approval (cosmetic) |
 | D21 | simplification | Budget split boundaries | No budgets; `finalize` 4,079 words and `rules/review.md` 5,579 → split at the owners in [baseline §3–§5](baseline.md): finalize keeps the step skeleton and resume locator; shipping procedures take gate/merge/archive/draft/monitor/head-review/resume; the review rule splits as D2 | The 500/800/1,500-word gates need boundaries that cut, not merely rename; boundaries must follow the decisions, not the old line numbers | All consumers of finalize and review | pending owner approval (boundaries per domain) |
 | D22 | simplification | Doc topic split | `docs/workflow-details.md` (178 lines) and `INTEGRATION.md` (138) become concepts, reference and contributing pages; integration rationale folds into the fork guide (Task 12 file list has no separate integration page) | Budgets and one home per topic; keeps attribution | Readers, `docs/project-layout.md` redirects | pending owner approval |
-| D23 | consumer contract | The consumer's local Ready-gate edit | Consumer copy of `schema.yaml` gates only on required checks (`gh pr checks --required`; none required → no check gates), commit `19b38300`; the fork's text has no such rule → keep it consumer-local and re-apply after cutover, or adopt it into `src/shipping/procedures/monitor.md` | It is a deliberate consumer policy, backed by consumer specs (`task-run-thread`, `conductor-workflow`); the fork must not silently drop it or silently change every fork consumer | Consumer schema copy, its three-way update, `task-run` care | pending owner approval |
+| D23 | consumer contract | The consumer's local Ready-gate edit | Consumer copy of `schema.yaml` gates only on required checks (`gh pr checks --required`; none required → no check gates), commit `19b38300`; the fork's text has no such rule → adopt the required-checks-only Ready gate globally in `src/shipping/procedures/monitor.md` and retire the consumer-local edit | It is a deliberate consumer policy, backed by consumer specs (`task-run-thread`, `conductor-workflow`); the fork must not silently drop it or silently change every fork consumer | Consumer schema copy, its three-way update, `task-run` care | **owner approved 2026-12-16 — implemented globally in `src/shipping/procedures/monitor.md`; consumer-local edit retired; bridge issue #195 to remove/reconcile** |
 | D24 | consumer patch | The consumer skills must be patched before the new paths exist | They cite `rules/review.md` and finalize step numbers ([consumers.md §2](consumers.md)) → cite `entrypoints/*` and operations; widen the Superpowers-name check beyond `schema.yaml` + `templates/*` | A schema release without the bridge breaks the three skills and the consumer's install check | `superspec-setup`, `task-run`, `rfc-breakdown`, `milestone-breakdown` | pending owner approval; gated by Task 15's bridge-first release order |
 | D25 | preserve | History and attribution | `docs/superpowers/{plans,specs}` (6 files), `docs/assets` (9 images), the fork's upstream attribution (`danielhanold/superspec` at `e1c8f41`, borrowed finalize logic from `obra/superpowers` at `f2cbfbe`) | The build must not own or delete these; the fork guide and root README keep the attribution | Readers, license, inbound links | preserve |
 | D26 | preserve | Review Focus invariants | (1) relative links survive file and CLI delivery; (2) a conditional reset does not hide a content cycle; (3) a shared file reached by a longer route still fails depth; (4) a session after the last tick still finds the implementation command; (5) a stopped head review never marks a draft ready | Each has a test or validation in Tasks 3, 5, 6 and 9–11; dropping one changes behavior | Build gates, tests | preserve |
@@ -65,9 +65,10 @@ owner's words and date. Until an answer exists the migration keeps the baseline 
    version/install contradictions and template gloss. D19 was answered 2026-12-16
    (OpenSpec CLI 2.3+ with 2.3.0 tested; CI pins 2.3.0; consumer setup wording
    tracked in issue #195); D28, D29 and D30 are separately answerable.
-4. **D23, D32** — the consumer's local Ready-gate policy and the post-tick pointer conflict.
-   D10 was answered 2026-12-16 (owner approved moved-head re-review rule); Task 15 needs the
-   others before a consumer update or a C7 compatibility claim.
+4. **D32** — the post-tick pointer conflict. D10 and D23 were answered 2026-12-16 (moved-head
+   re-review rule; required-checks-only Ready gate adopted globally in the fork monitor,
+   consumer-local edit retired and tracked in bridge issue #195); Task 15 needs the
+   remaining answer before a consumer update or a C7 compatibility claim.
 5. **D7, D14, D16, D17, D18, D31, D33** — preserves and deduplications that are safe only
    while every constraint stays visible in Tasks 4–11.
 
@@ -107,7 +108,7 @@ The owner approved the change design, proposal and specs and authorized implemen
 - **D10** was **owner approved 2026-12-16 and implemented (static tests only)**: `src/shipping/procedures/moved-head.md` defines `<reviewed>` as local HEAD after review-owned fix/listing commits and before tests/push (for a cleared stop, the commit with `check round: clean` and its listings, derived from that commit on resume and never current HEAD), records a moved PR head without a new review only for automatic clean merges without conflict resolution or manual edits (including base/pull-merge bringing remote commits; `git rev-list --first-parent --no-merges <reviewed>..<PR head>` empty and `git show --format= --remerge-diff <merge>` empty), and requires a new head review after syncing to the PR head for conflict-resolution, monitoring-fix, other non-merge or unexpected changes (`tests/shipping.test.ts` covers the conditional links, criteria, git behavior, budgets and decision log). The scripted self-hosting rehearsal never moves the PR head; D10 remains static evidence only, and the owner waiver covers only the PR17/marker gap.
 - **D19** was **owner approved 2026-12-16 and implemented**: README and the installation guide state OpenSpec CLI 2.3+ (tested with 2.3.0; compatible with 2.3+) and Superpowers 7.0.2; CI pins 2.3.0. The consumer `superspec-setup` 2.2.0 wording update is tracked in bridge issue #195 and not modified here.
 - **D20** template gloss: the authored spec template uses the English `must contain SHALL or MUST` wording; cosmetic owner disposition remains recorded above.
-- **D23** remains **pending owner decision**: the consumer's local Ready-gate policy (required-check gating) remains consumer-local and was not adopted into the fork; no behavioral change is made on the consumer's behalf.
+- **D23** was **owner approved 2026-12-16 and implemented**: `src/shipping/procedures/monitor.md` now owns the required-checks-only Ready gate globally — no conflict and no unaddressed write-access comment; every required base check reported for the PR head from rulesets and classic protection together; with none required no check gates and none is read; otherwise `gh pr checks <n> --required` gates (0 green, 8 pending, 1 failing), and a non-required check is not waited for. The consumer-local Ready-gate edit is retired; bridge issue #195 is to remove/reconcile it (not modified here).
 - **D28–D30** remain **pending owner decision**: the staged documentation describes the published `superspec-setup` path, the `.superspec-source.yaml` stamp/update/migrate path and the observed `--scope project` requirement without changing runtime or setup behavior.
 - **D32** post-tick pointer conflict: active post-tick implementation handoff is verified by the Task 6 tests and copy validation; the archived `tasks.md` relative closing-link depth is the accepted A5 limitation recorded in [review.md](review.md), with the residual risk limited to manually following the archived copy link.
 - **D1, D11–D18, D25–D27 and D31 preserves** were honored; no behavior outside the approved change was adopted.
@@ -121,7 +122,7 @@ Owner-confirm items remain open where the historical rows say pending or where t
 - **A5** (archived `tasks.md` relative closing link one level deeper) is **controller-accepted for the candidate and awaits owner confirmation**, with the residual risk limited to a reader manually following the archived copy link; active post-tick handoff is test/copy verified.
 - **D10** was **owner approved 2026-12-16 and implemented (static tests only)**: moved PR head after review is recorded without a new review only for automatic clean merges without conflict resolution or manual edits, verified by empty `git rev-list --first-parent --no-merges <reviewed>..<PR head>` and empty `git show --format= --remerge-diff <merge>` per first-parent merge; conflict-resolution, monitoring-fix, other non-merge or unexpected changes are reviewed again on the synced PR head before recording. Cleared-stop resume derives `<reviewed>` from the commit that wrote `check round: clean`, never current HEAD. Selfhost rehearsal never moves the head; owner waiver covers only PR17/marker gap.
 - **D19** was **owner approved 2026-12-16 and implemented**: authored README/installation docs state OpenSpec CLI 2.3+ (tested with 2.3.0; compatible with 2.3+) and Superpowers 7.0.2; CI pins 2.3.0; consumer `superspec-setup` 2.2.0 wording tracked in issue #195, not modified here.
-- **D23** remains pending owner decision: the consumer-local Ready-gate required-check policy remains consumer-local.
+- **D23** was **owner approved 2026-12-16 and implemented**: the required-checks-only Ready gate is now the fork's policy in `src/shipping/procedures/monitor.md`; the consumer-local edit is retired and bridge issue #195 is to remove/reconcile it (not modified here).
 - **D28–D30** remain pending owner decision: staged docs describe the published setup/stamp/project-scope behavior without runtime change.
 - **D24/D33** consumer bridge patches remain gated to Task 15's bridge-first release order.
 - **2a/default executor and per-task reviews** were not live-exercised in any trial (Trial 2 attempted 2a and hit the subagent depth limit; Trial 3 chose 2b without attempting 2a; Trials 4/5 are focused finalize re-entry); static tests/review cover them. The live-unexercised path list is recorded in [review.md](review.md) (per-artifact reviews, switching Re-check, catch-up reviews, late owner request, stop/clear, check round, failed retry/fallback, comments/conflicts, verify FAIL, merge-locally escape, post-ready/auto-merge).
@@ -139,7 +140,9 @@ No unapproved behavioral change is adopted by this final evidence; no credential
 - **C1–C17:** every consumer contract has tested replacement revision, continued
   compatibility or pending owner gate evidence in [cutover.md](cutover.md); no
   owner-approved retirement was used.
-- **D23, D28–D30 and A5** remain pending/awaiting owner decisions as recorded
+- **D23** was **owner approved 2026-12-16 and implemented** in the fork monitor; its
+  consumer-local edit is retired and bridge issue #195 is to remove/reconcile it.
+- **D28–D30 and A5** remain pending/awaiting owner decisions as recorded
   above; no unapproved behavior was adopted at cutover. The local activation, build and
   self-hosting rehearsal are recorded in [cutover.md](cutover.md).
 
@@ -200,9 +203,9 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   issue #194 marker mapping holds. `authoring-check` required-check confirmation
   is satisfied: active ruleset `main` (id `29661843`) requires `authoring-check`
   on the default branch (confirmed 2026-12-16).
-- **D23, D28–D30, A5** remain pending/awaiting owner decisions; the
-  disposable update owner answer remains test-only and no consumer policy was
-  adopted into the schema.
+- **D28–D30, A5** remain pending/awaiting owner decisions; the
+  disposable update owner answer confirms the retired consumer-local edit and the
+  adopted required-only gate; no other consumer policy was adopted into the schema.
 
 
 ## C17 owner decision — option 1 child-role markers (2026-12-16)

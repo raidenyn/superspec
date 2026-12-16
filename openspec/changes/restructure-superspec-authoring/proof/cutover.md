@@ -449,7 +449,15 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   consumer `superspec-setup` 2.2.0 wording update is tracked in
   `raidenyn/agentic-development-skills` issue #195 and not modified here. D19 is
   no longer pending.
+- **D23 owner decision (2026-12-16):** owner adopted the consumer required-checks-only
+  Ready gate globally in `src/shipping/procedures/monitor.md` (no conflict, no
+  unaddressed write-access comment; every required base check reported for the PR
+  head from rulesets and classic protection together; none required means no check
+  gates and none is read; otherwise `gh pr checks <n> --required`, 0 green, 8
+  pending, 1 failing, non-required checks not waited). The consumer-local Ready-gate
+  edit is retired; `raidenyn/agentic-development-skills` issue #195 should
+  remove/reconcile it and was not modified here. D23 is no longer pending.
 - **Pending owner decisions:** Task 4.3 stays unticked pending the C17/issue #194
-  release; D23, D28–D30, A5 and the PR17/marker items recorded in
+  release; D28–D30, A5 and the PR17/marker items recorded in
   [decisions.md](decisions.md), [review.md](review.md) and [trial.md](trial.md)
   remain pending/awaiting owner confirmation.

@@ -65,21 +65,9 @@ APPLY_BEFORE=$?
 set -e
 echo "apply-before-exit=$APPLY_BEFORE"
 tail -1 "$WORK/../apply-before.out"
-echo "=== resolve conflict and owner local policy edit"
+echo "=== resolve conflict: take fork schema and retire consumer local Ready-gate edit"
 work=.git/superspec-update
 cp "$work/theirs/schema.yaml" "$work/result/schema.yaml"
-python3 - <<'PY'
-from pathlib import Path
-p=Path('.git/superspec-update/result/procedures/monitor.md')
-s=p.read_text()
-old_mon='Failed check/conflict/unaddressed: [monitoring fixes](monitor-fixes.md); commit/tests/push.'
-new_mon='Failed required check/conflict/unaddressed: [monitoring fixes](monitor-fixes.md); a failed check that is not required goes in the report; commit/tests/push.'
-assert old_mon in s; s=s.replace(old_mon,new_mon)
-old_gate='- **Ready gate**: no failing/unfinished check, conflict (`gh pr view <n> --json mergeable` ≠ `CONFLICTING`; `UNKNOWN` re-read), unaddressed write-access comment; wait until required base checks are reported for the PR head (rulesets `gh api repos/<owner>/<repo>/rules/branches/<base>` `required_status_checks`; classic `gh api repos/<owner>/<repo>/branches/<base> --jq \'.protection.required_status_checks.contexts\'`), none required waits two minutes after push; `gh pr checks <n>`: 0 green, 8 pending, 1 failing; `no checks reported` green.'
-new_gate='- **Ready gate**: no failing or unfinished required check, conflict (`gh pr view <n> --json mergeable` ≠ `CONFLICTING`; `UNKNOWN` re-read), unaddressed write-access comment; wait until required base checks are reported for the PR head (rulesets `gh api repos/<owner>/<repo>/rules/branches/<base>` `required_status_checks`; classic `gh api repos/<owner>/<repo>/branches/<base> --jq \'.protection.required_status_checks.contexts\'`); with none required, no check gates the PR: read none; otherwise read `gh pr checks <n> --required`: 0 green, 8 pending, 1 failing; a check that is not required is not waited for.'
-assert old_gate in s; s=s.replace(old_gate,new_gate)
-p.write_text(s)
-PY
 echo "=== apply after resolution"
 sh "$WORK/../update-apply.sh" > "$WORK/../apply.out" 2>&1
 tail -3 "$WORK/../apply.out"
@@ -100,7 +88,7 @@ REPORT_PATH="openspec/superspec-updates/$DATE-$(printf '%s' "$THEIRS" | cut -c1-
   echo "- Source: https://github.com/raidenyn/superspec"
   echo "- Base: $BASE (install stamp)"
   echo "- Fork commit: $THEIRS"
-  echo "- Consistency check: 3 changed files read, 1 finding (owner answered: required-only Ready-gate policy kept in the moved monitoring owner)"
+  echo "- Consistency check: 3 changed files read, 1 finding (owner answered: the consumer's local required-only Ready-gate edit is retired; the fork's procedures/monitor.md now owns the required-checks-only gate globally)"
   echo
   echo "| Source file | Change | Kind | Destination file | Owner's answer |"
   echo "|---|---|---|---|---|"
@@ -118,12 +106,11 @@ REPORT_PATH="openspec/superspec-updates/$DATE-$(printf '%s' "$THEIRS" | cut -c1-
     esac
     ans="-"
     if [ "$rel" = schema.yaml ]; then
-      ch="conflict; owner took the fork's schema and moved the local Ready-gate policy to procedures/monitor.md"
-      ans="take the fork's schema; keep the required-only Ready-gate policy in procedures/monitor.md"
+      ch="conflict; owner took the fork's schema and retired the local Ready-gate edit (the fork's procedures/monitor.md now owns the required-only gate)"
+      ans="take the fork's schema; retire the local Ready-gate edit since the fork now implements it"
     fi
     printf '| %s | %s | %s | %s | %s |\n' "$src" "$ch" "$k" "$dest" "$ans"
   done < "$work/status"
-  echo "| openspec/schemas/superspec/procedures/monitor.md | local edit added to the fork's monitoring owner: failed required checks only and required-only Ready gate | taken from the fork (owner edit) | openspec/schemas/superspec/procedures/monitor.md | keep the required-only Ready-gate policy from the consumer's old schema.yaml |"
   echo
   echo "## Differences the replace dropped (local edits and fork changes alike)"
   echo
@@ -138,7 +125,7 @@ echo "update-commit=$UPDATE_COMMIT"
 git log --oneline -3
 cat openspec/schemas/superspec/.superspec-source.yaml
 echo "local-edit-preserved=$(grep -c 'consumer local edit: keep this design note' openspec/schemas/superspec/templates/design.md)"
-echo "owner-monitor-edit=$(grep -c 'required-only\|required check' openspec/schemas/superspec/procedures/monitor.md)"
+echo "fork-required-gate=$(grep -c 'with none required, no check gates the PR: read none' openspec/schemas/superspec/procedures/monitor.md)"
 echo "report=$REPORT"
 cp "$REPORT" "$WORK/../update-report.md"
 echo "=== rollback schema first"

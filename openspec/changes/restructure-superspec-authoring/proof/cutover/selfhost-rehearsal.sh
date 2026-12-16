@@ -213,7 +213,12 @@ PY
   echo "edited"
   exit 0
 fi
-if [ "$sub1" = "pr" ] && [ "$sub2" = "checks" ]; then echo "no checks reported"; exit 0; fi
+if [ "$sub1" = "pr" ] && [ "$sub2" = "checks" ]; then
+  case "$*" in
+    *--required*) echo "no required checks reported"; exit 0;;
+    *) echo "BLOCKED: rehearsal policy reads no non-required check" >&2; exit 1;;
+  esac
+fi
 if [ "$sub1" = "pr" ] && { [ "$sub2" = "ready" ] || [ "$sub2" = "merge" ]; }; then
   echo "BLOCKED: rehearsal stops before ready/merge" >&2; exit 1
 fi
@@ -538,18 +543,24 @@ print(f"checkout={repo}; archived={archived}; step6_reached=yes; step7_done={'ye
 PY
 )"
 echo "scripted-reentry-1: $LOCATE_1" >> "$EVID/summary.txt"
-# step 8 ready gate checks
+# step 8 ready gate checks (rulesets + classic protection; no required checks -> read none)
 gh pr view 1 --json state,isDraft,mergeable,headRefOid,baseRefName,comments,reviews,reviewRequests,autoMergeRequest > "$EVID/monitor-pr.json"
 gh api repos/rehearsal/superspec/rules/branches/main > "$EVID/monitor-rules.json"
 gh api repos/rehearsal/superspec/branches/main --jq '.protection.required_status_checks.contexts' > "$EVID/monitor-classic-rules.json"
-gh pr checks 1 > "$EVID/monitor-checks.out"
-python3 - "$EVID/monitor-pr.json" "$EVID/monitor-checks.out" <<'PY'
+python3 - "$EVID/monitor-pr.json" "$EVID/monitor-rules.json" "$EVID/monitor-classic-rules.json" <<'PY'
 import json, sys
 pr=json.load(open(sys.argv[1]))
-checks=open(sys.argv[2]).read()
+rules=json.load(open(sys.argv[2]))
+classic=open(sys.argv[3]).read().strip()
+required=set()
+for rule in rules:
+    if rule.get('type')=='required_status_checks':
+        required.update(rule.get('parameters',{}).get('required_status_checks',[]))
+if classic:
+    required.update(x for x in classic.splitlines() if x)
+assert not required, f'rehearsal expected no required checks, got {required}'
 assert pr['mergeable'] != 'CONFLICTING'
 assert pr['comments'] == [] and pr['reviews'] == []
-assert 'no checks reported' in checks or checks.strip() == ''
 print('ready-gate-holds')
 PY
 # step 9 head review (scripted mock in-session tool)

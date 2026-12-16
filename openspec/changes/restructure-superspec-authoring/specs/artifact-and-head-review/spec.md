@@ -590,3 +590,18 @@ Every review child prompt and the writable post-cap fixer prompt SHALL carry exa
 - **WHEN** a review round's child fails and is retried or falls back
 - **THEN** the retry and fallback prompts keep the review's marker
 - **AND** when the writable post-cap fixer's child fails and is retried or falls back, its retry and fallback prompts keep `<!-- superspec:child-role=writer -->`
+
+### Requirement: The ready gate waits only on required checks
+The ready gate SHALL hold only with no conflict, no unaddressed write-access comment and every required base check reported for the PR head, reading rulesets and classic protection together. With no required checks, no check SHALL gate the PR and no check result SHALL be read. Otherwise `gh pr checks <n> --required` SHALL gate: 0 green, 8 pending, 1 failing. A check that is not required SHALL NOT be waited for.
+
+#### Scenario: Base requires no checks
+- **WHEN** the base branch's rulesets and classic protection require no status checks
+- **THEN** the ready gate reads no check result and holds when there is no conflict and no unaddressed write-access comment
+
+#### Scenario: Required checks are reported
+- **WHEN** the base branch requires a check and it is reported for the PR head
+- **THEN** the gate reads `gh pr checks <n> --required` and holds only on exit 0; exit 8 waits and exit 1 fails the gate
+
+#### Scenario: Non-required check is pending or failing
+- **WHEN** a check not required by the base branch is still running or has failed
+- **THEN** the ready gate does not wait for it and it does not gate the PR
