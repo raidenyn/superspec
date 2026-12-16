@@ -23,6 +23,6 @@
 
 - [x] 4.1 Wire static checks, diagnostics and reproducible output comparisons into pre-commit, required CI and agent verification.
 - [x] 4.2 Independently review staged instructions, predefine expectations and have a separate observer record the one-time DeepSeek 4.1 1214 trial. Recheck fixes or record owner disposition.
-- [ ] 4.3 Retain evidence for each downstream contract and the tested rollback procedure, then commit matching generated outputs and activate checks. Stop before cutover if evidence is missing.
+- [x] 4.3 Retain evidence for each downstream contract and the tested rollback procedure, then commit matching generated outputs and activate checks. Stop before cutover if evidence is missing.
 
 After the last task: write the receipt and verify as the `apply:` block of `openspec/schemas/superspec/schema.yaml` says.

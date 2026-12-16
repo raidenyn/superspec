@@ -8,4 +8,4 @@
 - [ ] 2.1 <!-- Task description -->
 - [ ] 2.2 <!-- Task description -->
 
-After the last task: write the receipt and verify as the `apply:` block of `openspec/schemas/superspec/schema.yaml` says.
+After the last task: [resume the implementation command](../../schemas/superspec/schema.yaml "apply:") and write the [receipt](../../schemas/superspec/schema.yaml "artifacts[id=apply].instruction"); then verify as the command says.

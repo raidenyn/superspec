@@ -38,3 +38,13 @@ repos:
 
   # Makes sure files end in a newline and only a newline.
   - id: end-of-file-fixer
+
+- repo: local
+  hooks:
+  # Verifies authored sources, generated schema and docs, budgets and copy-only delivery.
+  - id: authoring-check
+    name: authoring check
+    entry: pnpm check
+    language: system
+    pass_filenames: false
+    always_run: true

@@ -133,3 +133,18 @@ Owner-confirm items remain open where the historical rows say pending or where t
 - **2a/default executor and per-task reviews** were not live-exercised in any trial (Trial 2 attempted 2a and hit the subagent depth limit; Trial 3 chose 2b without attempting 2a; Trials 4/5 are focused finalize re-entry); static tests/review cover them. The live-unexercised path list is recorded in [review.md](review.md) (per-artifact reviews, switching Re-check, catch-up reviews, late owner request, stop/clear, check round, failed retry/fallback, comments/conflicts, verify FAIL, merge-locally escape, post-ready/auto-merge).
 
 No unapproved behavioral change is adopted by this final evidence; no credentials or raw environment/session dumps are recorded.
+
+
+## Task 15 cutover status (2026-12-16)
+
+- **D24/D33 consumer bridge:** the bridge patch is recorded and locally tested in
+  [cutover.md](cutover.md) and [cutover/consumer-bridge.patch](cutover/consumer-bridge.patch)
+  (SHA-256 `2742659ab551fee9cbd8deed013dedab893bb6ecf4a6b07a6912bd9de6bea146`); the
+  external `raidenyn/agentic-development-skills` release/merge remains an owner/PR gate
+  before consumer schema publication, and the external checkout was not modified.
+- **C1–C17:** every consumer contract has tested replacement revision, continued
+  compatibility or pending owner gate evidence in [cutover.md](cutover.md); no
+  owner-approved retirement was used.
+- **D19, D23, D28–D30, D10 and A5** remain pending/awaiting owner decisions as recorded
+  above; no unapproved behavior was adopted at cutover. The local activation, build and
+  self-hosting rehearsal are recorded in [cutover.md](cutover.md).

@@ -1,0 +1,31 @@
+source-revision 522d4a5480fbe202592822ae71726994ff139959
+candidate-digest 77b652fbbeb66f39201933cbc8f98aba9bbb6a28640f87a2e3e238c322bcfc13
+bridge-patch-digest 2742659ab551fee9cbd8deed013dedab893bb6ecf4a6b07a6912bd9de6bea146
+main-base 522d4a5480fbe202592822ae71726994ff139959
+overlay-head 4b288bebc2a96d8ae34417571eed065f5aeea9d2
+review-attempt-1-exit=1
+review-attempt-2-exit=0
+whole-branch-verdict: Verdict: 0 critical, 0 high, 0 low
+apply-receipt-head 7f680c72ed3e99739cc19fef293179c09be11a60
+checked-tree f7c3290334e171f2a9e5c0ab0ec9740c953a357f
+verify-head 7f680c72ed3e99739cc19fef293179c09be11a60
+verify-commit-head f863296f1968be78c6a7cfbebc938e3e58d1f152
+gate-pass checked-tree=f7c3290334e171f2a9e5c0ab0ec9740c953a357f
+archive-head 8eb13f235d29aa79f719ff851c59200932d7bfe3
+archived-path openspec/changes/archive/2026-12-16-restructure-superspec-authoring
+draft-pr-url https://github.com/rehearsal/superspec/pull/1
+draft-pr-commit 9d68191c446a4a641a61d777be38ecf27111fe00
+reentry-1: checkout=/tmp/opencode/selfhost-rehearsal-run; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step6_reached=yes; step7_done=yes; next=step 8 Monitor draft
+head-review-line Head review: 1 rounds, reviewer rehearsal-model, clean, head 9d68191c446a4a641a61d777be38ecf27111fe00
+head-review-verdict Verdict: 0 critical, 0 high, 0 low
+reentry-1-stop=stopped before step 10 Ready; no gh pr ready or gh pr merge call
+reentry-2: checkout=/tmp/opencode/selfhost-rehearsal-run; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step9_done=yes; next=step 10 Ready; stop=before Ready
+final-head 9d68191c446a4a641a61d777be38ecf27111fe00
+mock-gh-calls:
+pr create --draft --base main --head change/restructure-superspec-authoring --title feat: superspec authoring restructuring --body-file /tmp/opencode/selfhost-evidence-run/pr-body.md
+pr view 1 --json state,isDraft,mergeable,headRefOid,baseRefName,comments,reviews,reviewRequests,autoMergeRequest
+api repos/rehearsal/superspec/rules/branches/main
+api repos/rehearsal/superspec/branches/main --jq .protection.required_status_checks.contexts
+pr checks 1
+pr view 1 --json headRefOid --jq .headRefOid
+pr edit 1 --body-file /tmp/opencode/selfhost-evidence-run/pr-body-edited.md
