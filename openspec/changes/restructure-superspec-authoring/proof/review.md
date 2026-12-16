@@ -191,7 +191,7 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
     `references/selection.md#opencode-variants` (linked by `references/opencode.md`).
     That pass's candidate tree digest was `bffcb4ab…` (source `6fb9c9c…`); tests
     passed 239/239. The child-role marker pass supersedes it below with candidate
-    `f73046fe…` (source `bd65ab0…`) and 242/242 tests.
+    `f73046fe…` (source `eae7ef0…`) and 242/242 tests.
   - **Minor fixes:** rehearsal title now says after schema replacement; verify test
     count is read from the log rather than hardcoded; baseline setup and rollback
     rerun against published main `92b4d03` (live consumer stamp base `80a310b` noted
