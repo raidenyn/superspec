@@ -504,3 +504,33 @@ critical or high finding. The rule SHALL be stated once, in the delivered shared
   including its step 2 stub for the executor's reviews, are searched for
   `Verdict: <n> critical, <n> high, <n> low`
 - **THEN** none contains it, and `rules/review.md` does
+
+## ADDED Requirements
+
+### Requirement: Review child prompts carry one role marker
+Every review child prompt and the writable post-cap fixer prompt SHALL carry exactly one role marker as its first non-whitespace line: `<!-- superspec:child-role=reviewer-docs -->`, `<!-- superspec:child-role=reviewer-implementation -->` or `<!-- superspec:child-role=writer -->`. Only that line counts; quoted material later is ignored, and other child prompts stay unmarked. Check rounds inherit the review's role; retries and fallbacks keep the failed child's role.
+
+#### Scenario: Planning and breakdown review prompts
+- **WHEN** Superspec starts a planning, batched, catch-up or breakdown review child
+- **THEN** its prompt's first non-whitespace line is `<!-- superspec:child-role=reviewer-docs -->`
+
+#### Scenario: Apply and head review prompts
+- **WHEN** Superspec starts an apply task, apply whole-branch or head review child
+- **THEN** its prompt's first non-whitespace line is `<!-- superspec:child-role=reviewer-implementation -->`
+
+#### Scenario: Writable post-cap fixer prompt
+- **WHEN** Superspec starts the writable post-cap fixer
+- **THEN** its prompt's first non-whitespace line is `<!-- superspec:child-role=writer -->`
+
+#### Scenario: First non-whitespace line only
+- **WHEN** a prompt has leading whitespace and quotes or includes other role markers later in its text or inputs
+- **THEN** only the first non-whitespace line counts, quoted material is ignored, and implementers or other child prompts stay unmarked
+
+#### Scenario: Check round inherits the role
+- **WHEN** a check round runs for a planning, batched, catch-up, breakdown or head review
+- **THEN** its prompt uses that review's marker
+
+#### Scenario: Retry and fallback keep the failed child's marker
+- **WHEN** a review round's child fails and is retried or falls back
+- **THEN** the retry and fallback prompts keep the review's marker
+- **AND** when the writable post-cap fixer's child fails and is retried or falls back, its retry and fallback prompts keep `<!-- superspec:child-role=writer -->`

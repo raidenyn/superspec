@@ -5,7 +5,7 @@ type: procedure
 
 # Retry and fallback
 
-When a round has failed, retry it once on the same reviewer. The retry and any fallback child prompt keep the review's role marker by the [child role marker](../references/child-role.md "required"). A call killed by the host's time limit is rerun once the same way; that rerun is the round's retry, and if it is killed too, the round has failed. A failed round gives no findings, even if its output holds some, and does not count as a round, toward the cap or as a round with no critical or high finding.
+When a round has failed, retry it once on the same reviewer. The retry and any fallback child prompt keep the failed child's marker by the [child role marker](../references/child-role.md "required"): the review's role for a round, `writer` for the writable post-cap fixer. A call killed by the host's time limit is rerun once the same way; that rerun is the round's retry, and if it is killed too, the round has failed. A failed round gives no findings, even if its output holds some, and does not count as a round, toward the cap or as a round with no critical or high finding.
 
 When the chosen reviewer, unless it is already on the session's own model, fails a round and that round's retry, run the rest of this review, rounds already completed still counting, on a separate child on the session's own model id, at the session's effort where exposed, else without an effort flag, started with the session host's in-session subagent tool whatever the chosen reviewer's model.
 

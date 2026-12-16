@@ -40,6 +40,10 @@ Run `pnpm check` at pre-commit, required CI and agent verification. Reject stale
 - Source and rendered bodies including human prose: ≤500 words, <500 lines. Measure manifest instructions individually.
 - Instruction plus template: ≤800 words. After expansion each step, entry point or conditional target starts at hop zero with 1,500 words including template and transitive required bodies. Reject a third required edge (step → A → B → C). Conditional edges reset both limits. Count shared required files once per unit, inline copies every time. `pnpm stats` reports total reach.
 
+### Child role markers
+
+Review children and the writable post-cap fixer start with one exact role marker as their first non-whitespace line, owned by one reference; implementers and other child prompts stay unmarked.
+
 ## Risks / Trade-offs
 
 Static matches miss paraphrases. Review each simplification’s before/after, rationale, consumers and evidence.

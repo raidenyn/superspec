@@ -244,12 +244,13 @@ test('every child prompt carries its role marker from one shared owner', () => {
   contains(role, '<!-- superspec:child-role=reviewer-implementation -->');
   contains(role, '<!-- superspec:child-role=writer -->');
   matches(role, /first non-whitespace line/);
-  matches(role, /no text before it and no conflicting role marker in the prompt/);
+  matches(role, /Only that line counts; quoted material later is ignored/);
+  matches(role, /Implementers and other child prompts stay unmarked/);
   matches(role, /planning, batched, catch-up and breakdown reviews/);
   matches(role, /apply task and whole-branch reviews, and head reviews/);
   matches(role, /writable post-cap fixer/);
   matches(role, /A check round inherits the role of the review it checks/);
-  matches(role, /Retries and fallbacks keep the role/);
+  contains(role, "A failed child keeps its marker on retry and fallback: the review's role for a round, `writer` for the writable post-cap fixer");
 
   for (const [id, text] of state().output.bodies) {
     if (id === 'child-role') continue;
@@ -263,7 +264,7 @@ test('every child prompt carries its role marker from one shared owner', () => {
   matches(round, /review's child role from the \[child role marker\]/);
   matches(round, /Start its prompt with that role's marker/);
   assert.equal(readTo('fallback-retry', 'child-role')?.kind, 'required');
-  matches(body('fallback-retry'), /retry and any fallback child prompt keep the review's role marker by the \[child role marker\]/);
+  matches(body('fallback-retry'), /retry and any fallback child prompt keep the failed child's marker by the \[child role marker\]\([^)]*\): the review's role for a round, \`writer\` for the writable post-cap fixer/);
 
   for (const [id, text] of [
     ['planning-review', body('planning-review')],
@@ -286,6 +287,7 @@ test('every child prompt carries its role marker from one shared owner', () => {
 
   assert.equal(readTo('fix', 'child-role')?.kind, 'required');
   matches(fix, /Start its prompt with the \`writer\` marker from the \[child role marker\]/);
+  matches(fix, /keeping its \`writer\` marker on retry and fallback/);
 
   assert.equal(readTo('apply-review', 'child-role')?.kind, 'required');
   assert.equal(readTo('apply-review-prompt', 'child-role')?.kind, 'required');

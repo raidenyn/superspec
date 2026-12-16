@@ -36,7 +36,7 @@ Source: criteria
 ## Decided without you
 
 Mode: per-artifact (criteria).
-- Cutover draft gate: keep this PR draft; do not run `gh pr ready`, arm auto-merge or merge until the external `raidenyn/agentic-development-skills` bridge patch is released and merged (including the C17 writable-child-guard decision) and the repository administrator confirms `authoring-check` is required on the integration branch by the active ruleset or branch protection.
+- Cutover draft gate: open the cutover PR as a draft and keep it a draft; do not run `gh pr ready`, arm auto-merge or merge until the external `raidenyn/agentic-development-skills` bridge patch is released and merged (including the C17 option 1 child-role marker mapping tracked in issue #194) and the repository administrator confirms `authoring-check` is required on the integration branch by the active ruleset or branch protection.
 
 ## Open Questions
 
