@@ -112,3 +112,26 @@ The `change.apply.completed` lifecycle action and trigger in `openspec/config.ya
 #### Scenario: Apply completion entry point
 - **WHEN** the fallback or lifecycle action is followed
 - **THEN** the agent writes `apply.md` by the receipt procedure and follows the verify instruction and convergence loop
+
+### Requirement: Apply completion entry is safe on re-entry
+The apply-completed entry SHALL begin with the shared question boundary and stop check, complete any outstanding whole-branch review before writing the receipt, and act only on the first matching state: no receipt (write iteration 1), missing or stale verify (verify and converge), same-iteration PASS or PASS_WITH_WARNINGS (go to finalize with no receipt rewrite), or FAIL (converge to the next receipt iteration and verify; iteration > 5 stops and reports).
+
+#### Scenario: Shared obligations and whole-branch review precede the receipt
+- **WHEN** the lifecycle action or tasks fallback runs after the last task
+- **THEN** the entry starts with the question boundary and stop check, and completes any outstanding whole-branch review before writing a receipt
+
+#### Scenario: No receipt yet
+- **WHEN** `apply.md` does not exist after the whole-branch review is complete
+- **THEN** the entry writes iteration 1 by the receipt procedure before verify
+
+#### Scenario: Re-entry after passing verify
+- **WHEN** the entry runs with `apply.md` and a same-iteration `verify.md` whose Overall Decision is `PASS` or `PASS_WITH_WARNINGS`
+- **THEN** it rewrites no receipt and goes to finalize and ship resume
+
+#### Scenario: Missing or stale verify
+- **WHEN** `apply.md` exists but `verify.md` is missing or its `Iteration` differs from `apply.md`
+- **THEN** it produces verify by the verify instruction and convergence without rewriting the receipt first
+
+#### Scenario: Failing verify
+- **WHEN** `verify.md` has the same iteration and Overall Decision `FAIL`
+- **THEN** convergence fixes code or artifacts or adds tasks, commits, writes the next receipt iteration and verifies again, stopping and reporting at iteration > 5

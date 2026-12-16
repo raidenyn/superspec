@@ -151,7 +151,7 @@ For tasks 7–12, exercise the migrated subset with a test-only workflow and min
 **Files:** `src/docs/{tutorials/first-change,guides/installation,concepts/workflow,reference/layout,reference/fork,contributing/authoring}.md`, `tests/docs.test.ts`, staged `README.md` draft in `proof/`.
 
 - [ ] Test that changing a shared rule updates its guide quotation, human links resolve, and no docs-only file enters the schema. Run red.
-- [ ] Migrate `docs/{workflow,workflow-details,workflow-mermaid,project-layout}.md`, schema README and integration rationale, preserving upstream attribution. Split topics as budgets require. Preserve historical `docs/superpowers/` and `docs/assets/`; record redirects or replacements for current pages. Explain optional search and authoring targets.
+- [ ] Migrate `docs/{workflow,workflow-details,workflow-mermaid,project-layout}.md`, schema README and integration rationale, preserving upstream attribution. Split topics as budgets require. Historical `docs/superpowers/` and `docs/assets/` are removed by the D25 owner override 2026-12-16 (not preserved); record removals/replacements for current pages; no redirect stubs remain. Explain optional search and authoring targets.
 - [ ] Run green and commit.
 
 ## Task 13: Static acceptance (4.1)

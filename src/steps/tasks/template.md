@@ -13,4 +13,4 @@ type: template
 - [ ] 2.1 <!-- Task description -->
 - [ ] 2.2 <!-- Task description -->
 
-After the last task: follow the `change.apply.completed` lifecycle action when configured; otherwise write the receipt as `artifacts[id=apply].instruction`. Follow the `apply:` block of `openspec/schemas/superspec/schema.yaml`; then verify as it says.
+After the last task: when the apply-completed lifecycle action for `openspec/schemas/superspec/entrypoints/apply-completed.md` is configured, follow it; otherwise follow the `apply:` block of `openspec/schemas/superspec/schema.yaml`, write the receipt as its `artifacts[id=apply].instruction` says, then verify.

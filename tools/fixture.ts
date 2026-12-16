@@ -725,6 +725,29 @@ function handoffRole(handoff: Handoff): HandoffRole {
  * manifest path and the receipt and command keys. It must not rely on a
  * clickable relative link, which would resolve one level deeper after archive.
  */
+function checkLifecycleTarget(files: Map<string, string>, diagnostics: string[]): void {
+  const target = files.get(APPLY_COMPLETED_ENTRYPOINT);
+  if (target === undefined) {
+    diagnostics.push(
+      `${APPLY_COMPLETED_ENTRYPOINT}: lifecycle target apply-completed.md is missing from the copied schema`,
+    );
+    return;
+  }
+  if (
+    /\bdo nothing\b/i.test(target) ||
+    !/\bquestion boundary\b/i.test(target) ||
+    !/\bstop check\b/i.test(target) ||
+    !/\bwhole-branch review\b/i.test(target) ||
+    !/\breceipt\b/i.test(target) ||
+    !/\bverify\b/i.test(target) ||
+    !/\bconvergence\b/i.test(target)
+  ) {
+    diagnostics.push(
+      `${APPLY_COMPLETED_ENTRYPOINT}: lifecycle target does not carry apply-completion instructions`,
+    );
+  }
+}
+
 function checkTasksPostTickFallback(
   files: Map<string, string>,
   manifest: Manifest,
@@ -750,7 +773,8 @@ function checkTasksPostTickFallback(
     );
     return;
   }
-  const lines = (files.get(templatePath) ?? '')
+  const text = files.get(templatePath) ?? '';
+  const lines = text
     .split(/\r?\n/)
     .filter((line) => line.startsWith(POST_TICK_PREFIX));
   if (lines.length !== 1) {
@@ -763,29 +787,52 @@ function checkTasksPostTickFallback(
   if (/\]\([^)]*\)/.test(line)) {
     diagnostics.push(`${templatePath}: post-tick fallback must be plain text, not a Markdown link`);
   }
+  if (/\[[^\]]*\]\[[^\]]*\]/.test(line) || /^\s*\[[^\]]+\]:/m.test(text)) {
+    diagnostics.push(`${templatePath}: post-tick fallback must not use a reference-style link`);
+  }
+  if (/(?:^|[^.\w])\.\.\//.test(line)) {
+    diagnostics.push(
+      `${templatePath}: post-tick fallback must use repository-root paths, not relative paths`,
+    );
+  }
+  const lifecycleTarget = `\`${APPLY_COMPLETED_ENTRYPOINT}\``;
+  if (!line.includes(lifecycleTarget)) {
+    diagnostics.push(
+      `${templatePath}: post-tick fallback is missing the exact lifecycle target "${lifecycleTarget}" inside backticks`,
+    );
+  }
+  if (!/\bapply-completed\s+lifecycle\s+action\b/i.test(line)) {
+    diagnostics.push(
+      `${templatePath}: post-tick fallback is missing the apply-completed lifecycle clause`,
+    );
+  }
   if (!line.includes(SCHEMA_MANIFEST)) {
     diagnostics.push(
       `${templatePath}: post-tick fallback is missing the exact manifest path "${SCHEMA_MANIFEST}"`,
     );
   }
-  const sentences = line.split(/\.\s+/);
-  const receiptRole = sentences.some(
-    (sentence) => /\breceipt\b/i.test(sentence) && sentence.includes(APPLY_RECEIPT_KEY),
-  );
-  const commandRole = sentences.some(
-    (sentence) =>
-      /\b(?:follow|resume|command)\b/i.test(sentence) &&
-      sentence.includes(APPLY_COMMAND_KEY) &&
-      sentence.includes(SCHEMA_MANIFEST),
-  );
+  const manifestPattern = SCHEMA_MANIFEST.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const receiptRole = new RegExp(
+    '\\bwrite\\s+the\\s+receipt\\s+as\\s+(?:its\\s+)?`artifacts\\[id=apply\\]\\.instruction`',
+    'i',
+  ).test(line);
+  const commandRole = new RegExp(
+    `\\bfollow\\s+the\\s+\`apply:\`\\s+block\\s+of\\s+\`${manifestPattern}\``,
+    'i',
+  ).test(line);
+  if (/\b(?:never|do not|don't|must not|cannot|skip|omit)\b[^.;]*\breceipt\b/i.test(line)) {
+    diagnostics.push(
+      `${templatePath}: post-tick fallback must tell the agent to write the receipt, not negate it`,
+    );
+  }
   if (!receiptRole) {
     diagnostics.push(
-      `${templatePath}: post-tick fallback receipt role is missing; expected a receipt sentence with "${APPLY_RECEIPT_KEY}"`,
+      `${templatePath}: post-tick fallback receipt role is missing; expected write the receipt as "${APPLY_RECEIPT_KEY}"`,
     );
   }
   if (!commandRole) {
     diagnostics.push(
-      `${templatePath}: post-tick fallback command role is missing; expected a follow or command sentence with "${APPLY_COMMAND_KEY}"`,
+      `${templatePath}: post-tick fallback command role is missing; expected follow the "apply:" block of "${SCHEMA_MANIFEST}"`,
     );
   }
   if (!/\bverify\b/i.test(line)) {
@@ -815,6 +862,7 @@ function checkPostTickHandoffs(
   bodies: ApplyBodies,
   diagnostics: string[],
 ): void {
+  checkLifecycleTarget(files, diagnostics);
   checkTasksPostTickFallback(files, manifest, diagnostics);
 
   const verifyArtifacts = manifest.artifacts.filter((artifact) => artifact.id === 'verify');
@@ -1191,10 +1239,10 @@ async function checkCli(
       );
     } else if (
       typeof action.instructions !== 'string' ||
-      !action.instructions.includes(APPLY_COMPLETED_ENTRYPOINT)
+      !action.instructions.includes(`\`${APPLY_COMPLETED_ENTRYPOINT}\``)
     ) {
       diagnostics.push(
-        `${CLI} ${postArgs.join(' ')}: lifecycle action "${LIFECYCLE_ACTION_ID}" does not point to ${APPLY_COMPLETED_ENTRYPOINT}`,
+        `${CLI} ${postArgs.join(' ')}: lifecycle action "${LIFECYCLE_ACTION_ID}" does not name ${APPLY_COMPLETED_ENTRYPOINT} in backticks`,
       );
     }
     if (commandBody !== undefined) {

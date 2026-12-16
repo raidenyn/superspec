@@ -6,7 +6,7 @@ SuperSpec is an opinionated OpenSpec schema. OpenSpec owns the artifact pipeline
 
 ## Install
 
-Install and update with the `superspec-setup` skill: it copies `openspec/schemas/superspec/` with a `.superspec-source.yaml` install stamp, supports project-scoped or machine-wide skills and handles updates and migration. Set `schema: superspec` in `openspec/config.yaml`, write `openspec/decision-policy.md`, register the `change.apply.completed` lifecycle action in `openspec/config.yaml` (see the installation guide), then run `openspec schemas` and `openspec validate --all`. See the [installation guide](docs/guides/installation.md).
+Install and update with the `superspec-setup` skill: it copies `openspec/schemas/superspec/` with a `.superspec-source.yaml` install stamp, supports project-scoped or machine-wide skills and handles updates and migration. Set `schema: superspec` in `openspec/config.yaml`, write `openspec/decision-policy.md`, register the `change.apply.completed` lifecycle action in `openspec/config.yaml` (see the [installation guide](docs/guides/installation.md)), then run `openspec schemas` and `openspec validate --all`.
 
 ## Workflow
 

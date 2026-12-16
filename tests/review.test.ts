@@ -221,6 +221,49 @@ test('stages every real review source and the five stable entry points', () => {
   assert.equal(readTo('plan-instruction', 'stop-check')?.kind, 'required');
 });
 
+test('apply-completed entry carries shared obligations, whole-branch review gap and idempotent re-entry', () => {
+  const entry = body('apply-completed');
+
+  assert.ok(
+    state().graph.edges.some(
+      (edge) =>
+        edge.from === 'apply-completed' && edge.to === 'step-entry' && edge.kind === 'include',
+    ),
+    'apply-completed must begin with the shared step entry',
+  );
+  contains(entry, 'Question boundary: follow the [question boundary]');
+  contains(entry, 'Stop check: before anything else in this step');
+  assert.equal(readTo('apply-completed', 'apply-review')?.kind, 'conditional');
+  assert.equal(readTo('apply-completed', 'apply-review-branch')?.kind, 'conditional');
+  assert.equal(readTo('apply-completed', 'apply-receipt-step')?.kind, 'required');
+  assert.equal(readTo('apply-completed', 'convergence')?.kind, 'required');
+  matches(entry, /if a whole-branch review is still outstanding, complete it/);
+  matches(entry, /do not write the receipt while a commit after the whole-branch review is unreviewed, and resume the ledger loop/);
+  matches(entry, /No `apply\.md` receipt: write it by the \[receipt procedure\]\([^)]*\) per `templates\/apply\.md` with `Iteration: 1`/);
+  matches(entry, /Receipt exists, but `verify\.md` is missing or its `Iteration` differs from `apply\.md`: produce `verify\.md`/);
+  matches(entry, /Same-iteration `verify\.md` Overall Decision is `PASS` or `PASS_WITH_WARNINGS`: rewrite nothing; go to finalize \(`openspec instructions finalize`\), which follows \[ship resume\]/);
+  matches(entry, /Same-iteration `verify\.md` Overall Decision is `FAIL`: follow convergence/);
+  matches(entry, /iteration > 5 stops and reports/);
+  assert.ok(
+    state().graph.edges.some(
+      (edge) =>
+        edge.from === 'apply-completed' &&
+        edge.to === 'verify-instruction' &&
+        edge.kind === 'handoff' &&
+        edge.destination?.kind === 'cli',
+    ),
+  );
+  assert.ok(
+    state().graph.edges.some(
+      (edge) =>
+        edge.from === 'apply-completed' &&
+        edge.to === 'finalize-instruction' &&
+        edge.kind === 'handoff' &&
+        edge.destination?.kind === 'cli',
+    ),
+  );
+});
+
 test('a round asks for the verdict and hands every finding to the fix owner', () => {
   const round = body('round');
   const fix = body('fix');

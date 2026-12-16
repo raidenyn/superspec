@@ -374,11 +374,17 @@ test('the copied tasks closing line is a plain-text repository-root fallback rea
   assert.ok(line.includes(MANIFEST), 'the closing line lost the exact repository-root manifest path');
   assert.ok(line.includes('artifacts[id=apply].instruction'), 'the closing line lost the receipt key');
   assert.ok(line.includes('apply:'), 'the closing line lost the apply command key');
-  assert.match(line, /change\.apply\.completed/, 'the closing line lost the lifecycle action');
-  assert.match(line, /verify/);
+  assert.match(line, /when the apply-completed lifecycle action for `openspec\/schemas\/superspec\/entrypoints\/apply-completed\.md` is configured, follow it/);
+  assert.match(line, /otherwise follow the `apply:` block of `openspec\/schemas\/superspec\/schema\.yaml`, write the receipt as its `artifacts\[id=apply\]\.instruction` says, then verify/);
 
   const fallbackPath = /`(openspec\/schemas\/superspec\/schema\.yaml)`/.exec(line)?.[1];
   assert.equal(fallbackPath, MANIFEST, 'the fallback must name the repository-root manifest');
+  const lifecycleTarget = /`(openspec\/schemas\/superspec\/entrypoints\/apply-completed\.md)`/.exec(line)?.[1];
+  assert.equal(
+    lifecycleTarget,
+    'openspec/schemas/superspec/entrypoints/apply-completed.md',
+    'the fallback must name the repository-root apply-completed target',
+  );
   for (const copied of [
     'openspec/changes/sample/tasks.md',
     'openspec/changes/archive/2026-12-16-sample/tasks.md',
@@ -386,6 +392,10 @@ test('the copied tasks closing line is a plain-text repository-root fallback rea
     assert.ok(
       state().output.files.has(fallbackPath ?? ''),
       `manifest must stay readable from ${copied}`,
+    );
+    assert.ok(
+      state().output.files.has(lifecycleTarget ?? ''),
+      `lifecycle target must stay readable from ${copied}`,
     );
   }
 

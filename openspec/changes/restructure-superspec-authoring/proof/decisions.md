@@ -324,8 +324,14 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   fallback naming `artifacts[id=apply].instruction` and `apply:` in
   `openspec/schemas/superspec/schema.yaml`, readable from active and archived
   changes. The entry point owns writing the apply receipt and running verify and
-  convergence.
-- **Disposition:** A5 is implemented and is no longer an accepted limitation; D32
+  convergence; it begins with the shared question boundary and stop check,
+  completes any outstanding whole-branch review before the receipt, and acts only
+  on the first matching state (no receipt writes iteration 1; missing or stale
+  verify runs verify; same-iteration PASS/PASS_WITH_WARNINGS goes to finalize
+  without rewriting; FAIL converges through the next receipt iteration and
+  verify, stopping above iteration 5), so re-entry is safe.
+- **Disposition:** A5 is implemented (including H1/H2 entry-point review fixes and
+  M1/M2 fallback/fixture validation) and is no longer an accepted limitation; D32
   is resolved. Consumer setup must write or keep the lifecycle action and trigger
   in `openspec/config.yaml`, tracked in `raidenyn/agentic-development-skills`
   issue #195 (external repo not modified). Task 4.3 remains unticked; the external

@@ -5,6 +5,15 @@ type: instruction
 
 # Apply completed
 
-The OpenSpec lifecycle hook `change.apply.completed` runs this operation after the last task is ticked; the plain-text closing line of `tasks.md` is the fallback when a consumer's `openspec/config.yaml` has no lifecycle action yet.
+{{include:step-entry}}
 
-Write `apply.md` by the [receipt procedure](../steps/apply/receipt.md "required") per `templates/apply.md`, then produce `verify.md` by the [verify instruction](../steps/verify/instruction.md) and react by the [convergence procedure](../verification/procedures/convergence.md "required"): PASS or PASS_WITH_WARNINGS continues to [finalize](../steps/finalize/instruction.md); FAIL loops back to apply or an artifact fix, and iteration > 5 stops and reports.
+The OpenSpec `change.apply.completed` lifecycle hook runs this after the last task is ticked; the plain-text closing line of `tasks.md` is the fallback when a consumer has no lifecycle action configured.
+
+Before the state check, if a whole-branch review is still outstanding, complete it by the [apply reviews procedure](../review/procedures/apply.md "conditional") and its [whole-branch loop](../steps/apply/review-branch.md "conditional"); do not write the receipt while a commit after the whole-branch review is unreviewed, and resume the ledger loop if it was interrupted.
+
+Then act only on the first matching state, so re-entry is safe:
+
+1. No `apply.md` receipt: write it by the [receipt procedure](../steps/apply/receipt.md "required") per `templates/apply.md` with `Iteration: 1`, then continue to verify.
+2. Receipt exists, but `verify.md` is missing or its `Iteration` differs from `apply.md`: produce `verify.md` by the [verify instruction](../steps/verify/instruction.md) and react by the [convergence procedure](../verification/procedures/convergence.md "required").
+3. Same-iteration `verify.md` Overall Decision is `PASS` or `PASS_WITH_WARNINGS`: rewrite nothing; go to [finalize](../steps/finalize/instruction.md), which follows [ship resume](../shipping/procedures/resume.md "conditional").
+4. Same-iteration `verify.md` Overall Decision is `FAIL`: follow convergence — fix code or artifacts or add tasks, commit, write the next receipt iteration and verify again; iteration > 5 stops and reports.

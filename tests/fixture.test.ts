@@ -319,6 +319,82 @@ test('fails a clickable or manifest-less post-tick plain-text fallback', async (
   );
 });
 
+test('requires the lifecycle target and well-formed live fallback clauses', async () => {
+  const APPLY_COMPLETED = 'openspec/schemas/superspec/entrypoints/apply-completed.md';
+
+  const missingTarget = cloneOutput(rendered());
+  missingTarget.files.delete(APPLY_COMPLETED);
+  named(
+    await verifyCopy(missingTarget),
+    APPLY_COMPLETED,
+    /lifecycle target apply-completed\.md is missing/,
+  );
+
+  const noopTarget = mapFile(rendered(), APPLY_COMPLETED, () => 'Do nothing.\n');
+  named(
+    await verifyCopy(noopTarget),
+    APPLY_COMPLETED,
+    /lifecycle target does not carry apply-completion instructions/,
+  );
+
+  const relativePath = mutateTasksTemplate(rendered(), (text) =>
+    text.replace(
+      '`openspec/schemas/superspec/entrypoints/apply-completed.md`',
+      '`../../../../openspec/schemas/superspec/entrypoints/apply-completed.md`',
+    ),
+  );
+  named(
+    await verifyCopy(relativePath),
+    TASKS_TEMPLATE,
+    /post-tick fallback must use repository-root paths, not relative paths/,
+  );
+
+  const noBackticks = mutateTasksTemplate(rendered(), (text) =>
+    text.replace(
+      '`openspec/schemas/superspec/entrypoints/apply-completed.md`',
+      'openspec/schemas/superspec/entrypoints/apply-completed.md',
+    ),
+  );
+  named(
+    await verifyCopy(noBackticks),
+    TASKS_TEMPLATE,
+    /missing the exact lifecycle target .* inside backticks/,
+  );
+
+  const referenceStyle = mutateTasksTemplate(rendered(), (text) =>
+    text.replace(
+      '`openspec/schemas/superspec/entrypoints/apply-completed.md`',
+      '[apply-completed][target]',
+    ),
+  );
+  named(
+    await verifyCopy(referenceStyle),
+    TASKS_TEMPLATE,
+    /post-tick fallback must not use a reference-style link/,
+  );
+
+  const missingLifecycle = mutateTasksTemplate(rendered(), (text) =>
+    text.replace(
+      'when the apply-completed lifecycle action for `openspec/schemas/superspec/entrypoints/apply-completed.md` is configured, follow it; ',
+      '',
+    ),
+  );
+  named(
+    await verifyCopy(missingLifecycle),
+    TASKS_TEMPLATE,
+    /post-tick fallback is missing the apply-completed lifecycle clause/,
+  );
+
+  const negativeReceipt = mutateTasksTemplate(rendered(), (text) =>
+    text.replace('write the receipt', 'Never write the receipt'),
+  );
+  named(
+    await verifyCopy(negativeReceipt),
+    TASKS_TEMPLATE,
+    /post-tick fallback must tell the agent to write the receipt, not negate it/,
+  );
+});
+
 test('fails a missing apply receipt template path', async () => {
   const output = editManifest(rendered(), (document) => {
     const apply = document.artifacts?.find((artifact) => artifact.id === 'apply');

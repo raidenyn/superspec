@@ -3,4 +3,4 @@ id: apply-completed
 type: instruction
 ---
 
-Write the apply receipt and run verification.
+Question boundary and stop check apply. Complete any outstanding whole-branch review, write the apply receipt, then follow verify and convergence.

@@ -17,7 +17,7 @@
 - [x] 3.3 Extract review rounds, recording and recovery with stable caller contracts.
 - [x] 3.4 Separate implementation and receipt instructions; preserve executor reviews, convergence, tree checks and verification records.
 - [x] 3.5 Migrate shipping, preserving readiness, checked-tree enforcement, head stops and safe resume.
-- [x] 3.6 Publish human guides separately, update root navigation and preserve attribution and historical files.
+- [x] 3.6 Publish human guides separately, update root navigation and preserve attribution; D25 owner override 2026-12-16 removed historical docs/assets/stubs.
 
 ## 4. Integration and release
 
