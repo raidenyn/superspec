@@ -49,7 +49,7 @@ Append new rows with the next free ID when a migration finds another one.
 
 **D10 owner approved 2026-12-16 and implemented (static tests only):** The reviewed head is local HEAD when the head review ends — after its own fix and listing commits and before tests and push; a cleared stop uses local HEAD after that path's check/fix and listing commits and before tests and push. A moved PR head needs no new head review only for automatic clean merge(s) without conflict resolution or manual edits, including a base merge or a push-retry pull-merge that brings remote commits. Eligible evidence: each merge's `git show --remerge-diff <merge>` is empty, the range has no non-merge commit, and no manual edit was made. Conflict-resolution commits, monitoring code/comment/check fixes, other non-merge changes or unexpected head changes require a new head review: fetch the feature branch, bring the checkout to the PR head, confirm `git rev-parse HEAD` equals `gh pr view <n> --json headRefOid` before round 1, run fresh rounds/check/stop and record that new review's outcome, reviewer model and current head only when eligible (prior rounds do not carry over). The rule lives once in `src/shipping/procedures/moved-head.md`, conditionally linked from `src/shipping/procedures/head-review.md`, `head-review-clear.md` and `head-review-clear-other.md`, rendered inside `openspec/schemas/superspec/entrypoints/head-review.md` (the entry point includes the procedure; only the entry point is emitted), and tested in `tests/shipping.test.ts`.
 
-**Risk / owner rule and evidence limits:** the owner accepted the rule that clean merges bringing remote commits do not trigger another head review; conflict-resolution, monitoring-fix, non-merge and unexpected changes do trigger one. This risk is owned by the owner decision, not silently narrowed by a classifier or proof claim. D10 has **static test evidence only**; the scripted self-hosting rehearsal uses the normal fast-forward path and **never moves the PR head**, so it does not exercise moved-head behavior. The owner waiver (2026-12-16) covers only the PR17/child-role-marker fresh-agent trial gap, not D10 moved-head runtime. Head-review entry restores the caller sentence within budget (495 rendered words / 1493 unit words).
+**Risk / owner rule and evidence limits:** the owner accepted the rule that clean merges bringing remote commits do not trigger another head review; conflict-resolution, monitoring-fix, non-merge and unexpected changes do trigger one. This risk is owned by the owner decision, not silently narrowed by a classifier or proof claim. D10 has **static test evidence only**; the scripted self-hosting rehearsal uses the normal fast-forward path and **never moves the PR head**, so it does not exercise moved-head behavior. The owner waiver (2026-12-16) covers only the PR17/child-role-marker fresh-agent trial gap, not D10 moved-head runtime. Head-review entry restores the caller sentence within budget (496 rendered words / 1494 unit words).
 
 ## Rows that need an explicit owner answer before a migration depends on them
 
@@ -166,7 +166,7 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   before publishing the schema to consumers; no false compatibility claim is made.
 - **Review-mechanism trial coverage is stale after PR17:** Trial 5 (candidate
   `77b652…`, source `c317725`) predates the PR17 port and the later child-role
-  marker contract; current candidate is `83631c19…` (source `41cc6fc…`). The Task
+  marker contract; current candidate is `2b4dffb2…` (source `c1db8e7…`). The Task
   15 self-hosting rehearsal is a scripted
   simulation (mock in-session subagent tool and mock `gh`; bridge skills copied
   locally, not host-loaded), not a fresh agent session. **Owner waiver
@@ -219,8 +219,8 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   owner is `references/child-role.md`; procedures/callers link it and name the
   role.
 - **Superspec implementation:** emitted in authored sources, generated schema
-  (`references/child-role.md`) and tests; candidate digest `83631c19…` (source
-  `41cc6fc…`, 78 schema files), generated docs digest `ad54a645…`; schema.yaml
+  (`references/child-role.md`) and tests; candidate digest `2b4dffb2…` (source
+  `c1db8e7…`, 78 schema files), generated docs digest `765bc4f4…`; schema.yaml
   unchanged. Cutover setup/update/rollback/C17/selfhost evidence rerun against
   this candidate.
 - **Consumer bridge and blocker:** the consumer classifier mapping is tracked in
