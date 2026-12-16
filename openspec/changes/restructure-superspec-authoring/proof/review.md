@@ -133,15 +133,16 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
   itself has static tests/review but no fresh-agent trial after the port (owner gap).
 - **Task 15 review findings disposition:**
   - **I1:** cutover draft gate added to `brainstorm.md` under “Decided without you”
-    and recorded with PR-body wording in [cutover.md](cutover.md); PR stays draft
-    with no `gh pr ready`, auto-merge or merge until the external bridge release
-    (including C17) and `authoring-check` required-branch confirmation.
+    and recorded with PR-body wording in [cutover.md](cutover.md); the cutover PR
+    will be opened as a draft with no `gh pr ready`, auto-merge or merge until the
+    external bridge release (including issue #194 marker mapping) and
+    `authoring-check` required-branch confirmation.
   - **I2:** the self-hosting rehearsal is labeled a **scripted simulation** (mock
     in-session subagent tool and mock `gh`, locally copied bridge skills, no fresh
     agent session); the fresh-agent validation owner gap is recorded in
     `cutover.md`, `trial.md` and `decisions.md`.
   - **I3:** `tasks.md` 4.3 was unticked while fixes/evidence were open; it
-    **remains unticked pending the owner's C17 decision** and was not re-ticked in
+    **remains unticked pending the C17 option 1 consumer bridge issue #194 release/merge** and was not re-ticked in
     this pass.
   - **I4:** the bridge consumer spec/skills wording no longer claims
     `breakdown-review.md` owns all review decisions; it points at the entry and the
@@ -179,7 +180,7 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
   - **Bridge patch guard claim:** fixed in `consumer-bridge.patch`; digest
     `c23d965a…`, 364 lines, checked in disposable consumer full suite (424/557/
     1413 tests plus unit/package suites 497/478/453/518, all pass).
-  - **Task 4.3:** remains unticked pending C17 owner decision.
+  - **Task 4.3:** remains unticked pending the C17 option 1 consumer bridge issue #194 release/merge.
   - **Shared review decisions deduplicated:** failed-round definition owned by
     `procedures/fallback.md` (referenced by `references/failure.md`), failure
     reason list owned by `references/failure.md` (linked by
@@ -187,7 +188,7 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
     `references/selection.md#opencode-variants` (linked by `references/opencode.md`).
     That pass's candidate tree digest was `bffcb4ab…` (source `6fb9c9c…`); tests
     passed 239/239. The child-role marker pass supersedes it below with candidate
-    `a67baf61…` (source `e84635b…`) and 240/240 tests.
+    `15cc6442…` (source `3c5f1c3…`) and 240/240 tests.
   - **Minor fixes:** rehearsal title now says after schema replacement; verify test
     count is read from the log rather than hardcoded; baseline setup and rollback
     rerun against published main `92b4d03` (live consumer stamp base `80a310b` noted
@@ -204,22 +205,26 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
   PR17 review-mechanism trial (or owner acceptance of static/scripted evidence) is
   still open.
 - **C17 owner decision — option 1 explicit child-role markers (2026-12-16):** the
-  owner chose option 1: every Superspec-started child prompt starts with one exact
-  marker as its first non-whitespace line: `<!-- superspec:child-role=reviewer-docs -->`
-  (planning, batched, catch-up and breakdown reviews),
+  owner chose option 1: every child prompt Superspec starts for a review or the
+  writable post-cap fixer carries one exact marker as its first non-whitespace
+  line: `<!-- superspec:child-role=reviewer-docs -->` (planning, batched,
+  catch-up and breakdown reviews),
   `<!-- superspec:child-role=reviewer-implementation -->` (apply task/whole-branch
   and head reviews), or `<!-- superspec:child-role=writer -->` (writable post-cap
-  fixer), with check rounds inheriting their review's role. Superspec emits the
-  markers from the single `references/child-role.md` owner and documents them in
-  the delivered schema; tests assert mapping, placement, inheritance, writer
-  marker, caller links and no duplicate marker policy. Consumer classifier mapping
+  fixer); only that line counts and quoted material later is ignored, implementers
+  and other child prompts stay unmarked, check rounds inherit their review's role,
+  and retries/fallbacks keep the failed child's marker (review role or `writer` for
+  the fixer). Superspec emits the markers from the single
+  `references/child-role.md` owner and documents them in the delivered schema;
+  tests assert mapping, placement, inheritance, writer retry/fallback, caller links
+  and no duplicate marker policy. Consumer classifier mapping
   is tracked in `raidenyn/agentic-development-skills` issue #194
   (https://github.com/raidenyn/agentic-development-skills/issues/194, added to
   project #6) in another session; the external repo was not modified. **C17 remains
   unresolved/blocked until issue #194 is released**; the current unchanged
   consumer classifier still sees in-session calls as `writer` (`consumer-c17.txt`),
-  Task 4.3 remains unticked, the PR stays draft with no ready/auto-merge/merge,
-  and no C17-fixed claim is made.
+  Task 4.3 remains unticked; the cutover PR will be opened as a draft with no
+  ready/auto-merge/merge until the gates hold, and no C17-fixed claim is made.
 - **Fresh-agent coverage remains open:** Trials 1–5 predate both the PR17 port and
   the child-role marker contract; the Task 15 rehearsal is a scripted simulation
   (mock subagent/`gh`, locally copied bridge skills). A focused fresh-agent trial

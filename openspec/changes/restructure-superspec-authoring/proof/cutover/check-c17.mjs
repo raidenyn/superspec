@@ -37,6 +37,13 @@ const markerFiles = Object.fromEntries(
   ]),
 );
 const markerReferencePresent = existsSync(join(schemaDir, 'references/child-role.md'));
+const markedPrompt = (marker) => `  ${marker}\nReview the branch.`;
+const markedRoles = (hostInput) => Object.fromEntries(
+  Object.entries(markers).map(([role, marker]) => [
+    role,
+    classifyChild(hostInput(markedPrompt(marker)), cwd, [], home)?.role ?? null,
+  ]),
+);
 const result = {
   schema_files_checked: files.length,
   obsolete_cli_or_restriction_hits: hits,
@@ -48,6 +55,8 @@ const result = {
   consumer_in_session_claude_general: classifyChild(claude({ subagent_type: 'general-purpose' }), cwd, [], home)?.role ?? null,
   consumer_in_session_claude_no_type: classifyChild(claude({}), cwd, [], home)?.role ?? null,
   consumer_in_session_opencode_general: classifyChild(opencode({ agent: 'general' }), cwd, [], home)?.role ?? null,
+  consumer_marked_claude: markedRoles((prompt) => claude({ subagent_type: 'general-purpose', prompt })),
+  consumer_marked_opencode: markedRoles((prompt) => opencode({ agent: 'general', prompt })),
   legacy_cli_claude_plan: shellChildRole('claude -p "review" --permission-mode plan')?.role ?? null,
   legacy_cli_opencode_readonly: shellChildRole(`OPENCODE_CONFIG_CONTENT='{"agent":{"probe-reviewer":{"permission":{"edit":"deny"}}}}' opencode run --standalone --agent probe-reviewer "review"`)?.role ?? null,
   c17_status: 'unresolved',

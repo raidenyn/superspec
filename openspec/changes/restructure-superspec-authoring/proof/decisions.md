@@ -173,7 +173,7 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   before publishing the schema to consumers; no false compatibility claim is made.
 - **Review-mechanism trial coverage is stale after PR17:** Trial 5 (candidate
   `77b652…`, source `c317725`) predates the PR17 port and the later child-role
-  marker contract; current candidate is `a67baf61…` (source `e84635b…`). The Task
+  marker contract; current candidate is `15cc6442…` (source `3c5f1c3…`). The Task
   15 self-hosting rehearsal is a scripted
   simulation (mock in-session subagent tool and mock `gh`; bridge skills copied
   locally, not host-loaded), not a fresh agent session. A focused fresh-agent
@@ -192,7 +192,7 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   owns reasons; `references/selection.md#opencode-variants` owns variant
   rerun/listing) and candidate digest became `bffcb4ab…` (source `6fb9c9c…`),
   later superseded by the child-role marker pass below.
-  Task 4.3 remains **unticked pending the C17 owner decision**. Baseline setup and
+  Task 4.3 remains **unticked pending the C17 option 1 consumer bridge issue #194 release/merge** (decision recorded below). Baseline setup and
   rollback were rerun against published main `92b4d03` (not the live consumer's
   older stamp base `80a310b`); the real resume point records whole-branch review,
   apply receipt, verify and finalize through step 9 with stop before step 10, plus
@@ -200,9 +200,10 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   install/release bridge skills or obtain an explicit owner waiver for those
   phases. Planning texts (`design.md`, `proposal.md`, `tasks.md` 3.2) now state
   PR17 supersedes pre-PR17 host recipes/restrictions/trial expectations.
-- **Cutover draft gate (I1):** PR stays draft with no `gh pr ready`, auto-merge or
-  merge until the external bridge release (with C17 decision) and the
-  `authoring-check` required-branch confirmation hold.
+- **Cutover draft gate (I1):** the cutover PR will be opened as a draft with no
+  `gh pr ready`, auto-merge or merge until the external bridge release with the
+  issue #194 marker mapping and the `authoring-check` required-branch
+  confirmation hold.
 - **D10, D19, D23, D28–D30, A5** remain pending/awaiting owner decisions; the
   disposable update owner answer remains test-only and no consumer policy was
   adopted into the schema.
@@ -211,16 +212,20 @@ No unapproved behavioral change is adopted by this final evidence; no credential
 ## C17 owner decision — option 1 child-role markers (2026-12-16)
 
 - **Owner decision:** option 1 explicit marker replacement for C17. Every child
-  prompt Superspec starts carries exactly one marker as its first non-whitespace
-  line: `<!-- superspec:child-role=reviewer-docs -->` (planning, batched, catch-up
-  and breakdown reviews), `<!-- superspec:child-role=reviewer-implementation -->`
-  (apply task/whole-branch and head reviews), or `<!-- superspec:child-role=writer -->`
-  (writable post-cap fixer); check rounds inherit the role of the review they
-  check, and retries/fallbacks keep the role. The single owner is
-  `references/child-role.md`; procedures/callers link it and name the role.
+  prompt Superspec starts for a review or the writable post-cap fixer carries one
+  marker as its first non-whitespace line: `<!-- superspec:child-role=reviewer-docs -->`
+  (planning, batched, catch-up and breakdown reviews),
+  `<!-- superspec:child-role=reviewer-implementation -->` (apply task/whole-branch
+  and head reviews), or `<!-- superspec:child-role=writer -->` (writable post-cap
+  fixer). Only that line counts and quoted material later is ignored; implementers
+  and other child prompts stay unmarked. A check round inherits the role of the
+  review it checks, and a retry or fallback keeps the failed child's marker (the
+  review's role for a round, `writer` for the writable post-cap fixer). The single
+  owner is `references/child-role.md`; procedures/callers link it and name the
+  role.
 - **Superspec implementation:** emitted in authored sources, generated schema
-  (`references/child-role.md`) and tests; candidate digest `a67baf61…` (source
-  `e84635b…`, 77 schema files), generated docs digest `b02ac389…`; schema.yaml
+  (`references/child-role.md`) and tests; candidate digest `15cc6442…` (source
+  `3c5f1c3…`, 77 schema files), generated docs digest `ef75bcba…`; schema.yaml
   unchanged. Cutover setup/update/rollback/C17/selfhost evidence rerun against
   this candidate.
 - **Consumer bridge and blocker:** the consumer classifier mapping is tracked in
@@ -229,7 +234,8 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   project #6), pending another session; the external repo was not modified. The unchanged consumer
   classifier still classifies in-session calls as `writer`; **C17 is unresolved /
   blocked until issue #194 is released**, no C17-fixed claim is made, Task 4.3
-  remains unticked, and the PR stays draft with no ready/auto-merge/merge.
+  remains unticked; the cutover PR will be opened as a draft with no
+  ready/auto-merge/merge until the gates hold.
 - **Fresh-agent gap:** Trials 1–5 predate PR17 and the marker contract; the Task
   15 rehearsal is a scripted simulation (mock subagent/`gh`, local bridge copy),
   not host-loaded fresh-agent evidence.

@@ -19,6 +19,16 @@
   "consumer_in_session_claude_general": "writer",
   "consumer_in_session_claude_no_type": "writer",
   "consumer_in_session_opencode_general": "writer",
+  "consumer_marked_claude": {
+    "reviewer-docs": "writer",
+    "reviewer-implementation": "writer",
+    "writer": "writer"
+  },
+  "consumer_marked_opencode": {
+    "reviewer-docs": "writer",
+    "reviewer-implementation": "writer",
+    "writer": "writer"
+  },
   "legacy_cli_claude_plan": "review",
   "legacy_cli_opencode_readonly": "review",
   "c17_status": "unresolved",
