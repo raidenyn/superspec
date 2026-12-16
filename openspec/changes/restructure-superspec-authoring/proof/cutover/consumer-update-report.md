@@ -2,7 +2,7 @@
 
 - Source: https://github.com/raidenyn/superspec
 - Base: 92b4d037c966686cc50d5f4e848c9d4f7cf3846c (install stamp)
-- Fork commit: fcecef4df2c22b55243d3d8330aa6371ed86ec84
+- Fork commit: 41cc6fcb413b76e0d38c86f800fadb65f3de96ec
 - Consistency check: 3 changed files read, 1 finding (owner answered: required-only Ready-gate policy kept in the moved monitoring owner)
 
 | Source file | Change | Kind | Destination file | Owner's answer |

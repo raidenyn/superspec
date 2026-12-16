@@ -1,11 +1,11 @@
 === base consumer f0b03c3f5eaa121bf44a5f9ae68c8974a9d1d3db
-=== bridge commit bd96e7e304ca4a19610c215481d9f8da8726cb1c
-=== local edit commit fa7e216aab6a3b4602ee5e3dab57b5652e28c606
+=== bridge commit 4eb9b0ef4ea6785659910a3ee2afef9eabb86265
+=== local edit commit 157d26fca7473212f0e0c4a6a8d3150e51480834
 === prepare
 base: 92b4d037c966686cc50d5f4e848c9d4f7cf3846c
-theirs: fcecef4df2c22b55243d3d8330aa6371ed86ec84
-work: /tmp/opencode/cutover-consumer-release-d10/.git/superspec-update
-report: openspec/superspec-updates/2026-12-16-fcecef4.md
+theirs: 41cc6fcb413b76e0d38c86f800fadb65f3de96ec
+work: /tmp/opencode/cutover-consumer-release-d10b/.git/superspec-update
+report: openspec/superspec-updates/2026-12-16-41cc6fc.md
 === merge
 conflict 1
 from-fork 77
@@ -28,23 +28,23 @@ Note: Schema commands are experimental and may change.
 Totals: 34 passed, 0 failed (34 items)
 === report
 ?? openspec/schemas/superspec/rules/reviewer.md
-?? openspec/superspec-updates/2026-12-16-fcecef4.md
+?? openspec/superspec-updates/2026-12-16-41cc6fc.md
 === update result
-update-commit=e4f256ac70b84bd2df09f37c07853c728f9fde2c
-e4f256ac chore: update the Superspec schema to fcecef4
-fa7e216a docs: local design template note
-bd96e7e3 feat: bridge superspec entrypoints
+update-commit=c37a40634d9e48b9c10abd0e29f768ad3d105396
+c37a4063 chore: update the Superspec schema to 41cc6fc
+157d26fc docs: local design template note
+4eb9b0ef feat: bridge superspec entrypoints
 # Written by superspec-setup: the fork commit this schema copy came from.
 # superspec-setup reads it as the base of a three-way update. Do not edit.
 source: https://github.com/raidenyn/superspec
 ref: main
-commit: fcecef4df2c22b55243d3d8330aa6371ed86ec84
+commit: 41cc6fcb413b76e0d38c86f800fadb65f3de96ec
 installed: 2026-12-16
 local-edit-preserved=1
 owner-monitor-edit=2
-report=openspec/superspec-updates/2026-12-16-fcecef4.md
+report=openspec/superspec-updates/2026-12-16-41cc6fc.md
 === rollback schema first
-revert-schema-commit=2edf1429ca927a92f29bc9dfd92a8fb05d996410
+revert-schema-commit=d698721c4d70c0ee964d4cfad2c592e9a23d2112
 # Written by superspec-setup: the fork commit this schema copy came from.
 # superspec-setup reads it as the base of a three-way update. Do not edit.
 source: https://github.com/raidenyn/superspec
@@ -56,7 +56,7 @@ rules-review-present
 Totals: 34 passed, 0 failed (34 items)
 B1+S0 finalize instruction sha256=9bd1d3eda9a7537642f2cdc0fe6b01ee0803df5d17b75f517fa9006894b0b09b len=26893
 === rollback skills
-revert-skills-commit=fe95f33a42036ffc98abf21dfc2d87bccf65fa55
+revert-skills-commit=1b224cd1259404b9817c8f316e64c4a345333fa3
 diff-vs-base:
  openspec/schemas/superspec/templates/design.md | 2 ++
  1 file changed, 2 insertions(+)

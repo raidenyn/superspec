@@ -166,7 +166,7 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   before publishing the schema to consumers; no false compatibility claim is made.
 - **Review-mechanism trial coverage is stale after PR17:** Trial 5 (candidate
   `77b652…`, source `c317725`) predates the PR17 port and the later child-role
-  marker contract; current candidate is `83631c19…` (source `fcecef4…`). The Task
+  marker contract; current candidate is `83631c19…` (source `41cc6fc…`). The Task
   15 self-hosting rehearsal is a scripted
   simulation (mock in-session subagent tool and mock `gh`; bridge skills copied
   locally, not host-loaded), not a fresh agent session. **Owner waiver
@@ -220,7 +220,7 @@ No unapproved behavioral change is adopted by this final evidence; no credential
   role.
 - **Superspec implementation:** emitted in authored sources, generated schema
   (`references/child-role.md`) and tests; candidate digest `83631c19…` (source
-  `fcecef4…`, 78 schema files), generated docs digest `ad54a645…`; schema.yaml
+  `41cc6fc…`, 78 schema files), generated docs digest `ad54a645…`; schema.yaml
   unchanged. Cutover setup/update/rollback/C17/selfhost evidence rerun against
   this candidate.
 - **Consumer bridge and blocker:** the consumer classifier mapping is tracked in

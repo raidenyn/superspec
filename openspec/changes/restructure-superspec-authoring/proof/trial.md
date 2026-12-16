@@ -209,7 +209,7 @@ Use the controlled local environment: prefix `PATH` with `/tmp/opencode/trial-bi
   candidate digest `77b652…` (source `c317725`) and its review-child evidence used
   the pre-PR17 CLI/read-only recipe world. The current candidate digest is
   `83631c19978b9f753eb86324f9543b562384e4dfb1bbeb1153751901a1eeb7d8` (source
-  `fcecef4…`), which emits the option 1 child-role markers owned by
+  `41cc6fc…`), which emits the option 1 child-role markers owned by
   `references/child-role.md`; consumer classifier mapping is pending
   `raidenyn/agentic-development-skills` issue #194
   (https://github.com/raidenyn/agentic-development-skills/issues/194, added to

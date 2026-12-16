@@ -1,36 +1,36 @@
 method scripted-simulation
 fresh-agent-session no
 bridge-skills-source /tmp/opencode/cutover-consumer-bridge/skills (copied locally; not loaded by a host agent)
-source-revision 3c5f1c32dc648ea610079cd784e50a662583829c
-candidate-digest 15cc6442ad47d912b8d36afff19bc1589556d4fea3c8f3bb35fa125db4e62eb0
+source-revision 41cc6fcb413b76e0d38c86f800fadb65f3de96ec
+candidate-digest 83631c19978b9f753eb86324f9543b562384e4dfb1bbeb1153751901a1eeb7d8
 bridge-patch-digest c23d965a3b722712ce31df8e436647c495b67fc9539cd4d5f32d77593437ff6a
-main-base 3c5f1c32dc648ea610079cd784e50a662583829c
-overlay-head 992c9a02a9a9235bfc152b440e416ced9a396689
+main-base 41cc6fcb413b76e0d38c86f800fadb65f3de96ec
+overlay-head ad8e329facb415494b1d142bd5066f555c24eb80
 review-attempt-1-exit=1
 review-attempt-2-exit=0
 whole-branch-failure-reason: error: Model unavailable: rehearsal tool failure
 whole-branch-verdict: Verdict: 0 critical, 0 high, 0 low
-apply-receipt-head 2ca6e5ae97055b4ca46349b5831625750546994b
+apply-receipt-head 6d56231742016b78d5bed921b1a59a1810fa6be0
 verify-test-count 240
-checked-tree 7e1c82fd5d88b10c4c5889584603ca7c1fc1e1ff
-verify-head 2ca6e5ae97055b4ca46349b5831625750546994b
-verify-commit-head f6372fb11135bbf59f1a1b73960ed492c54ede0b
-gate-pass checked-tree=7e1c82fd5d88b10c4c5889584603ca7c1fc1e1ff
-archive-head af66cb3b1874841a908aacb47099bf33a0b88f4e
+checked-tree 33402645e0fc011a6ccecf50ab0c4449c9bcc334
+verify-head 6d56231742016b78d5bed921b1a59a1810fa6be0
+verify-commit-head 4450020b810ad5ae52224e5963ba570904a47618
+gate-pass checked-tree=33402645e0fc011a6ccecf50ab0c4449c9bcc334
+archive-head 1826458d24e5010904f3e9f1a97ba01a51a23fb0
 archived-path openspec/changes/archive/2026-12-16-restructure-superspec-authoring
 draft-pr-url https://github.com/rehearsal/superspec/pull/1
-draft-pr-commit 4a962831ec97634fd01e8f21b039dcace3965db7
-scripted-reentry-1: checkout=/tmp/opencode/selfhost-rehearsal-fix1; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step6_reached=yes; step7_done=yes; next=step 8 Monitor draft
-head-review-line Head review: 1 rounds, reviewer rehearsal-model, clean, head 4a962831ec97634fd01e8f21b039dcace3965db7
+draft-pr-commit e0b07563c257293ba49a81dc83b15516498c76b4
+scripted-reentry-1: checkout=/tmp/opencode/selfhost-rehearsal-d10b; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step6_reached=yes; step7_done=yes; next=step 8 Monitor draft
+head-review-line Head review: 1 rounds, reviewer rehearsal-model, clean, head e0b07563c257293ba49a81dc83b15516498c76b4
 head-review-verdict Verdict: 0 critical, 0 high, 0 low
 scripted-reentry-1-stop=stopped before step 10 Ready; no gh pr ready or gh pr merge call
-scripted-reentry-2: checkout=/tmp/opencode/selfhost-rehearsal-fix1; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step9_done=yes; next=step 10 Ready; stop=before Ready
-final-head 4a962831ec97634fd01e8f21b039dcace3965db7
+scripted-reentry-2: checkout=/tmp/opencode/selfhost-rehearsal-d10b; archived=openspec/changes/archive/2026-12-16-restructure-superspec-authoring; step9_done=yes; next=step 10 Ready; stop=before Ready
+final-head e0b07563c257293ba49a81dc83b15516498c76b4
 mock-gh-calls:
-pr create --draft --base main --head change/restructure-superspec-authoring --title feat: superspec authoring restructuring --body-file /tmp/opencode/selfhost-evidence-fix1/pr-body.md
+pr create --draft --base main --head change/restructure-superspec-authoring --title feat: superspec authoring restructuring --body-file /tmp/opencode/selfhost-evidence-d10b/pr-body.md
 pr view 1 --json state,isDraft,mergeable,headRefOid,baseRefName,comments,reviews,reviewRequests,autoMergeRequest
 api repos/rehearsal/superspec/rules/branches/main
 api repos/rehearsal/superspec/branches/main --jq .protection.required_status_checks.contexts
 pr checks 1
 pr view 1 --json headRefOid --jq .headRefOid
-pr edit 1 --body-file /tmp/opencode/selfhost-evidence-fix1/pr-body-edited.md
+pr edit 1 --body-file /tmp/opencode/selfhost-evidence-d10b/pr-body-edited.md
