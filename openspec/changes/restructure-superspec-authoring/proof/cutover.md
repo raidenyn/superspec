@@ -493,7 +493,12 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   README and the installation guide already direct installation there and keep no
   stale "planned" statement or manual fallback. No runtime or doc behavior change
   was needed; D28 is no longer pending.
+- **D29 owner decision (2026-12-16):** owner approved D29 unstamped manual copy.
+  The staged README and installation guide already state `.superspec-source.yaml`
+  is required, that a stamp-less manual copy is unsupported, and that it must use
+  the skill's migrate flow. No runtime or doc behavior change was needed; D29 is
+  no longer pending.
 - **Pending owner decisions:** Task 4.3 stays unticked pending the C17/issue #194
-  release; D29–D30, A5 and the PR17/marker items recorded in
+  release; D30, A5 and the PR17/marker items recorded in
   [decisions.md](decisions.md), [review.md](review.md) and [trial.md](trial.md)
   remain pending/awaiting owner confirmation.

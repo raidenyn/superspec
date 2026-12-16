@@ -57,8 +57,8 @@ reserved documentation trees were built with `pnpm build`, which removed
 `openspec/schemas/superspec/README.md`, `INTEGRATION.md` and the old `rules/`
 files. `docs/superpowers/` (6 files) and `docs/assets/` (9 images) remain
 untouched and outside build ownership. D22 is implemented/published under the
-approved change; D19 and D28 are implemented, and the D29/D30 wording
-dispositions remain recorded below as owner-pending.
+approved change; D19, D28 and D29 are implemented, and the D30 wording
+disposition remains recorded below as owner-pending.
 
 ## Pending owner wording and contradictions
 
@@ -72,9 +72,10 @@ dispositions remain recorded below as owner-pending.
   already direct installation to the published `superspec-setup` skill as the
   supported path instead of the stale "planned" statement or a manual copy
   fallback; no runtime or doc behavior change was needed.
-- **D29 (pending owner approval):** the guide states the
-  `.superspec-source.yaml` install stamp and that an unstamped manual copy
-  must be migrated through the skill; no runtime behavior changes.
+- **D29 (owner approved 2026-12-16 — implemented):** the staged README and guide
+  already state the `.superspec-source.yaml` install stamp is required, that an
+  unstamped manual copy is unsupported, and that it must be migrated through the
+  skill; no runtime or doc behavior change was needed.
 - **D30 (pending owner approval):** the guide states project-scope setup
   (`--scope project`) matching the setup skill's observed requirement; no
   runtime behavior changes.
