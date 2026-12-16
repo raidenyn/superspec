@@ -275,3 +275,17 @@ Trial 5 used candidate source revision `c317725` (digest `77b652…`), fresh ses
   bridge patch digest remains `c23d965a…` (drift against live `f6e6575…` tracked
   in issue #195). Task 4.3 remains unticked; #194/#195 remain open; no push, PR,
   merge or external edits.
+
+## Owner merge-first override (2026-12-16)
+
+- **Owner direction:** merge the Superspec authoring restructuring first, then
+  follow with the consumer repository bridge work (`raidenyn/agentic-development-skills`
+  issues #194/#195).
+- **Effect:** Task 4.3 is complete under this override; the prior draft gate
+  blocking ready/merge on the consumer bridge release is superseded for this PR.
+  C17 marker mapping and the bridge release remain open follow-ups and are not
+  claimed fixed by this Superspec PR.
+- **Final review state:** independent Claude Opus 5.5 review approved A5 N1/L2/N3
+  at `da067e9`; the remaining changes are owner-direction proof/task records,
+  apply/verify/finalize artifacts and spec archive synchronization. No source or
+  delivered schema/docs behavior changes.

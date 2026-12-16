@@ -60,6 +60,13 @@ external branch was pushed, no PR was opened and no live consumer was upgraded.
 
 ## Cutover draft gate (I1)
 
+**Owner merge-first override (2026-12-16):** the owner directed this Superspec
+restructuring to merge first and the consumer repository bridge work to follow
+afterwards (issues #194/#195). The original draft gate below is therefore
+superseded for this PR: it may ready and merge once `authoring-check` passes,
+while the consumer publication/C17 gate remains a follow-up and is not claimed as
+resolved here. The original gate text is retained for the historical record:
+
 The cutover PR **must be opened as a draft and kept a draft**: do not run
 `gh pr ready`, do not arm auto-merge and do not merge until **both** of these
 owner gates hold:
@@ -348,16 +355,13 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   historical `docs/superpowers/` and `docs/assets/` with the obsolete pages and
   stubs; `docs/` contains only current generated documentation trees, and the
   root `README.md` is outside `docs/`.
-- **Post-switch resume point:** Task 4.3 is unticked pending the C17 option 1
-  consumer bridge issue #194 release/merge; there is no
-  `apply.md`/`verify.md`/`finalize.md` for this authoring change in the live
-  checkout. Once the owner resolves the gate and ticks 4.3 (or directs otherwise),
-  the next workflow phases are: **whole-branch review**, then write the `apply.md`
-  receipt, then **verify**, then **finalize through step 9** (gate, worktree,
-  merge-back, receipt, archive, draft PR, monitor, head review), explicitly
-  **stopping before step 10 Ready**. No `gh pr ready`, auto-merge or merge until
-  the owner gates above hold and are recorded in the PR. The child-role marker
-  contract does not change this resume order.
+- **Post-switch resume point (updated 2026-12-16):** owner directed this Superspec
+  restructuring to merge first and the consumer repository bridge follow-up to
+  land afterwards (`raidenyn/agentic-development-skills` issues #194/#195). Task
+  4.3 is complete; the authoring change proceeds through its `apply.md` receipt,
+  `verify.md`, `finalize.md`, archive and PR merge. The C17 marker mapping and
+  bridge release remain tracked in #194/#195 and do not block this repository's
+  PR; no C17-fixed claim is made for the consumer until #194 releases.
 - **Bridge skill loading for those phases:** the host-installed skills for the
   phases after whole-branch review are currently **unpatched**. On this host
   `~/.claude/skills/task-run` symlinks to `~/.agents/skills/task-run/SKILL.md`,
@@ -370,12 +374,15 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   repository's `.agents/hooked-rules/` hook rules. The owner must either install
   the released patched bridge from `raidenyn/agentic-development-skills` into
   those host skill directories and reload the host session before those phases,
-  or explicitly waive bridge-skill loading for those phases. Consumer marker
-  mapping is tracked in issue #194 (pending another session) and is not in the
-  current host bridge. This checkout contains no consumer skill tree and does not
-  load the patch; the scripted rehearsal copied bridge skills locally and did not
-  test host loading. Until the bridge is installed or waived, those phases would
-  follow stale paths to the deleted `rules/review.md`.
+  or explicitly waive bridge-skill loading for those phases. **Owner merge-first
+  override 2026-12-16:** bridge-skill loading is waived for completing this
+  Superspec change's own apply/verify/finalize and PR merge; consumer phases
+  still require the released bridge. Consumer marker mapping is tracked in issue
+  #194 (pending another session) and is not in the current host bridge. This
+  checkout contains no consumer skill tree and does not load the patch; the
+  scripted rehearsal copied bridge skills locally and did not test host loading.
+  Until the bridge is installed, consumer phases would follow stale paths to the
+  deleted `rules/review.md`.
 - **Digest check and mismatch handling:** `pnpm build` must reproduce schema
   digest `418e30ddd8815cdf3d89be18b1e7177da730e42e93c944b62736f8966972cca8` and
   generated-docs digest
@@ -422,10 +429,13 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
 
 ## Owner gates before consumer publication and merge
 
-- **Cutover draft gate (I1):** the cutover PR will be opened as a draft; no
-  `gh pr ready`, auto-merge or merge until the bridge/C17 gate below holds and is
-  recorded in the PR. `authoring-check` branch protection is confirmed (active
-  ruleset `main`, id `29661843`, strict required check).
+- **Cutover draft gate (I1) — superseded for merge order by owner override
+  2026-12-16:** the owner directed merging this Superspec restructuring first,
+  with consumer bridge/C17 work in #194/#195 afterwards. The draft gate no longer
+  blocks ready/merge after `authoring-check` passes; the consumer publication gate
+  below remains open and unclaimed for consumer release. `authoring-check` branch
+  protection is confirmed (active ruleset `main`, id `29661843`, strict required
+  check).
 - **C17 owner decision (option 1) and issue #194:** the owner chose explicit
   child-role markers: Superspec emits the exact markers from
   `references/child-role.md` for review children and the writable post-cap fixer
@@ -533,7 +543,9 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
   and `docs/assets/`; no redirect stubs remain; `docs/` contains only current
   generated documentation trees and root `README.md` stays outside `docs/`.
   Historical preservation D25 is overridden; attribution remains.
-- **Pending owner decisions:** Task 4.3 stays unticked pending the C17/issue #194
-  release; the PR17/marker items recorded in
-  [decisions.md](decisions.md), [review.md](review.md) and [trial.md](trial.md)
-  remain pending/awaiting owner confirmation.
+- **Pending owner decisions (updated 2026-12-16):** Task 4.3 is complete under the
+  owner's merge-first override; the C17/issue #194 marker mapping and #195
+  consumer bridge release now follow this Superspec PR and remain open in the
+  consumer repository. PR17/marker evidence items in [decisions.md](decisions.md),
+  [review.md](review.md) and [trial.md](trial.md) remain recorded with their prior
+  dispositions; no owner confirmation is pending for this Superspec PR merge.

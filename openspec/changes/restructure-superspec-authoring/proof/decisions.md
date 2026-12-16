@@ -151,8 +151,10 @@ No unapproved behavioral change is adopted by this final evidence; no credential
 - **D24/D33 consumer bridge:** the bridge patch is recorded and locally tested in
   [cutover.md](cutover.md) and [cutover/consumer-bridge.patch](cutover/consumer-bridge.patch)
   (SHA-256 `c23d965a3b722712ce31df8e436647c495b67fc9539cd4d5f32d77593437ff6a`); the
-  external `raidenyn/agentic-development-skills` release/merge remains an owner/PR gate
+  external `raidenyn/agentic-development-skills` release/merge remains a follow-up
   before consumer schema publication, and the external checkout was not modified.
+  Owner override 2026-12-16: this Superspec restructuring merges first; the
+  consumer bridge/C17 work proceeds in issues #194/#195 afterwards.
 - **C1–C17:** every consumer contract has tested replacement revision, continued
   compatibility or pending owner gate evidence in [cutover.md](cutover.md); no
   owner-approved retirement was used.
@@ -173,7 +175,10 @@ No unapproved behavioral change is adopted by this final evidence; no credential
 - **A5** was **owner approved 2026-12-16 (option 2) and implemented**: lifecycle hook
   primary plus plain-text repository-root fallback; D32 resolved and A5 no longer a
   limitation; consumer setup lifecycle block tracked in issue #195.
-- No owner decisions remain pending; no unapproved behavior was adopted at cutover. The local activation, build and
+- No owner decisions remain pending for this Superspec PR; owner override
+  2026-12-16 completes Task 4.3 and directs merging this restructuring first,
+  with the consumer bridge/C17 marker mapping in issues #194/#195 afterwards. No
+  unapproved behavior was adopted at cutover. The local activation, build and
   self-hosting rehearsal are recorded in [cutover.md](cutover.md).
 
 
