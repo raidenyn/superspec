@@ -79,27 +79,42 @@ Head review SHALL commit round fixes, including post-cap fixes and listings befo
 
 #### Scenario: Automatic clean merge moves the head
 - **WHEN** after the head review ends and tests, push and monitor hold the ready gate, the PR head
-  differs from the reviewed head only by clean merge commits with no conflict resolution and no
-  manual edits or other changes
-- **THEN** no new head review runs and the normal `Head review:` line names the current PR head with
+  differs from the reviewed head only by one or more clean base merges or push-retry pull-merges
+  bringing remote commits, with no conflict resolution, no manual edits and no other commits
+- **THEN** each merge's `git show --remerge-diff <merge>` is empty and the range has no non-merge
+  commit, no new head review runs, and the normal `Head review:` line names the current PR head with
   the review's outcome
+
+#### Scenario: Own fix or listing after the last round is the reviewed head
+- **WHEN** the head review commits its own low-finding fix or listing after the last completed round
+  and tests, push and monitor do not otherwise move the PR head
+- **THEN** the reviewed head is local HEAD after those commits and before tests and push, and the
+  normal `Head review:` line records it with no new head review
+
+#### Scenario: Cleared stop commits its own fix before tests
+- **WHEN** a cleared head stop commits its own check-round fix or listings and tests, push and
+  monitor leave the PR head at that local HEAD
+- **THEN** the reviewed head is local HEAD after those commits and before tests and push, and the
+  normal `Head review:` line records it with no new head review
 
 #### Scenario: Conflict resolution moves the head
 - **WHEN** the PR head after the head review includes a conflict-resolution commit made while
   resolving conflicts during a pull or merge
-- **THEN** a new head review of the current head runs with normal rounds, check and stop rules before
-  the line is recorded, and the new outcome and current head are recorded only when that review is
-  eligible
+- **THEN** before round 1 of a new head review the flow fetches the feature branch, brings the
+  checkout to the PR head and confirms `git rev-parse HEAD` equals `gh pr view <n> --json headRefOid`,
+  stopping rather than reviewing a stale local diff, and the new review runs fresh rounds, check
+  and stop rules and records its own outcome, reviewer model and current head only when eligible,
+  with prior rounds not carried over
 
 #### Scenario: Monitoring fix moves the head
 - **WHEN** a monitoring code fix, comment or check fix, or other non-merge change moves the PR head
   after the head review
-- **THEN** a new head review of the current head runs before recording the line, and the recorded
-  head and outcome are the new review's
+- **THEN** a new head review of the current head runs with fresh rounds before recording the line,
+  and the recorded outcome, reviewer model and head are that new review's
 
 #### Scenario: Unexpected head change needs review
 - **WHEN** the current PR head differs from the reviewed head and the change is not proven to be an
-  automatic clean merge
+  automatic clean merge under the rule above
 - **THEN** the flow runs a new head review of the current head instead of treating the change as an
   automatic clean merge, and records only the reviewed head and its outcome
 

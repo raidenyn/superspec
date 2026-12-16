@@ -22,8 +22,8 @@ was pushed, no PR was opened and no live consumer was upgraded.
 - Candidate schema tree digest (recipe
   `find openspec/schemas/superspec -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum`):
   `83631c19978b9f753eb86324f9543b562384e4dfb1bbeb1153751901a1eeb7d8`
-  (78 schema files; supersedes `bffcb4ab…`, `da16b19…` and the pre-PR17 Trial 5
-  digest `77b652…`).
+  (78 schema files; supersedes `15cc6442…`, `bffcb4ab…`, `da16b19…` and the
+  pre-PR17 Trial 5 digest `77b652…`).
 - Candidate `schema.yaml` SHA-256:
   `75de7da33678d3362ffab3ab629e7c9f63a5ec7932e19eb5daf7f189415490dc`
   (unchanged by the PR17 port, deduplication and marker contract; the behavior
@@ -416,14 +416,25 @@ and after each phase, retry and re-entry; a mismatch exits nonzero.
 - **Fresh-agent validation waiver (2026-12-16):** Trials 1–5 predate PR17 and the
   child-role marker contract; the self-hosting rehearsal is a scripted
   simulation. The owner accepted static tests and the scripted rehearsal as
-  evidence for this gap. The external bridge release (#194/#195) remains a gate.
-- **D10 owner decision (2026-12-16):** owner approved the moved-head rule
-  implemented in `src/shipping/procedures/moved-head.md` (conditionally linked
-  from head review): a moved PR head after review is recorded without another
-  review only for automatic clean merges without conflict resolution or manual
-  edits; conflict-resolution commits, monitoring code/comment/check fixes, other
-  non-merge changes or unexpected changes run a new head review of the current
-  head before recording. D10 is no longer pending.
+  evidence for this gap. The waiver covers **only** the PR17/child-role-marker
+  gap, not D10 moved-head runtime; the scripted rehearsal never moves the PR head.
+  The external bridge release (#194/#195) remains a gate.
+- **D10 owner decision (2026-12-16, static tests only):** owner approved the
+  moved-head rule in `src/shipping/procedures/moved-head.md` (conditionally linked
+  from head review and both cleared-stop paths). The reviewed head is local HEAD
+  after review-owned fix/listing commits and before tests/push (same baseline for
+  cleared paths). Automatic clean merge(s) without conflict resolution or manual
+  edits — including a base merge or push-retry pull-merge bringing remote commits;
+  evidence empty `git show --remerge-diff <merge>` per merge, no non-merge commit,
+  no manual edit — need no new review and record the current PR head. Conflict
+  resolution, monitoring code/comment/check fixes, other non-merge or unexpected
+  changes require a new head review after syncing to the PR head and confirming
+  `git rev-parse HEAD` equals `gh pr view <n> --json headRefOid`, with fresh
+  rounds/outcome/model/head; prior rounds do not carry over. D10 is no longer
+  pending. D10 has static test evidence only: the scripted self-hosting rehearsal
+  never moves the PR head, and the owner waiver covers only the PR17/marker gap,
+  not D10 runtime. Head-review entry restores the caller sentence within budget
+  (495 rendered/1493 unit).
 - **Pending owner decisions:** Task 4.3 stays unticked pending the C17/issue #194
   release; D19, D23, D28–D30, A5 and the PR17/marker items recorded in
   [decisions.md](decisions.md), [review.md](review.md) and [trial.md](trial.md)

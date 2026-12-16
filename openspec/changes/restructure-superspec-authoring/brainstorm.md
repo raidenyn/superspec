@@ -37,10 +37,11 @@ Source: criteria
 
 Mode: per-artifact (criteria).
 - Cutover draft gate: open the cutover PR as a draft and keep it a draft; do not run `gh pr ready`, arm auto-merge or merge until the external `raidenyn/agentic-development-skills` bridge patch is released and merged (including the C17 option 1 child-role marker mapping tracked in issue #194). `authoring-check` is confirmed required on the integration branch by active ruleset `main` (id `29661843`, strict required checks).
-- Owner waiver (2026-12-16): accept static tests and the scripted self-hosting rehearsal as evidence for the post-PR17/marker fresh-agent trial gap; #194/#195 bridge release remains a gate and task 4.3 stays unticked.
+- Owner waiver (2026-12-16): accept static tests and the scripted self-hosting rehearsal as evidence for the post-PR17/marker fresh-agent trial gap only, not D10 moved-head runtime (the scripted rehearsal never moves the PR head); #194/#195 bridge release remains a gate and task 4.3 stays unticked.
+- Owner decision D10 (2026-12-16; static tests only): the reviewed head is local HEAD after the head review's own fix/listing commits and before tests/push (same baseline after cleared-stop own commits). A moved PR head needs no new head review only for automatic clean merges without conflict resolution or manual edits, including a base merge or push-retry pull-merge bringing remote commits; conflict-resolution commits, monitoring code/comment/check fixes, other non-merge changes or unexpected head changes run a new head review after syncing the checkout to the PR head, with fresh rounds/outcome/model/head before recording `Head review:`.
 
 ## Open Questions
 
 Which existing statements conflict, and which legacy branches still have consumers? Resolve from the inventory and owner decisions before rewriting each affected domain.
 
-D10 is decided (2026-12-16): a moved PR head is recorded without a new review only for automatic clean merges; conflict-resolution, monitoring-fix or unexpected changes are reviewed again before recording.
+D10 is decided (2026-12-16): the reviewed head is local HEAD after own fix/listing commits and before tests/push; a moved PR head is recorded without a new review only for automatic clean merges without conflict resolution or manual edits (including base or push-retry pull-merges bringing remote commits), while conflict-resolution, monitoring-fix, non-merge or unexpected changes require a new head review synced to the PR head. D10 has static tests only; the scripted rehearsal never moves the head and the owner waiver covers only the PR17/marker gap.

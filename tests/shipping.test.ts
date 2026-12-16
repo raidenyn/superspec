@@ -43,6 +43,30 @@ function resolveProofFile(root: string, name: string): string {
   throw new Error(`missing proof file ${name} for ${CHANGE_NAME}`);
 }
 
+/** Resolve a file under the active change folder or its archived copy. */
+function resolveChangeFile(root: string, relative: string): string {
+  const changes = join(root, 'openspec', 'changes');
+  const active = join(changes, CHANGE_NAME, relative);
+  if (existsSync(active)) {
+    return active;
+  }
+  const archive = join(changes, 'archive');
+  if (existsSync(archive)) {
+    for (const entry of readdirSync(archive, { withFileTypes: true })) {
+      if (
+        entry.isDirectory() &&
+        (entry.name === CHANGE_NAME || entry.name.endsWith(`-${CHANGE_NAME}`))
+      ) {
+        const candidate = join(archive, entry.name, relative);
+        if (existsSync(candidate)) {
+          return candidate;
+        }
+      }
+    }
+  }
+  throw new Error(`missing change file ${relative} for ${CHANGE_NAME}`);
+}
+
 /** Every unit Task 11 owns, with the path and kind it is authored under. */
 const SHIPPING_UNITS = [
   ['finalize-instruction', 'steps/finalize/instruction.md', 'instruction'],
@@ -597,7 +621,7 @@ test('head review links shared check and round, keeps inputs and listings, and s
   assert.ok(!contributors.includes('check'), 'the check procedure is reserved for the cap branch');
   matches(headReview, /its fix procedure owns stray-write record and allowed files/);
   matches(headReview, /Commit each round's fixes and listings, a fallback listing included, even when there are no fixes\. At the cap, commit your fixes of the last round before the fixer's record is taken; commit post-cap fixes yours\/reviewer's once checked with listings before check round so diff shows; after check commit listings/);
-  matches(headReview, /When review ends without stop run tests, push once via \[monitor rules\].*\(Push rule\), monitor until ready gate holds/);
+  matches(headReview, /When review ends without stop, with its fixes and listings committed, run tests, push once via \[monitor rules\].*\(Push rule\), monitor until ready gate holds/);
   matches(headReview, /write `Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>` in orientation replacing older via `gh pr edit <n> --body-file <file>`/);
   matches(headReview, /rounds completed excluding check; model last completed round including check, `<session model> \(fallback from <cell>\)` if fallback \(fix-only fallback without check unchanged\); outcome \[outcomes rule\]\([^)]*\); sha PR head/);
   matches(headReview, /Done when line starting `Head review: ` names PR current head \(`gh pr view <n> --json headRefOid`\), or merged, closed or no longer draft/);
@@ -618,7 +642,8 @@ test('head review links shared check and round, keeps inputs and listings, and s
   matches(clear, /Commit the fix's remaining changes \(the fixer's listed files, files those findings name, kept stray files less any dropped\) and archived `brainstorm\.md`; this commit leaves the awaiting marks in place/);
   matches(clear, /If archived `brainstorm\.md` committed since `<stopped sha>` already has `check round: clean` in place of those marks, a clean check ran before an interruption: run no check round and go on to the tests and push below, `<model>` the reviewer of a committed `Reviewer for head:` listing of that check round, else the stop list's/);
   matches(clear, /Otherwise run the \[check round\].*on that HEAD, on the reviewer the stop list records as in use, with the head review's inputs and question plus the stop list and the owner's call: what of the reviewer's fix the owner kept and which findings the owner left open/);
-  matches(clear, /With no critical or high finding, commit its listings, put `check round: clean` in place of the awaiting marks in archived `brainstorm\.md`, run the tests, push once by the Push rule and monitor until the ready gate holds; then replace the line with `Head review: <rounds> rounds, reviewer <model>, fixed after cap, head <sha>`, `<model>` the check round's reviewer, or `owner cleared` in place of `fixed after cap` when neither the worktree nor those commits hold the fix \(the finding is listed as left open by the owner\)/);
+  matches(clear, /With no critical or high finding, commit its listings, put `check round: clean` in place of the awaiting marks in archived `brainstorm\.md`, run the tests, push once by the Push rule and monitor until the ready gate holds; if PR head moved, follow \[moved head\]\([^)]*\); then replace the line with `Head review: <rounds> rounds, reviewer <model>, fixed after cap, head <sha>`, `<model>` the check round's reviewer, or `owner cleared` in place of `fixed after cap` when neither the worktree nor those commits hold the fix \(the finding is listed as left open by the owner\)/);
+  assert.equal(readTo('ship-head-review-clear', 'moved-head')?.kind, 'conditional');
   matches(clear, /List the same in the PR body \(outcome replacing awaiting marks\) and archived `brainstorm\.md`/);
   matches(clear, /With a critical or high finding in the check round, commit and push nothing further, and in one `gh pr edit <n> --body-file <file>` replace the cleared line with `Head review stopped: <rounds> rounds, reviewer <model>, open after check <findings>, head <HEAD>`/);
   matches(clear, /If the check round fails for good, leave the line as is; on resume commit nothing already committed and run the check round again/);
@@ -628,9 +653,11 @@ test('head review links shared check and round, keeps inputs and listings, and s
   matches(other, /Run no check round/);
   matches(other, /List the findings, the owner's changes since `<stopped sha>`, the owner's call and any uncommitted non-ignored file outside the files below \(left uncommitted\) under "Decided without you" in the archived `brainstorm\.md`, with `owner cleared` in place of the awaiting marks/);
   matches(other, /Commit the uncommitted changes to the files named by the check round's critical and high findings and by the stop list's `open` entries, and the files the owner names in their call, with the archived `brainstorm\.md`, and no other file/);
-  matches(other, /Run the tests, push once by the Push rule and monitor until the ready gate holds; replace the line with `Head review: <rounds> rounds, reviewer <model>, owner cleared, head <sha>` and list the same in the PR body, the outcome replacing the awaiting marks/);
+  matches(other, /Run the tests, push once by the Push rule and monitor until the ready gate holds; if PR head moved, follow \[moved head\]\([^)]*\); replace the line with `Head review: <rounds> rounds, reviewer <model>, owner cleared, head <sha>` and list the same in the PR body, the outcome replacing the awaiting marks/);
+  assert.equal(readTo('ship-head-review-clear-other', 'moved-head')?.kind, 'conditional');
   matches(other, /## Stray write or fix failed without a stop list/);
-  matches(other, /Clear it as before the check round, with no check round: check the fix once, list and commit as in the first cleared case, run the tests, push once by the Push rule, monitor until the ready gate holds and replace the line with `Head review: <rounds> rounds, reviewer <model>, fixed after cap, head <sha>`, or `owner cleared` when neither the worktree nor those commits hold the fix/);
+  matches(other, /Clear it as before the check round, with no check round: check the fix once, list and commit as in the first cleared case, run the tests, push once by the Push rule, monitor until the ready gate holds; if PR head moved, follow \[moved head\]\([^)]*\); replace the line with `Head review: <rounds> rounds, reviewer <model>, fixed after cap, head <sha>`, or `owner cleared` when neither the worktree nor those commits hold the fix/);
+  assert.equal(state().graph.edges.filter((edge) => edge.from === 'ship-head-review-clear-other' && edge.to === 'moved-head' && edge.kind === 'conditional').length, 2);
   matches(other, /List `Cleared stop without a stop list: no check round` under "Decided without you" in the archived `brainstorm\.md` \(committed with the fix\) and in the PR body, the outcome replacing the awaiting marks/);
 
   contains(records, 'Head review: <rounds> rounds, reviewer <model>, <outcome>, head <sha>');
@@ -669,15 +696,27 @@ test('post-review HEAD movement uses the conditional moved-head rule and records
   matches(headReview, /sha PR head/);
   matches(stop, /write no `Head review:` line, commit and push nothing further, undo nothing and keep the PR a draft/);
 
-  matches(moved, /PR head differs from the reviewed head after the head review.s tests, push and monitor/);
-  matches(moved, /The reviewed head is the head reviewed by the last completed head-review round, including the check round/);
+  matches(headReview, /with its fixes and listings committed/);
+  matches(moved, /The reviewed head is local HEAD when the review ends: after its own fix and listing commits and before tests and push/);
+  matches(moved, /For a cleared stop it is local HEAD after that path\'s check or fix and listing commits and before tests and push/);
+  matches(moved, /After tests, push and monitor until the ready gate holds, compare the current PR head \(`gh pr view <n> --json headRefOid`\) with the reviewed head/);
   matches(moved, /If the current PR head equals the reviewed head, record the normal `Head review:` line/);
-  matches(moved, /\*\*Automatic clean merge:\*\* the only changes are one or more clean merges, such as a push-retry pull-merge or a base merge, completed with no conflict resolution and no manual edits or other changes/);
+  matches(moved, /\*\*Automatic clean merge:\*\* the only commits are one or more clean merges — a base merge or a push-retry pull-merge bringing remote commits — with no conflict resolution and no manual edits or other changes/);
+  matches(moved, /Eligible evidence: each merge\'s `git show --remerge-diff <merge>` is empty, the range contains no non-merge commit, and no manual edit was made/);
   matches(moved, /No new head review runs: record the normal `Head review:` line naming the current PR head and keep the review\'s outcome/);
   matches(moved, /\*\*Conflict resolution or monitoring change:\*\* any conflict-resolution commit \(manual conflicts resolved during a pull or merge\), any monitoring code fix, comment or check fix, or any other non-merge change requires a new head review of the current head/);
-  matches(moved, /Run the normal head-review rounds, check, stop and recording rules again on the current head; record the new outcome and current head only once that review is eligible/);
+  matches(moved, /Before its first round fetch the feature branch, bring the checkout to the PR head and confirm `git rev-parse HEAD` equals `gh pr view <n> --json headRefOid`; stop rather than review a stale local diff/);
+  matches(moved, /Run the normal head-review rounds, check, stop and recording rules again on the current head with fresh rounds; prior rounds do not carry over/);
+  matches(moved, /Record that new review\'s outcome, reviewer model and current head only once it is eligible/);
   matches(moved, /\*\*Unexpected change:\*\* any head change not accounted for as an automatic clean merge above requires a new head review the same way/);
-  matches(moved, /Never record a `Head review:` line naming a head that has not been reviewed; do not attribute conflict-resolution, monitoring-fix or unexpected commits to the earlier review/);
+  matches(moved, /Never record a `Head review:` line naming a head that has not been reviewed, except the automatic clean merge above; do not attribute conflict-resolution, monitoring-fix or unexpected commits to the earlier review/);
+  const entry = body('head-review-entry');
+  contains(entry, '`finalize`, `task-run` care and the `head-review` hook use it.');
+  const entryBudget = measure(state().graph, state().output).find(
+    (report) => report.source === 'unit' && report.id === 'head-review-entry' && report.metric === 'rendered-words',
+  );
+  assert.ok(entryBudget);
+  assert.ok(entryBudget.actual <= 500, `head-review-entry rendered words ${entryBudget.actual}/500`);
 
   const reports = measure(state().graph, state().output);
   const mandatory = reports.find(
@@ -696,6 +735,28 @@ test('post-review HEAD movement uses the conditional moved-head rule and records
   assert.match(decisions, /implemented/i);
   assert.match(decisions, /rendered inside `openspec\/schemas\/superspec\/entrypoints\/head-review\.md`/);
   assert.ok(!decisions.includes('rendered at `openspec/schemas/superspec/procedures/head-review.md`'));
+});
+
+test('the D10 delta spec keeps the moved-head behavioral scenarios', async () => {
+  const spec = await readFile(
+    resolveChangeFile(ROOT, 'specs/artifact-and-head-review/spec.md'),
+    'utf8',
+  );
+  for (const scenario of [
+    'Automatic clean merge moves the head',
+    'Own fix or listing after the last round is the reviewed head',
+    'Cleared stop commits its own fix before tests',
+    'Conflict resolution moves the head',
+    'Monitoring fix moves the head',
+    'Unexpected head change needs review',
+    'Unchanged head after monitor',
+  ]) {
+    contains(spec, `#### Scenario: ${scenario}`);
+  }
+  matches(spec, /reviewed head is local HEAD after those commits and before tests and push/);
+  matches(spec, /git show --remerge-diff <merge>.*empty/);
+  matches(spec, /git rev-parse HEAD.*equals.*gh pr view <n> --json headRefOid/);
+  matches(spec, /fresh rounds.*prior rounds not carried over/);
 });
 
 test('the full copied schema resolves every link and passes copy-only validation', async () => {
