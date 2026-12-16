@@ -2,13 +2,14 @@
 
 - Source: https://github.com/raidenyn/superspec
 - Base: 92b4d037c966686cc50d5f4e848c9d4f7cf3846c (install stamp)
-- Fork commit: c58c1017cfa6cb17111096ab3c42f33739791315
+- Fork commit: 9ffa7747235ce123b2a622bec4e396ed32f26a46
 - Consistency check: 3 changed files read, 1 finding (owner answered: the consumer's local required-check edit is retired; all three hunks are now the fork's — procedures/monitor.md and monitor-fixes.md own the required-only gate, failed-required-check fix and non-required report)
 
 | Source file | Change | Kind | Destination file | Owner's answer |
 |---|---|---|---|---|
 | openspec/schemas/superspec/INTEGRATION.md | taken from the fork | taken from the fork | deleted | - |
 | openspec/schemas/superspec/README.md | taken from the fork | taken from the fork | deleted | - |
+| openspec/schemas/superspec/entrypoints/apply-completed.md | taken from the fork | taken from the fork | openspec/schemas/superspec/entrypoints/apply-completed.md | - |
 | openspec/schemas/superspec/entrypoints/breakdown-review.md | taken from the fork | taken from the fork | openspec/schemas/superspec/entrypoints/breakdown-review.md | - |
 | openspec/schemas/superspec/entrypoints/head-review.md | taken from the fork | taken from the fork | openspec/schemas/superspec/entrypoints/head-review.md | - |
 | openspec/schemas/superspec/entrypoints/reviewer-selection.md | taken from the fork | taken from the fork | openspec/schemas/superspec/entrypoints/reviewer-selection.md | - |
