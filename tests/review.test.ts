@@ -263,12 +263,10 @@ test('a failed round is defined before success and then retried and replaced', (
     contains(retry, step);
   }
   matches(retry, /`<cell>` is the run mark's cell or, for an owner's instruction, the reviewer as used/);
-  matches(retry, /`<reason>` is the reason the retry failed/);
-  for (const reason of ['error: <line>', 'timeout', 'no verdict', 'cannot start']) {
-    contains(retry, reason);
-  }
-  matches(retry, /first line of the tool error or of the output starting with `Error`, else the first non-empty line/);
-  assert.doesNotMatch(prose(retry), /exit <code>|stdout|stderr/);
+  contains(retry, '`<reason>` is the retry failure reason in the [failed round mechanics]');
+  assert.equal(readTo('fallback-retry', 'failure')?.kind, 'required');
+  assert.doesNotMatch(prose(retry), /error: <line>|timeout|no verdict|cannot start|exit <code>|stdout|stderr/);
+  assert.doesNotMatch(prose(fallback), /first line of the tool error/);
   matches(retry, /next review starts from the chosen reviewer/);
   matches(retry, /stop and ask in the task thread; outside a conductor run, ask in the session/);
 });

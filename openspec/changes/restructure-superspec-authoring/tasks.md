@@ -13,7 +13,7 @@
 ## 3. Migrate by domain
 
 - [x] 3.1 Migrate shared entry obligations and six planning steps. Preserve both review modes, re-check and resume ordering.
-- [x] 3.2 Extract reviewer selection and host recipes, preserving routing, restrictions and trial evidence.
+- [x] 3.2 Extract reviewer selection and host tool mapping/failure references, preserving routing and trial evidence (PR17 later replaced host CLI recipes and read-only restrictions with trusted in-session subagent tool semantics).
 - [x] 3.3 Extract review rounds, recording and recovery with stable caller contracts.
 - [x] 3.4 Separate implementation and receipt instructions; preserve executor reviews, convergence, tree checks and verification records.
 - [x] 3.5 Migrate shipping, preserving readiness, checked-tree enforcement, head stops and safe resume.
@@ -23,6 +23,6 @@
 
 - [x] 4.1 Wire static checks, diagnostics and reproducible output comparisons into pre-commit, required CI and agent verification.
 - [x] 4.2 Independently review staged instructions, predefine expectations and have a separate observer record the one-time DeepSeek 4.1 1214 trial. Recheck fixes or record owner disposition.
-- [x] 4.3 Retain evidence for each downstream contract and the tested rollback procedure, then commit matching generated outputs and activate checks. Stop before cutover if evidence is missing.
+- [ ] 4.3 Retain evidence for each downstream contract and the tested rollback procedure, then commit matching generated outputs and activate checks. Stop before cutover if evidence is missing.
 
 After the last task: write the receipt and verify as the `apply:` block of `openspec/schemas/superspec/schema.yaml` says.

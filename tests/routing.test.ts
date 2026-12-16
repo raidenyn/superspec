@@ -212,10 +212,11 @@ test('reruns an OpenCode variant miss once without the effort and lists it', () 
   matches(opencode, /When the model id has no `\/`, the cell's instance is the provider/);
   contains(opencode, 'opencode/big-pickle#low');
   contains(opencode, 'ollama-cloud/<model>#low');
-  matches(opencode, /The tool may reject a variant the model lacks/);
-  matches(opencode, /Rerun the call at once on the same model without `#<effort>`/);
-  matches(opencode, /later rounds and that review's retry start without `#<effort>`/);
+  contains(opencode, 'selection.md#opencode-variants');
   matches(opencode, /cannot start/);
+  assert.ok(!prose(opencode).includes('has no variant'), 'selection owns the variant listing');
+  assert.ok(!prose(opencode).includes('Rerun the call at once'), 'selection owns the variant rerun');
+  assert.equal(readTo('opencode', 'selection')?.kind, 'conditional');
 });
 
 test('records the Claude Code and OpenCode in-session tool forms and trust', () => {
@@ -241,17 +242,19 @@ test('records the Claude Code and OpenCode in-session tool forms and trust', () 
 
 test('defines failed rounds by the tool call, verdict line, host limit and reasons', () => {
   const failure = body('failure');
-  matches(failure, /A round has failed when the session host's in-session subagent tool call fails/);
-  matches(failure, /last non-empty output line, ignoring Markdown emphasis, backticks and colour codes, is not the verdict/);
-  matches(failure, /tool cannot start a child on the chosen reviewer's model and effort/);
-  matches(failure, /failed round gives no findings even when its output holds some/);
-  matches(failure, /A call killed by the host's time limit is not a failed round; it is rerun once as the round's retry/);
-  matches(failure, /A writable fix is judged by its call alone: it fails when the call fails or cannot start/);
+  const fallback = body('fallback');
+  assert.ok(!prose(failure).includes('A round has failed when'), 'fallback owns the failed-round definition');
+  matches(failure, /failed-round definition belongs to `procedures\/fallback\.md`/);
   for (const reason of ['error: <line>', 'timeout', 'no verdict', 'cannot start']) {
     contains(failure, reason);
   }
   matches(failure, /first line of the tool error or of the output starting with `Error`, colour codes removed, else the first non-empty line/);
   assert.doesNotMatch(prose(failure), /exit status|exit code|PIPESTATUS|stdout and stderr split/);
+  matches(fallback, /A round has failed when the session host's in-session subagent tool call fails/);
+  matches(fallback, /last non-empty output line, ignoring Markdown emphasis, backticks and colour codes, is not the verdict/);
+  matches(fallback, /tool cannot start a child on the chosen reviewer's model and effort/);
+  matches(fallback, /a call that returns with a malformed or missing verdict is a failed round/);
+  assert.equal(readTo('fallback-retry', 'failure')?.kind, 'required');
 });
 
 test('keeps obsolete CLI, restriction and containment references out of runtime review Markdown', () => {

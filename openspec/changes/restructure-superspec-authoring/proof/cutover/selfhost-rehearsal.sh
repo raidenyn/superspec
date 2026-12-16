@@ -335,6 +335,11 @@ checked_tree() {
 TREE1="$(checked_tree)"
 openspec validate --all --json > "$EVID/verify-openspec.json"
 pnpm check > "$EVID/verify-pnpm-check.log" 2>&1
+TEST_COUNT="$(grep -E '^ℹ tests [0-9]+$' "$EVID/verify-pnpm-check.log" | tail -1 | awk '{print $3}')"
+TEST_FAIL="$(grep -E '^ℹ fail [0-9]+$' "$EVID/verify-pnpm-check.log" | tail -1 | awk '{print $3}')"
+case "$TEST_COUNT" in ''|*[!0-9]*) echo "STOP: could not read test count" >&2; exit 1;; esac
+[ "$TEST_FAIL" = "0" ] || { echo "STOP: pnpm check had test failures: $TEST_FAIL" >&2; exit 1; }
+echo "verify-test-count $TEST_COUNT" >> "$EVID/summary.txt"
 TREE2="$(checked_tree)"
 [ "$TREE1" = "$TREE2" ]
 HEAD1="$(git rev-parse HEAD)"
@@ -393,7 +398,7 @@ openspec validate --all --json: all items valid (exit 0)
 - [x] Checked tree computed again after the checks equals the recorded one
 
 **Commit range**: \`$RANGE\`
-**Checks**: \`pnpm check\` exit 0 (242 tests pass, static check clean)
+**Checks**: \`pnpm check\` exit 0 ($TEST_COUNT tests pass, static check clean)
 
 ## Overall Decision
 

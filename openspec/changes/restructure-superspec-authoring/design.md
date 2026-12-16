@@ -36,7 +36,7 @@ Run `pnpm check` at pre-commit, required CI and agent verification. Reject stale
 
 - Reject identical Markdown prose paragraphs across authored rules and procedures after trimming and collapsing whitespace. Exclude generated copies and template syntax.
 - Reject cycles across includes and both execution link types in memory. Exclude human navigation and workflow handoffs that start or resume another step, including template handoffs.
-- Statically resolve runtime paths, anchors, host recipes and handoff destinations in a copy-only fixture. Check that same-version resume instructions after the last tick point to `schema.yaml`’s top-level `apply` even when CLI output omits it.
+- Statically resolve runtime paths, anchors, host tool mapping/failure references and handoff destinations in a copy-only fixture. Check that same-version resume instructions after the last tick point to `schema.yaml`’s top-level `apply` even when CLI output omits it.
 - Source and rendered bodies including human prose: ≤500 words, <500 lines. Measure manifest instructions individually.
 - Instruction plus template: ≤800 words. After expansion each step, entry point or conditional target starts at hop zero with 1,500 words including template and transitive required bodies. Reject a third required edge (step → A → B → C). Conditional edges reset both limits. Count shared required files once per unit, inline copies every time. `pnpm stats` reports total reach.
 

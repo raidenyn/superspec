@@ -1,10 +1,6 @@
 # Failed rounds
 
-This reference says what a failed round is and the reasons a failed-round listing carries. The Review round procedure owns what a failed round does: the retry, the fallback and the stop.
-
-## What fails a round
-
-A round has failed when the session host's in-session subagent tool call fails, when the child's last non-empty output line, ignoring Markdown emphasis, backticks and colour codes, is not the verdict, or when the tool cannot start a child on the chosen reviewer's model and effort (or the session's model when the reviewer is the session's own). A failed round gives no findings even when its output holds some. A call killed by the host's time limit is not a failed round; it is rerun once as the round's retry, and if it is killed again the round has failed. A writable fix is judged by its call alone: it fails when the call fails or cannot start.
+The failed-round definition belongs to `procedures/fallback.md`; this reference gives the failure reasons and how to wait.
 
 ## Reasons
 

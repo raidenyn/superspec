@@ -92,7 +92,7 @@ index 23791218..eddf487b 100644
  - `rfc-breakdown` › "Nothing is published before the person approves" and Continue step 5's review: as the independent review above. Continue "the person confirmed every condition": the item's Ready status is the confirmation. Continue step 1 "If there is neither, ask the person": a question.
  - `rfc-breakdown/references/outline-template.md`, the planning item's Steps 2, 4, 5 and "Done when": each SHALL say what a conductor run does instead, for planning items published from now on.
 diff --git a/openspec/specs/unattended-run-setup/spec.md b/openspec/specs/unattended-run-setup/spec.md
-index 1ca2703c..4a75ce2f 100644
+index 1ca2703c..a31c4f1d 100644
 --- a/openspec/specs/unattended-run-setup/spec.md
 +++ b/openspec/specs/unattended-run-setup/spec.md
 @@ -7,15 +7,15 @@ This repository's readiness for unattended conductor runs: its Superspec copy fo
@@ -106,7 +106,7 @@ index 1ca2703c..4a75ce2f 100644
 -- **WHEN** `openspec/schemas/superspec/rules/review.md` and `schema.yaml` are read after the update
 -- **THEN** `rules/review.md` has the fork's Review rule and Review guard, and `schema.yaml`'s finalize step names the head review
 +- **WHEN** `openspec/schemas/superspec/entrypoints/reviewer-selection.md`, `entrypoints/head-review.md`, `entrypoints/breakdown-review.md` and the procedures and rules they link (when present, else `rules/review.md`) and `schema.yaml` are read after the update
-+- **THEN** the entry points and the procedures they link have the fork's Review rule and Review guard, and `schema.yaml`'s finalize instruction names the head review
++- **THEN** the entry points and the procedures and rules they link have the fork's Review rule, `schema.yaml`'s plan and apply instructions link the fork's Review guard, and `schema.yaml`'s finalize instruction names the head review
  
  #### Scenario: Updated copy has the unavailable-reviewer rule
 -- **WHEN** `openspec/schemas/superspec/rules/review.md` is read after the update

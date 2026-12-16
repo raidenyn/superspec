@@ -23,8 +23,10 @@ Replace requirements tied to literal paths, prose or section numbers with checks
 
 - `shared-schema-rules`: check single ownership, entry order, missing-rule handling and documentation discovery.
 - `review-mode-selection`: locate selection, recording and resume guards through their responsibilities.
-- `artifact-and-head-review`: require reachable review procedures and host recipes, preserving routing, caps, recovery and readiness.
-- `apply-reviews`: preserve executor coverage and restrictions independently of review file layout.
+- `artifact-and-head-review`: require reachable review procedures and host tool mapping/failure references, preserving routing, caps, recovery and readiness.
+- `apply-reviews`: preserve executor coverage and review invocation semantics independently of review file layout.
+
+PR17 (merged during this change) supersedes the pre-PR17 host CLI recipes, read-only restrictions and dated trial expectations in these capabilities: the delivered schema uses the session host's trusted in-session subagent tool, host-tool model/effort forms and tool-call failure reasons, with static and scripted-simulation evidence and an owner-visible fresh-agent trial gap.
 - `verify-receipt`: resolve one checked-tree definition from verify and finalize without fixing its location.
 
 ## Impact
