@@ -570,7 +570,7 @@ test('verify records head and tree before the skill, runs five fresh checks and 
     'Compute the checked tree again',
   ]);
   matches(verify, /Do not archive here; on "Ready for archive", follow the \[finalize handoff procedure\]/);
-  matches(verify, /FAIL for CRITICAL issues, failed `openspec validate`, uncommitted code, a changed checked tree, or a required project check that failed/);
+  matches(verify, /FAIL for CRITICAL issues, failed `openspec validate`, uncommitted code, a changed checked tree, check 2 not passing, or a required project check that failed/);
   matches(verify, /PASS_WITH_WARNINGS for warnings or unverified checks that are not required, recorded in `verify\.md`; else PASS/);
   matches(verify, /`apply\.md` MUST exist first; when missing, follow the \[missing apply procedure\]/);
   matches(verify, /After every apply iteration verify runs/);
@@ -586,7 +586,7 @@ test('verify records head and tree before the skill, runs five fresh checks and 
 
   matches(checks, /Run all six checks, recording them with the template/);
   matches(checks, /1\. \*\*Structural validation\*\*: run `openspec validate --all --json` at the apply worktree top level; all items `"valid": true`; record summary and failing id\/issues; else FAIL/);
-  matches(checks, /2\. \*\*Task completion\*\*: every `tasks\.md` box is `- \[x\]` and carries its evidence reference; record why any `- \[ \]` remains or lacks one; unchecked blocks finalize/);
+  matches(checks, /2\. \*\*Task completion\*\*: every `tasks\.md` box is `- \[x\]` and carries its evidence reference; a box without its evidence reference counts as unticked; record why any remains; unchecked blocks finalize/);
   matches(checks, /3\. \*\*Delta spec sync state\*\*: compare each `openspec\/changes\/<name>\/specs\/` capability with `openspec\/specs\/<capability>\/spec\.md`; record ✓ synced, ✗ needs sync \(list capabilities\), N\/A/);
   matches(checks, /4\. \*\*Design\/specs coherence\*\*: spot-check `design\.md` decisions against `specs\/` requirements; record drift as a non-blocking warning/);
   matches(checks, /5\. \*\*Implementation signal\*\*: all code committed \(no unstaged files\); `apply\.md`, `verify\.md`, `tasks\.md`, `brainstorm\.md` exempt; cite the commit range/);

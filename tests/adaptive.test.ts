@@ -842,3 +842,21 @@ test('installation names the opt-in row and branch protection', () => {
   assert.match(text, /\| Planning depth of a change \| Tasks-only planning allowed \|/);
   assert.match(prose(text), /branch protection/);
 });
+
+// ---- Final review fixes ----
+
+test('a revision FAIL without its pending line restarts the revision', () => {
+  const text = prose(body('convergence-exceptions'));
+  assert.match(text, /no `Revision: pending` line/);
+  assert.match(text, /restart the \[revision procedure\]/);
+});
+
+test('a tick without its evidence reference keeps check 2 open and blocks the gate', () => {
+  assert.match(prose(body('verify-checks')), /without its evidence reference counts as unticked/);
+  assert.match(prose(body('verify-instruction')), /check 2 not passing/);
+  assert.match(prose(body('ship-resume')), /tasks `- \[x\]` with evidence/);
+});
+
+test('an owner follow-up after finalize drops the pending line it answers', () => {
+  assert.match(prose(body('entry-recovery')), /drops? the pending line/);
+});
