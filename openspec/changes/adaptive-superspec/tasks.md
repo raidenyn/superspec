@@ -7,8 +7,8 @@ Two gates apply, and neither has a suppression:
 
 ## 1. Acceptance scenarios
 
-- [ ] 1.1 Add `tests/adaptive.test.ts` with a helper that reads the delivered text of a unit from the built schema, and an exported map from each of A1–A16 to the list of units that own its rules, as the delta specs name them (A11, A15 and A16 have more than one scenario or owner); leave `FAST_TESTS` in `tools/check-fast.ts` and `test:fast` in `package.json` unchanged
-- [ ] 1.2 Add test A15 there: the built schema folder holds only `.md` files and `schema.yaml`, and no delivered unit tells the agent to run a file of the schema folder; both pass under `pnpm test`
+- [x] 1.1 Add `tests/adaptive.test.ts` with a helper that reads the delivered text of a unit from the built schema, and an exported map from each of A1–A16 to the list of units that own its rules, as the delta specs name them (A11, A15 and A16 have more than one scenario or owner); leave `FAST_TESTS` in `tools/check-fast.ts` and `test:fast` in `package.json` unchanged
+- [x] 1.2 Add test A15 there: the built schema folder holds only `.md` files and `schema.yaml`, and no delivered unit tells the agent to run a file of the schema folder; both pass under `pnpm test`
 
 ## 2. Harness neutrality
 
