@@ -74,10 +74,10 @@ Two gates apply, and neither has a suppression:
 
 ## 9. Docs
 
-- [ ] 9.1 Update `src/docs/concepts/workflow.md` and `flow.md`: brainstorm outcome, entry check, four decisions, three review criteria, six verify checks, the ready gate and auto-merge rule; each within 500 words
-- [ ] 9.2 Update `src/docs/reference/fork.md` and `layout.md`: the new units and the executors
-- [ ] 9.3 Update `src/docs/guides/installation.md` and `src/docs/tutorials/first-change.md`: the opt-in row `| Planning depth of a change | Tasks-only planning allowed |`, passing the reviewer and cap as an owner instruction, documented required checks and branch protection
-- [ ] 9.4 Update the root `README.md` workflow section and the assertions in `tests/docs.test.ts`
-- [ ] 9.5 Add a test that every id in the A1–A16 map has at least one test whose title starts with that id followed by a space, so `A1` does not match `A10`; `pnpm check:full` passes
+- [x] 9.1 Update `src/docs/concepts/workflow.md` and `flow.md`: brainstorm outcome, entry check, four decisions, three review criteria, six verify checks, the ready gate and auto-merge rule; each within 500 words
+- [x] 9.2 Update `src/docs/reference/fork.md` and `layout.md`: the new units and the executors
+- [x] 9.3 Update `src/docs/guides/installation.md` and `src/docs/tutorials/first-change.md`: the opt-in row `| Planning depth of a change | Tasks-only planning allowed |`, passing the reviewer and cap as an owner instruction, documented required checks and branch protection
+- [x] 9.4 Update the root `README.md` workflow section and the assertions in `tests/docs.test.ts`
+- [x] 9.5 Add a test that every id in the A1–A16 map has at least one test whose title starts with that id followed by a space, so `A1` does not match `A10`; `pnpm check:full` passes
 
 After the last task: when the apply-completed lifecycle action for `openspec/schemas/superspec/entrypoints/apply-completed.md` is configured, follow it; otherwise follow the `apply:` block of `openspec/schemas/superspec/schema.yaml`, write the receipt as its `artifacts[id=apply].instruction` says, then verify.

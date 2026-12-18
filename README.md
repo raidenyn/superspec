@@ -12,7 +12,7 @@ Install and update with the `superspec-setup` skill: it copies `openspec/schemas
 
 Every change moves through six phases:
 
-1. **Brainstorm** — clarify the idea, write `brainstorm.md`, choose the review mode (`per-artifact` or `batch`).
+1. **Brainstorm** — clarify the idea, test material assumptions, record the outcome in `brainstorm.md`, choose the review mode (`per-artifact` or `batch`).
 2. **Artifact creation** — write `proposal.md`, `design.md`, `specs/*/spec.md`, `tasks.md` and `plan.md`; a separate reviewer reviews them by the chosen mode.
 3. **Code implementation** — isolated worktree, TDD, executor reviews, `apply.md` receipt.
 4. **Spec validation** — `verify.md` records the checked tree and six checks, repeating apply until it passes.

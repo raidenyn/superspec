@@ -794,3 +794,51 @@ test('A11 a changed head needs the checks again', () => {
   assert.match(text, /new head/);
   assert.match(text, /earlier pass does not count/);
 });
+
+// ---- Task 9: docs ----
+
+test('every acceptance id has a test', async () => {
+  const source = await readFile(join(ROOT, 'tests/adaptive.test.ts'), 'utf8');
+  const titles = [...source.matchAll(/^test\('([^']+)'/gm)].map((match) => match[1]);
+  for (const id of Object.keys(ACCEPTANCE)) {
+    assert.ok(
+      titles.some((title) => title?.startsWith(`${id} `)),
+      `no test title starts with "${id} "`,
+    );
+  }
+});
+
+test('layout locates the adaptive units', () => {
+  const text = body('layout');
+  for (const name of [
+    'entry-check.md',
+    'entry-recovery.md',
+    'outcome.md',
+    'feasibility.md',
+    'owner-boundary.md',
+    'project-guidance.md',
+    'evidence.md',
+    'work-decisions.md',
+    'revision.md',
+    'project-checks.md',
+    'delegation-test.md',
+    'executor-choice.md',
+    'convergence-exceptions.md',
+  ]) {
+    assert.ok(text.includes(name), name);
+  }
+});
+
+test('workflow describes the outcome and the decisions', () => {
+  const text = prose(body('workflow'));
+  assert.match(text, /ready/);
+  assert.match(text, /six checks/);
+  assert.match(text, /tasks-only/);
+  assert.doesNotMatch(text, /five checks/);
+});
+
+test('installation names the opt-in row and branch protection', () => {
+  const text = body('installation');
+  assert.match(text, /\| Planning depth of a change \| Tasks-only planning allowed \|/);
+  assert.match(prose(text), /branch protection/);
+});
