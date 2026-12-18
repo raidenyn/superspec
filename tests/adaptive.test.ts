@@ -403,3 +403,153 @@ test('a design-determining task is rejected', () => {
 test('tasks state a verifiable outcome', () => {
   assert.match(prose(body('tasks-instruction')), /independently verifiable outcome/);
 });
+
+// ---- Task 5: decision records, review mode, revision ----
+
+function listItems(text: string): string[] {
+  return text.split('\n').filter((line) => /^(\d+\.|-) /.test(line));
+}
+
+test('three work decisions carry a reason', () => {
+  const text = body('work-decisions');
+  for (const line of [
+    'Design: inline | detailed — <reason>',
+    'Planning: tasks-only | detailed — <reason>',
+    'Execution: direct | delegated — <reason>',
+  ]) {
+    assert.ok(text.includes(line), line);
+  }
+});
+
+test('an unset decision is pending', () => {
+  assert.match(prose(body('work-decisions')), /missing or malformed line is pending/);
+});
+
+test('tasks-only planning needs the opt-in row', () => {
+  const text = prose(body('work-decisions'));
+  assert.match(text, /Planning depth of a change/);
+  assert.match(text, /Tasks-only planning allowed/);
+  assert.match(text, /Without the row/);
+});
+
+test('each decision has its caller', () => {
+  for (const id of ['brainstorm-instruction', 'tasks-instruction', 'plan-instruction']) {
+    assert.equal(kindTo(id, 'work-decisions'), 'conditional', id);
+  }
+  assert.match(prose(body('work-decisions')), /Design is decided at the end of brainstorm/);
+  order(prose(body('tasks-instruction')), /closing line/, /Design/, /Planning/);
+  assert.match(prose(body('plan-instruction')), /Execution/);
+});
+
+test('A7 an unsettled interface stays direct', () => {
+  assert.match(prose(body('work-decisions')), /in every other case `direct`/);
+  assert.match(prose(body('delegation-test')), /stable contract/);
+});
+
+test('A8 delegation needs all five conditions', () => {
+  const text = body('delegation-test');
+  assert.equal(listItems(text).filter((line) => line.startsWith('- ')).length, 5);
+  assert.match(prose(text), /designated integrator/);
+  assert.match(prose(text), /final combined check/);
+  assert.match(prose(text), /concrete gain/);
+});
+
+test('availability alone does not delegate', () => {
+  assert.match(prose(body('delegation-test')), /alone/);
+});
+
+test('the plan step reaches the delegation test', () => {
+  assert.equal(kindTo('work-decisions', 'delegation-test'), 'conditional');
+});
+
+test('review mode has three criteria', () => {
+  const text = prose(body('mode-criteria'));
+  assert.match(text, /Downstream cost/);
+  assert.match(text, /Reversible/);
+  assert.match(text, /No staged review required/);
+  assert.doesNotMatch(text, /8 or fewer/);
+  assert.doesNotMatch(text, /2 or fewer capabilities/);
+});
+
+test('batch entry is valid with three holds', () => {
+  const text = prose(body('mode'));
+  assert.match(text, /all three criterion lines read `holds`/);
+  assert.match(text, /Revision: pending/);
+});
+
+test('owner source is the change input', () => {
+  const text = prose(body('mode-criteria'));
+  assert.match(text, /owner \(input\)/);
+  assert.doesNotMatch(text, /task file/);
+});
+
+test('re-check runs once more before apply', () => {
+  assert.match(prose(body('review-guard')), /no task is ticked/);
+  assert.match(prose(body('recheck')), /holds \(apply\)/);
+});
+
+test('a revision before the first receipt keeps the ticks', () => {
+  const text = prose(body('revision'));
+  assert.match(text, /keeps the existing ticks/);
+  assert.match(text, /unticked/);
+  assert.match(text, /no receipt/);
+});
+
+test('the tasks step can start a revision', () => {
+  assert.equal(kindTo('tasks-instruction', 'revision'), 'conditional');
+  assert.equal(kindTo('revision', 'catch-up'), 'conditional');
+  assert.equal(kindTo('review-guard', 'revision'), 'conditional');
+  assert.equal(kindTo('entry-recovery', 'revision'), 'conditional');
+});
+
+test('guard finishes a revision first', () => {
+  const text = prose(body('review-guard'));
+  assert.ok(text.search(/Revision: pending/) < text.search(/Finish an interrupted switch/));
+});
+
+test('revision establishes the FAIL before the pending line', () => {
+  const text = prose(body('revision'));
+  const fail = text.search(/revision pending: <artifacts> \(<reason>\)/);
+  const line = text.search(/Revision: pending <artifacts> \(<reason>\)/);
+  assert.ok(fail >= 0 && line >= 0 && fail < line);
+});
+
+test('revision enters no step', () => {
+  assert.match(prose(body('revision')), /no step entry, review guard or planning review/);
+});
+
+test('a listed revision is not reopened', () => {
+  const text = prose(body('revision'));
+  assert.match(text, /Revision: <artifacts> after <review> \(<reason>\)/);
+  assert.match(text, /, receipt iteration <n>/);
+  assert.match(text, /same reason and the receipt's current iteration/);
+});
+
+test('an escalation is a revision only after a review', () => {
+  assert.match(prose(body('revision')), /whose review has a result/);
+});
+
+test('an unreviewed artifact is rewritten only under a review still owed', () => {
+  const text = prose(body('entry-recovery'));
+  assert.match(text, /no review result/);
+  for (const part of [/Outcome/, /Key Decisions/, /Work decisions/, /Batched review not yet recorded/, /no `Revision: pending` line/]) {
+    assert.match(text, part);
+  }
+});
+
+test('no review is dispatched during a revision', () => {
+  assert.match(prose(body('planning-review')), /Revision: pending/);
+});
+
+test('ship gate needs no pending planning work', () => {
+  const step = body('ship-resume').split('\n').find((line) => line.startsWith('1. **Gate**'));
+  assert.ok(step);
+  assert.match(step, /no pending/);
+});
+
+test('after finalize nothing is revised in place', () => {
+  const text = prose(body('entry-recovery'));
+  assert.match(text, /finalize\.md/);
+  assert.match(text, /returns? the pull request to draft/);
+  assert.match(text, /follow-up/);
+});

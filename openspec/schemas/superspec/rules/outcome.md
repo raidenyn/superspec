@@ -7,7 +7,7 @@
 - `research`: a bounded research task is started or linked. It records the hypothesis, the decisive experiment, the exit criterion and the return point.
 - `blocked`: brainstorm is retried when the prerequisite changes. It records the missing prerequisite and the recovery action.
 
-Write no planning artifact after `brainstorm.md` and no code unless the outcome is `ready`. Only the records that protect a recovery may be written otherwise, as the revision procedure says.
+Write no planning artifact after `brainstorm.md` and no code unless the outcome is `ready`. Only the records that protect a recovery may be written otherwise, as the revision procedure says; an artifact with no review result is rewritten as the entry recovery says.
 
 **Authority** is a cited precedent for routine reuse, or an owner decision linked to the agreed scope and recorded where `openspec/decision-policy.md` says approval records are trusted. Unless it names another place, the approval record is the decision's entry in Key Decisions, written in the session in which the owner answered, with the date and the owner's words quoted. A later session accepts such an entry and does not ask again.
 

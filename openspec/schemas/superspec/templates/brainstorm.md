@@ -23,20 +23,23 @@ awaiting-owner: the unresolved choice and its consequences. research: hypothesis
 
 ## Work decisions
 
-<!-- Design depth, planning depth and execution, decided in a later step of this change -->
+<!--
+Design: inline | detailed — <reason>
+Planning: tasks-only | detailed — <reason>
+Execution: direct | delegated — <reason>
+Decided by openspec/schemas/superspec/rules/work-decisions.md; a missing or malformed line is pending.
+-->
 
 ## Review mode
 
 <!--
 Decided at the end of brainstorm by openspec/schemas/superspec/rules/mode.md.
 Mode: batch | per-artifact
-Source: criteria | owner (task file) | owner (brainstorm)
-- Scope (2 or fewer capabilities): holds | fails | unsure — <reason>
-- No breaking spec change: holds | fails | unsure — <reason>
-- No migration: holds | fails | unsure — <reason>
-- Small work (8 or fewer checkboxes): holds | fails | unsure — <reason>
-- No sensitive area: holds | fails | unsure — <reason>
-Later steps add Re-check, Batched review and Catch-up review lines. Copy each under "Decided without you".
+Source: criteria | owner (input) | owner (brainstorm)
+- Downstream cost: holds | fails | unsure — <reason>
+- Reversible: holds | fails | unsure — <reason>
+- No staged review required: holds | fails | unsure — <reason>
+Later steps add Re-check, Batched review, Catch-up review and Revision lines. Copy each under "Decided without you".
 -->
 
 ## Decided without you

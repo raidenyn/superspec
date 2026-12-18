@@ -678,21 +678,20 @@ test('mode criteria, validity and the later switch have one decision owner', () 
 
   matches(criteria, /`batch` only when every criterion below holds/);
   matches(criteria, /A criterion that fails, or that you cannot settle, makes it `per-artifact`/);
-  for (const criterion of ['Scope', 'No breaking spec change', 'No migration', 'Small work', 'No sensitive area']) {
+  for (const criterion of ['Downstream cost', 'Reversible', 'No staged review required']) {
     contains(criteria, criterion);
   }
-  matches(criteria, /2 or fewer capabilities touched/);
-  matches(criteria, /8 or fewer `- \[ \]` checkboxes/);
-  matches(criteria, /rows about pull request comments and the catch-all row \("No row fits"\) do not count/);
-  matches(criteria, /Without a readable policy, only the named areas apply/);
+  assert.doesNotMatch(criteria, /2 or fewer capabilities touched|8 or fewer/);
+  matches(criteria, /Rows about pull request comments and the catch-all row \("No row fits"\) do not count/);
+  matches(criteria, /Without a readable policy, only an owner instruction counts/);
   matches(criteria, /that mode wins over the criteria in either direction/);
-  matches(criteria, /`Source: owner \(task file\)` or `Source: owner \(brainstorm\)`/);
+  matches(criteria, /`Source: owner \(input\)` or `Source: owner \(brainstorm\)`/);
   matches(criteria, /The Re-check does not change it/);
   matches(criteria, /Never set an override yourself/);
   assert.equal(readTo('mode', 'mode-criteria')?.kind, 'conditional');
 
-  matches(mode, /The entry is valid when `Mode` is `batch` or `per-artifact`, `Source` is `criteria`, `owner \(task file\)` or `owner \(brainstorm\)`/);
-  matches(mode, /Any other value, a missing or incomplete entry, or an entry with a `Re-check: switched` or `Catch-up review:` line is invalid: the mode is `per-artifact`/);
+  matches(mode, /The entry is valid when `Mode` is `batch` or `per-artifact`, `Source` is `criteria`, `owner \(input\)` or `owner \(brainstorm\)`/);
+  matches(mode, /Any other value, a missing or incomplete entry, or an entry with a `Re-check: switched`, `Catch-up review:` or `Revision: pending` line is invalid: the mode is `per-artifact`/);
   matches(mode, /An owner who asks for `per-artifact` review after brainstorm gets it only while the mode is `batch`/);
   matches(mode, /set `Mode: per-artifact` \(keep `Source`\)/);
   matches(mode, /When `proposal\.md` already exists, write `Catch-up review: pending` in the Review mode entry before updating "Decided without you"/);
@@ -783,7 +782,7 @@ test('review result lines go in the Review mode entry and copy under Decided wit
   matches(recheck, /add the copies of the `Re-check:` and `Catch-up review:` lines/);
   matches(guard, /no `Batched review:` line is in the entry/);
   matches(guard, /add every missing part to the entry and its copies under "Decided without you"/);
-  matches(template, /Later steps add Re-check, Batched review and Catch-up review lines\. Copy each under "Decided without you"\./);
+  matches(template, /Later steps add Re-check, Batched review, Catch-up review and Revision lines\. Copy each under "Decided without you"\./);
   matches(body('mode'), /write `Catch-up review: pending` in the Review mode entry before updating "Decided without you"/);
   matches(body('clear-result'), /replace `Catch-up review: pending` in the Review mode entry with `Catch-up review: <rounds> rounds, <outcome>`/);
 });
