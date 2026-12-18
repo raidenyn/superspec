@@ -233,7 +233,7 @@ test('plan delegates guard eligibility instead of promising a batched review', (
 
   assert.match(plan, /invoke the \[planning review\][^)]*\) for step `plan`/);
   assert.match(plan, /before the hand-off below/);
-  assert.ok(plan.indexOf('After writing') > plan.indexOf('detailed plan procedure'));
+  assert.ok(plan.indexOf('After writing') > plan.indexOf('detailed plan'));
   assert.equal(readTo('plan-instruction', 'planning-review')?.kind, 'required');
 });
 
@@ -278,7 +278,7 @@ test('plan runs the review guard after the stop check and before writing-plans',
   const plan = body('plan-instruction');
   const stop = plan.indexOf('Stop check');
   const guard = plan.indexOf('Review guard');
-  const writing = plan.indexOf('detailed plan procedure');
+  const writing = plan.indexOf('detailed plan');
 
   assert.ok(stop >= 0, 'no stop check');
   assert.ok(guard > stop, 'the guard does not follow the stop check');

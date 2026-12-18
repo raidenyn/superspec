@@ -45,7 +45,7 @@ artifacts:
       After writing, invoke the [planning review](openspec/schemas/superspec/procedures/planning.md) for step `proposal` and wait for its result before this step is done. The procedure owns the review mode, the review and any deferral. If a required file cannot be loaded, stop and report it.
   - id: design
     generates: design.md
-    description: Technical design document with implementation details
+    description: Design record, inline or detailed by the Design decision
     requires:
       - brainstorm
     template: design.md
@@ -54,7 +54,7 @@ artifacts:
 
       Stop check: before anything else in this step, follow the [stop check](openspec/schemas/superspec/procedures/recovery.md). It runs before any review guard. Then follow the [entry check](openspec/schemas/superspec/procedures/entry-check.md). If any of these files cannot be loaded, stop and report the missing file.
 
-      Create the design document explaining how to implement the change. Always write `design.md`; if there is no technical decision to explain, say why in it.
+      Create the design document explaining how to implement the change. Always write `design.md`; if there is no technical decision to explain, say why in it. Decide a pending `Design:` line by the [work decisions rule](openspec/schemas/superspec/rules/work-decisions.md), then write it: `inline` keeps the headings below, points to the decisions in `brainstorm.md` and names the applicable constraints, without repeating the approved design; `detailed` adds the missing contract, interaction or trade-off.
 
       If brainstorming already produced `design.md`, review and refine it rather than starting from scratch. If it is empty or absent, create it from `brainstorm.md`.
 
@@ -116,7 +116,7 @@ artifacts:
       After writing, invoke the [planning review](openspec/schemas/superspec/procedures/planning.md) for step `tasks` and wait for its result before this step is done. The procedure owns the review mode, any Re-check at this step and any deferral. If a required file cannot be loaded, stop and report it.
   - id: plan
     generates: plan.md
-    description: Micro-task implementation plan using Superpowers writing-plans
+    description: Implementation plan, tasks-only or detailed by the Planning decision
     requires:
       - tasks
     template: plan.md
@@ -127,7 +127,7 @@ artifacts:
 
       Review guard: before writing the plan, run the [review guard](openspec/schemas/superspec/procedures/guard.md); a missing file stops.
 
-      Write the plan by the [detailed plan procedure](openspec/schemas/superspec/procedures/detailed.md), respecting the [project guidance](openspec/schemas/superspec/rules/project-guidance.md).
+      Write the plan by the `Planning:` line of `brainstorm.md`: the [tasks-only plan](openspec/schemas/superspec/procedures/tasks-only.md) or the [detailed plan](openspec/schemas/superspec/procedures/detailed.md), respecting the [project guidance](openspec/schemas/superspec/rules/project-guidance.md).
 
       After writing, invoke the [planning review](openspec/schemas/superspec/procedures/planning.md) for step `plan` and wait for its result before the hand-off below. The procedure owns the review mode, the Batched review and its record. If a required file cannot be loaded, stop and report it.
 

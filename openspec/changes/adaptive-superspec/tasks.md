@@ -47,11 +47,11 @@ Two gates apply, and neither has a suppression:
 
 ## 6. Inline design and tasks-only plan
 
-- [ ] 6.1 Write test A12 and see it fail
-- [ ] 6.2 Update `src/steps/design/instruction.md` to branch on the `Design:` line: inline form and detailed form
-- [ ] 6.3 Add `src/steps/plan/tasks-only.md` (procedure `plan-tasks-only`), linked `"conditional"` from `src/steps/plan/instruction.md` in the same task; the instruction branches on the `Planning:` line between it and `plan-detailed`, and keeps the guard, the planning review and the Execution decision; `plan-detailed` gains the obligation that a detailed plan explains the dependencies between tasks and every intermediate state
-- [ ] 6.4 Update `src/steps/plan/template.md`: the first line `Planning: tasks-only | detailed`, no executor named
-- [ ] 6.5 Update the `plan` and workflow descriptions in `src/workflow.yaml`; graph and `version: 6` unchanged; update the affected assertions in `tests/planning.test.ts` and add one for the dependencies and intermediate states of a detailed plan; `plan` stays within 1,500 words; `pnpm test` passes with the test of 6.1
+- [x] 6.1 Write test A12 and see it fail
+- [x] 6.2 Update `src/steps/design/instruction.md` to branch on the `Design:` line: inline form and detailed form
+- [x] 6.3 Add `src/steps/plan/tasks-only.md` (procedure `plan-tasks-only`), linked `"conditional"` from `src/steps/plan/instruction.md` in the same task; the instruction branches on the `Planning:` line between it and `plan-detailed`, and keeps the guard, the planning review and the Execution decision; `plan-detailed` gains the obligation that a detailed plan explains the dependencies between tasks and every intermediate state
+- [x] 6.4 Update `src/steps/plan/template.md`: the first line `Planning: tasks-only | detailed`, no executor named
+- [x] 6.5 Update the `plan` and workflow descriptions in `src/workflow.yaml`; graph and `version: 6` unchanged; update the affected assertions in `tests/planning.test.ts` and add one for the dependencies and intermediate states of a detailed plan; `plan` stays within 1,500 words; `pnpm test` passes with the test of 6.1
 
 ## 7. Direct execution and delegation test
 

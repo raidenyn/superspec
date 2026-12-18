@@ -7,7 +7,7 @@ type: instruction
 
 Review guard: before writing the plan, run the [review guard](../../review/procedures/guard.md "required"); a missing file stops.
 
-Write the plan by the [detailed plan procedure](detailed.md "conditional"), respecting the [project guidance](../../shared/rules/project-guidance.md "conditional").
+Write the plan by the `Planning:` line of `brainstorm.md`: the [tasks-only plan](tasks-only.md "conditional") or the [detailed plan](detailed.md "conditional"), respecting the [project guidance](../../shared/rules/project-guidance.md "conditional").
 
 After writing, invoke the [planning review](../../review/procedures/planning.md "required") for step `plan` and wait for its result before the hand-off below. The procedure owns the review mode, the Batched review and its record. If a required file cannot be loaded, stop and report it.
 

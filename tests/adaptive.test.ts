@@ -553,3 +553,45 @@ test('after finalize nothing is revised in place', () => {
   assert.match(text, /returns? the pull request to draft/);
   assert.match(text, /follow-up/);
 });
+
+// ---- Task 6: inline design and tasks-only plan ----
+
+test('A12 a tasks-only plan still exists for the guard', () => {
+  const text = prose(body('plan-tasks-only'));
+  assert.match(text, /Planning: tasks-only/);
+  assert.match(text, /tasks\.md/);
+  assert.doesNotMatch(text, /writing-plans/);
+});
+
+test('the plan step reviews in both depths', () => {
+  assert.equal(kindTo('plan-instruction', 'plan-detailed'), 'conditional');
+  assert.equal(kindTo('plan-instruction', 'plan-tasks-only'), 'conditional');
+  assert.equal(kindTo('plan-instruction', 'planning-review'), 'required');
+});
+
+test('design branches on the Design line', () => {
+  const text = prose(body('design-instruction'));
+  assert.match(text, /inline/);
+  assert.match(text, /detailed/);
+  assert.match(text, /brainstorm\.md/);
+});
+
+test('a detailed plan explains dependencies and intermediate states', () => {
+  const text = prose(body('plan-detailed'));
+  assert.match(text, /dependenc/);
+  assert.match(text, /intermediate state/);
+});
+
+test('the plan template opens with the depth', () => {
+  const text = body('plan.md');
+  const first = text.split('\n').find((line) => line.trim() !== '');
+  assert.match(first ?? '', /^Planning: tasks-only \| detailed/);
+  assert.doesNotMatch(text, /subagent-driven-development|executing-plans/);
+});
+
+test('workflow keeps graph and version', async () => {
+  const text = await readFile(join(ROOT, 'src/workflow.yaml'), 'utf8');
+  assert.match(text, /^version: 6$/m);
+  const plan = text.slice(text.indexOf('- id: plan'));
+  assert.doesNotMatch(plan.split('\n').slice(0, 6).join('\n'), /Micro-task/);
+});
