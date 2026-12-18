@@ -24,4 +24,4 @@ Pass the tasks.md content to the skill as the input for decomposition. The plan 
 
 After writing, invoke the [planning review](../../review/procedures/planning.md "required") for step `plan` and wait for its result before the hand-off below. The procedure owns the review mode, the Batched review and its record. If a required file cannot be loaded, stop and report it.
 
-Do not ask the owner for a plan review or an execution choice: the apply phase names the executor. Then go on to apply; in a conductor-started run, follow `task-run`'s phase report.
+Do not ask the owner for a plan review or an execution choice: the apply phase names the executor. Then go on to apply.

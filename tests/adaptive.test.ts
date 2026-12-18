@@ -94,3 +94,105 @@ test('A15 no delivered unit runs a file of the schema folder', async () => {
   }
   assert.deepEqual(offenders, []);
 });
+
+/** Harness, host and orchestration names no authored source may carry (design D9). */
+const BANNED_TERMS = [
+  'Claude Code',
+  'OpenCode',
+  'Cursor',
+  'conductor',
+  'task-run',
+  'run mark',
+  'task thread',
+  'agent-harness',
+  'phase report',
+  'reviewModel',
+  'rfc-breakdown',
+  'milestone-breakdown',
+  'superspec-reminder',
+  'repo-superspec-finalize',
+  'care-github',
+];
+
+function order(text: string, ...patterns: RegExp[]): void {
+  let last = -1;
+  for (const pattern of patterns) {
+    const found = text.search(pattern);
+    assert.ok(found >= 0, `missing ${String(pattern)}`);
+    assert.ok(found > last, `${String(pattern)} is out of order`);
+    last = found;
+  }
+}
+
+test('sources name no harness or host', async () => {
+  const offenders: string[] = [];
+  for (const entry of await readdir(join(ROOT, 'src'), { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) {
+      continue;
+    }
+    const path = join(entry.parentPath, entry.name);
+    const text = await readFile(path, 'utf8');
+    for (const term of BANNED_TERMS) {
+      if (text.includes(term)) {
+        offenders.push(`${relative(ROOT, path)}: ${term}`);
+      }
+    }
+  }
+  assert.deepEqual(offenders, []);
+});
+
+test('A13 the reviewer comes from the owner or the session', () => {
+  const text = prose(body('reviewer'));
+  assert.equal(body('reviewer').split('\n').filter((line) => /^\d\. /.test(line)).length, 2);
+  assert.match(text, /owner's instruction/);
+  assert.match(text, /session's own model/);
+});
+
+test('the cap is an owner instruction', () => {
+  const text = prose(body('reviewer'));
+  assert.match(text, /Review cap: <n> for <scope>/);
+  assert.match(text, /else 5/);
+});
+
+test('a stop list names the cap in use', () => {
+  assert.match(prose(body('records')), /cap in use/);
+  assert.match(prose(body('records')), /replacement/);
+});
+
+test('a replacement stop list keeps the cap', () => {
+  assert.match(prose(body('clear')), /cap in use/);
+});
+
+test('fork lists the reviewer order without the mark', () => {
+  const text = prose(body('fork'));
+  assert.match(text, /owner's instruction/);
+  assert.match(text, /session's model/);
+  assert.doesNotMatch(text, /run mark|reviewModel/);
+});
+
+test('owner values keep their parsing', () => {
+  const text = prose(body('selection'));
+  assert.match(text, /all three parts/);
+  assert.match(text, /first `\/`/);
+  assert.match(text, /last `#`/);
+  assert.doesNotMatch(text, /Claude Code|OpenCode|Cursor/);
+});
+
+test('a cleared review keeps its cap', () => {
+  order(prose(body('clear-result')), /stop list/, /Review cap:/, /\b5\b/);
+});
+
+test('the reviewer is a separate child agent', () => {
+  for (const id of ['round', 'fix', 'fallback']) {
+    const text = prose(body(id));
+    assert.match(text, /separate child agent/, id);
+    assert.doesNotMatch(text, /subagent tool/, id);
+  }
+});
+
+test('entry points name the caller', () => {
+  for (const id of ['reviewer-selection', 'breakdown-review', 'ship-resume-entry']) {
+    assert.match(prose(body(id)), /the caller/, id);
+  }
+  assert.doesNotMatch(prose(body('head-review-entry')), /\bcaller/);
+});

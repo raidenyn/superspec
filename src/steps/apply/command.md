@@ -13,7 +13,7 @@ Before implementing:
 
 0. **Pre-flight and workspace**: follow the [pre-flight and workspace procedure](preflight.md "required"); it records the session fields, commits pending changes and sets up the worktree.
 
-2. **Executor** — on Claude Code, Cursor, or OpenCode, you should **always use 2a**. 2b exists only as a fallback for platforms without subagent support. When using 2a, follow the [2a procedure](executor-2a.md "conditional"); only when subagent support is unavailable and using 2b, follow the [2b procedure](executor-2b.md "conditional").
+2. **Executor** — use 2a when subagent support is available; 2b exists only as a fallback without it. When using 2a, follow the [2a procedure](executor-2a.md "conditional"); only when subagent support is unavailable and using 2b, follow the [2b procedure](executor-2b.md "conditional").
 
 Override for 2a and 2b: when the executor finishes, do not run **superpowers:finishing-a-development-branch**; write the receipt (step 3).
 

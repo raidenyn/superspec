@@ -26,7 +26,7 @@ artifacts:
       4. Present design sections for approval
       5. Output the validated design
 
-      When the change implements a task file from an accepted feature RFC, that task file is brainstorming's design approval: ask nothing it settles and do not wait for approval. Decide what it leaves open by the repository's decision policy, `openspec/decision-policy.md`; only the cases where the policy says to ask reach the owner, in the task thread.
+      When the change implements a task file from an accepted feature RFC, that task file is brainstorming's design approval: ask nothing it settles and do not wait for approval. Decide what it leaves open by the repository's decision policy, `openspec/decision-policy.md`; only the cases where the policy says to ask reach the owner.
 
       Review mode: once the approach is agreed, decide the review mode yourself, without asking the owner, and write the Review mode entry in this change's `brainstorm.md` by the [review mode rule](openspec/schemas/superspec/rules/mode.md). If that file cannot be loaded, stop and report it.
 
@@ -151,7 +151,7 @@ artifacts:
 
       After writing, invoke the [planning review](openspec/schemas/superspec/procedures/planning.md) for step `plan` and wait for its result before the hand-off below. The procedure owns the review mode, the Batched review and its record. If a required file cannot be loaded, stop and report it.
 
-      Do not ask the owner for a plan review or an execution choice: the apply phase names the executor. Then go on to apply; in a conductor-started run, follow `task-run`'s phase report.
+      Do not ask the owner for a plan review or an execution choice: the apply phase names the executor. Then go on to apply.
   - id: apply
     generates: apply.md
     description: Implementation receipt confirming the apply phase completed
@@ -218,7 +218,7 @@ apply:
 
     0. **Pre-flight and workspace**: follow the [pre-flight and workspace procedure](openspec/schemas/superspec/procedures/preflight.md); it records the session fields, commits pending changes and sets up the worktree.
 
-    2. **Executor** — on Claude Code, Cursor, or OpenCode, you should **always use 2a**. 2b exists only as a fallback for platforms without subagent support. When using 2a, follow the [2a procedure](openspec/schemas/superspec/procedures/executor-2a.md); only when subagent support is unavailable and using 2b, follow the [2b procedure](openspec/schemas/superspec/procedures/executor-2b.md).
+    2. **Executor** — use 2a when subagent support is available; 2b exists only as a fallback without it. When using 2a, follow the [2a procedure](openspec/schemas/superspec/procedures/executor-2a.md); only when subagent support is unavailable and using 2b, follow the [2b procedure](openspec/schemas/superspec/procedures/executor-2b.md).
 
     Override for 2a and 2b: when the executor finishes, do not run **superpowers:finishing-a-development-branch**; write the receipt (step 3).
 

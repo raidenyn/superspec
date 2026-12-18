@@ -20,7 +20,7 @@ The brainstorming skill will:
 4. Present design sections for approval
 5. Output the validated design
 
-When the change implements a task file from an accepted feature RFC, that task file is brainstorming's design approval: ask nothing it settles and do not wait for approval. Decide what it leaves open by the repository's decision policy, `openspec/decision-policy.md`; only the cases where the policy says to ask reach the owner, in the task thread.
+When the change implements a task file from an accepted feature RFC, that task file is brainstorming's design approval: ask nothing it settles and do not wait for approval. Decide what it leaves open by the repository's decision policy, `openspec/decision-policy.md`; only the cases where the policy says to ask reach the owner.
 
 Review mode: once the approach is agreed, decide the review mode yourself, without asking the owner, and write the Review mode entry in this change's `brainstorm.md` by the [review mode rule](../../review/rules/mode.md "required"). If that file cannot be loaded, stop and report it.
 

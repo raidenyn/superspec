@@ -632,9 +632,8 @@ test('rendered workflow and fork guides cover required behavior and differences'
     'Reviews entry must say owner-selected batch stays',
   );
   const owner = reviews.indexOf("owner's instruction");
-  const runMark = reviews.indexOf("run mark's");
-  const session = reviews.indexOf('session');
-  assert.ok(owner >= 0 && runMark > owner && session > runMark, 'reviewer order is wrong');
+  const session = reviews.indexOf("session's model");
+  assert.ok(owner >= 0 && session > owner, 'reviewer order is wrong');
 
   const executors = markdownEntry(fork, 'Executors');
   assert.ok(executors.length > 0, 'fork guide has no Executors entry');

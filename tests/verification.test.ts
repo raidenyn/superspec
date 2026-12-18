@@ -336,8 +336,7 @@ test('both executors share task instructions and resolve apply reviews before di
   const executor2a = body('apply-executor-2a');
   const executor2b = body('apply-executor-2b');
 
-  matches(command, /on Claude Code, Cursor, or OpenCode, you should \*\*always use 2a\*\*/);
-  matches(command, /2b exists only as a fallback for platforms without subagent support/);
+  matches(command, /use 2a when subagent support is available; 2b exists only as a fallback without it/);
   matches(command, /When using 2a, follow the \[2a procedure\]/);
   matches(command, /only when subagent support is unavailable and using 2b, follow the \[2b procedure\]/);
   assert.equal(readTo('apply-command', 'apply-executor-2a')?.kind, 'conditional');
@@ -358,7 +357,7 @@ test('both executors share task instructions and resolve apply reviews before di
   contains(executor2a, 'Tell the executor so');
   contains(executor2a, 'If a required file cannot be loaded, stop and report it');
   contains(executor2b, 'superpowers:executing-plans');
-  contains(executor2b, 'only when subagent support is unavailable; on Claude Code subagents are available');
+  contains(executor2b, 'Use this only when subagent support is unavailable');
   contains(executor2b, 'It loads **superpowers:test-driven-development** for every task');
   contains(executor2b, 'ends with a whole-branch review');
   contains(executor2b, 'If a required file cannot be loaded, stop and report it');
@@ -396,13 +395,12 @@ test('apply reviews cover both executors and manual fallback without a writable 
   assert.equal(readTo('apply-review', 'child-role')?.kind, 'required');
   matches(apply, /Every apply review uses the \`reviewer-implementation\` child role from the \[child role marker\]/);
   matches(apply, /Choose the reviewer and cap by the \[reviewer rule\]/);
-  matches(apply, /Read the run mark from the session checkout noted in apply pre-flight: `git -C <Session checkout> rev-parse --git-dir`/);
-  matches(apply, /never the apply worktree's git dir/);
-  matches(apply, /Start the reviewer as a separate child with the session host's in-session subagent tool, with the apply worktree as working directory/);
+  assert.doesNotMatch(prose(apply), /run mark|git dir/);
+  matches(apply, /Start the reviewer as a separate child agent, with the apply worktree as working directory/);
   matches(apply, /The reviewer is trusted; name the apply worktree's absolute path in its prompt/);
-  matches(apply, /A chosen model the tool cannot start makes the round fail with `cannot start`, and the retry and fallback follow/);
+  matches(apply, /A chosen model the environment cannot start makes the round fail with `cannot start`, and the retry and fallback follow/);
   assert.doesNotMatch(prose(apply), /CLI|read-only recipe|Reviewer for apply:|host without a CLI recipe/);
-  matches(apply, /The executor's Model Selection, a host routing file or a host's reviewer agent does not choose the reviewer; implementers keep the executor's Model Selection/);
+  matches(apply, /a routing file or a reviewer agent definition does not choose the reviewer/);
   matches(apply, /Under 2b this child replaces `executing-plans`' self-review: write no `Final review: self-review \(no subagent tool\)` line/);
   assert.equal(readTo('apply-review', 'claude-code'), undefined);
   assert.equal(readTo('apply-review', 'opencode'), undefined);
@@ -448,7 +446,7 @@ test('apply reviews cover both executors and manual fallback without a writable 
   matches(failures, /for tasks the executor reviews as one unit \(`references\/batching\.md`; its first and last task numbers\)/);
   contains(failures, '`whole-branch review`');
   matches(failures, /The next task's review starts from the chosen reviewer again/);
-  matches(failures, /When the session's own model fails a round and that round's retry, the apply phase stops and asks, also under 2b on a host whose in-session subagent tool cannot start any child/);
+  matches(failures, /When the session's own model fails a round and that round's retry, the apply phase stops and asks, also under 2b when the environment cannot start any child/);
   matches(failures, /This stop is added to the things that stop a running plan in both executors \(the "only these" lists of `subagent-driven-development\/SKILL\.md` and `executing-plans\/SKILL\.md`\); the executor does not rule it away/);
   assert.equal(readTo('apply-review-failures', 'fallback-retry')?.kind, 'required');
   assert.doesNotMatch(prose(failures), /host without a CLI recipe/);

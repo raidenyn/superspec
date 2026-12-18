@@ -298,8 +298,8 @@ test('a round asks for the verdict and hands every finding to the fix owner', ()
   matches(round, /Before deciding that a round ran, apply the \[failed round definition\]/);
   matches(round, /After every ordinary round with a finding, accepted or rejected, follow the \[fix procedure\]/);
   matches(round, /tell it not to edit files, commit or change the repository/);
-  matches(round, /Use the session host's in-session subagent tool as it is; run the reviewer in the foreground where the host's tool can and wait for the child's final message/);
-  matches(round, /When a round has failed, or its call was killed by the host's time limit, follow the \[retry and fallback\]/);
+  matches(round, /Start it as a separate child agent, trusted as it is; run it in the foreground where the environment can and wait for the child's final message/);
+  matches(round, /When a round has failed, or its call was killed by a time limit, follow the \[retry and fallback\]/);
   matches(round, /This finding handoff does not apply to the check round/);
   matches(round, /fix the findings you accept and record why you reject any critical or high one/);
   matches(round, /the next round judges the fixes and the rejections/);
@@ -386,16 +386,16 @@ test('a failed round is defined before success and then retried and replaced', (
   const fallback = body('fallback');
   const retry = body('fallback-retry');
 
-  matches(fallback, /session host's in-session subagent tool call fails/);
+  matches(fallback, /call that starts the separate child agent fails/);
   matches(fallback, /last non-empty output line, ignoring Markdown emphasis, backticks and colour codes, is not the verdict/);
-  matches(fallback, /tool cannot start a child on the chosen reviewer's model and effort/);
+  matches(fallback, /environment cannot start a child on the chosen reviewer's model and effort/);
   matches(fallback, /call that returns with a malformed or missing verdict is a failed round/);
   matches(fallback, /failed round gives no findings/);
   assert.doesNotMatch(prose(fallback), /command exits non-zero|stdout and stderr together/);
   matches(retry, /When a round has failed, retry it once on the same reviewer/);
   matches(retry, /is rerun once the same way; that rerun is the round's retry/);
   assert.doesNotMatch(prose(retry), /retry twice|second retry/);
-  matches(retry, /A call killed by the host's time limit is rerun once the same way/);
+  matches(retry, /A call killed by a time limit is rerun once the same way/);
   matches(retry, /that rerun is the round's retry/);
   matches(retry, /killed too, the round has failed/);
   matches(retry, /A failed round gives no findings/);
@@ -403,8 +403,8 @@ test('a failed round is defined before success and then retried and replaced', (
   matches(retry, /rounds already completed still counting/);
   matches(retry, /rest of this review/);
   matches(retry, /separate child on the session's own model/);
-  matches(retry, /started with the session host's in-session subagent tool whatever the chosen reviewer's model/);
-  contains(retry, 'Reviewer for <step>: <cell> failed (<reason>); used <session model>');
+  matches(retry, /started as a separate child agent whatever the chosen reviewer's model/);
+  contains(retry, 'Reviewer for <step>: <reviewer> failed (<reason>); used <session model>');
   for (const step of [
     'artifact id',
     '`batched review`',
@@ -416,13 +416,13 @@ test('a failed round is defined before success and then retried and replaced', (
   ]) {
     contains(retry, step);
   }
-  matches(retry, /`<cell>` is the run mark's cell or, for an owner's instruction, the reviewer as used/);
+  matches(retry, /`<reviewer>` is the reviewer as used/);
   contains(retry, '`<reason>` is the retry failure reason in the [failed round mechanics]');
   assert.equal(readTo('fallback-retry', 'failure')?.kind, 'required');
   assert.doesNotMatch(prose(retry), /error: <line>|timeout|no verdict|cannot start|exit <code>|stdout|stderr/);
   assert.doesNotMatch(prose(fallback), /first line of the tool error/);
   matches(retry, /next review starts from the chosen reviewer/);
-  matches(retry, /stop and ask in the task thread; outside a conductor run, ask in the session/);
+  matches(retry, /stop and ask the owner/);
 });
 
 test('the cap converges and the four outcomes keep their check requirement', () => {
@@ -511,7 +511,7 @@ test('the writable fix records HEAD and compares it for stray writes', () => {
   matches(fix, /same retry, fallback and listing as a round/);
   matches(fix, /write its listing only after its last comparison/);
   matches(fix, /name in its prompt the files it may change/);
-  matches(fix, /start the reviewer of the last completed round once more, allowed to edit, with the session host's in-session subagent tool \(trusted\)/);
+  matches(fix, /start the reviewer of the last completed round once more, allowed to edit, as a separate child agent \(trusted\)/);
   assert.doesNotMatch(prose(fix), /command exits non-zero|writable recipe/);
 
   contains(inputs, 'for `specs`, any file under `specs/`');
@@ -569,7 +569,7 @@ test('a cleared stop runs its checks once and every cleared branch has an owner'
 
   contains(result, '`Catch-up review: <rounds> rounds, <outcome>`');
   contains(result, '`Batched review: <rounds> rounds, <outcome>`');
-  contains(result, '`reviewRounds`, else 5');
+  contains(result, 'the cap in use named in the stop list, else the `Review cap:` line whose scope covers the review, else 5');
   matches(result, /`fixed after cap`, or `owner cleared` when no fix was kept/);
   matches(result, /always `owner cleared` for an `open after check` entry/);
   assert.equal(readTo('clear-result', 'records')?.kind, 'conditional');
@@ -600,7 +600,7 @@ test('planning inputs and the review records have one owner and one listing loca
   matches(records, /`<outcome>` is an outcome value of the Review rule, `owner cleared` included, and `<rounds>` does not count the check round/);
   matches(records, /A review that stops for the owner writes no result line; the clear procedure writes it/);
   matches(records, /replace its copy instead of adding one/);
-  matches(records, /listing location its caller names/);
+  matches(records, /where its caller names/);
   contains(records, '`fixed by you: <files>`');
   contains(records, '`fixed by the reviewer: <files>`');
   matches(records, /marked as awaiting the owner/);
@@ -630,7 +630,7 @@ test('a passing re-check keeps batch while only the switch branch runs a catch-u
   matches(batch, /`batch` mode, `plan` runs the Review rule once/);
   matches(batch, /also asks whether these artifacts agree with each other/);
   matches(batch, /does not re-check the criteria/);
-  matches(batch, /ends before the hand-off to apply and before `task-run`'s phase report/);
+  matches(batch, /ends before the hand-off to apply/);
   assert.equal(readTo('batch', 'round')?.kind, 'required');
   assert.equal(readTo('batch', 'planning-inputs')?.kind, 'required');
   assert.equal(readTo('batch', 'check')?.kind, 'conditional');
@@ -683,7 +683,7 @@ test('mode criteria, validity and the later switch have one decision owner', () 
   }
   matches(criteria, /2 or fewer capabilities touched/);
   matches(criteria, /8 or fewer `- \[ \]` checkboxes/);
-  matches(criteria, /rows that start "In a conductor run:".*do not count/s);
+  matches(criteria, /rows about pull request comments and the catch-all row \("No row fits"\) do not count/);
   matches(criteria, /Without a readable policy, only the named areas apply/);
   matches(criteria, /that mode wins over the criteria in either direction/);
   matches(criteria, /`Source: owner \(task file\)` or `Source: owner \(brainstorm\)`/);
@@ -729,7 +729,7 @@ test('the entry points state their contracts and breakdown stops stay caller-own
   const ship = body('ship-resume-entry');
 
   matches(selection, /Choose the reviewer and cap for one review/);
-  matches(selection, /the task thread, or the conductor's phase sentence/);
+  matches(selection, /the reviewer model or cap the owner named/);
   matches(selection, /the review's `<step>` and the scope the instruction covers/);
   matches(selection, /where the listing goes/);
   matches(selection, /owns the order .* the cap and the listings/s);
@@ -741,7 +741,7 @@ test('the entry points state their contracts and breakdown stops stay caller-own
   matches(breakdown, /the files the writable fix may change/);
   matches(breakdown, /the stop record and what follows the owner's `, cleared`/);
   matches(breakdown, /where the listings go/);
-  matches(breakdown, /milestone plan's checks in `00-plan.md` and the thread's last message/);
+  matches(breakdown, /The caller reaches this operation in place of a whole Review rule/);
   matches(breakdown, /write the stop list and `Stopped:` line in the caller's stop record at the caller's listing location/);
   matches(breakdown, /The caller owns that record, how the entry is resolved and how the review continues, and where any result line goes/);
   matches(breakdown, /do not use a change `brainstorm.md` stop check/);

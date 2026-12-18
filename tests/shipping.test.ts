@@ -638,9 +638,9 @@ test('head review links shared check and round, keeps inputs and listings, and s
   matches(stop, /`<stopped sha>` is the HEAD of the record taken before the fixer started for a stray write or `fix failed`.*or HEAD at the check round for `open after check`/);
   matches(stop, /write the stop list of the \[records reference\].*under "Decided without you" in the PR body, marked as awaiting the owner, in place of the former list of open findings and fixer files; the archived `brainstorm\.md` gets the same list/);
   matches(stop, /Listing destinations are under "Decided without you" in archived `brainstorm\.md` and the PR body/);
-  matches(stop, /At the head the entries marked awaiting the owner in the PR body are the current stop's list, and a head stop has a stop list when those entries name the reviewer in use/);
+  matches(stop, /At the head the entries marked awaiting the owner in the PR body are the current stop's list, and a head stop has a stop list when those entries name the reviewer and cap in use/);
   matches(stop, /The owner clears it by appending `, cleared`/);
-  matches(stop, /Report it to the owner in the task thread and end the turn/);
+  matches(stop, /Report it to the owner and end the turn/);
 
   matches(clear, /Check the fix once against the worktree and commits since `<stopped sha>`/);
   matches(clear, /List the finding, fix, stray files and owner's call under "Decided without you" in archived `brainstorm\.md`/);
@@ -718,7 +718,7 @@ test('post-review HEAD movement uses the conditional moved-head rule and records
   matches(moved, /\*\*Unexpected change:\*\* any head change not accounted for as an automatic clean merge above requires a new head review the same way/);
   matches(moved, /Never record a `Head review:` line naming a head that has not been reviewed, except the automatic clean merge above; do not attribute conflict-resolution, monitoring-fix or unexpected commits to the earlier review/);
   const entry = body('head-review-entry');
-  contains(entry, '`finalize`, `task-run` care and the `head-review` hook use it.');
+  contains(entry, '`finalize` and any other flow that marks a pull request ready use it.');
   const entryBudget = measure(state().graph, state().output).find(
     (report) => report.source === 'unit' && report.id === 'head-review-entry' && report.metric === 'rendered-words',
   );
