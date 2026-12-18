@@ -12,7 +12,7 @@ type: template
 
 **Change**: `<change-name>`
 **Iteration**: `1`
-**Executor**: `subagent-driven-development` | `executing-plans`
+**Executor**: `direct` | `executing-plans` | `subagent-driven-development`
 
 ---
 

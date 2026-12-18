@@ -202,4 +202,4 @@ apply:
 
     4. **Verification**: produce `verify.md` by the verify instruction (`openspec instructions verify`), running **openspec-verify-change**; `verify` needs `apply.md` from the DAG. React by the [convergence procedure](openspec/schemas/superspec/procedures/convergence.md).
 
-    If any skill is unavailable, fall back to manual implementation using the standard task-by-task loop from `tasks.md`; its whole-branch review follows the [apply reviews procedure](openspec/schemas/superspec/procedures/apply.md). Stop and report a missing linked file.
+    Stop and report a missing linked file.

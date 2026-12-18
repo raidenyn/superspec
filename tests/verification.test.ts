@@ -338,15 +338,15 @@ test('both executors share task instructions and resolve apply reviews before di
 
   const choice = body('apply-executor-choice');
   assert.equal(readTo('apply-command', 'apply-executor-choice')?.kind, 'conditional');
-  matches(choice, /use 2a when subagent support is available; 2b exists only as a fallback without it/);
-  matches(choice, /When using 2a, follow the \[2a procedure\]/);
-  matches(choice, /only when subagent support is unavailable and using 2b, follow the \[2b procedure\]/);
+  matches(choice, /The executor follows from the recorded lines, never from which environment runs the session/);
+  matches(choice, /\[2a\]\([^)]*\): `superpowers:subagent-driven-development`/);
+  matches(choice, /\[2b\]\([^)]*\): `superpowers:executing-plans`/);
   assert.equal(readTo('apply-executor-choice', 'apply-executor-2a')?.kind, 'conditional');
   assert.equal(readTo('apply-executor-choice', 'apply-executor-2b')?.kind, 'conditional');
-  contains(choice, 'Override for 2a and 2b: when the executor finishes, do not run **superpowers:finishing-a-development-branch**; write the receipt (step 3)');
+  contains(choice, 'When the executor finishes, do not run **superpowers:finishing-a-development-branch**; write the receipt (step 3)');
 
   for (const bullet of [
-    'Read plan.md in this change directory for micro-tasks',
+    'Read plan.md in this change directory (micro-tasks of a detailed plan; the goal, checks and constraints of a tasks-only plan)',
     'Update tasks.md checkboxes as coarse tasks complete',
     'Work within the worktree created by the workspace procedure',
     'Every plan task follows **superpowers:test-driven-development**: say so in each task handed to an implementer, because implementers follow it only when the task says to',
@@ -359,7 +359,6 @@ test('both executors share task instructions and resolve apply reviews before di
   contains(executor2a, 'Tell the executor so');
   contains(executor2a, 'If a required file cannot be loaded, stop and report it');
   contains(executor2b, 'superpowers:executing-plans');
-  contains(executor2b, 'Use this only when subagent support is unavailable');
   contains(executor2b, 'It loads **superpowers:test-driven-development** for every task');
   contains(executor2b, 'ends with a whole-branch review');
   contains(executor2b, 'If a required file cannot be loaded, stop and report it');
@@ -368,9 +367,7 @@ test('both executors share task instructions and resolve apply reviews before di
   assert.equal(readTo('apply-executor-2a', 'apply-review')?.kind, 'required');
   assert.equal(readTo('apply-executor-2b', 'apply-review')?.kind, 'required');
 
-  matches(command, /If any skill is unavailable, fall back to manual implementation using the standard task-by-task loop from `tasks\.md`/);
-  matches(command, /whole-branch review follows the \[apply reviews procedure\]/);
-  assert.equal(readTo('apply-command', 'apply-review')?.kind, 'conditional');
+  assert.equal(readTo('apply-executor-direct', 'apply-review')?.kind, 'required');
   assert.equal(readTo('apply-command', 'apply-receipt-step')?.kind, 'required');
 
   const receiptStep = body('apply-receipt-step');
@@ -388,9 +385,9 @@ test('apply reviews cover both executors and manual fallback without a writable 
   const branch = `${body('apply-review-branch')}\n${body('apply-review-branch-end')}`;
 
   matches(apply, /under `superpowers:subagent-driven-development` \(2a\) each task review, each scoped re-review of the task fix loop, the whole-branch review and every whole-branch re-review/);
-  matches(apply, /under `superpowers:executing-plans` \(2b\) the whole-branch review and its re-reviews/);
-  matches(apply, /2b has no task reviews/);
-  matches(apply, /When apply falls back to manual implementation without an executor, the whole-branch review and its loop run as under 2b/);
+  matches(apply, /under `superpowers:executing-plans` \(2b\) and under the direct executor the whole-branch review and its re-reviews/);
+  matches(apply, /2b and the direct executor have no task reviews/);
+  matches(apply, /2b and the direct executor have no task reviews/);
   matches(prompt, /If the Superpowers templates and scripts are missing too, the prompt is the head review's question applied to the branch, with `git diff <merge base>\.\.\.HEAD` \(or the fix range\) inline/);
 
   assert.equal(readTo('apply-review', 'reviewer')?.kind, 'required');
@@ -403,7 +400,7 @@ test('apply reviews cover both executors and manual fallback without a writable 
   matches(apply, /A chosen model the environment cannot start makes the round fail with `cannot start`, and the retry and fallback follow/);
   assert.doesNotMatch(prose(apply), /CLI|read-only recipe|Reviewer for apply:|host without a CLI recipe/);
   matches(apply, /a routing file or a reviewer agent definition does not choose the reviewer/);
-  matches(apply, /Under 2b this child replaces `executing-plans`' self-review: write no `Final review: self-review \(no subagent tool\)` line/);
+  matches(apply, /Under 2b and the direct executor this child replaces `executing-plans`' self-review: write no `Final review: self-review \(no subagent tool\)` line/);
   assert.equal(readTo('apply-review', 'claude-code'), undefined);
   assert.equal(readTo('apply-review', 'opencode'), undefined);
   assert.equal(readTo('apply-review', 'outcomes')?.kind, 'conditional');
@@ -448,8 +445,8 @@ test('apply reviews cover both executors and manual fallback without a writable 
   matches(failures, /for tasks the executor reviews as one unit \(`references\/batching\.md`; its first and last task numbers\)/);
   contains(failures, '`whole-branch review`');
   matches(failures, /The next task's review starts from the chosen reviewer again/);
-  matches(failures, /When the session's own model fails a round and that round's retry, the apply phase stops and asks, also under 2b when the environment cannot start any child/);
-  matches(failures, /This stop is added to the things that stop a running plan in both executors \(the "only these" lists of `subagent-driven-development\/SKILL\.md` and `executing-plans\/SKILL\.md`\); the executor does not rule it away/);
+  matches(failures, /When the session's own model fails a round and that round's retry, the apply phase stops and asks, also under 2b or the direct executor when the environment cannot start any child/);
+  matches(failures, /This stop is added to the things that stop a running plan in every executor, the direct one included \(the "only these" lists of `subagent-driven-development\/SKILL\.md` and `executing-plans\/SKILL\.md`\); the executor does not rule it away/);
   assert.equal(readTo('apply-review-failures', 'fallback-retry')?.kind, 'required');
   assert.doesNotMatch(prose(failures), /host without a CLI recipe/);
   assert.ok(!prose(failures).includes('When a round has failed, retry it once'), 'the retry policy has one owner');
@@ -458,7 +455,7 @@ test('apply reviews cover both executors and manual fallback without a writable 
   matches(branch, /`executing-plans`' "Do not dispatch a re-review" and "There is no second fix pass"/);
   matches(branch, /The whole-branch review is round 1 and each re-review a round/);
   matches(branch, /under 2a the executor's own scoped re-review is round 2/);
-  matches(branch, /When a round has a critical or high finding, one fix subagent \(2a\) or the session \(2b\) fixes that round's critical and high findings under test-driven development/);
+  matches(branch, /When a round has a critical or high finding, one fix subagent \(2a\) or the session \(2b or direct\) fixes that round's critical and high findings under test-driven development/);
   matches(branch, /under 2a round 1's fixer gets every finding of the whole-branch review, as the executor's fix wave does/);
   matches(branch, /range from the head the last round saw to `HEAD`/);
   matches(branch, /with `subagent-driven-development\/re-review-prompt\.md` and its `scripts\/review-package`/);
@@ -469,7 +466,7 @@ test('apply reviews cover both executors and manual fallback without a writable 
   matches(branch, /Low findings follow the executor's own handling/);
   matches(branch, /Fix of a low finding after the last round is re-reviewed like any change/);
   matches(branch, /counts as a round; one that would need a round beyond the cap is not made/);
-  matches(branch, /Before the cap the controller \(the 2a controller or the 2b session\) leaves no fix unreviewed/);
+  matches(branch, /Before the cap the controller \(the 2a controller or the 2b or direct session\) leaves no fix unreviewed/);
   matches(branch, /It does not re-grade downward, park, decline or rule away a critical or high finding/);
   matches(branch, /The loop ends after a round with no critical or high finding, or at the cap, but never before one re-review of round 1's fix when round 1 has a critical or high finding/);
   matches(branch, /with a cap of 1 it then has 2 rounds, and 2 is its effective cap/);
@@ -487,7 +484,7 @@ test('templates keep every machine field, output slot and decision glyph', () =>
   for (const field of [
     '**Change**: `<change-name>`',
     '**Iteration**: `1`',
-    '**Executor**: `subagent-driven-development` | `executing-plans`',
+    '**Executor**: `direct` | `executing-plans` | `subagent-driven-development`',
     '**Worktree**:',
     '**Branch**:',
     '**Session checkout**:',

@@ -5,11 +5,11 @@ type: procedure
 
 # Apply reviews
 
-The apply procedure covers every review the apply phase's executor runs: under `superpowers:subagent-driven-development` (2a) each task review, each scoped re-review of the task fix loop, the whole-branch review and every whole-branch re-review; under `superpowers:executing-plans` (2b) the whole-branch review and its re-reviews. 2b has no task reviews. When apply falls back to manual implementation without an executor, the whole-branch review and its loop run as under 2b.
+The apply procedure covers every review the apply phase's executor runs: under `superpowers:subagent-driven-development` (2a) each task review, each scoped re-review of the task fix loop, the whole-branch review and every whole-branch re-review; under `superpowers:executing-plans` (2b) and under the direct executor the whole-branch review and its re-reviews. 2b and the direct executor have no task reviews.
 
 ## Reviewer
 
-Choose the reviewer and cap by the [reviewer rule](../rules/reviewer.md "required"). Every apply review uses the `reviewer-implementation` child role from the [child role marker](../references/child-role.md "required"). Start the reviewer as a separate child agent, with the apply worktree as working directory. The reviewer is trusted; name the apply worktree's absolute path in its prompt, because the environment may offer no working-directory setting. A chosen model the environment cannot start makes the round fail with `cannot start`, and the retry and fallback follow. The executor's Model Selection, a routing file or a reviewer agent definition does not choose the reviewer; implementers keep the executor's Model Selection. Under 2b this child replaces `executing-plans`' self-review: write no `Final review: self-review (no subagent tool)` line.
+Choose the reviewer and cap by the [reviewer rule](../rules/reviewer.md "required"). Every apply review uses the `reviewer-implementation` child role from the [child role marker](../references/child-role.md "required"). Start the reviewer as a separate child agent, with the apply worktree as working directory. The reviewer is trusted; name the apply worktree's absolute path in its prompt, because the environment may offer no working-directory setting. A chosen model the environment cannot start makes the round fail with `cannot start`, and the retry and fallback follow. The executor's Model Selection, a routing file or a reviewer agent definition does not choose the reviewer; implementers keep the executor's Model Selection. Under 2b and the direct executor this child replaces `executing-plans`' self-review: write no `Final review: self-review (no subagent tool)` line.
 
 ## Rounds and fixes
 

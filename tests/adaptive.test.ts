@@ -595,3 +595,54 @@ test('workflow keeps graph and version', async () => {
   const plan = text.slice(text.indexOf('- id: plan'));
   assert.doesNotMatch(plan.split('\n').slice(0, 6).join('\n'), /Micro-task/);
 });
+
+// ---- Task 7: direct execution and the executor choice ----
+
+test('the command follows the executor choice', () => {
+  assert.equal(kindTo('apply-command', 'apply-executor-choice'), 'conditional');
+  assert.equal(kindTo('apply-executor-choice', 'delegation-test'), 'conditional');
+  assert.doesNotMatch(prose(body('apply-command')), /executing-plans|subagent-driven-development|2a|2b/);
+});
+
+test('the command picks from the recorded decisions', () => {
+  for (const id of ['apply-executor-direct', 'apply-executor-2a', 'apply-executor-2b']) {
+    assert.equal(kindTo('apply-executor-choice', id), 'conditional', id);
+  }
+  assert.doesNotMatch(prose(body('apply-executor-choice')), /always use 2a|subagent support is available/);
+});
+
+test('recovered tasks-only plan needs the opt-in', () => {
+  assert.match(prose(body('apply-executor-choice')), /opt-in/);
+  assert.equal(kindTo('apply-executor-choice', 'revision'), 'conditional');
+});
+
+test('recorded depth is reconciled with its artifact', () => {
+  const text = prose(body('apply-executor-choice'));
+  assert.match(text, /reconcile/);
+  assert.match(text, /unfinished revision/);
+});
+
+test('execution is recomputed before dispatch', () => {
+  assert.match(prose(body('apply-executor-choice')), /until the first receipt/);
+});
+
+test('direct executor is test-first and reviewed', () => {
+  const text = prose(body('apply-executor-direct'));
+  assert.match(text, /superpowers:test-driven-development/);
+  assert.equal(kindTo('apply-executor-direct', 'apply-review'), 'required');
+  assert.equal(kindTo('apply-executor-direct', 'apply-executor-instructions'), 'required');
+});
+
+test('unavailable skill falls back and is listed', () => {
+  assert.match(prose(body('apply-executor-choice')), /Decided without you/);
+});
+
+test('a failed apply review stops every executor', () => {
+  const text = prose(body('apply-review-failures'));
+  assert.match(text, /direct/);
+  assert.doesNotMatch(text, /both executors/);
+});
+
+test('receipt records the direct executor', () => {
+  assert.match(body('apply.md'), /`direct` \| `executing-plans` \| `subagent-driven-development`/);
+});

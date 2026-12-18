@@ -19,4 +19,4 @@ Before implementing:
 
 4. **Verification**: produce `verify.md` by the [verify instruction](../verify/instruction.md), running **openspec-verify-change**; `verify` needs `apply.md` from the DAG. React by the [convergence procedure](../../verification/procedures/convergence.md "required").
 
-If any skill is unavailable, fall back to manual implementation using the standard task-by-task loop from `tasks.md`; its whole-branch review follows the [apply reviews procedure](../../review/procedures/apply.md "conditional"). Stop and report a missing linked file.
+Stop and report a missing linked file.

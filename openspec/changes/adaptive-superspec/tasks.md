@@ -55,10 +55,10 @@ Two gates apply, and neither has a suppression:
 
 ## 7. Direct execution and delegation test
 
-- [ ] 7.1 Write test A7 and the executor tests and see them fail
-- [ ] 7.2 Add `src/steps/apply/executor-direct.md` (procedure `apply-executor-direct`, which reads `apply-executor-instructions` by a `"required"` link, as 2a and 2b do), and in the same task rewrite `src/steps/apply/executor-choice.md` of 3.4, which links the three executors, the delegation test of 5.2 and `revision` `"conditional"`: recompute Execution, decide pending lines with the opt-in enforced, reconcile recorded Design and Planning with their artifacts, the three-row executor choice with conditional links, the unavailable-skill fallbacks in place of the manual fallback paragraph; `apply-command` stays within 1,500 words
-- [ ] 7.3 Update `src/steps/apply/executor-2b.md`, `review-branch.md`, `review-failures.md` (the stop rule covers all three executors) and `src/review/procedures/apply.md` for the direct executor; add `direct` to the `Executor` field of `src/steps/apply/template.md`
-- [ ] 7.4 Update the executor assertions in `tests/routing.test.ts` and `tests/review.test.ts`, and the assertions of `tests/verification.test.ts` about executor selection and the manual fallback; `pnpm test` passes with the tests of 7.1
+- [x] 7.1 Write test A7 and the executor tests and see them fail
+- [x] 7.2 Add `src/steps/apply/executor-direct.md` (procedure `apply-executor-direct`, which reads `apply-executor-instructions` by a `"required"` link, as 2a and 2b do), and in the same task rewrite `src/steps/apply/executor-choice.md` of 3.4, which links the three executors, the delegation test of 5.2 and `revision` `"conditional"`: recompute Execution, decide pending lines with the opt-in enforced, reconcile recorded Design and Planning with their artifacts, the three-row executor choice with conditional links, the unavailable-skill fallbacks in place of the manual fallback paragraph; `apply-command` stays within 1,500 words
+- [x] 7.3 Update `src/steps/apply/executor-2b.md`, `review-branch.md`, `review-failures.md` (the stop rule covers all three executors) and `src/review/procedures/apply.md` for the direct executor; add `direct` to the `Executor` field of `src/steps/apply/template.md`
+- [x] 7.4 Update the executor assertions in `tests/routing.test.ts` and `tests/review.test.ts`, and the assertions of `tests/verification.test.ts` about executor selection and the manual fallback; `pnpm test` passes with the tests of 7.1
 
 ## 8. Verification evidence
 
