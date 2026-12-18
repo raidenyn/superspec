@@ -2,7 +2,7 @@
 
 Question boundary: follow the [question boundary](../rules/question-boundary.md) for the whole step.
 
-Stop check: before anything else in this step, follow the [stop check](../procedures/recovery.md). It runs before any review guard. If either file cannot be loaded, stop and report the missing file.
+Stop check: before anything else in this step, follow the [stop check](../procedures/recovery.md). It runs before any review guard. Then follow the [entry check](../procedures/entry-check.md). If any of these files cannot be loaded, stop and report the missing file.
 
 The OpenSpec `change.apply.completed` lifecycle hook runs this after the last task is ticked; the plain-text closing line of `tasks.md` is the fallback when a consumer has no lifecycle action configured.
 

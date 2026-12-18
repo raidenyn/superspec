@@ -336,12 +336,14 @@ test('both executors share task instructions and resolve apply reviews before di
   const executor2a = body('apply-executor-2a');
   const executor2b = body('apply-executor-2b');
 
-  matches(command, /use 2a when subagent support is available; 2b exists only as a fallback without it/);
-  matches(command, /When using 2a, follow the \[2a procedure\]/);
-  matches(command, /only when subagent support is unavailable and using 2b, follow the \[2b procedure\]/);
-  assert.equal(readTo('apply-command', 'apply-executor-2a')?.kind, 'conditional');
-  assert.equal(readTo('apply-command', 'apply-executor-2b')?.kind, 'conditional');
-  contains(command, 'Override for 2a and 2b: when the executor finishes, do not run **superpowers:finishing-a-development-branch**; write the receipt (step 3)');
+  const choice = body('apply-executor-choice');
+  assert.equal(readTo('apply-command', 'apply-executor-choice')?.kind, 'conditional');
+  matches(choice, /use 2a when subagent support is available; 2b exists only as a fallback without it/);
+  matches(choice, /When using 2a, follow the \[2a procedure\]/);
+  matches(choice, /only when subagent support is unavailable and using 2b, follow the \[2b procedure\]/);
+  assert.equal(readTo('apply-executor-choice', 'apply-executor-2a')?.kind, 'conditional');
+  assert.equal(readTo('apply-executor-choice', 'apply-executor-2b')?.kind, 'conditional');
+  contains(choice, 'Override for 2a and 2b: when the executor finishes, do not run **superpowers:finishing-a-development-branch**; write the receipt (step 3)');
 
   for (const bullet of [
     'Read plan.md in this change directory for micro-tasks',

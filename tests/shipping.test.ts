@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
@@ -237,7 +237,7 @@ test('stages every real shipping source and binds the finalize and entry contrac
   assert.equal(readTo('ship-resume', 'ship-terms')?.kind, 'required');
   assert.equal(readTo('ship-resume', 'ship-terms')?.kind, 'required');
   assert.equal(readTo('ship-resume', 'checked-tree')?.kind, 'required');
-  assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'required');
+  assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'conditional');
   assert.equal(readTo('ship-resume', 'ship-monitor')?.kind, 'required');
   assert.ok(state().graph.edges.some((edge) => edge.from === 'head-review-entry' && edge.to === 'head-review' && edge.kind === 'include'));
   assert.equal(readTo('head-review-entry', 'round')?.kind, 'required');
@@ -270,13 +270,8 @@ test('finalize instruction reads the shipping flow honestly and keeps order, sto
   matches(instruction, /Follow \[ship resume\]\(openspec\/schemas\/superspec\/procedures\/resume\.md\)/);
   matches(instruction, /no `git worktree remove`\/`git branch -d`; never checkout\/pull\/merge integration branch except escape merge-locally on owner answer/);
   matches(instruction, /Stops: verify iteration limit, PR merged\/closed, policy ask\/stop; failed step names step, why, PR URL, report/);
-  matches(instruction, /Borrowing: step 4 test\/merge\/test pattern from superpowers:finishing-a-development-branch \(Step 5, Option 1\)/);
-  matches(instruction, /port meaningful changes; update the hash/);
-  contains(instruction, '(commit `f2cbfbefebbfef77321e4c9abc9e949826bea9d7`)');
-  const url = 'https://github.com/obra/superpowers/blob/main/skills/finishing-a-development-branch/SKILL.md';
-  assert.ok(instruction.includes(url), 'upstream URL attribution is missing');
-  contains(instruction, 'f2cbfbefebbfef77321e4c9abc9e949826bea9d7');
-  assert.doesNotMatch(instruction, /\]\(\s*https?:/i, 'attribution became a Markdown link');
+  assert.doesNotMatch(instruction, /Borrowing:/);
+  assert.match(readFileSync(join(ROOT, 'src/docs/reference/fork.md'), 'utf8'), /obra\/superpowers` at `f2cbfbe`/);
 });
 
 test('draft, monitor, head review and ready keep their order and a pending stop blocks ready', () => {
@@ -341,7 +336,7 @@ test('the effective mandatory finalize path measures within budget through requi
   assert.ok(report);
   assert.equal(report.excess, 0, `finalize unit is ${report.actual}/${report.limit}`);
   const contributorIds = report.contributors.map((contributor) => contributor.id);
-  for (const id of ['finalize-instruction', 'finalize.md', 'ship-resume', 'ship-draft', 'ship-monitor', 'checked-tree']) {
+  for (const id of ['finalize-instruction', 'finalize.md', 'ship-resume', 'ship-monitor', 'checked-tree']) {
     assert.ok(contributorIds.includes(id), `effective finalize path omits required ${id}`);
   }
   const hops = reports.find(
@@ -352,7 +347,7 @@ test('the effective mandatory finalize path measures within budget through requi
 
   assert.equal(handoff('finalize-instruction', 'ship-resume-entry'), undefined);
   assert.equal(readTo('finalize-instruction', 'ship-resume')?.kind, 'required');
-  assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'required');
+  assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'conditional');
   assert.equal(readTo('ship-resume', 'ship-monitor')?.kind, 'required');
   assert.equal(readTo('ship-resume', 'checked-tree')?.kind, 'required');
 });
@@ -494,8 +489,7 @@ test('archive, receipt, draft and monitor keep undo order, fields, branches and 
     '**Baseline status at finish**: `passing` | `N/A (no test runner)`',
     '## Next step',
     '`merge-locally`: "Ship flow step 6 (archive) on the integration branch; the flow ends there."',
-    '`pr-created`: "Continue the ship flow at step 6 (archive); on a later entry, at the first step not done."',
-    '`pr-updated`: "Continue the ship flow at step 6 (archive); on a later entry, at the first step not done."',
+    '`pr-created`, `pr-updated`: "Continue the ship flow at step 6 (archive); on a later entry, at the first step not done."',
     '`kept-as-is`: "No further action: the flow is over. The branch and worktree are kept."',
     '`discarded`: "No further action: the flow is over. The change directory may be discarded if appropriate."',
   ]) {
@@ -512,7 +506,7 @@ test('archive, receipt, draft and monitor keep undo order, fields, branches and 
 
   const draft = body('ship-draft');
   const existing = body('ship-draft-existing');
-  assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'required');
+  assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'conditional');
   assert.equal(readTo('ship-draft', 'ship-draft-existing')?.kind, 'conditional');
   ordered(draft, ['gh pr ready <n> --undo', 'before push', 'Push', 'gh pr create --draft']);
   ordered(existing, ['gh pr ready <n> --undo', 'before push']);
@@ -718,7 +712,7 @@ test('post-review HEAD movement uses the conditional moved-head rule and records
   matches(moved, /\*\*Unexpected change:\*\* any head change not accounted for as an automatic clean merge above requires a new head review the same way/);
   matches(moved, /Never record a `Head review:` line naming a head that has not been reviewed, except the automatic clean merge above; do not attribute conflict-resolution, monitoring-fix or unexpected commits to the earlier review/);
   const entry = body('head-review-entry');
-  contains(entry, '`finalize` and any other flow that marks a pull request ready use it.');
+  contains(entry, 'First follow the [entry check](openspec/schemas/superspec/procedures/entry-check.md).');
   const entryBudget = measure(state().graph, state().output).find(
     (report) => report.source === 'unit' && report.id === 'head-review-entry' && report.metric === 'rendered-words',
   );
@@ -1014,7 +1008,7 @@ test('every shipping source, required path and conditional target fits its budge
   assert.equal(readTo('ship-resume', 'ship-terms')?.kind, 'required');
   assert.equal(readTo('ship-resume', 'ship-terms')?.kind, 'required');
   assert.equal(readTo('ship-resume', 'checked-tree')?.kind, 'required');
-  assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'required');
+  assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'conditional');
   assert.equal(readTo('ship-resume', 'ship-monitor')?.kind, 'required');
   assert.ok(state().graph.edges.some((edge) => edge.from === 'head-review-entry' && edge.to === 'head-review' && edge.kind === 'include'));
   assert.equal(readTo('head-review-entry', 'round')?.kind, 'required');

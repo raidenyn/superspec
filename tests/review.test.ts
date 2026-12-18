@@ -764,7 +764,7 @@ test('the entry points state their contracts and breakdown stops stay caller-own
 
   matches(ship, /Locate the change and resume the ship flow at its first unfinished step/);
   matches(ship, /monitoring, push, ready-gate, review and auto-merge rules/);
-  matches(ship, /Follow the \[resume procedure\]/);
+  matches(ship, /Then follow the \[resume procedure\]/);
 });
 
 test('review result lines go in the Review mode entry and copy under Decided without you', () => {

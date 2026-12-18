@@ -1,0 +1,15 @@
+# Entry recovery
+
+**Order:** stops, then the outcome, then pending planning work. While the outcome is not `ready` nothing is rewritten and the guard is not run.
+
+**Stops first.** An uncleared `Stopped:` entry, or an uncleared `Head review stopped` line in the pull request body, has its own handling ([head stopped](head-stopped.md)); no recovery, rewrite or review round of this check runs.
+
+**The outcome.** The `## Outcome` section reads `ready`, names its authority, its assumptions with evidence and its constraints, and its basis still holds. A complete record is not enough: re-read the cited approval record and the rules named as constraints, and confirm that the authority has not been withdrawn, that nothing now known contradicts a recorded assumption and that the named constraints still apply to the current scope. Rerun a probe only when something it depended on has changed, such as a dependency version. Otherwise follow the [outcome rule](../rules/outcome.md) recovery.
+
+An outcome of `awaiting-owner`, `research` or `blocked` is rechecked first: when the decision, the return condition or the prerequisite is now present, return to brainstorm for it instead of stopping again.
+
+**Pending planning work.** When the Review mode entry holds `Revision: pending` or `Catch-up review: pending`, run the [review guard](guard.md) first; it finishes the revision and runs the catch-up review.
+
+**Order of the edits.** When artifacts already written and reviewed depend on what changed, write the `Revision: pending <artifacts>` line before, or in the same edit as, the return of the Outcome to `ready`; never restore the Outcome first. An interruption then leaves either an outcome that is not `ready` or a pending revision, and both stop a fresh entry. An artifact with no review result is no revision only when a named review will still cover it: the Batched review not yet recorded in `batch` mode, a `Catch-up review: pending`, or the own review of the step now running. Rewrite it by its step before any further artifact or review. A resumed session compares artifacts without a review result with the Outcome, the Key Decisions and the Work decisions lines first.
+
+**After the ship flow has started.** Once `finalize.md` exists, here or archived, the check permits only completing the record in `brainstorm.md`. A finding that needs a rewritten planning artifact or an owner decision stops the flow.

@@ -5,7 +5,7 @@ type: instruction
 
 {{include:step-entry}}
 
-Review guard: before implementing, run the [review guard](../../review/procedures/guard.md "required"); it runs only after the stop check and owns which interrupted, catch-up or batched review is due. If that file cannot be loaded, stop and report it.
+Review guard: before implementing, run the [review guard](../../review/procedures/guard.md "required"); a missing file stops.
 
 You run this phase through openspec-apply-change. Its pauses for an unclear task, added scope or a blocker go to the decision policy. Do not end with its advice to review before archiving: step 4 says what comes next.
 
@@ -13,9 +13,7 @@ Before implementing:
 
 0. **Pre-flight and workspace**: follow the [pre-flight and workspace procedure](preflight.md "required"); it records the session fields, commits pending changes and sets up the worktree.
 
-2. **Executor** — use 2a when subagent support is available; 2b exists only as a fallback without it. When using 2a, follow the [2a procedure](executor-2a.md "conditional"); only when subagent support is unavailable and using 2b, follow the [2b procedure](executor-2b.md "conditional").
-
-Override for 2a and 2b: when the executor finishes, do not run **superpowers:finishing-a-development-branch**; write the receipt (step 3).
+2. **Executor**: follow the [executor choice](executor-choice.md "conditional").
 
 3. **Receipt**: write `apply.md` by the [receipt procedure](receipt.md "required").
 

@@ -196,3 +196,162 @@ test('entry points name the caller', () => {
   }
   assert.doesNotMatch(prose(body('head-review-entry')), /\bcaller/);
 });
+
+// ---- Task 3: brainstorm feasibility, owner boundary, outcome, entry check ----
+
+function words(text: string): number {
+  return text.split(/\s+/).filter(Boolean).length;
+}
+
+function kindTo(from: string, to: string): string | undefined {
+  return readTo(from, to)?.kind;
+}
+
+test('A1 obvious permitted reuse proceeds silently', () => {
+  const text = prose(body('owner-boundary'));
+  assert.match(text, /[Pp]roceed without a prompt/);
+  assert.match(text, /record the policy basis/);
+});
+
+test('A1 no alternatives quota', () => {
+  assert.doesNotMatch(prose(body('brainstorm-instruction')), /2-3 alternatives/);
+  assert.match(prose(body('brainstorm-feasibility')), /only when a material trade-off exists/);
+});
+
+test('A2 disproved assumption is settled in brainstorm', () => {
+  const text = prose(body('brainstorm-feasibility'));
+  assert.match(text, /before proceeding/);
+  assert.match(text, /approach, scope, dependencies, acceptance criteria or essential ordering/);
+});
+
+test('A3 research outcome names its return point', () => {
+  assert.match(
+    prose(body('brainstorm-outcome')),
+    /hypothesis, the decisive experiment, the exit criterion and the return point/,
+  );
+});
+
+test('A4 an owner answer reopens investigation', () => {
+  assert.match(prose(body('brainstorm-feasibility')), /owner answer introduces another material assumption/);
+});
+
+test('A14 agent-written text is not approval', () => {
+  assert.match(prose(body('brainstorm-outcome')), /written by the implementing agent cannot establish owner approval/);
+});
+
+test('owner boundary lists six situations', () => {
+  const text = body('owner-boundary');
+  const rows = text.split('\n').filter((line) => /^\|(?!\s*-)(?!\s*Situation)/.test(line));
+  assert.equal(rows.length, 6);
+  assert.match(prose(text), /one decision question/);
+  assert.match(prose(text), /unique source/);
+});
+
+test('brainstorm links its three rules conditionally', () => {
+  for (const id of ['brainstorm-feasibility', 'owner-boundary', 'brainstorm-outcome']) {
+    assert.equal(kindTo('brainstorm-instruction', id), 'conditional', id);
+  }
+  assert.doesNotMatch(prose(body('brainstorm-instruction')), /design\.md\b.*pre-fill|will:/);
+});
+
+test('the brainstorm template has the eight sections in order', () => {
+  const headings = body('brainstorm.md')
+    .split('\n')
+    .filter((line) => line.startsWith('## '))
+    .map((line) => line.slice(3).trim());
+  assert.deepEqual(headings, [
+    'Design Summary',
+    'Outcome',
+    'Approach and alternatives',
+    'Key Decisions',
+    'Work decisions',
+    'Review mode',
+    'Decided without you',
+    'Open Questions',
+  ]);
+  assert.doesNotMatch(body('brainstorm.md'), /2-3 alternatives|Alternative A/);
+});
+
+const AFTER_BRAINSTORM = [
+  'proposal-instruction',
+  'design-instruction',
+  'specs-instruction',
+  'tasks-instruction',
+  'plan-instruction',
+  'apply-instruction',
+  'apply-command',
+  'verify-instruction',
+  'finalize-instruction',
+  'apply-completed',
+  'ship-resume-entry',
+  'head-review-entry',
+];
+
+test('entry check is reached from every instruction after brainstorm', () => {
+  for (const id of AFTER_BRAINSTORM) {
+    assert.equal(kindTo(id, 'entry-check'), 'required', id);
+  }
+});
+
+test('entry check yields to both kinds of stop', () => {
+  const text = prose(body('entry-check'));
+  const outcome = text.search(/Outcome/);
+  assert.ok(outcome >= 0);
+  for (const stop of [/Stopped:/, /Head review stopped/]) {
+    const at = text.search(stop);
+    assert.ok(at >= 0 && at < outcome, `${stop} comes before Outcome`);
+  }
+});
+
+test('entry check carries only the triggers', () => {
+  const text = prose(body('entry-check'));
+  assert.ok(words(text) <= 60, `${words(text)} words`);
+  assert.equal(kindTo('entry-check', 'entry-recovery'), 'conditional');
+  assert.match(text, /apply/);
+  assert.match(text, /resum/);
+});
+
+test('entry check sends pending work to the guard', () => {
+  const text = prose(body('entry-check'));
+  assert.match(text, /Revision: pending/);
+  assert.match(text, /Catch-up review: pending/);
+});
+
+test('the fuller check requires a basis that still holds', () => {
+  const text = prose(body('entry-recovery'));
+  assert.match(text, /still holds/);
+  assert.match(text, /re-read/);
+  assert.equal(kindTo('entry-recovery', 'brainstorm-outcome'), 'conditional');
+  assert.equal(kindTo('entry-recovery', 'review-guard'), 'conditional');
+  assert.equal(kindTo('entry-recovery', 'ship-head-stopped'), 'conditional');
+});
+
+test('outcome comes before pending work', () => {
+  const text = prose(body('entry-recovery'));
+  order(text, /Outcome/, /Revision: pending/);
+  assert.match(text, /nothing is rewritten/);
+});
+
+test('a non-ready outcome is rechecked first', () => {
+  const text = prose(body('entry-recovery'));
+  assert.match(text, /now present/);
+  assert.match(text, /return to brainstorm/);
+});
+
+test('an owner entry with quoted words is the approval record', () => {
+  const text = prose(body('brainstorm-outcome'));
+  assert.match(text, /Key Decisions/);
+  assert.match(text, /quoted/);
+  assert.match(text, /without an owner message/);
+});
+
+test('writing-plans moved to the detailed procedure', () => {
+  assert.match(prose(body('plan-detailed')), /superpowers:writing-plans/);
+  assert.doesNotMatch(prose(body('plan-instruction')), /superpowers:writing-plans/);
+  assert.equal(kindTo('plan-instruction', 'plan-detailed'), 'conditional');
+});
+
+test('the apply executor step moved to the executor-choice procedure', () => {
+  assert.equal(kindTo('apply-command', 'apply-executor-choice'), 'conditional');
+  assert.doesNotMatch(prose(body('apply-command')), /use 2a when/);
+});

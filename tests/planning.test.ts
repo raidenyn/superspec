@@ -116,7 +116,8 @@ test('stages the full real planning, apply, verify, review and shipping sources'
     assert.equal(template?.path, `steps/${id}/template.md`);
   }
 
-  assert.match(body('plan-instruction'), /superpowers:writing-plans/);
+  assert.match(body('plan-detailed'), /superpowers:writing-plans/);
+  assert.doesNotMatch(body('plan-instruction'), /superpowers:writing-plans/);
   assert.match(body('plan-instruction'), /planning review/);
   assert.match(body('plan-instruction'), /review guard/);
   assert.equal(project.units.get('mode')?.path, 'review/rules/mode.md');
@@ -232,7 +233,7 @@ test('plan delegates guard eligibility instead of promising a batched review', (
 
   assert.match(plan, /invoke the \[planning review\][^)]*\) for step `plan`/);
   assert.match(plan, /before the hand-off below/);
-  assert.ok(plan.indexOf('After writing') > plan.indexOf('superpowers:writing-plans'));
+  assert.ok(plan.indexOf('After writing') > plan.indexOf('detailed plan procedure'));
   assert.equal(readTo('plan-instruction', 'planning-review')?.kind, 'required');
 });
 
@@ -277,7 +278,7 @@ test('plan runs the review guard after the stop check and before writing-plans',
   const plan = body('plan-instruction');
   const stop = plan.indexOf('Stop check');
   const guard = plan.indexOf('Review guard');
-  const writing = plan.indexOf('superpowers:writing-plans');
+  const writing = plan.indexOf('detailed plan procedure');
 
   assert.ok(stop >= 0, 'no stop check');
   assert.ok(guard > stop, 'the guard does not follow the stop check');
@@ -317,16 +318,17 @@ test('every planning step stops and reports a missing required file', () => {
     assert.match(body(artifact(id).instruction.id), /stop and report/i, id);
   }
   const stepEntry = state().project.units.get('step-entry');
-  assert.match(stepEntry?.body ?? '', /If either file cannot be loaded, stop and report the missing file/);
+  assert.match(stepEntry?.body ?? '', /If any of these files cannot be loaded, stop and report the missing file/);
 });
 
 test('templates keep the planning output slots', () => {
   const brainstorm = emittedTemplate('brainstorm.md');
   for (const section of [
     '## Design Summary',
-    '## Alternatives Considered',
-    '## Agreed Approach',
+    '## Outcome',
+    '## Approach and alternatives',
     '## Key Decisions',
+    '## Work decisions',
     '## Review mode',
     '## Decided without you',
     '## Open Questions',
