@@ -29,10 +29,10 @@ Two gates apply, and neither has a suppression:
 
 ## 4. Project guidance
 
-- [ ] 4.1 Write tests A5 and A6 and see them fail
-- [ ] 4.2 Add `src/shared/rules/project-guidance.md` (rule `project-guidance`) with the condition for progress at each boundary, and in the same task link it `"conditional"` from the brainstorm feasibility procedure, from the `design`, `tasks` and `plan` instructions, and from `src/steps/apply/command.md` for a scope that grows during implementation (A6): stop the task and return to brainstorm for that decision before any affected edit
-- [ ] 4.3 Extend the question in `src/review/references/planning-inputs.md`, by at most 25 words net, with feasibility on the recorded evidence, respect for the recorded constraints and the rejection of a design-determining task
-- [ ] 4.4 Update `src/steps/tasks/instruction.md` and its template: each task states an independently verifiable outcome; update the affected assertions in `tests/planning.test.ts`; `pnpm test` passes with the tests of 4.1
+- [x] 4.1 Write tests A5 and A6 and see them fail
+- [x] 4.2 Add `src/shared/rules/project-guidance.md` (rule `project-guidance`) with the condition for progress at each boundary, and in the same task link it `"conditional"` from the brainstorm feasibility procedure, from the `design`, `tasks` and `plan` instructions, and from `src/steps/apply/command.md` for a scope that grows during implementation (A6): stop the task and return to brainstorm for that decision before any affected edit
+- [x] 4.3 Extend the question in `src/review/references/planning-inputs.md`, by at most 25 words net, with feasibility on the recorded evidence, respect for the recorded constraints and the rejection of a design-determining task
+- [x] 4.4 Update `src/steps/tasks/instruction.md` and its template: each task states an independently verifiable outcome; update the affected assertions in `tests/planning.test.ts`; `pnpm test` passes with the tests of 4.1
 
 ## 5. Decision records and review mode
 

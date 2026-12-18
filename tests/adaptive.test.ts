@@ -355,3 +355,51 @@ test('the apply executor step moved to the executor-choice procedure', () => {
   assert.equal(kindTo('apply-command', 'apply-executor-choice'), 'conditional');
   assert.doesNotMatch(prose(body('apply-command')), /use 2a when/);
 });
+
+// ---- Task 4: project guidance ----
+
+test('A5 constraints cover files that do not exist yet', () => {
+  assert.match(prose(body('project-guidance')), /files that do not exist yet/);
+});
+
+test('A6 expanded scope is reassessed before the edit', () => {
+  const text = prose(body('project-guidance'));
+  assert.match(text, /scope expands/);
+  assert.match(text, /before any affected edit/);
+});
+
+test('project guidance is a six-row table', () => {
+  const rows = body('project-guidance')
+    .split('\n')
+    .filter((line) => /^\|(?!\s*-)(?!\s*Boundary)/.test(line));
+  assert.equal(rows.length, 6);
+});
+
+test('A6 implementation stops for a grown scope', () => {
+  assert.ok(readTo('apply-command', 'project-guidance'));
+  const text = prose(body('apply-command'));
+  assert.match(text, /scope/);
+  assert.match(text, /return to brainstorm/);
+});
+
+test('project guidance is linked conditionally from the feasibility, design, tasks, plan and apply units', () => {
+  for (const id of ['brainstorm-feasibility', 'design-instruction', 'tasks-instruction', 'plan-instruction', 'apply-command']) {
+    assert.equal(kindTo(id, 'project-guidance'), 'conditional', id);
+  }
+});
+
+test('planning review asks about feasibility and constraints', () => {
+  const text = prose(body('planning-inputs'));
+  assert.match(text, /feasible on the evidence recorded/);
+  assert.match(text, /respect the constraints recorded/);
+});
+
+test('a design-determining task is rejected', () => {
+  const text = prose(body('planning-inputs'));
+  assert.match(text, /determine the design/);
+  assert.match(text, /critical/);
+});
+
+test('tasks state a verifiable outcome', () => {
+  assert.match(prose(body('tasks-instruction')), /independently verifiable outcome/);
+});

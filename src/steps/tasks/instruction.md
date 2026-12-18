@@ -11,7 +11,7 @@ Guidelines:
 
 - Group related tasks under `##` numbered headings.
 - Each task is a checkbox: `- [ ] X.Y Task description`.
-- Make each task small enough for one session and order tasks by dependency.
+- Make each task small enough for one session, with an independently verifiable outcome, and order tasks by dependency. Respect the recorded constraints ([project guidance](../../shared/rules/project-guidance.md "conditional")).
 - Read `specs/` for what to build and `design.md` for how.
 - Keep the template's closing line, which is not a checkbox, at the end of `tasks.md`, including after adding tasks. Leave it as plain text (no clickable relative link): it carries the post-tick fallback to the receipt and apply command and stays readable from active and archived changes.
 

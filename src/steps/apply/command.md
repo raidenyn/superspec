@@ -7,7 +7,7 @@ type: instruction
 
 Review guard: before implementing, run the [review guard](../../review/procedures/guard.md "required"); a missing file stops.
 
-You run this phase through openspec-apply-change. Its pauses for an unclear task, added scope or a blocker go to the decision policy. Do not end with its advice to review before archiving: step 4 says what comes next.
+You run this phase through openspec-apply-change. Its pauses for an unclear task, added scope or a blocker go to the decision policy. Do not end with its advice to review before archiving: step 4 says what comes next. When the scope grows during implementation, stop the task and return to brainstorm for that decision before any affected edit, by the [project guidance](../../shared/rules/project-guidance.md "conditional").
 
 Before implementing:
 

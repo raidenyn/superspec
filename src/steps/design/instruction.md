@@ -18,6 +18,6 @@ Sections:
 - **Migration Plan**: deployment and rollback steps, if any.
 - **Open Questions**: outstanding decisions or unknowns.
 
-Focus on architecture and approach, not line-by-line implementation.
+Respect the constraints recorded in `brainstorm.md` by the [project guidance](../../shared/rules/project-guidance.md "conditional"). Focus on architecture and approach, not line-by-line implementation.
 
 After writing, invoke the [planning review](../../review/procedures/planning.md "required") for step `design` and wait for its result before this step is done. The procedure owns the review mode, the review and any deferral. If a required file cannot be loaded, stop and report it.
