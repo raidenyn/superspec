@@ -243,7 +243,7 @@ test('apply-completed entry carries shared obligations, whole-branch review gap 
   matches(entry, /No `apply\.md` receipt: before writing the first receipt.*write `apply\.md` by the \[receipt procedure\]\([^)]*\) per `templates\/apply\.md` with `Iteration: 1`/);
   matches(entry, /Receipt exists, but `verify\.md` is missing or its `Iteration` differs from `apply\.md`: produce `verify\.md`/);
   matches(entry, /Same-iteration `verify\.md` Overall Decision is `PASS` or `PASS_WITH_WARNINGS`: rewrite nothing; go to finalize \(`openspec instructions finalize`\), which follows \[ship resume\]/);
-  matches(entry, /Same-iteration `verify\.md` Overall Decision is `FAIL`: follow convergence .* this verify-loop path continues without a new whole-branch review/);
+  matches(entry, /Same-iteration `verify\.md` Overall Decision is `FAIL`: this continues the convergence already owed for it.* This path continues without a new whole-branch review/);
   matches(entry, /iteration > 5 stops and reports/);
   assert.ok(
     state().graph.edges.some(
@@ -282,7 +282,7 @@ test('apply-completed FAIL re-entry keeps verify-loop convergence ownership with
   );
   matches(
     entry,
-    /FAIL`: follow convergence — fix code or artifacts or add tasks, commit, write the next receipt iteration and verify again; this verify-loop path continues without a new whole-branch review; iteration > 5 stops and reports/,
+    /FAIL`: this continues the convergence already owed for it.*This path continues without a new whole-branch review; iteration > 5 stops and reports/,
   );
   assert.equal(readTo('apply-completed', 'apply-review')?.kind, 'conditional');
   assert.equal(readTo('apply-completed', 'apply-review-branch')?.kind, 'conditional');

@@ -646,3 +646,151 @@ test('a failed apply review stops every executor', () => {
 test('receipt records the direct executor', () => {
   assert.match(body('apply.md'), /`direct` \| `executing-plans` \| `subagent-driven-development`/);
 });
+
+// ---- Task 8: verification evidence ----
+
+test('A9 a box is ticked only with evidence', () => {
+  const text = prose(body('apply-executor-instructions'));
+  assert.match(text, /\(evidence: <check or test> at <short commit>\)/);
+  assert.match(text, /leaves? the box open/);
+});
+
+test('A9 check 2 requires the reference', () => {
+  assert.match(prose(body('verify-checks')), /carries its evidence reference/);
+});
+
+test('A16 verify runs the project required checks', () => {
+  const text = prose(body('verify-checks'));
+  assert.match(text, /6\. \*\*Project checks\*\*/);
+  assert.match(text, /failed, is absent or was produced for another tree/);
+});
+
+test('verify has six checks', () => {
+  const text = prose(body('verify-instruction'));
+  assert.match(text, /all six checks/);
+  assert.doesNotMatch(text, /\bfive\b/);
+});
+
+test('A16 the manual fallback runs six checks', () => {
+  const text = prose(body('verify-fallback'));
+  assert.match(text, /six/);
+  assert.match(text, /Project checks/);
+  assert.doesNotMatch(text, /five/);
+});
+
+test('checks 1 to 5 are fresh, check 6 may cite', () => {
+  const text = prose(body('verify-instruction'));
+  assert.match(text, /[Cc]hecks 1 to 5/);
+  assert.match(text, /after that record/);
+  assert.match(text, /[Cc]heck 6/);
+  assert.match(text, /before the record/);
+});
+
+test('the evidence rule has its callers', () => {
+  for (const id of ['verify-checks', 'apply-command', 'apply-executor-direct']) {
+    assert.equal(kindTo(id, 'verification-evidence'), 'conditional', id);
+  }
+});
+
+test('an unverified required check is not a warning', () => {
+  const sentence = prose(body('verify-instruction'))
+    .split(/(?<=\.)\s/)
+    .find((part) => /PASS_WITH_WARNINGS/.test(part));
+  assert.ok(sentence);
+  assert.match(sentence, /not required/);
+});
+
+test('missing prerequisite waits', () => {
+  const text = prose(body('convergence-exceptions'));
+  assert.match(text, /Missing prerequisite:/);
+  assert.match(text, /no new receipt/);
+  assert.equal(kindTo('convergence', 'convergence-exceptions'), 'conditional');
+});
+
+test('an artifact-level fix follows the revision procedure', () => {
+  assert.equal(kindTo('convergence-exceptions', 'revision'), 'conditional');
+  assert.doesNotMatch(prose(body('convergence')), /fix the artifact/);
+});
+
+test('apply-completed keeps one receipt per failed verify', () => {
+  const text = prose(body('apply-completed'));
+  assert.match(text, /exactly once/);
+  assert.match(text, /Missing prerequisite:/);
+  assert.match(text, /revision pending:/);
+});
+
+test('verify leaves a revision FAIL alone', () => {
+  const text = prose(body('verify-instruction'));
+  assert.match(text, /revision pending:/);
+  assert.match(text, /overwrites? nothing/);
+});
+
+test('the verify template agrees with the decision rules', () => {
+  const text = prose(body('verify.md'));
+  assert.match(text, /FAIL[^.]*required|required[^.]*FAIL/);
+  assert.match(text, /Missing prerequisite:/);
+  assert.match(text, /## 6\. Project Checks/);
+  assert.doesNotMatch(text, /PASS_WITH_WARNINGS[^.]*unverified required/);
+});
+
+test('a revision outranks a missing prerequisite', () => {
+  const text = prose(body('apply-completed'));
+  assert.match(text, /both/);
+  assert.match(text, /revision state applies/);
+});
+
+test('check 6 may cite a result for the same tree', () => {
+  assert.match(prose(body('verify-checks')), /current, trustworthy result for (?:that|the) same tree/);
+});
+
+test('A10 a non-required failure is listed, not raised', () => {
+  const text = prose(body('ship-monitor'));
+  assert.match(text, /listed/);
+  assert.doesNotMatch(text, /reported, not fixed/);
+  assert.match(prose(body('verification-evidence')), /not sent to the owner as warnings/);
+});
+
+test('A11 the ready gate is keyed by the head commit', () => {
+  const text = prose(body('ship-project-checks'));
+  assert.match(text, /head commit/);
+  assert.match(text, /result for another commit does not count/);
+  assert.match(text, /read again/);
+});
+
+test('gate listings are not committed', () => {
+  const text = prose(body('ship-project-checks'));
+  assert.match(text, /pull request body/);
+  assert.match(text, /no commit/);
+});
+
+test('auto-merge needs every required check enforced', () => {
+  assert.match(prose(body('ship-project-checks')), /Auto-merge not armed: <check> is not enforced by the base branch/);
+});
+
+test('auto-merge is withdrawn before a head change', () => {
+  const text = prose(body('ship-project-checks'));
+  assert.match(text, /--disable-auto/);
+  assert.match(text, /gh pr ready <n> --undo/);
+});
+
+test('auto-merge is not armed unconditionally', () => {
+  const step = body('ship-resume').split('\n').find((line) => line.startsWith('10. **Ready**'));
+  assert.ok(step);
+  assert.match(step, /enforces every/);
+  assert.match(step, /Auto-merge not armed:/);
+});
+
+test('every head change withdraws auto-merge first', () => {
+  for (const id of ['ship-monitor', 'ship-monitor-fixes', 'moved-head']) {
+    const text = prose(body(id));
+    const withdraw = text.search(/withdraw/);
+    const push = text.search(/push/);
+    assert.ok(readTo(id, 'ship-project-checks') || (withdraw >= 0 && withdraw < push), id);
+  }
+});
+
+test('A11 a changed head needs the checks again', () => {
+  const text = prose(body('ship-project-checks'));
+  assert.match(text, /new head/);
+  assert.match(text, /earlier pass does not count/);
+});

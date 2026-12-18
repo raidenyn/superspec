@@ -15,7 +15,7 @@ Every change moves through six phases:
 1. **Brainstorm** — clarify the idea, write `brainstorm.md`, choose the review mode (`per-artifact` or `batch`).
 2. **Artifact creation** — write `proposal.md`, `design.md`, `specs/*/spec.md`, `tasks.md` and `plan.md`; a separate reviewer reviews them by the chosen mode.
 3. **Code implementation** — isolated worktree, TDD, executor reviews, `apply.md` receipt.
-4. **Spec validation** — `verify.md` records the checked tree and five checks, repeating apply until it passes.
+4. **Spec validation** — `verify.md` records the checked tree and six checks, repeating apply until it passes.
 5. **Finalization** — merge back, archive, draft pull request, monitoring, head review, ready, auto-merge and watch to merge.
 6. **Archival** — finalization syncs delta specs into living specs and archives the change.
 

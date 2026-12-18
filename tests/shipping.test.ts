@@ -289,7 +289,7 @@ test('draft, monitor, head review and ready keep their order and a pending stop 
   ordered(resume, ['Before any step `Head review stopped`', '1. **Gate**']);
   matches(resume, /8\. \*\*Monitor draft\*\* \[monitor\].*until ready gate holds/);
   matches(resume, /9\. \*\*Head review\*\* \[head review entry\].*`Head review: ` line names PR head/);
-  matches(resume, /10\. \*\*Ready\*\*: gate holds, step 9 done; `gh pr ready <n>`, confirm `isDraft` false, request review, arm auto-merge/);
+  matches(resume, /10\. \*\*Ready\*\*: gate holds, step 9 done; `gh pr ready <n>`, confirm `isDraft` false, request review; arm auto-merge only when the base branch enforces every documented required check/);
   matches(resume, /11\. \*\*Monitor to merge\*\* \[monitor\]\([^)]*\); gate holds: Review\/Auto-merge/);
 
   matches(headReview, /in every review mode/);
@@ -557,11 +557,11 @@ test('archive, receipt, draft and monitor keep undo order, fields, branches and 
     'monitoring fixes',
   ]);
   matches(monitor, /comments\/reviews \(`gh pr view <n> --json comments,reviews`; `gh api --paginate repos\/<owner>\/<repo>\/pulls\/<n>\/comments`\), write access \(`gh api repos\/<owner>\/<repo>\/collaborators\/<login>\/permission --jq \.permission`: `admin`\/`write`\/`maintain`, unreadable no\), threads \(`gh api graphql` `repository\.pullRequest\.reviewThreads` `isResolved`\/comment ids paginated; REST no\); ignore others\/flow; addressed: resolved or replied with fixing commit\/why unchanged/);
-  matches(monitor, /Failed required check\/conflict\/unaddressed: \[monitoring fixes\]\([^)]*\); non-required failure reported, not fixed; commit\/tests\/push/);
+  matches(monitor, /Failed required check\/conflict\/unaddressed: \[monitoring fixes\]\([^)]*\); non-required failure listed, not fixed; commit\/tests\/push/);
   assert.equal(readTo('ship-monitor', 'ship-review-request')?.kind, 'conditional');
   matches(body('ship-review-request'), /When `gh pr view <n> --json reviewRequests,reviews` shows no request and no review, run `gh pr edit <n> --add-reviewer <owner>` with the repository owner/);
-  matches(fixes, /Fix failed required checks; a failed check that is not required goes in the report, not fixed \(no fix commit\)\. Resolve conflicts by merging the base in \(`git fetch origin <base>`, `git merge origin\/<base>`\) and resolving them in the merge commit/);
-  matches(fixes, /Commit fixes, run the tests, push; a new call goes under "Decided without you" in the archived `brainstorm\.md` \(commit, push\) and in the PR body/);
+  matches(fixes, /Fix failed required checks; a failed check that is not required is listed under "Decided without you" in the PR listing, not fixed \(no fix commit\), and raised to the owner as no warning\. Resolve conflicts by merging the base in \(`git fetch origin <base>`, `git merge origin\/<base>`\) and resolving them in the merge commit/);
+  matches(fixes, /Withdraw any armed auto-merge first \(\[project checks\]\([^)]*\)\); commit fixes, run the tests, push; a new call goes under "Decided without you" in the archived `brainstorm\.md` \(commit, push\) and in the PR body/);
 
   matches(monitor, /Ready gate\*\*: no conflict \(`gh pr view <n> --json mergeable` ≠ `CONFLICTING`; `UNKNOWN` re-read\), no unaddressed write-access comment; wait until every required base-branch check reported for PR head from rulesets \(`gh api repos\/<owner>\/<repo>\/rules\/branches\/<base>`, `required_status_checks`\) and classic \(`gh api repos\/<owner>\/<repo>\/branches\/<base> --jq '\.protection\.required_status_checks\.contexts'`\); none required: no check gates, read none; else `gh pr checks <n> --required`: 0 green, 8 pending, 1 failing; non-required check not waited/);
   matches(monitor, /wait until every required base-branch check reported for PR head/);
@@ -569,7 +569,7 @@ test('archive, receipt, draft and monitor keep undo order, fields, branches and 
   matches(monitor, /gh pr checks <n> --required/);
   assert.doesNotMatch(prose(monitor), /two minutes|`no checks reported` green|no failing\/unfinished check/, 'the old all-check Ready gate wording must be gone');
   matches(monitor, /Review\*\*: no request\/review `gh pr view <n> --json reviewRequests,reviews`: \[request\]/);
-  matches(monitor, /Auto-merge\*\*: `gh repo view --json squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed`: squash, else merge, else rebase; `gh pr merge <n> --auto --<method> --match-head-commit <sha>` for gate head \(immediate counts\); only merge command post-gate, never `--admin`\/`--delete-branch`; arm when `autoMergeRequest` null, head untried \(fresh none\); cannot arm: ready, report, retry new head/);
+  matches(monitor, /Auto-merge\*\*: `gh repo view --json squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed`: squash, else merge, else rebase; `gh pr merge <n> --auto --<method> --match-head-commit <sha>` for gate head \(immediate counts\); only merge command post-gate, never `--admin`\/`--delete-branch`; arm only per the project checks, when `autoMergeRequest` null, head untried \(fresh none\); cannot arm: ready, report, retry new head/);
 });
 
 test('head review links shared check and round, keeps inputs and listings, and stops commit and push', () => {

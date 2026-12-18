@@ -347,7 +347,7 @@ test('both executors share task instructions and resolve apply reviews before di
 
   for (const bullet of [
     'Read plan.md in this change directory (micro-tasks of a detailed plan; the goal, checks and constraints of a tasks-only plan)',
-    'Update tasks.md checkboxes as coarse tasks complete',
+    'Update tasks.md checkboxes as tasks complete: tick a box only when the task\'s stated outcome and the applicable project checks hold, and write `(evidence: <check or test> at <short commit>)` on the same line; a check that fails leaves the box open',
     'Work within the worktree created by the workspace procedure',
     'Every plan task follows **superpowers:test-driven-development**: say so in each task handed to an implementer, because implementers follow it only when the task says to',
   ]) {
@@ -514,9 +514,9 @@ test('templates keep every machine field, output slot and decision glyph', () =>
     '- [ ] No unstaged files in the worktree (this change\'s `apply.md`, `verify.md`, `tasks.md` and `brainstorm.md` are exempt)',
     '- [ ] Checked tree computed again after the checks equals the recorded one',
     '## Overall Decision',
-    '- [ ] ✅ PASS — no CRITICAL issue, failed `openspec validate`, uncommitted code, changed checked tree, warning or unverified check; ready for the finalize artifact',
-    '- [ ] ⚠️ PASS_WITH_WARNINGS — none of the FAIL causes, but warnings or checks reported as not verified: `<list>`; ready for the finalize artifact',
-    '- [ ] ❌ FAIL — CRITICAL issue, failed `openspec validate`, uncommitted code or a checked tree that changed during the checks: `<which>`',
+    '- [ ] ✅ PASS — no CRITICAL issue, failed `openspec validate`, uncommitted code, changed checked tree, failed or unverified required check, warning or unverified check; ready for the finalize artifact',
+    '- [ ] ⚠️ PASS_WITH_WARNINGS — none of the FAIL causes, but warnings or checks not required reported as not verified: `<list>`; ready for the finalize artifact',
+    '- [ ] ❌ FAIL — CRITICAL issue, failed `openspec validate`, uncommitted code, a changed checked tree, or a required project check that failed, is absent or was produced for another tree: `<which>`',
     'git log --follow --format=%cI -- <file>',
   ]) {
     contains(verifyTemplate, section);
@@ -561,34 +561,32 @@ test('verify records head and tree before the skill, runs five fresh checks and 
   contains(verify, 'as `Checked tree`');
   matches(verify, /If a required file is missing, stop and report/);
   matches(verify, /Commit nothing first: uncommitted code is check 5 FAIL, never committed here/);
-  matches(verify, /After this record, use the Skill tool to invoke \*\*openspec-verify-change\*\* and run all five checks fresh, each from a command or file read after the record, with no earlier result or skill report counting, by the \[checks procedure\]/);
+  matches(verify, /After this record, use the Skill tool to invoke \*\*openspec-verify-change\*\* and run all six checks by the \[checks procedure\]/);
   matches(verify, /Compute the checked tree again; if it differs, the Overall Decision is FAIL/);
   ordered(verify, [
     'record `git rev-parse HEAD` as `Checked head`',
     'After this record, use the Skill tool to invoke **openspec-verify-change**',
-    'run all five checks fresh',
+    'run all six checks',
     'Compute the checked tree again',
   ]);
   matches(verify, /Do not archive here; on "Ready for archive", follow the \[finalize handoff procedure\]/);
-  matches(verify, /FAIL only for CRITICAL issues, failed `openspec validate`, uncommitted code or changed checked tree/);
-  assert.doesNotMatch(prose(verify), /failed check/, 'the FAIL causes stay the original four');
-  matches(verify, /PASS_WITH_WARNINGS for warnings or unverified checks recorded in `verify\.md`; else PASS/);
+  matches(verify, /FAIL for CRITICAL issues, failed `openspec validate`, uncommitted code, a changed checked tree, or a required project check that failed/);
+  matches(verify, /PASS_WITH_WARNINGS for warnings or unverified checks that are not required, recorded in `verify\.md`; else PASS/);
   matches(verify, /`apply\.md` MUST exist first; when missing, follow the \[missing apply procedure\]/);
   matches(verify, /After every apply iteration verify runs/);
   matches(verify, /the \[convergence procedure\]/);
   contains(verify, 'routes the outcome');
   matches(verify, /The loop is in the top-level \[apply command\]/);
-  matches(verify, /`openspec instructions apply` omits it once every task is ticked/);
   matches(verify, /Copy `Iteration:` from `apply\.md`; `verify\.md` is overwritten each run/);
-  contains(verify, 'run all five checks fresh');
+  contains(verify, 'run all six checks');
   contains(readyFinalize, 'go on to the `finalize` artifact');
   contains(readyFinalize, 'do not archive here');
   contains(missingApply, '`apply.md` MUST exist before verify runs; the DAG enforces this');
   contains(missingApply, 'run `openspec-apply-change` first');
 
-  matches(checks, /Run all five checks, recording them with the template/);
+  matches(checks, /Run all six checks, recording them with the template/);
   matches(checks, /1\. \*\*Structural validation\*\*: run `openspec validate --all --json` at the apply worktree top level; all items `"valid": true`; record summary and failing id\/issues; else FAIL/);
-  matches(checks, /2\. \*\*Task completion\*\*: every `tasks\.md` box is `- \[x\]`; record why any `- \[ \]` remains; unchecked blocks finalize/);
+  matches(checks, /2\. \*\*Task completion\*\*: every `tasks\.md` box is `- \[x\]` and carries its evidence reference; record why any `- \[ \]` remains or lacks one; unchecked blocks finalize/);
   matches(checks, /3\. \*\*Delta spec sync state\*\*: compare each `openspec\/changes\/<name>\/specs\/` capability with `openspec\/specs\/<capability>\/spec\.md`; record ✓ synced, ✗ needs sync \(list capabilities\), N\/A/);
   matches(checks, /4\. \*\*Design\/specs coherence\*\*: spot-check `design\.md` decisions against `specs\/` requirements; record drift as a non-blocking warning/);
   matches(checks, /5\. \*\*Implementation signal\*\*: all code committed \(no unstaged files\); `apply\.md`, `verify\.md`, `tasks\.md`, `brainstorm\.md` exempt; cite the commit range/);
@@ -602,7 +600,7 @@ test('verify records head and tree before the skill, runs five fresh checks and 
     'the final tree comparison and completed decision must precede receipt commits',
   );
   matches(checks, /If `openspec-verify-change` is unavailable, follow the \[missing-skill fallback\]/);
-  matches(fallback, /When `openspec-verify-change` is unavailable, run the five checks manually after the record and record the results in `verify\.md`/);
+  matches(fallback, /When `openspec-verify-change` is unavailable, run the six checks manually \(Project checks included\) after the record and record the results in `verify\.md`/);
 });
 
 test('the checked tree has one recipe and its bash recipe excludes only the change files', async () => {
@@ -794,7 +792,7 @@ test('one convergence owner routes verify outcomes and stops after iteration fiv
   matches(convergence, /FAIL code-fixable → fix the code in the apply worktree \(directly, or as new tasks placed in `tasks\.md`\), commit, write the next receipt, verify again; do not re-run the whole plan/);
   contains(convergence, 'fix the code in the apply worktree');
   contains(convergence, 'new tasks placed in `tasks.md`');
-  matches(convergence, /FAIL artifact-level \(e\.g\. spec drift\) → fix the artifact \(specs, design, tasks or plan\), then remaining code in the apply worktree, write the next receipt and verify again/);
+  matches(convergence, /FAIL with a `Missing prerequisite:` line, a `revision pending:` reason or an artifact-level cause \(e\.g\. spec drift\) → follow the \[convergence exceptions\]/);
   matches(convergence, /FAIL checked tree changed → find and commit or revert what changed it in the apply worktree, write the next receipt, verify again/);
   matches(convergence, /Iteration > 5 → stop the loop and report to the user instead of continuing automatically/);
   assert.equal(readTo('verify-instruction', 'convergence')?.kind, 'required');

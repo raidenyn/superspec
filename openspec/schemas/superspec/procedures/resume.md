@@ -13,5 +13,5 @@ See [ship terms](../references/terms.md). Done when condition holds; recheck ent
 7. **Draft PR**: open PR ready: `gh pr ready <n> --undo` before push; [draft](draft.md).
 8. **Monitor draft** [monitor](monitor.md) until ready gate holds. Done when merged, closed or no longer a draft.
 9. **Head review** [head review entry](../entrypoints/head-review.md): `Head review: ` line names PR head (`gh pr view <n> --json headRefOid`), or merged/closed/no longer draft.
-10. **Ready**: gate holds, step 9 done; `gh pr ready <n>`, confirm `isDraft` false, request review, arm auto-merge. Done when merged, closed or no longer a draft.
+10. **Ready**: gate holds, step 9 done; `gh pr ready <n>`, confirm `isDraft` false, request review; arm auto-merge only when the base branch enforces every documented required check, else list `Auto-merge not armed:` ([project checks](project-checks.md)). Done when merged, closed or no longer a draft.
 11. **Monitor to merge** [monitor](monitor.md); gate holds: Review/Auto-merge. Done when merged or closed.

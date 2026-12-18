@@ -22,7 +22,7 @@ Brainstorm writes `brainstorm.md` and picks the review mode: `per-artifact` revi
 
 `apply` runs in an isolated worktree with TDD and writes `apply.md`; its reviews use the chosen reviewer. Task reviews keep the executor's cap and loop; the whole-branch review re-reviews changes up to the cap; apply writes no outcome line or writable reviewer fix.
 
-`verify` records `Checked tree` before five checks; a changed tree fails. PASS or PASS_WITH_WARNINGS proceeds; FAIL returns to apply, stopping after iteration 5.
+`verify` records `Checked tree` before six checks; a changed tree fails. PASS or PASS_WITH_WARNINGS proceeds; FAIL returns to apply, stopping after iteration 5.
 
 `finalize` gates on the verified tree, merges back, writes `finalize.md`, archives, opens a draft PR, monitors it, runs the head review in every mode over `git diff origin/<base>...HEAD` with archived folder, then marks ready, requests review, arms auto-merge and watches. Missing worktree or detached HEAD takes the escape hatch.
 
