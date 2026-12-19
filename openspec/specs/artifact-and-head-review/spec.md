@@ -9,7 +9,7 @@ TBD - created by archiving change review-artifacts-and-head. Update Purpose afte
 The `proposal`, `design`, `specs`, `tasks` and `plan` artifacts SHALL be reviewed by a separate reviewer
 by the shared Review rule, according to the change's review
 mode: in `per-artifact` mode each in its own step once written, in `batch` mode together in the `plan`
-step. Each of these steps' instructions SHALL carry a call to that rule specifying the step’s role.
+step. Each of these steps' instructions SHALL carry a call to that rule specifying the step’s role. The review question SHALL ask whether the change can be implemented correctly from the files alone, whether the chosen approach is feasible on the evidence recorded in `brainstorm.md`, and whether the artifacts respect the constraints recorded there.
 The Review rule SHALL name the round cap, the reviewer's fix after the cap and the listing under "Decided
 without you". The `brainstorm` instruction SHALL NOT add a review; deciding the review mode is not a
 review.
@@ -22,8 +22,11 @@ review.
 
 #### Scenario: Plan is reviewed before the hand-off
 - **WHEN** the `plan` instruction is read
-- **THEN** its review call, for either mode, comes before the instruction to go on to apply or send
-  `task-run`'s phase report
+- **THEN** its review call, for either mode, comes before the instruction to go on to apply
+
+#### Scenario: Review asks about feasibility and constraints
+- **WHEN** a planning review round is started
+- **THEN** its question covers implementability from the files alone, feasibility on the recorded evidence and respect for the recorded constraints
 
 ### Requirement: The head is reviewed before the pull request is marked ready
 The `finalize` ship flow SHALL contain a step "Head review" after the draft is monitored until the ready
@@ -78,9 +81,9 @@ Head review SHALL commit round fixes, including post-cap fixes and listings befo
 - **THEN** once the ready gate holds again, the head review counts as done and the flow marks the PR ready
 
 #### Scenario: Head review fell back
-- **WHEN** the head review's reviewer on `opencode/openai/gpt-6.2-sol#medium` failed twice and the
+- **WHEN** the head review's reviewer on the owner's model `<model>` failed twice and the
   session's model finished the review
-- **THEN** the line reads `reviewer <session model> (fallback from opencode/openai/gpt-6.2-sol#medium)`
+- **THEN** the line reads `reviewer <session model> (fallback from <model>)`
 
 #### Scenario: Automatic clean merge moves the head
 - **WHEN** after the head review ends and tests, push and monitor hold the ready gate, the PR head
@@ -138,113 +141,6 @@ Head review SHALL commit round fixes, including post-cap fixes and listings befo
 - **WHEN** tests, push and monitor leave the PR head equal to the reviewed head
 - **THEN** the normal `Head review:` line is recorded with no new review
 
-### Requirement: Reviewer and round cap come from the run mark or defaults
-The delivered shared reviewer rule SHALL choose the reviewer of every review, first that applies: (1) a reviewer model the
-owner named for reviews in the task thread (outside a conductor run, the session), as a cell
-`<instance>/<model id>#<effort>` (only with all three parts) or a model id, alias or family name with
-an optional effort, a two-part value (split at the first `/`) being routed as a cell at the session's
-effort, holding for
-every later review of the change until the owner changes it unless the owner limited it, the chosen
-model and effort being passed in the form the session host's in-session subagent tool takes (see below);
-(2) the `reviewModel` cell of
-`<git dir>/agent-harness/conductor-run.json`, read only, with `<git dir>` from
-`git -C <Session checkout> rev-parse --git-dir` once the change's `apply.md` records a `Session checkout`,
-else from `git rev-parse --git-dir`,
-split at the first `/` and the last `#` into provider instance, model id and effort; (3) a separate child
-agent on the session's own model. Host routing files and agent definitions (`AGENTS.md`, `CLAUDE.md`, a
-host's reviewer agent, a skill's model advice such as Superpowers' Model Selection) SHALL NOT count as the
-owner's instruction and SHALL NOT change the reviewer. The owner's instruction SHALL be listed once under
-"Decided without you" as `Reviewer: <used> for <scope> (owner instruction: "<words>")`, `<scope>` being `all reviews` or the reviews it
-was limited to (`planning reviews`, `apply reviews`, `head review`, an artifact id, or `this review`), a
-changed instruction adding a new line; a withdrawal SHALL be listed as
-`Reviewer: default for <scope> (owner instruction: "<words>")` and means no owner instruction for that
-scope; an instruction naming no model or family SHALL be listed as
-`Reviewer instruction not used: "<words>"` and not used; when the thread is not visible the newest line
-whose scope covers the current review SHALL be taken as the owner's instruction, a `this review` line
-covering no later review.
-The cap SHALL be the run mark's `reviewRounds`, else 5, for every review except the apply phase's task
-reviews, which keep the executor's fix loop and cap (see `apply-reviews`); the owner's model instruction
-SHALL NOT change it. An owner-named model given without an effort SHALL run at the session's effort where
-the host exposes it, else without an effort flag. The choice SHALL hold except as "An unavailable reviewer is retried once, then replaced by the
-session's model" says. A missing or invalid field, or a cell without three non-empty parts, SHALL fall
-back to its default and be listed under "Decided without you". A cell SHALL apply on every session host
-and SHALL NOT be treated as not applying. The session host's in-session subagent tool SHALL start the
-reviewer, read-only for rounds and allowed to edit for the fix, and the reviewer SHALL be trusted: the
-tool is used as it is even where it cannot pin a model id or restrict writes. The chosen model and
-effort SHALL be passed in the form that tool takes: on Claude Code only the family aliases `opus`,
-`sonnet`, `haiku` and `fable` with an optional effort, so a Claude model id (starting with `claude-`)
-runs under its family's alias and another model cannot be started; on OpenCode a model id goes as
-`<provider>/<model>#<variant>`, the cell's instance being the provider when the model id has no `/`,
-and a call the tool rejects for a missing variant SHALL be rerun at once on the same model without
-`#<effort>`, that rerun SHALL NOT be the round's retry, and it SHALL be listed as
-`Reviewer for <step>: <model> has no variant <effort>; ran without it`. When the tool cannot start a
-child on the chosen model and effort, the round SHALL count as failed with reason `cannot start`.
-
-#### Scenario: Run mark with two rounds
-- **WHEN** the run mark holds `reviewRounds: 2` and a `reviewModel` cell, and the owner named no reviewer
-- **THEN** the agent runs at most 2 review rounds with a reviewer on that cell's model
-
-#### Scenario: No run mark
-- **WHEN** no run mark exists and the owner named no reviewer
-- **THEN** the agent runs at most 5 review rounds with a separate child agent on the session's own model
-
-#### Scenario: Partial run mark
-- **WHEN** the run mark exists but `reviewRounds` is missing or not a number
-- **THEN** the cap is 5 and the fallback is listed under "Decided without you"
-
-#### Scenario: Owner names the reviewer in the thread
-- **WHEN** the run mark names `opencode/openai/gpt-6.2-sol#medium` and the owner wrote in the task thread
-  to run reviews on `claude-opus-5-5`
-- **THEN** the reviews run on the owner's model (the family alias `opus` where the host's tool takes
-  only aliases), the cap stays the run mark's `reviewRounds`, and
-  "Decided without you" lists `Reviewer: claude-opus-5-5 for all reviews (owner instruction: "<words>")`
-  once
-
-#### Scenario: Owner limits the instruction to one review
-- **WHEN** the owner asked for one review of the planning artifacts on Fable, and `brainstorm.md` lists
-  `Reviewer: claude-fable-5-2 for this review (owner instruction: "Review with Fable")`
-- **THEN** a later apply or head review does not run on Fable because of that line
-
-#### Scenario: Owner withdraws the instruction
-- **WHEN** `brainstorm.md` lists `Reviewer: claude-opus-5-5 for all reviews (owner instruction: "...")`
-  and, later, `Reviewer: default for all reviews (owner instruction: "go back to the default")`
-- **THEN** the next review runs on the run mark's cell, else the session's own model
-
-#### Scenario: Owner names a family
-- **WHEN** the owner wrote "run the reviews on Claude Opus" in a Claude Code session
-- **THEN** the reviewer is started with the session host's in-session subagent tool on the alias `opus`
-  at the session's effort, and the `Reviewer:` line records `opus` and the owner's words
-
-#### Scenario: OpenCode cell from a Claude Code session
-- **WHEN** a Claude Code session reads the cell `opencode/openai/gpt-6.2-sol#medium`
-- **THEN** the round fails with reason `cannot start`, and the retry and fallback follow
-
-#### Scenario: OpenCode model without the effort variant
-- **WHEN** the cell is `opencode/big-pickle#low` and OpenCode's subagent tool rejects the variant
-- **THEN** the round is rerun at once on `opencode/big-pickle`, the rerun is not the round's retry,
-  and "Decided without you" lists `Reviewer for <step>: opencode/big-pickle has no variant low; ran without it`
-
-#### Scenario: OpenCode provider as instance
-- **WHEN** an OpenCode session reads the cell `ollama-cloud/<model>#low`
-- **THEN** the reviewer runs with the host's in-session subagent tool on `ollama-cloud/<model>#low`
-
-#### Scenario: Resumed session reads the record
-- **WHEN** a new session starts the apply phase and `brainstorm.md` lists
-  `Reviewer: claude-opus-5-5 for all reviews (owner instruction: "<words>")`
-- **THEN** its reviews run on the recorded model (the family alias `opus` where the host's tool takes only
-  aliases)
-
-#### Scenario: Routing file names another reviewer
-- **WHEN** the run mark names `claudeAgent/claude-opus-5-5#medium`, the session runs on Claude Code and
-  the machine's `AGENTS.md` routes reviews to an OpenCode `reviewer` agent on `openai/gpt-6.2-sol`
-- **THEN** the reviewer is started with the session host's in-session subagent tool on the model's
-  family alias `opus` at effort `medium`, not by the routing file
-
-#### Scenario: Cell's host cannot start it
-- **WHEN** the run mark's cell names a model and effort the session host's in-session subagent tool
-  cannot start
-- **THEN** the round fails with reason `cannot start`, and the retry and the fallback follow
-
 ### Requirement: Rounds end on no open critical or high finding
 In each round of a planning review or the head review the reviewer SHALL return findings classed critical, high or low (Superpowers' code
 reviewer's Critical, Important and Minor), and the author SHALL fix the findings it accepts or record why
@@ -270,7 +166,7 @@ the `apply-reviews` capability instead.
 After the last round of a planning review or the head review (not an apply review, see
 `apply-reviews`), every critical or high finding of that round the author did not fix, rejected ones
 included, SHALL count as open. When one is open, the reviewer of the last completed round SHALL be started once more, allowed to
-write, to fix it, with the session host's in-session subagent tool (trusted), and its fix SHALL be
+write, to fix it, as a separate child agent (trusted), and its fix SHALL be
 checked for stray writes. When the
 check finds none, the author SHALL check the fix once and the check round SHALL then run; the step SHALL
 go on only when the check round finds no critical or high finding, or once the owner has cleared the
@@ -297,13 +193,13 @@ same way.
 - **THEN** the step does not go on and the stop is recorded for the owner
 
 #### Scenario: Fix run fails
-- **WHEN** the writable fix on the run mark's model fails twice
+- **WHEN** the writable fix on the owner's model fails twice
 - **THEN** the fix runs on a child on the session's own model, and the switch is listed
 
 ### Requirement: The fork lists the reviews as a difference from upstream
 The published fork guide SHALL list the planning and head reviews as a difference from
 upstream, including the review mode (batched or per-artifact review of planning artifacts), the reviewer
-order (owner's instruction, run mark's cell, session's model), the apply reviews and how to find the shared rule; its "Executors" entry SHALL no longer call the executors' reviews the only ones nor
+order (owner's instruction, session's model), the apply reviews and how to find the shared rule; its "Executors" entry SHALL no longer call the executors' reviews the only ones nor
 say apply requests no extra review, and the schema's name, folder and `version: 6` SHALL stay unchanged.
 
 #### Scenario: Fork section lists the reviews
@@ -313,56 +209,8 @@ say apply requests no extra review, and the schema's name, folder and `version: 
 
 #### Scenario: Fork section names the reviewer order and apply reviews
 - **WHEN** the published fork guide is read
-- **THEN** its Reviews entry names the owner's instruction, the run mark's cell and the session's model
-  in that order and the apply reviews, and its Executors entry does not contain "requests no extra
+- **THEN** its Reviews entry names the owner's instruction and the session's model in that order and the apply reviews, and its Executors entry does not contain "requests no extra
   review"
-
-### Requirement: An unavailable reviewer is retried once, then replaced by the session's model
-After a failed round the same reviewer SHALL be started once more for that round. When the retry also
-fails, the rest of that review SHALL run on a separate child agent on the session's own model and
-effort where the host exposes it (else without an effort flag), started with the session host's in-session
-subagent tool whatever the chosen reviewer's model, with completed rounds still counted, and the switch SHALL be
-listed under "Decided without you", with the review's other listings, as
-`Reviewer for <step>: <cell> failed (<reason>); used <session model>`, `<cell>` being the run mark's cell
-or, for an owner's instruction, the reviewer as used (the cell, model id or host alias, e.g. `opus`), `<step>` being the artifact id, `batched review` for the batched review,
-`catch-up review` for a catch-up review, `task <N>` for a task review of the apply phase (the plan's task
-number), `whole-branch review` for the apply phase's whole-branch review and its re-reviews, or `head`,
-`<session model>` the session's model id, and `<reason>` `error: <line>` (`<line>`, colour codes
-removed, the first line of the tool error or of the output starting with `Error`, else the first
-non-empty line), `timeout`, `no verdict` or `cannot start`. Each review SHALL start from the chosen
-reviewer (the owner's model, else the run mark's cell) again. When a reviewer already on the session's own
-model (by default, by the fallback, or because the owner's model or the cell names it) fails a round and
-that round's retry, the review SHALL stop and ask in the task thread (or, outside a conductor run, the
-session).
-
-#### Scenario: Run mark's model out of quota
-- **WHEN** a run mark names `opencode/openai/gpt-6.2-sol#medium` and both the round and its retry fail
-- **THEN** the remaining rounds of that review run on a child on the session's own model, and
-  "Decided without you" lists the cell, the reason line and the session model
-
-#### Scenario: Next step tries the mark again
-- **WHEN** the proposal review fell back and the design review starts
-- **THEN** the design review's first round runs on the run mark's cell
-
-#### Scenario: Owner's model falls back
-- **WHEN** the owner named `claudeAgent/claude-fable-5-2#high` for reviews, the session runs on another
-  model, and a round and its retry fail
-- **THEN** the rest of that review runs on the session's own model, "Decided without you" lists
-  `Reviewer for <step>: claudeAgent/claude-fable-5-2#high failed (<reason>); used <session model>`, and
-  the next review starts on the owner's model again
-
-#### Scenario: Retry succeeds
-- **WHEN** a round fails and its retry returns a `Verdict:` line
-- **THEN** the review goes on with the same reviewer and nothing is listed
-
-#### Scenario: No run mark and the session's model fails
-- **WHEN** there is no run mark, the owner named no reviewer, and the round and its retry on the
-  session's own model both fail
-- **THEN** the review stops and asks in the task thread or the session
-
-#### Scenario: Batched review fell back
-- **WHEN** the batched review's reviewer on the run mark's cell fails a round and its retry
-- **THEN** "Decided without you" lists `Reviewer for batched review: <cell> failed (<reason>); used <session model>`
 
 ### Requirement: The reviewer's fix is checked for stray writes
 Before starting the writable fixer, the author SHALL name in its prompt the files or path scopes it may
@@ -425,16 +273,15 @@ its state (`fixed by you: <files>`, with the commit for the head; `fixed by the 
 or `open`; a finding it rejected being
 `fixed by the reviewer: <files>` when the reviewer's fix fixed it and otherwise `open`, with its reason
 for rejecting it), the low findings it fixed after the cap, the reviewer in use and, for
-`open after check`, the check round's critical and high findings, all marked as awaiting the owner. The
+`open after check`, the check round's critical and high findings, all marked as awaiting the owner. Every stop list, a replacement list written after a clear included, SHALL also name the round cap the review ran under, so that a later session records the review with that cap even if the owner's cap instruction has changed since. The
 stop list SHALL be one block directly before its `Stopped:` entry; an entry belongs to the `Stopped:`
 entry that follows it, and it SHALL name the reviewer in use. The stop of an `open after check` raised
-after a clear SHALL list only the check round's critical and high findings and the reviewer in use, since
+after a clear SHALL list only the check round's critical and high findings, the reviewer in use and the cap in use, since
 the last round's entries already carry the owner's call. A stop has a stop list when the block before it
 names the reviewer in use, which no list written before this rule does (for the head, see "A stopped
 head review blocks ready until the owner clears it"). It SHALL then write
 `Stopped: <reason> in <artifact>` there, `<reason>` being `stray write <files> by the fix of <finding>`,
-`fix failed (<reason>) by the fix of <finding>` or `open after check <findings>`, report it to the owner
-in the task thread, and end the turn. `<artifact>` SHALL be the
+`fix failed (<reason>) by the fix of <finding>` or `open after check <findings>`, report it to the owner, and end the turn. `<artifact>` SHALL be the
 artifact under review, or, for a batched or catch-up review, `batched review of <files>` or
 `catch-up review of <files>` with the planning files the finding or findings name, else, for a stray
 write or `fix failed`, the files the fixer reported changing, else the planning files under review; `<artifact>` is read from the last
@@ -495,6 +342,10 @@ change's `brainstorm.md`, or the archived one once archived. The shared planning
 - **WHEN** a cleared `Stopped: stray write …` entry has no stop list
 - **THEN** it is cleared as before this rule, with no check round, and that is listed
 
+#### Scenario: Cap changed before the clear
+- **WHEN** a batched review stopped under a cap of 2, the owner then named a cap of 4 and appended `, cleared`
+- **THEN** the result line reads `Batched review: 2 rounds, <outcome>`, from the cap named in the stop list
+
 ### Requirement: A stopped head review blocks ready until the owner clears it
 When the head review stops after the cap (the reviewer's fix makes a stray write or fails for good, or a
 critical or high finding is open after the check round), it SHALL write no `Head review:`
@@ -509,7 +360,7 @@ recorded and cleared by the owner" under "Decided without you" in the PR body, m
 owner, in place of the former list of open findings and fixer files; the archived `brainstorm.md` SHALL
 get the same list. At the head the entries marked "awaiting the owner" under "Decided without you" in the
 PR body SHALL be the current stop's list, and a head stop SHALL have a stop list when those entries name
-the reviewer in use. It SHALL report it to the owner in the task thread and end the turn. The parser SHALL
+the reviewer in use. It SHALL report it to the owner and end the turn. The parser SHALL
 take `<stopped sha>` from the last `, head ` of the line; the `Head review:` line written after a check
 round on a cleared line SHALL name the check round's reviewer as `<model>`. Listings the guard writes on
 a cleared line SHALL be replaced or added, never added twice. The owner clears it by
@@ -591,6 +442,10 @@ keep the line when it rewrites the orientation section.
   `brainstorm.md`, other uncommitted files are listed and left, the tests run, the head is pushed, and
   the line becomes `Head review: <rounds> rounds, reviewer <model>, owner cleared, head <current head>`
 
+#### Scenario: Head stop list names the cap
+- **WHEN** a head review stops, or a replacement stop list is written after a clear
+- **THEN** the entries awaiting the owner name the reviewer in use and the round cap the review ran under
+
 ### Requirement: Any fix after the cap gets one check round
 When the round cap is reached on a round with a critical or high finding, the Review rule SHALL run one
 more read-only round, the check round, after the author has fixed the findings it accepts and after the
@@ -634,7 +489,7 @@ round, even when the author fixed low findings of that round.
 - **THEN** no check round runs and the outcome is `clean`
 
 #### Scenario: Check round's reviewer fails
-- **WHEN** the check round on the run mark's cell fails and its retry fails
+- **WHEN** the check round on the owner's model fails and its retry fails
 - **THEN** the check round runs on a child on the session's own model and the switch is listed, as for
   any round
 
@@ -652,8 +507,7 @@ round, even when the author fixed low findings of that round.
 In each round the reviewer SHALL be asked to end its answer with the line
 `Verdict: <n> critical, <n> high, <n> low` as plain text with the numbers filled in; the check
 removes Markdown emphasis, backticks and colour codes from the line. A round SHALL count as failed
-when the reviewer call fails, when its last non-empty output line is not such a verdict, or when the
-session host's in-session subagent tool cannot start a child on the reviewer's model and effort. A call
+when the reviewer call fails, when its last non-empty output line is not such a verdict, or when no child agent can be started on the reviewer's model and effort. A call
 killed by the host's time limit SHALL NOT count as failed; it SHALL be rerun once, that rerun SHALL be
 the round's retry, and if it is killed too the round has failed. A failed round SHALL give no findings, even if its output
 contains some, SHALL NOT count toward the round cap or the head review's `<rounds>`, and SHALL NOT end the review as a round with no
@@ -706,11 +560,11 @@ Every review child prompt and the writable post-cap fixer prompt SHALL carry exa
 - **THEN** the retry and fallback prompts keep the review's marker
 - **AND** when the writable post-cap fixer's child fails and is retried or falls back, its retry and fallback prompts keep `<!-- superspec:child-role=writer -->`
 
-### Requirement: The ready gate waits only on required checks
-The ready gate SHALL hold only with no conflict, no unaddressed write-access comment and every required base check reported for the PR head, reading rulesets and classic protection together. With no required checks, no check SHALL gate the PR and no check result SHALL be read. Otherwise `gh pr checks <n> --required` SHALL gate: 0 green, 8 pending, 1 failing. A check that is not required SHALL NOT be waited for.
+### Requirement: The ready gate waits on required checks for the current head
+The ready gate SHALL hold only with no conflict, no unaddressed write-access comment, every required base check reported for the PR head, reading rulesets and classic protection together, and every check the repository documents as required holding for the current PR head commit. With no required base check and no documented required check, no check SHALL gate the PR and no check result SHALL be read. For base checks `gh pr checks <n> --required` SHALL gate: 0 green, 8 pending, 1 failing. The documented required set SHALL be read again from the repository at the PR head on every evaluation of the gate. A check in that set that the base branch enforces SHALL be covered by the base check wait. A check in that set that the forge reports and the base branch does not enforce SHALL be waited for and SHALL be green for the head. A check in that set that the forge does not report SHALL be run in the session checkout at the head commit and listed under "Decided without you" as `Project check: <name> passed at <head sha>`, in the pull request body only: nothing SHALL be committed for the listing, since a commit would move the head. A rewrite of the pull request body SHALL keep this line and the `Auto-merge not armed:` line, and a resumed evaluation of the gate SHALL run the check again and SHALL NOT rely on the listing. A result for another commit, the verify result included, SHALL NOT count. A failing check of the set SHALL be fixed as a failed required check. A check that is neither required by the base branch nor in the documented set SHALL NOT be waited for. The clean-merge exception of the head review SHALL NOT exempt a check from this rule.
 
 #### Scenario: Base requires no checks
-- **WHEN** the base branch's rulesets and classic protection require no status checks
+- **WHEN** the base branch's rulesets and classic protection require no status checks and the repository documents no required check
 - **THEN** the ready gate reads no check result and holds when there is no conflict and no unaddressed write-access comment
 
 #### Scenario: Required check not yet reported
@@ -722,20 +576,121 @@ The ready gate SHALL hold only with no conflict, no unaddressed write-access com
 - **THEN** the gate reads `gh pr checks <n> --required` and holds only on exit 0; exit 8 waits and exit 1 fails the gate
 
 #### Scenario: Non-required check is pending or failing
-- **WHEN** a check not required by the base branch is still running or has failed
+- **WHEN** a check that is neither required by the base branch nor documented as required is still running or has failed
 - **THEN** the ready gate does not wait for it and it does not gate the PR
 
+#### Scenario: A11 documented check outside branch protection
+- **WHEN** the repository documents a required script that the forge does not report, and verify ran it on the checked tree before the archive commit
+- **THEN** the gate runs it again at the PR head commit and holds only when it passes there
+
+#### Scenario: A11 changed head
+- **WHEN** a monitoring fix moves the PR head after a documented check passed
+- **THEN** the earlier pass does not count and the check must hold for the new head before the gate holds
+
+#### Scenario: Base merge adds a required check
+- **WHEN** a base merge brings a project rule that documents a new required check
+- **THEN** the next evaluation of the gate includes that check
+
 ### Requirement: Monitoring fixes only failed required checks
-Monitoring SHALL fix failed required checks and SHALL NOT fix a failed check that is not required; a failed non-required check SHALL be reported in the report with no fix commit. Conflict resolution and unaddressed write-access comment handling SHALL stay unchanged.
+Monitoring SHALL fix failed required checks, being those the base branch requires and those the repository documents as required, and SHALL NOT fix a failed check that is not required. A failed non-required check SHALL be listed under "Decided without you" in the pull request listing with no fix commit and SHALL NOT be raised to the owner as a warning or a question; a finding of such a check that shows a violated requirement SHALL be treated as required. An advisory finding SHALL NOT override a required failure. Conflict resolution and unaddressed write-access comment handling SHALL stay unchanged.
 
 #### Scenario: Required check fails
 - **WHEN** a check required by the base branch fails for the PR head
 - **THEN** monitoring fixes it, commits the fix, runs the tests and pushes
 
 #### Scenario: Non-required check fails
-- **WHEN** a check not required by the base branch fails
-- **THEN** monitoring reports it and makes no fix commit for it
+- **WHEN** a check that is not required fails and every required check passes
+- **THEN** monitoring lists it in the pull request listing, makes no fix commit and sends the owner no warning
 
 #### Scenario: Conflict or unaddressed comment
 - **WHEN** the PR has a conflict or an unaddressed write-access comment
 - **THEN** monitoring resolves conflicts or replies/resolves the thread as before
+
+### Requirement: Auto-merge is armed only when the forge enforces every required check
+Auto-merge SHALL be armed only when the base branch enforces every check in the repository's documented required set, with `--match-head-commit` for the gate head as before. Otherwise the pull request SHALL be marked ready without auto-merge and `Auto-merge not armed: <check> is not enforced by the base branch` SHALL be listed under "Decided without you" in the pull request body only, without a commit. An existing auto-merge request SHALL be withdrawn with `gh pr merge <n> --disable-auto` before the flow changes the head itself (a monitoring fix, a base merge or any other push) and whenever an evaluation of the gate finds a documented required check the base branch does not enforce; after the head change the gate SHALL be evaluated again and auto-merge armed again only when still eligible. When the request cannot be withdrawn, the pull request SHALL be returned to draft with `gh pr ready <n> --undo`; when that fails too, the flow SHALL stop and report to the owner.
+
+#### Scenario: Documented check not enforced
+- **WHEN** the repository documents a required check that the base branch does not enforce and the ready gate holds
+- **THEN** the pull request is marked ready, auto-merge is not armed and the listing names the check
+
+#### Scenario: Flow pushes a fix while auto-merge is armed
+- **WHEN** auto-merge is armed and monitoring is about to push a fix
+- **THEN** the request is withdrawn first, the fix is pushed, the gate is evaluated for the new head and auto-merge is armed again only if it is still eligible
+
+#### Scenario: Request cannot be withdrawn
+- **WHEN** withdrawing the auto-merge request fails
+- **THEN** the pull request is returned to draft, and if that also fails the flow stops and reports to the owner
+
+### Requirement: Reviewer and round cap come from the owner's instruction or defaults
+The delivered shared reviewer rule SHALL choose the reviewer of every review, first that applies: (1) a reviewer the owner named for reviews, as a cell `<instance>/<model id>#<effort>` (only with all three parts, split at the first `/` and the last `#`) or a model id, alias or family name with an optional effort, a two-part value (split at the first `/`) being taken as instance and model id at the session's effort, holding for every later review of the change until the owner changes it unless the owner limited it; (2) a separate child agent on the session's own model. The rule SHALL NOT read a file that a harness or orchestrator writes and SHALL NOT branch on the environment that runs the session. Routing files and agent definitions (`AGENTS.md`, `CLAUDE.md`, a reviewer agent definition, a skill's model advice such as Superpowers' Model Selection) SHALL NOT count as the owner's instruction and SHALL NOT change the reviewer. The owner's instruction SHALL be listed once under "Decided without you" as `Reviewer: <used> for <scope> (owner instruction: "<words>")`, `<scope>` being `all reviews` or the reviews it was limited to (`planning reviews`, `apply reviews`, `head review`, an artifact id, or `this review`), a changed instruction adding a new line; a withdrawal SHALL be listed as `Reviewer: default for <scope> (owner instruction: "<words>")` and means no owner instruction for that scope; an instruction naming no model or family SHALL be listed as `Reviewer instruction not used: "<words>"` and not used; when the owner's messages are not visible the newest line whose scope covers the current review SHALL be taken as the owner's instruction, a `this review` line covering no later review.
+
+The cap SHALL be a number of rounds the owner named for reviews, else 5, for every review except the apply phase's task reviews, which keep the executor's fix loop and cap (see `apply-reviews`). An owner-named cap SHALL be listed as `Review cap: <n> for <scope> (owner instruction: "<words>")`, with the scope values, the changed-instruction rule and the withdrawal form (`Review cap: default for <scope> (owner instruction: "<words>")`) of the `Reviewer:` line; when the owner's messages are not visible the newest `Review cap:` line whose scope covers the current review SHALL be the cap. The owner's model instruction SHALL NOT change the cap, and a cap instruction SHALL NOT change the reviewer.
+
+An owner-named model given without an effort SHALL run at the session's effort where the environment exposes it, else without an effort setting. The choice SHALL hold except as "A failed reviewer is retried once, then replaced by the session's model" says. The reviewer SHALL be started as a separate child agent by whatever means the environment offers, with the model and effort passed as the owner gave them, read-only for rounds and allowed to edit for the fix, and the reviewer SHALL be trusted: the means is used as it is even where it cannot pin a model id or restrict writes. When no child can be started on the chosen model and effort, the round SHALL count as failed with reason `cannot start`.
+
+#### Scenario: No owner instruction
+- **WHEN** the owner named no reviewer and no cap
+- **THEN** the agent runs at most 5 review rounds with a separate child agent on the session's own model
+
+#### Scenario: Owner names the reviewer
+- **WHEN** the owner wrote to run reviews on `<model>`
+- **THEN** the reviews run on that model, the cap stays 5, and "Decided without you" lists `Reviewer: <model> for all reviews (owner instruction: "<words>")` once
+
+#### Scenario: Owner names a three-part value
+- **WHEN** the owner wrote to review with `<instance>/<model id>#high`
+- **THEN** the value is read as instance, model id and effort, passed on as the owner gave it, and listed as written in the `Reviewer:` line
+
+#### Scenario: Owner names a two-part value
+- **WHEN** the owner wrote to review with `<instance>/<model id>`
+- **THEN** the reviewer runs on that instance and model at the session's effort
+
+#### Scenario: Owner names the cap
+- **WHEN** the owner wrote to run at most 2 review rounds
+- **THEN** every review except the apply task reviews runs at most 2 rounds, the reviewer is unchanged, and "Decided without you" lists `Review cap: 2 for all reviews (owner instruction: "<words>")`
+
+#### Scenario: Owner limits the instruction to one review
+- **WHEN** `brainstorm.md` lists `Reviewer: <model> for this review (owner instruction: "Review with <model>")`
+- **THEN** a later apply or head review does not run on that model because of that line
+
+#### Scenario: Owner withdraws the instruction
+- **WHEN** `brainstorm.md` lists `Reviewer: <model> for all reviews (owner instruction: "...")` and, later, `Reviewer: default for all reviews (owner instruction: "go back to the default")`
+- **THEN** the next review runs on the session's own model
+
+#### Scenario: Resumed session reads the records
+- **WHEN** a new session starts the apply phase and `brainstorm.md` lists a `Reviewer:` line and a `Review cap:` line for all reviews
+- **THEN** its reviews run on the recorded model with the recorded cap
+
+#### Scenario: Routing file names another reviewer
+- **WHEN** the owner named no reviewer and the machine's `AGENTS.md` routes reviews to a reviewer agent on another model
+- **THEN** the reviewer is a separate child agent on the session's own model, not the one the routing file names
+
+#### Scenario: A file left by an orchestrator
+- **WHEN** a file in the git directory names a review model and a round count
+- **THEN** the rule does not read it, and the reviewer and cap come from the owner's instruction or the defaults
+
+#### Scenario: Chosen model cannot be started
+- **WHEN** no child agent can be started on the owner's model and effort
+- **THEN** the round fails with reason `cannot start`, and the retry and the fallback follow
+
+### Requirement: A failed reviewer is retried once, then replaced by the session's model
+After a failed round the same reviewer SHALL be started once more for that round. When the retry also fails, the rest of that review SHALL run on a separate child agent on the session's own model and effort where the environment exposes it (else without an effort setting), whatever the chosen reviewer's model, with completed rounds still counted, and the switch SHALL be listed under "Decided without you", with the review's other listings, as `Reviewer for <step>: <reviewer> failed (<reason>); used <session model>`, `<reviewer>` being the owner's reviewer as used, `<step>` being the artifact id, `batched review` for the batched review, `catch-up review` for a catch-up review, `task <N>` for a task review of the apply phase (the plan's task number, or the `tasks.md` task id under the direct executor), `whole-branch review` for the apply phase's whole-branch review and its re-reviews, or `head`, `<session model>` the session's model id, and `<reason>` `error: <line>` (`<line>`, colour codes removed, the first line of the error or of the output starting with `Error`, else the first non-empty line), `timeout`, `no verdict` or `cannot start`. Each review SHALL start from the chosen reviewer (the owner's model) again. When a reviewer already on the session's own model (by default, by the fallback, or because the owner named it) fails a round and that round's retry, the review SHALL stop and ask the owner.
+
+#### Scenario: Owner's model out of quota
+- **WHEN** the owner named `<model>` for reviews, the session runs on another model, and both a round and its retry fail
+- **THEN** the remaining rounds of that review run on a child on the session's own model, and "Decided without you" lists `Reviewer for <step>: <model> failed (<reason>); used <session model>`
+
+#### Scenario: Next step tries the owner's model again
+- **WHEN** the proposal review fell back and the design review starts
+- **THEN** the design review's first round runs on the owner's model
+
+#### Scenario: Retry succeeds
+- **WHEN** a round fails and its retry returns a `Verdict:` line
+- **THEN** the review goes on with the same reviewer and nothing is listed
+
+#### Scenario: The session's model fails
+- **WHEN** the owner named no reviewer, and the round and its retry on the session's own model both fail
+- **THEN** the review stops and asks the owner
+
+#### Scenario: Batched review fell back
+- **WHEN** the batched review's reviewer on the owner's model fails a round and its retry
+- **THEN** "Decided without you" lists `Reviewer for batched review: <model> failed (<reason>); used <session model>`
