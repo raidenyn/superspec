@@ -2,7 +2,7 @@
 
 Spec-driven development with OpenSpec governance and Superpowers execution discipline, so one change stays traceable from idea to spec to TDD-verified code and a merged pull request.
 
-SuperSpec is an opinionated OpenSpec schema. OpenSpec owns the artifact pipeline and lifecycle; Superpowers supplies brainstorming, planning, TDD, subagent execution and review skills. Each phase invokes the right skill at the right time, with no OpenSpec fork and no modification to Superpowers skills. Schema version 6; compatible with OpenSpec CLI 2.3.0 or newer (2.3.0 tested) and Superpowers 7.0.2.
+SuperSpec is an opinionated OpenSpec schema. OpenSpec owns the artifact pipeline and lifecycle; Superpowers supplies brainstorming, planning, TDD, subagent execution and review skills. Each phase invokes the right skill at the right time, with no OpenSpec fork and no modification to Superpowers skills. Schema version 6; compatible with OpenSpec CLI 2.4.1 or newer (2.4.1 tested) and Superpowers 7.0.2.
 
 ## Install
 
@@ -12,10 +12,10 @@ Install and update with the `superspec-setup` skill: it copies `openspec/schemas
 
 Every change moves through six phases:
 
-1. **Brainstorm** — clarify the idea, write `brainstorm.md`, choose the review mode (`per-artifact` or `batch`).
+1. **Brainstorm** — clarify the idea, test material assumptions, record the outcome in `brainstorm.md`, choose the review mode (`per-artifact` or `batch`).
 2. **Artifact creation** — write `proposal.md`, `design.md`, `specs/*/spec.md`, `tasks.md` and `plan.md`; a separate reviewer reviews them by the chosen mode.
 3. **Code implementation** — isolated worktree, TDD, executor reviews, `apply.md` receipt.
-4. **Spec validation** — `verify.md` records the checked tree and five checks, repeating apply until it passes.
+4. **Spec validation** — `verify.md` records the checked tree and six checks, repeating apply until it passes.
 5. **Finalization** — merge back, archive, draft pull request, monitoring, head review, ready, auto-merge and watch to merge.
 6. **Archival** — finalization syncs delta specs into living specs and archives the change.
 

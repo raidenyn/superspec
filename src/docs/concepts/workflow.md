@@ -16,16 +16,14 @@ Six phases, ten steps. OpenSpec owns artifacts; Superpowers supplies execution d
 | 5. Finalization | `finalize` |
 | 6. Archival | run by `finalize` |
 
-Owner questions belong in brainstorm; afterwards decide only as `openspec/decision-policy.md` allows, list calls under "Decided without you", and continue.
+Brainstorm tests material assumptions, asks the owner only for a consequential choice and records an `Outcome` (`ready`, `awaiting-owner`, `research` or `blocked`); later steps check it first, and only `ready` allows an artifact. It decides Design (`inline` or `detailed`) and, at `tasks`, Planning (`tasks-only` needs a policy opt-in, else `detailed`); Execution is `direct` unless a detailed plan passes the delegation test. It also picks the review mode: `per-artifact` reviews each artifact in its step; `batch` reviews all five at `plan`. The owner may override; owner-selected `batch` stays at `tasks`, where a `Source: criteria` `batch` re-checks three criteria and a failed or unsure one switches to `per-artifact` with one catch-up review.
 
-Brainstorm writes `brainstorm.md` and picks the review mode: `per-artifact` reviews each planning artifact in its step; `batch` reviews all five at `plan`. The owner may override; owner-selected `batch` stays at `tasks`. At `tasks`, a `Source: criteria` `batch` re-checks its criteria; a failed or unsure criterion switches to `per-artifact` with one catch-up review. Missing or invalid mode is `per-artifact`. `design.md` is always written; `tasks` requires `specs` and `design`.
+`apply` runs in an isolated worktree with TDD, picks its executor from those decisions, ticks a task only with evidence and writes `apply.md`; its reviews use the chosen reviewer and keep the executor's loop.
 
-`apply` runs in an isolated worktree with TDD and writes `apply.md`; its reviews use the chosen reviewer. Task reviews keep the executor's cap and loop; the whole-branch review re-reviews changes up to the cap; apply writes no outcome line or writable reviewer fix.
+`verify` records `Checked tree` before six checks, the sixth being the project's required checks; a changed tree fails. PASS or PASS_WITH_WARNINGS proceeds; FAIL returns to apply, stopping after iteration 5.
 
-`verify` records `Checked tree` before five checks; a changed tree fails. PASS or PASS_WITH_WARNINGS proceeds; FAIL returns to apply, stopping after iteration 5.
+`finalize` gates on the verified tree, merges back, writes `finalize.md`, archives, opens a draft PR, monitors it, runs the head review over `git diff origin/<base>...HEAD`, then marks ready, requests review, arms auto-merge only when the base branch enforces every required check, and watches.
 
-`finalize` gates on the verified tree, merges back, writes `finalize.md`, archives, opens a draft PR, monitors it, runs the head review in every mode over `git diff origin/<base>...HEAD` with archived folder, then marks ready, requests review, arms auto-merge and watches. Missing worktree or detached HEAD takes the escape hatch.
-
-A capped review may get one reviewer fix, checked for stray writes. A stray write, failed fix or `open after check` writes `Stopped:` in `brainstorm.md` or `Head review stopped:` in the PR body and stops until the owner appends `, cleared`; the head PR stays a draft. Clearing a stray-write or `fix failed` stop runs the check round; `open after check` runs none.
+A capped review may get one reviewer fix, checked for stray writes. A stray write, failed fix or `open after check` writes `Stopped:` in `brainstorm.md` or `Head review stopped:` in the PR body and stops until the owner appends `, cleared`; the head PR stays a draft.
 
 {{include:outcomes}}

@@ -336,17 +336,18 @@ test('both executors share task instructions and resolve apply reviews before di
   const executor2a = body('apply-executor-2a');
   const executor2b = body('apply-executor-2b');
 
-  matches(command, /on Claude Code, Cursor, or OpenCode, you should \*\*always use 2a\*\*/);
-  matches(command, /2b exists only as a fallback for platforms without subagent support/);
-  matches(command, /When using 2a, follow the \[2a procedure\]/);
-  matches(command, /only when subagent support is unavailable and using 2b, follow the \[2b procedure\]/);
-  assert.equal(readTo('apply-command', 'apply-executor-2a')?.kind, 'conditional');
-  assert.equal(readTo('apply-command', 'apply-executor-2b')?.kind, 'conditional');
-  contains(command, 'Override for 2a and 2b: when the executor finishes, do not run **superpowers:finishing-a-development-branch**; write the receipt (step 3)');
+  const choice = body('apply-executor-choice');
+  assert.equal(readTo('apply-command', 'apply-executor-choice')?.kind, 'conditional');
+  matches(choice, /The executor follows from the recorded lines, never from which environment runs the session/);
+  matches(choice, /\[2a\]\([^)]*\): `superpowers:subagent-driven-development`/);
+  matches(choice, /\[2b\]\([^)]*\): `superpowers:executing-plans`/);
+  assert.equal(readTo('apply-executor-choice', 'apply-executor-2a')?.kind, 'conditional');
+  assert.equal(readTo('apply-executor-choice', 'apply-executor-2b')?.kind, 'conditional');
+  contains(choice, 'When the executor finishes, do not run **superpowers:finishing-a-development-branch**; write the receipt (step 3)');
 
   for (const bullet of [
-    'Read plan.md in this change directory for micro-tasks',
-    'Update tasks.md checkboxes as coarse tasks complete',
+    'Read plan.md in this change directory (micro-tasks of a detailed plan; the goal, checks and constraints of a tasks-only plan)',
+    'Update tasks.md checkboxes as tasks complete: tick a box only when the task\'s stated outcome and the applicable project checks hold, and write `(evidence: <check or test> at <short commit>)` on the same line; a check that fails leaves the box open',
     'Work within the worktree created by the workspace procedure',
     'Every plan task follows **superpowers:test-driven-development**: say so in each task handed to an implementer, because implementers follow it only when the task says to',
   ]) {
@@ -358,7 +359,6 @@ test('both executors share task instructions and resolve apply reviews before di
   contains(executor2a, 'Tell the executor so');
   contains(executor2a, 'If a required file cannot be loaded, stop and report it');
   contains(executor2b, 'superpowers:executing-plans');
-  contains(executor2b, 'only when subagent support is unavailable; on Claude Code subagents are available');
   contains(executor2b, 'It loads **superpowers:test-driven-development** for every task');
   contains(executor2b, 'ends with a whole-branch review');
   contains(executor2b, 'If a required file cannot be loaded, stop and report it');
@@ -367,9 +367,7 @@ test('both executors share task instructions and resolve apply reviews before di
   assert.equal(readTo('apply-executor-2a', 'apply-review')?.kind, 'required');
   assert.equal(readTo('apply-executor-2b', 'apply-review')?.kind, 'required');
 
-  matches(command, /If any skill is unavailable, fall back to manual implementation using the standard task-by-task loop from `tasks\.md`/);
-  matches(command, /whole-branch review follows the \[apply reviews procedure\]/);
-  assert.equal(readTo('apply-command', 'apply-review')?.kind, 'conditional');
+  assert.equal(readTo('apply-executor-direct', 'apply-review')?.kind, 'required');
   assert.equal(readTo('apply-command', 'apply-receipt-step')?.kind, 'required');
 
   const receiptStep = body('apply-receipt-step');
@@ -387,23 +385,22 @@ test('apply reviews cover both executors and manual fallback without a writable 
   const branch = `${body('apply-review-branch')}\n${body('apply-review-branch-end')}`;
 
   matches(apply, /under `superpowers:subagent-driven-development` \(2a\) each task review, each scoped re-review of the task fix loop, the whole-branch review and every whole-branch re-review/);
-  matches(apply, /under `superpowers:executing-plans` \(2b\) the whole-branch review and its re-reviews/);
-  matches(apply, /2b has no task reviews/);
-  matches(apply, /When apply falls back to manual implementation without an executor, the whole-branch review and its loop run as under 2b/);
+  matches(apply, /under `superpowers:executing-plans` \(2b\) and under the direct executor the whole-branch review and its re-reviews/);
+  matches(apply, /2b and the direct executor have no task reviews/);
+  matches(apply, /2b and the direct executor have no task reviews/);
   matches(prompt, /If the Superpowers templates and scripts are missing too, the prompt is the head review's question applied to the branch, with `git diff <merge base>\.\.\.HEAD` \(or the fix range\) inline/);
 
   assert.equal(readTo('apply-review', 'reviewer')?.kind, 'required');
   assert.equal(readTo('apply-review', 'child-role')?.kind, 'required');
   matches(apply, /Every apply review uses the \`reviewer-implementation\` child role from the \[child role marker\]/);
   matches(apply, /Choose the reviewer and cap by the \[reviewer rule\]/);
-  matches(apply, /Read the run mark from the session checkout noted in apply pre-flight: `git -C <Session checkout> rev-parse --git-dir`/);
-  matches(apply, /never the apply worktree's git dir/);
-  matches(apply, /Start the reviewer as a separate child with the session host's in-session subagent tool, with the apply worktree as working directory/);
+  assert.doesNotMatch(prose(apply), /run mark|git dir/);
+  matches(apply, /Start the reviewer as a separate child agent, with the apply worktree as working directory/);
   matches(apply, /The reviewer is trusted; name the apply worktree's absolute path in its prompt/);
-  matches(apply, /A chosen model the tool cannot start makes the round fail with `cannot start`, and the retry and fallback follow/);
+  matches(apply, /A chosen model the environment cannot start makes the round fail with `cannot start`, and the retry and fallback follow/);
   assert.doesNotMatch(prose(apply), /CLI|read-only recipe|Reviewer for apply:|host without a CLI recipe/);
-  matches(apply, /The executor's Model Selection, a host routing file or a host's reviewer agent does not choose the reviewer; implementers keep the executor's Model Selection/);
-  matches(apply, /Under 2b this child replaces `executing-plans`' self-review: write no `Final review: self-review \(no subagent tool\)` line/);
+  matches(apply, /a routing file or a reviewer agent definition does not choose the reviewer/);
+  matches(apply, /Under 2b and the direct executor this child replaces `executing-plans`' self-review: write no `Final review: self-review \(no subagent tool\)` line/);
   assert.equal(readTo('apply-review', 'claude-code'), undefined);
   assert.equal(readTo('apply-review', 'opencode'), undefined);
   assert.equal(readTo('apply-review', 'outcomes')?.kind, 'conditional');
@@ -448,8 +445,8 @@ test('apply reviews cover both executors and manual fallback without a writable 
   matches(failures, /for tasks the executor reviews as one unit \(`references\/batching\.md`; its first and last task numbers\)/);
   contains(failures, '`whole-branch review`');
   matches(failures, /The next task's review starts from the chosen reviewer again/);
-  matches(failures, /When the session's own model fails a round and that round's retry, the apply phase stops and asks, also under 2b on a host whose in-session subagent tool cannot start any child/);
-  matches(failures, /This stop is added to the things that stop a running plan in both executors \(the "only these" lists of `subagent-driven-development\/SKILL\.md` and `executing-plans\/SKILL\.md`\); the executor does not rule it away/);
+  matches(failures, /When the session's own model fails a round and that round's retry, the apply phase stops and asks, also under 2b or the direct executor when the environment cannot start any child/);
+  matches(failures, /This stop is added to the things that stop a running plan in every executor, the direct one included \(the "only these" lists of `subagent-driven-development\/SKILL\.md` and `executing-plans\/SKILL\.md`\); the executor does not rule it away/);
   assert.equal(readTo('apply-review-failures', 'fallback-retry')?.kind, 'required');
   assert.doesNotMatch(prose(failures), /host without a CLI recipe/);
   assert.ok(!prose(failures).includes('When a round has failed, retry it once'), 'the retry policy has one owner');
@@ -458,7 +455,7 @@ test('apply reviews cover both executors and manual fallback without a writable 
   matches(branch, /`executing-plans`' "Do not dispatch a re-review" and "There is no second fix pass"/);
   matches(branch, /The whole-branch review is round 1 and each re-review a round/);
   matches(branch, /under 2a the executor's own scoped re-review is round 2/);
-  matches(branch, /When a round has a critical or high finding, one fix subagent \(2a\) or the session \(2b\) fixes that round's critical and high findings under test-driven development/);
+  matches(branch, /When a round has a critical or high finding, one fix subagent \(2a\) or the session \(2b or direct\) fixes that round's critical and high findings under test-driven development/);
   matches(branch, /under 2a round 1's fixer gets every finding of the whole-branch review, as the executor's fix wave does/);
   matches(branch, /range from the head the last round saw to `HEAD`/);
   matches(branch, /with `subagent-driven-development\/re-review-prompt\.md` and its `scripts\/review-package`/);
@@ -469,7 +466,7 @@ test('apply reviews cover both executors and manual fallback without a writable 
   matches(branch, /Low findings follow the executor's own handling/);
   matches(branch, /Fix of a low finding after the last round is re-reviewed like any change/);
   matches(branch, /counts as a round; one that would need a round beyond the cap is not made/);
-  matches(branch, /Before the cap the controller \(the 2a controller or the 2b session\) leaves no fix unreviewed/);
+  matches(branch, /Before the cap the controller \(the 2a controller or the 2b or direct session\) leaves no fix unreviewed/);
   matches(branch, /It does not re-grade downward, park, decline or rule away a critical or high finding/);
   matches(branch, /The loop ends after a round with no critical or high finding, or at the cap, but never before one re-review of round 1's fix when round 1 has a critical or high finding/);
   matches(branch, /with a cap of 1 it then has 2 rounds, and 2 is its effective cap/);
@@ -487,7 +484,7 @@ test('templates keep every machine field, output slot and decision glyph', () =>
   for (const field of [
     '**Change**: `<change-name>`',
     '**Iteration**: `1`',
-    '**Executor**: `subagent-driven-development` | `executing-plans`',
+    '**Executor**: `direct` | `executing-plans` | `subagent-driven-development`',
     '**Worktree**:',
     '**Branch**:',
     '**Session checkout**:',
@@ -517,9 +514,9 @@ test('templates keep every machine field, output slot and decision glyph', () =>
     '- [ ] No unstaged files in the worktree (this change\'s `apply.md`, `verify.md`, `tasks.md` and `brainstorm.md` are exempt)',
     '- [ ] Checked tree computed again after the checks equals the recorded one',
     '## Overall Decision',
-    '- [ ] ✅ PASS — no CRITICAL issue, failed `openspec validate`, uncommitted code, changed checked tree, warning or unverified check; ready for the finalize artifact',
-    '- [ ] ⚠️ PASS_WITH_WARNINGS — none of the FAIL causes, but warnings or checks reported as not verified: `<list>`; ready for the finalize artifact',
-    '- [ ] ❌ FAIL — CRITICAL issue, failed `openspec validate`, uncommitted code or a checked tree that changed during the checks: `<which>`',
+    '- [ ] ✅ PASS — no CRITICAL issue, failed `openspec validate`, uncommitted code, changed checked tree, failed or unverified required check, warning or unverified check; ready for the finalize artifact',
+    '- [ ] ⚠️ PASS_WITH_WARNINGS — none of the FAIL causes, but warnings or checks not required reported as not verified: `<list>`; ready for the finalize artifact',
+    '- [ ] ❌ FAIL — CRITICAL issue, failed `openspec validate`, uncommitted code, a changed checked tree, or a required project check that failed, is absent or was produced for another tree: `<which>`',
     'git log --follow --format=%cI -- <file>',
   ]) {
     contains(verifyTemplate, section);
@@ -564,34 +561,32 @@ test('verify records head and tree before the skill, runs five fresh checks and 
   contains(verify, 'as `Checked tree`');
   matches(verify, /If a required file is missing, stop and report/);
   matches(verify, /Commit nothing first: uncommitted code is check 5 FAIL, never committed here/);
-  matches(verify, /After this record, use the Skill tool to invoke \*\*openspec-verify-change\*\* and run all five checks fresh, each from a command or file read after the record, with no earlier result or skill report counting, by the \[checks procedure\]/);
+  matches(verify, /After this record, use the Skill tool to invoke \*\*openspec-verify-change\*\* and run all six checks by the \[checks procedure\]/);
   matches(verify, /Compute the checked tree again; if it differs, the Overall Decision is FAIL/);
   ordered(verify, [
     'record `git rev-parse HEAD` as `Checked head`',
     'After this record, use the Skill tool to invoke **openspec-verify-change**',
-    'run all five checks fresh',
+    'run all six checks',
     'Compute the checked tree again',
   ]);
   matches(verify, /Do not archive here; on "Ready for archive", follow the \[finalize handoff procedure\]/);
-  matches(verify, /FAIL only for CRITICAL issues, failed `openspec validate`, uncommitted code or changed checked tree/);
-  assert.doesNotMatch(prose(verify), /failed check/, 'the FAIL causes stay the original four');
-  matches(verify, /PASS_WITH_WARNINGS for warnings or unverified checks recorded in `verify\.md`; else PASS/);
+  matches(verify, /FAIL for CRITICAL issues, failed `openspec validate`, uncommitted code, a changed checked tree, check 2 not passing, or a required project check that failed/);
+  matches(verify, /PASS_WITH_WARNINGS for warnings or unverified checks that are not required, recorded in `verify\.md`; else PASS/);
   matches(verify, /`apply\.md` MUST exist first; when missing, follow the \[missing apply procedure\]/);
   matches(verify, /After every apply iteration verify runs/);
   matches(verify, /the \[convergence procedure\]/);
   contains(verify, 'routes the outcome');
   matches(verify, /The loop is in the top-level \[apply command\]/);
-  matches(verify, /`openspec instructions apply` omits it once every task is ticked/);
   matches(verify, /Copy `Iteration:` from `apply\.md`; `verify\.md` is overwritten each run/);
-  contains(verify, 'run all five checks fresh');
+  contains(verify, 'run all six checks');
   contains(readyFinalize, 'go on to the `finalize` artifact');
   contains(readyFinalize, 'do not archive here');
   contains(missingApply, '`apply.md` MUST exist before verify runs; the DAG enforces this');
   contains(missingApply, 'run `openspec-apply-change` first');
 
-  matches(checks, /Run all five checks, recording them with the template/);
+  matches(checks, /Run all six checks, recording them with the template/);
   matches(checks, /1\. \*\*Structural validation\*\*: run `openspec validate --all --json` at the apply worktree top level; all items `"valid": true`; record summary and failing id\/issues; else FAIL/);
-  matches(checks, /2\. \*\*Task completion\*\*: every `tasks\.md` box is `- \[x\]`; record why any `- \[ \]` remains; unchecked blocks finalize/);
+  matches(checks, /2\. \*\*Task completion\*\*: every `tasks\.md` box is `- \[x\]` and carries its evidence reference; a box without its evidence reference counts as unticked; record why any remains; unchecked blocks finalize/);
   matches(checks, /3\. \*\*Delta spec sync state\*\*: compare each `openspec\/changes\/<name>\/specs\/` capability with `openspec\/specs\/<capability>\/spec\.md`; record ✓ synced, ✗ needs sync \(list capabilities\), N\/A/);
   matches(checks, /4\. \*\*Design\/specs coherence\*\*: spot-check `design\.md` decisions against `specs\/` requirements; record drift as a non-blocking warning/);
   matches(checks, /5\. \*\*Implementation signal\*\*: all code committed \(no unstaged files\); `apply\.md`, `verify\.md`, `tasks\.md`, `brainstorm\.md` exempt; cite the commit range/);
@@ -605,7 +600,7 @@ test('verify records head and tree before the skill, runs five fresh checks and 
     'the final tree comparison and completed decision must precede receipt commits',
   );
   matches(checks, /If `openspec-verify-change` is unavailable, follow the \[missing-skill fallback\]/);
-  matches(fallback, /When `openspec-verify-change` is unavailable, run the five checks manually after the record and record the results in `verify\.md`/);
+  matches(fallback, /When `openspec-verify-change` is unavailable, run the six checks manually \(Project checks included\) after the record and record the results in `verify\.md`/);
 });
 
 test('the checked tree has one recipe and its bash recipe excludes only the change files', async () => {
@@ -797,7 +792,7 @@ test('one convergence owner routes verify outcomes and stops after iteration fiv
   matches(convergence, /FAIL code-fixable → fix the code in the apply worktree \(directly, or as new tasks placed in `tasks\.md`\), commit, write the next receipt, verify again; do not re-run the whole plan/);
   contains(convergence, 'fix the code in the apply worktree');
   contains(convergence, 'new tasks placed in `tasks.md`');
-  matches(convergence, /FAIL artifact-level \(e\.g\. spec drift\) → fix the artifact \(specs, design, tasks or plan\), then remaining code in the apply worktree, write the next receipt and verify again/);
+  matches(convergence, /FAIL with a `Missing prerequisite:` line, a `revision pending:` reason or an artifact-level cause \(e\.g\. spec drift\) → follow the \[convergence exceptions\]/);
   matches(convergence, /FAIL checked tree changed → find and commit or revert what changed it in the apply worktree, write the next receipt, verify again/);
   matches(convergence, /Iteration > 5 → stop the loop and report to the user instead of continuing automatically/);
   assert.equal(readTo('verify-instruction', 'convergence')?.kind, 'required');

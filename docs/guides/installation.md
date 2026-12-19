@@ -4,7 +4,7 @@ The supported way to install and update Superspec is the `superspec-setup` skill
 
 ## Requirements
 
-- OpenSpec CLI 2.3.0 or newer (2.3.0 tested); CI pins 2.3.0.
+- OpenSpec CLI 2.4.1 or newer (2.4.1 tested); CI pins 2.4.1.
 - Superpowers 7.0.2, installed for your agent harness.
 - GitHub CLI `gh`, signed in, for the finalize ship flow.
 
@@ -17,8 +17,8 @@ Setup writes `openspec/schemas/superspec/.superspec-source.yaml` with `source`, 
 Configure the repository as part of setup:
 
 - Set `schema: superspec` in `openspec/config.yaml`.
-- Write `openspec/decision-policy.md`. It says what the agent decides, what it lists in the pull request under "Decided without you", and when it asks or stops. Without it the agent has no permission to decide after brainstorm.
-- On GitHub, enable auto-merge if you want the ship flow to arm it. Require an approval on the base branch if a person must review first: a ready pull request with nothing left to wait for merges immediately when auto-merge is armed.
+- Write `openspec/decision-policy.md`. It says what the agent decides, what it lists in the pull request under "Decided without you", and when it asks or stops. Without it the agent has no permission to decide after brainstorm. To allow tasks-only plans, add the row `| Planning depth of a change | Tasks-only planning allowed |`.
+- On GitHub, enable auto-merge if you want the ship flow to arm it; it arms only when branch protection or rulesets enforce every check the repository documents as required. Require an approval on the base branch if a person must review first: a ready pull request with nothing left to wait for merges immediately when auto-merge is armed.
 - Configure OpenSpec's `change.apply.completed` lifecycle action in `openspec/config.yaml`; `superspec-setup` is to write or keep it (tracked in issue #195). Until then add:
 
 ```yaml

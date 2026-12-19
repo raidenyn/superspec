@@ -116,7 +116,8 @@ test('stages the full real planning, apply, verify, review and shipping sources'
     assert.equal(template?.path, `steps/${id}/template.md`);
   }
 
-  assert.match(body('plan-instruction'), /superpowers:writing-plans/);
+  assert.match(body('plan-detailed'), /superpowers:writing-plans/);
+  assert.doesNotMatch(body('plan-instruction'), /superpowers:writing-plans/);
   assert.match(body('plan-instruction'), /planning review/);
   assert.match(body('plan-instruction'), /review guard/);
   assert.equal(project.units.get('mode')?.path, 'review/rules/mode.md');
@@ -173,9 +174,9 @@ test('brainstorm decides the review mode without asking the owner', () => {
   const template = emittedTemplate('brainstorm.md');
   assert.match(template, /^## Review mode$/m);
   assert.match(template, /^Mode: batch \| per-artifact$/m);
-  assert.match(template, /^Source: criteria \| owner \(task file\) \| owner \(brainstorm\)$/m);
+  assert.match(template, /^Source: criteria \| owner \(input\) \| owner \(brainstorm\)$/m);
   assert.match(template, /^## Decided without you$/m);
-  assert.match(template, /Later steps add Re-check, Batched review and Catch-up review lines\. Copy each under "Decided without you"\./);
+  assert.match(template, /Later steps add Re-check, Batched review, Catch-up review and Revision lines\. Copy each under "Decided without you"\./);
   assert.match(instruction, /go on to the proposal artifact, not to superpowers:writing-plans/);
 });
 
@@ -188,7 +189,7 @@ test('specs instruction keeps MODIFIED full-content and normative-language oblig
 
 test('delegates the mode default, re-check and batched review to the review owners', () => {
   const mode = body('mode');
-  assert.match(mode, /Any other value, a missing or incomplete entry, or an entry with a `Re-check: switched` or `Catch-up review:` line is invalid: the mode is `per-artifact`/);
+  assert.match(mode, /Any other value, a missing or incomplete entry, or an entry with a `Re-check: switched`, `Catch-up review:` or `Revision: pending` line is invalid: the mode is `per-artifact`/);
 
   const planning = body('planning-review');
   assert.match(planning, /An accepted `per-artifact` entry runs this review now/);
@@ -218,8 +219,8 @@ test('plan delegates guard eligibility instead of promising a batched review', (
     .split('\n')
     .find((line) => line.startsWith('Review guard:'));
   assert.ok(guardLine, 'plan lost its review guard call');
-  assert.match(guardLine, /runs only after the stop check/);
-  assert.match(guardLine, /owns which interrupted, catch-up or batched review is due/);
+  assert.match(guardLine, /before writing the plan, run the \[review guard\]/);
+  assert.match(body('review-guard'), /Run only after the stop check/);
   assert.doesNotMatch(guardLine, /runs the Batched review/);
   assert.doesNotMatch(guardLine, /finishes an interrupted switch/);
 
@@ -232,7 +233,7 @@ test('plan delegates guard eligibility instead of promising a batched review', (
 
   assert.match(plan, /invoke the \[planning review\][^)]*\) for step `plan`/);
   assert.match(plan, /before the hand-off below/);
-  assert.ok(plan.indexOf('After writing') > plan.indexOf('superpowers:writing-plans'));
+  assert.ok(plan.indexOf('After writing') > plan.indexOf('detailed plan'));
   assert.equal(readTo('plan-instruction', 'planning-review')?.kind, 'required');
 });
 
@@ -277,7 +278,7 @@ test('plan runs the review guard after the stop check and before writing-plans',
   const plan = body('plan-instruction');
   const stop = plan.indexOf('Stop check');
   const guard = plan.indexOf('Review guard');
-  const writing = plan.indexOf('superpowers:writing-plans');
+  const writing = plan.indexOf('detailed plan');
 
   assert.ok(stop >= 0, 'no stop check');
   assert.ok(guard > stop, 'the guard does not follow the stop check');
@@ -290,8 +291,7 @@ test('plan runs the review guard after the stop check and before writing-plans',
 
 test('the stop owner blocks the guard and the plan delegates the interrupted catch-up', () => {
   const plan = body('plan-instruction');
-  assert.match(plan, /owns which interrupted, catch-up or batched review is due/);
-  assert.match(plan, /If that file cannot be loaded, stop and report it/);
+  assert.match(plan, /a missing file stops/);
   assert.match(plan, /Stop check: before anything else in this step/);
   assert.match(plan, /It runs before any review guard/);
 
@@ -317,16 +317,17 @@ test('every planning step stops and reports a missing required file', () => {
     assert.match(body(artifact(id).instruction.id), /stop and report/i, id);
   }
   const stepEntry = state().project.units.get('step-entry');
-  assert.match(stepEntry?.body ?? '', /If either file cannot be loaded, stop and report the missing file/);
+  assert.match(stepEntry?.body ?? '', /If any of these files cannot be loaded, stop and report the missing file/);
 });
 
 test('templates keep the planning output slots', () => {
   const brainstorm = emittedTemplate('brainstorm.md');
   for (const section of [
     '## Design Summary',
-    '## Alternatives Considered',
-    '## Agreed Approach',
+    '## Outcome',
+    '## Approach and alternatives',
     '## Key Decisions',
+    '## Work decisions',
     '## Review mode',
     '## Decided without you',
     '## Open Questions',

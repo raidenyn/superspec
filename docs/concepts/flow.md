@@ -15,7 +15,7 @@ The six phases of a Superspec change and their owners. [Workflow](workflow.md) e
 
 ```mermaid
 flowchart TD
-    Start(["Idea or task"]) --> B["1 Brainstorm<br/>brainstorming<br/>owner questions<br/>review mode"]
+    Start(["Idea or task"]) --> B["1 Brainstorm<br/>brainstorming<br/>feasibility and outcome<br/>review mode"]
     B --> A["2 Artifact creation<br/>proposal → design → specs → tasks<br/>plan"]
     A --> I["3 Implementation<br/>worktree + TDD + reviews<br/>apply.md"]
     I --> V["4 Validation<br/>verify<br/>verify.md"]
@@ -34,7 +34,7 @@ In the normal flow, archival (phase 6) runs inside finalization before the pull 
 | # | Phase | Owner | Skills | Artifacts |
 |---|---|---|---|---|
 | 1 | Brainstorm | ⚡ | `superpowers:brainstorming` | `brainstorm.md` |
-| 2 | Artifact creation | ⚡📋 | `openspec-continue-change` or `openspec-ff-change`, `superpowers:writing-plans` | `proposal.md`, `design.md`, `specs/*/spec.md`, `tasks.md`, `plan.md` |
+| 2 | Artifact creation | ⚡📋 | `openspec-continue-change` or `openspec-ff-change`, `superpowers:writing-plans` (detailed plans) | `proposal.md`, `design.md`, `specs/*/spec.md`, `tasks.md`, `plan.md` |
 | 3 | Code implementation | ⚡ | `openspec-apply-change`, `using-git-worktrees`, `subagent-driven-development`, `test-driven-development`, `executing-plans` | code, tests, commits, `apply.md` |
 | 4 | Spec validation | 📋 | `openspec-verify-change` | `verify.md` |
 | 5 | Finalization | 🚢 | `openspec-continue-change` | `finalize.md`, pull request, optional `retrospective.md` |

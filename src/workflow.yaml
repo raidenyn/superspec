@@ -26,7 +26,7 @@ artifacts:
 
   - id: design
     generates: design.md
-    description: Technical design document with implementation details
+    description: Design record, inline or detailed by the Design decision
     template: steps/design/template.md
     instruction: steps/design/instruction.md
     requires:
@@ -51,7 +51,7 @@ artifacts:
 
   - id: plan
     generates: plan.md
-    description: Micro-task implementation plan using Superpowers writing-plans
+    description: Implementation plan, tasks-only or detailed by the Planning decision
     template: steps/plan/template.md
     instruction: steps/plan/instruction.md
     requires:

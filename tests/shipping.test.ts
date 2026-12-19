@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
@@ -237,7 +237,7 @@ test('stages every real shipping source and binds the finalize and entry contrac
   assert.equal(readTo('ship-resume', 'ship-terms')?.kind, 'required');
   assert.equal(readTo('ship-resume', 'ship-terms')?.kind, 'required');
   assert.equal(readTo('ship-resume', 'checked-tree')?.kind, 'required');
-  assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'required');
+  assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'conditional');
   assert.equal(readTo('ship-resume', 'ship-monitor')?.kind, 'required');
   assert.ok(state().graph.edges.some((edge) => edge.from === 'head-review-entry' && edge.to === 'head-review' && edge.kind === 'include'));
   assert.equal(readTo('head-review-entry', 'round')?.kind, 'required');
@@ -270,13 +270,8 @@ test('finalize instruction reads the shipping flow honestly and keeps order, sto
   matches(instruction, /Follow \[ship resume\]\(openspec\/schemas\/superspec\/procedures\/resume\.md\)/);
   matches(instruction, /no `git worktree remove`\/`git branch -d`; never checkout\/pull\/merge integration branch except escape merge-locally on owner answer/);
   matches(instruction, /Stops: verify iteration limit, PR merged\/closed, policy ask\/stop; failed step names step, why, PR URL, report/);
-  matches(instruction, /Borrowing: step 4 test\/merge\/test pattern from superpowers:finishing-a-development-branch \(Step 5, Option 1\)/);
-  matches(instruction, /port meaningful changes; update the hash/);
-  contains(instruction, '(commit `f2cbfbefebbfef77321e4c9abc9e949826bea9d7`)');
-  const url = 'https://github.com/obra/superpowers/blob/main/skills/finishing-a-development-branch/SKILL.md';
-  assert.ok(instruction.includes(url), 'upstream URL attribution is missing');
-  contains(instruction, 'f2cbfbefebbfef77321e4c9abc9e949826bea9d7');
-  assert.doesNotMatch(instruction, /\]\(\s*https?:/i, 'attribution became a Markdown link');
+  assert.doesNotMatch(instruction, /Borrowing:/);
+  assert.match(readFileSync(join(ROOT, 'src/docs/reference/fork.md'), 'utf8'), /obra\/superpowers` at `f2cbfbe`/);
 });
 
 test('draft, monitor, head review and ready keep their order and a pending stop blocks ready', () => {
@@ -294,7 +289,7 @@ test('draft, monitor, head review and ready keep their order and a pending stop 
   ordered(resume, ['Before any step `Head review stopped`', '1. **Gate**']);
   matches(resume, /8\. \*\*Monitor draft\*\* \[monitor\].*until ready gate holds/);
   matches(resume, /9\. \*\*Head review\*\* \[head review entry\].*`Head review: ` line names PR head/);
-  matches(resume, /10\. \*\*Ready\*\*: gate holds, step 9 done; `gh pr ready <n>`, confirm `isDraft` false, request review, arm auto-merge/);
+  matches(resume, /10\. \*\*Ready\*\*: gate holds, step 9 done; `gh pr ready <n>`, confirm `isDraft` false, request review; arm auto-merge only when the base branch enforces every documented required check/);
   matches(resume, /11\. \*\*Monitor to merge\*\* \[monitor\]\([^)]*\); gate holds: Review\/Auto-merge/);
 
   matches(headReview, /in every review mode/);
@@ -341,7 +336,7 @@ test('the effective mandatory finalize path measures within budget through requi
   assert.ok(report);
   assert.equal(report.excess, 0, `finalize unit is ${report.actual}/${report.limit}`);
   const contributorIds = report.contributors.map((contributor) => contributor.id);
-  for (const id of ['finalize-instruction', 'finalize.md', 'ship-resume', 'ship-draft', 'ship-monitor', 'checked-tree']) {
+  for (const id of ['finalize-instruction', 'finalize.md', 'ship-resume', 'ship-monitor', 'checked-tree']) {
     assert.ok(contributorIds.includes(id), `effective finalize path omits required ${id}`);
   }
   const hops = reports.find(
@@ -352,7 +347,7 @@ test('the effective mandatory finalize path measures within budget through requi
 
   assert.equal(handoff('finalize-instruction', 'ship-resume-entry'), undefined);
   assert.equal(readTo('finalize-instruction', 'ship-resume')?.kind, 'required');
-  assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'required');
+  assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'conditional');
   assert.equal(readTo('ship-resume', 'ship-monitor')?.kind, 'required');
   assert.equal(readTo('ship-resume', 'checked-tree')?.kind, 'required');
 });
@@ -374,7 +369,7 @@ test('gate and merge refuse a changed tree in one and two checkouts and own chec
     'the checked-tree recipe must stay with its one Task 10 owner',
   );
 
-  matches(resume, /1\. \*\*Gate\*\*: PASS\/PASS_WITH_WARNINGS; tasks `- \[x\]`; no `finalize\.md` here\/archived: `apply\.md` checkout stands in for missing apply worktree, `git -C <apply worktree> status --porcelain` empty except uncommitted `retrospective\.md`\/`brainstorm\.md`, \[checked tree\].*in apply worktree = `Checked tree`; fail\/two-checkout head: \[gate\]/);
+  matches(resume, /1\. \*\*Gate\*\*: PASS\/PASS_WITH_WARNINGS; tasks `- \[x\]` with evidence; no pending `Revision:`\/`Catch-up review:` line; no `finalize\.md` here\/archived: `apply\.md` checkout stands in for missing apply worktree, `git -C <apply worktree> status --porcelain` empty except uncommitted `retrospective\.md`\/`brainstorm\.md`, \[checked tree\].*in apply worktree = `Checked tree`; fail\/two-checkout head: \[gate\]/);
   matches(gate, /checkout holding `apply\.md` stands in for a missing apply worktree/);
   matches(gate, /When the session checkout is not the apply worktree and `git -C <session checkout> merge-base --is-ancestor <worktree branch> HEAD` succeeds, `git -C <session checkout> rev-parse HEAD` must equal `git -C <apply worktree> rev-parse HEAD`; a difference in that case fails with both values and the Gate recovery below\. If that ancestor check fails the session checkout is behind or has diverged, so merge back attempts a fast-forward \(which refuses divergence\) instead of failing the Gate/);
   matches(gate, /A missing or different `Checked tree`.*means the tree being shipped is not the one verify checked: the report gives both values and says to write the receipt \(next iteration\) and run verify again, after bringing the session checkout's commits and any uncommitted notes in its `brainstorm\.md` into the apply worktree for a different head/);
@@ -494,8 +489,7 @@ test('archive, receipt, draft and monitor keep undo order, fields, branches and 
     '**Baseline status at finish**: `passing` | `N/A (no test runner)`',
     '## Next step',
     '`merge-locally`: "Ship flow step 6 (archive) on the integration branch; the flow ends there."',
-    '`pr-created`: "Continue the ship flow at step 6 (archive); on a later entry, at the first step not done."',
-    '`pr-updated`: "Continue the ship flow at step 6 (archive); on a later entry, at the first step not done."',
+    '`pr-created`, `pr-updated`: "Continue the ship flow at step 6 (archive); on a later entry, at the first step not done."',
     '`kept-as-is`: "No further action: the flow is over. The branch and worktree are kept."',
     '`discarded`: "No further action: the flow is over. The change directory may be discarded if appropriate."',
   ]) {
@@ -512,7 +506,7 @@ test('archive, receipt, draft and monitor keep undo order, fields, branches and 
 
   const draft = body('ship-draft');
   const existing = body('ship-draft-existing');
-  assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'required');
+  assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'conditional');
   assert.equal(readTo('ship-draft', 'ship-draft-existing')?.kind, 'conditional');
   ordered(draft, ['gh pr ready <n> --undo', 'before push', 'Push', 'gh pr create --draft']);
   ordered(existing, ['gh pr ready <n> --undo', 'before push']);
@@ -563,11 +557,11 @@ test('archive, receipt, draft and monitor keep undo order, fields, branches and 
     'monitoring fixes',
   ]);
   matches(monitor, /comments\/reviews \(`gh pr view <n> --json comments,reviews`; `gh api --paginate repos\/<owner>\/<repo>\/pulls\/<n>\/comments`\), write access \(`gh api repos\/<owner>\/<repo>\/collaborators\/<login>\/permission --jq \.permission`: `admin`\/`write`\/`maintain`, unreadable no\), threads \(`gh api graphql` `repository\.pullRequest\.reviewThreads` `isResolved`\/comment ids paginated; REST no\); ignore others\/flow; addressed: resolved or replied with fixing commit\/why unchanged/);
-  matches(monitor, /Failed required check\/conflict\/unaddressed: \[monitoring fixes\]\([^)]*\); non-required failure reported, not fixed; commit\/tests\/push/);
+  matches(monitor, /Failed required check\/conflict\/unaddressed: \[monitoring fixes\]\([^)]*\); non-required failure listed, not fixed; commit\/tests\/push/);
   assert.equal(readTo('ship-monitor', 'ship-review-request')?.kind, 'conditional');
   matches(body('ship-review-request'), /When `gh pr view <n> --json reviewRequests,reviews` shows no request and no review, run `gh pr edit <n> --add-reviewer <owner>` with the repository owner/);
-  matches(fixes, /Fix failed required checks; a failed check that is not required goes in the report, not fixed \(no fix commit\)\. Resolve conflicts by merging the base in \(`git fetch origin <base>`, `git merge origin\/<base>`\) and resolving them in the merge commit/);
-  matches(fixes, /Commit fixes, run the tests, push; a new call goes under "Decided without you" in the archived `brainstorm\.md` \(commit, push\) and in the PR body/);
+  matches(fixes, /Fix failed required checks; a failed check that is not required is listed under "Decided without you" in the PR listing, not fixed \(no fix commit\), and raised to the owner as no warning\. Resolve conflicts by merging the base in \(`git fetch origin <base>`, `git merge origin\/<base>`\) and resolving them in the merge commit/);
+  matches(fixes, /Withdraw any armed auto-merge first \(\[project checks\]\([^)]*\)\); commit fixes, run the tests, push; a new call goes under "Decided without you" in the archived `brainstorm\.md` \(commit, push\) and in the PR body/);
 
   matches(monitor, /Ready gate\*\*: no conflict \(`gh pr view <n> --json mergeable` ≠ `CONFLICTING`; `UNKNOWN` re-read\), no unaddressed write-access comment; wait until every required base-branch check reported for PR head from rulesets \(`gh api repos\/<owner>\/<repo>\/rules\/branches\/<base>`, `required_status_checks`\) and classic \(`gh api repos\/<owner>\/<repo>\/branches\/<base> --jq '\.protection\.required_status_checks\.contexts'`\); none required: no check gates, read none; else `gh pr checks <n> --required`: 0 green, 8 pending, 1 failing; non-required check not waited/);
   matches(monitor, /wait until every required base-branch check reported for PR head/);
@@ -575,7 +569,7 @@ test('archive, receipt, draft and monitor keep undo order, fields, branches and 
   matches(monitor, /gh pr checks <n> --required/);
   assert.doesNotMatch(prose(monitor), /two minutes|`no checks reported` green|no failing\/unfinished check/, 'the old all-check Ready gate wording must be gone');
   matches(monitor, /Review\*\*: no request\/review `gh pr view <n> --json reviewRequests,reviews`: \[request\]/);
-  matches(monitor, /Auto-merge\*\*: `gh repo view --json squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed`: squash, else merge, else rebase; `gh pr merge <n> --auto --<method> --match-head-commit <sha>` for gate head \(immediate counts\); only merge command post-gate, never `--admin`\/`--delete-branch`; arm when `autoMergeRequest` null, head untried \(fresh none\); cannot arm: ready, report, retry new head/);
+  matches(monitor, /Auto-merge\*\*: `gh repo view --json squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed`: squash, else merge, else rebase; `gh pr merge <n> --auto --<method> --match-head-commit <sha>` for gate head \(immediate counts\); only merge command post-gate, never `--admin`\/`--delete-branch`; arm only per the project checks, when `autoMergeRequest` null, head untried \(fresh none\); cannot arm: ready, report, retry new head/);
 });
 
 test('head review links shared check and round, keeps inputs and listings, and stops commit and push', () => {
@@ -638,9 +632,9 @@ test('head review links shared check and round, keeps inputs and listings, and s
   matches(stop, /`<stopped sha>` is the HEAD of the record taken before the fixer started for a stray write or `fix failed`.*or HEAD at the check round for `open after check`/);
   matches(stop, /write the stop list of the \[records reference\].*under "Decided without you" in the PR body, marked as awaiting the owner, in place of the former list of open findings and fixer files; the archived `brainstorm\.md` gets the same list/);
   matches(stop, /Listing destinations are under "Decided without you" in archived `brainstorm\.md` and the PR body/);
-  matches(stop, /At the head the entries marked awaiting the owner in the PR body are the current stop's list, and a head stop has a stop list when those entries name the reviewer in use/);
+  matches(stop, /At the head the entries marked awaiting the owner in the PR body are the current stop's list, and a head stop has a stop list when those entries name the reviewer and cap in use/);
   matches(stop, /The owner clears it by appending `, cleared`/);
-  matches(stop, /Report it to the owner in the task thread and end the turn/);
+  matches(stop, /Report it to the owner and end the turn/);
 
   matches(clear, /Check the fix once against the worktree and commits since `<stopped sha>`/);
   matches(clear, /List the finding, fix, stray files and owner's call under "Decided without you" in archived `brainstorm\.md`/);
@@ -718,7 +712,7 @@ test('post-review HEAD movement uses the conditional moved-head rule and records
   matches(moved, /\*\*Unexpected change:\*\* any head change not accounted for as an automatic clean merge above requires a new head review the same way/);
   matches(moved, /Never record a `Head review:` line naming a head that has not been reviewed, except the automatic clean merge above; do not attribute conflict-resolution, monitoring-fix or unexpected commits to the earlier review/);
   const entry = body('head-review-entry');
-  contains(entry, '`finalize`, `task-run` care and the `head-review` hook use it.');
+  contains(entry, 'First follow the [entry check](openspec/schemas/superspec/procedures/entry-check.md).');
   const entryBudget = measure(state().graph, state().output).find(
     (report) => report.source === 'unit' && report.id === 'head-review-entry' && report.metric === 'rendered-words',
   );
@@ -1014,7 +1008,7 @@ test('every shipping source, required path and conditional target fits its budge
   assert.equal(readTo('ship-resume', 'ship-terms')?.kind, 'required');
   assert.equal(readTo('ship-resume', 'ship-terms')?.kind, 'required');
   assert.equal(readTo('ship-resume', 'checked-tree')?.kind, 'required');
-  assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'required');
+  assert.equal(readTo('ship-resume', 'ship-draft')?.kind, 'conditional');
   assert.equal(readTo('ship-resume', 'ship-monitor')?.kind, 'required');
   assert.ok(state().graph.edges.some((edge) => edge.from === 'head-review-entry' && edge.to === 'head-review' && edge.kind === 'include'));
   assert.equal(readTo('head-review-entry', 'round')?.kind, 'required');

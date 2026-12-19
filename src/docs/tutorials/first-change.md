@@ -5,13 +5,13 @@ type: doc
 
 # Your first change
 
-This tutorial walks a change from idea to a merged pull request. Install Superspec first by following the [installation guide](../guides/installation.md), and keep the [workflow](../concepts/workflow.md) handy.
+This tutorial walks a change from idea to a merged pull request. Install Superspec first ([installation guide](../guides/installation.md)), and keep the [workflow](../concepts/workflow.md) at hand.
 
 ## 1. Start and brainstorm
 
 1. Open your repository in an agent harness with OpenSpec and Superpowers installed.
-2. Ask for the `openspec-ff-change` skill with a name or description, or start with `openspec-new-change` to create artifacts one at a time. These are OpenSpec skills, not shell commands.
-3. Answer the brainstorming questions. Brainstorming writes `brainstorm.md` in the change directory, records the review mode (`per-artifact` or `batch`) and lists policy decisions under "Decided without you". A task file from an accepted feature RFC counts as design approval.
+2. Ask for the `openspec-ff-change` skill with a name or description, or start with `openspec-new-change` to create artifacts one at a time. These are skills, not shell commands.
+3. Answer the questions that matter; brainstorming asks only for a consequential choice. It writes `brainstorm.md` with an `Outcome` (only `ready` goes on), the review mode (`per-artifact` or `batch`) and policy decisions under "Decided without you". A task file from an accepted feature RFC counts as design approval.
 4. Approve the design. The agent then creates `proposal.md`, `design.md`, `specs/*/spec.md`, `tasks.md` and `plan.md` without offering each next step. In `per-artifact` mode each planning artifact is reviewed in its step; in `batch` mode the five are reviewed together at `plan`. If a review stops (`Stopped:` in `brainstorm.md`), resolve it and append `, cleared` to the stop line, then ask the agent to continue.
 
 ## 2. Implement and verify

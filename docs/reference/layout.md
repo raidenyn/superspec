@@ -20,14 +20,14 @@ openspec/schemas/superspec/
 ├── schema.yaml
 ├── templates/            # apply, brainstorm, design, finalize, plan, proposal, spec, tasks, verify
 ├── entrypoints/          # reviewer-selection, breakdown-review, head-review, ship-resume, apply-completed
-├── rules/                # mode, outcomes, question-boundary, reviewer
+├── rules/                # mode, outcomes, question-boundary, reviewer, outcome, work-decisions
 ├── procedures/           # planning, guard, round, fix, check, recovery, apply, convergence, shipping
-└── references/           # checked-tree, records, planning-inputs, claude-code, opencode, failure, terms
+└── references/           # checked-tree, records, planning-inputs, failure, terms
 ```
 
 The copied folder contains only runtime Markdown and the manifest; no human guide is installed there. Shared decisions are found in the rules: `rules/question-boundary.md` (question boundary), `rules/mode.md` (brainstorm review mode, with `references/mode-criteria.md`), `rules/reviewer.md` (reviewer order and cap), `rules/outcomes.md` (outcomes), `procedures/recovery.md` (stops and clears), `procedures/apply.md` (apply reviews for both executors), and `references/checked-tree.md` (the tree hash verify records and finalize's Gate compares). The rest of the review machinery is in `procedures/` (`planning`, `guard`, `round`, `fix`, `check`, `batch`, `catch-up`, `recheck`, `check-resume`) and host tool mappings and failure semantics are in `references/`. `entrypoints/` paths are stable across internal moves; cite them instead of step numbers.
 
-No persistent discovery index is generated or required. Optional `repo-search` or ordinary search helps maintainers; check candidates against current sources because rankings can surface archived copies.
+Adaptive units: `rules/` `owner-boundary.md`, `outcome.md`, `project-guidance.md`, `work-decisions.md`, `evidence.md`; `procedures/` `feasibility.md`, `entry-check.md`, `entry-recovery.md`, `revision.md`, `project-checks.md`, `convergence-exceptions.md`, `executor-choice.md`; `references/delegation-test.md`. No discovery index is generated; search results can surface archived copies, so check candidates against current sources.
 
 ## Updates and rollback
 
