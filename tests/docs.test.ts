@@ -527,7 +527,7 @@ test('README links resolve to generated docs and keep install and attribution cu
   assert.match(text, /src\/docs/);
   assert.match(text, /openspec\/schemas\/superspec/);
   assert.match(text, /(?:do not|never) edit (?:the )?generated/i);
-  assert.match(text, /compatible with OpenSpec CLI 2\.3\.0 or newer \(2\.3\.0 tested\) and Superpowers 7\.0\.2/);
+  assert.match(text, /compatible with OpenSpec CLI 2\.4\.1 or newer \(2\.4\.1 tested\) and Superpowers 7\.0\.2/);
   assert.match(text, /supports project-scoped or machine-wide skills/);
   assert.match(text, /change\.apply\.completed/);
   assert.match(text, /register the `change\.apply\.completed` lifecycle action/);
@@ -687,8 +687,8 @@ test('rendered workflow and fork guides cover required behavior and differences'
   );
 
   const installation = prose(rendered('docs/guides/installation.md'));
-  assert.match(installation, /OpenSpec CLI 2\.3\.0 or newer \(2\.3\.0 tested\)/);
-  assert.match(installation, /CI pins 2\.3\.0/);
+  assert.match(installation, /OpenSpec CLI 2\.4\.1 or newer \(2\.4\.1 tested\)/);
+  assert.match(installation, /CI pins 2\.4\.1/);
   assert.doesNotMatch(installation, /Other versions are not checked/);
   assert.match(installation, /supports project scope \(`--scope project`\) or machine-wide skill installation/);
   assert.match(installation, /Project scope is recommended \(self-contained and reproducible\); machine-wide installation is allowed/);

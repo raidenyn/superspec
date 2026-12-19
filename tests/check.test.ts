@@ -724,7 +724,7 @@ test('stages valid pre-commit, PR CI and agent verification activation drafts', 
   assert.equal(String(setupPnpm?.with?.version), '12.18.0');
   const commands = steps.map((step) => step.run ?? '').join('\n');
   assert.match(commands, /pnpm install --frozen-lockfile/);
-  assert.match(commands, /@fission-ai\/openspec@2\.3\.0/);
+  assert.match(commands, /@fission-ai\/openspec@2\.4\.1/);
   assert.match(commands, /pnpm check:full/);
   assert.doesNotMatch(commands, /pnpm check\s*$/m);
 

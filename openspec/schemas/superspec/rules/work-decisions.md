@@ -18,4 +18,6 @@ Decide each line by its rule below, not by choosing among profiles. The planning
 
 **A pending Planning line** reads the form of `plan.md`: its first line, or, when that is missing, micro-steps mean `detailed` and their absence a tasks-only plan. Accept a tasks-only form only when the opt-in row is present and readable at that moment and the Planning condition holds; otherwise record `detailed` and rewrite `plan.md` with `superpowers:writing-plans`. A recovered value never bypasses the opt-in.
 
+**A recorded `tasks-only`** is checked against the opt-in row at every entry check, not only when decided; with the row gone or unreadable it is a raise to `detailed`.
+
 **Raising a value** after its artifact exists (Design to `detailed` over an inline `design.md`, Planning to `detailed` over a tasks-only `plan.md`) is a revision of that artifact and of those that depend on it, and the revision procedure carries it out. A recorded `detailed` whose artifact is still in the lower form is an unfinished revision, completed before an executor starts.

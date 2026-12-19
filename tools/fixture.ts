@@ -14,7 +14,20 @@ import type { Output } from './render.ts';
 
 /** The CLI contract the copied schema is validated against. */
 const CLI = 'openspec';
-const CLI_EXPECTED = '2.3.0';
+const CLI_MINIMUM = [2, 4, 1] as const;
+const CLI_MINIMUM_TEXT = CLI_MINIMUM.join('.');
+
+function cliAtLeastMinimum(value: string): boolean {
+  const match = /^(\d+)\.(\d+)\.(\d+)/.exec(value);
+  if (match === null) return false;
+  const parts = [Number(match[1]), Number(match[2]), Number(match[3])];
+  for (let index = 0; index < CLI_MINIMUM.length; index += 1) {
+    const have = parts[index] ?? 0;
+    const need = CLI_MINIMUM[index] ?? 0;
+    if (have !== need) return have > need;
+  }
+  return true;
+}
 const SAMPLE = 'sample';
 const SCHEMA_PREFIX = `${SCHEMA_DIR}/`;
 const TEMPLATE_DIR = `${SCHEMA_DIR}/templates`;
@@ -1090,9 +1103,9 @@ async function checkCli(
     diagnostics.push(cliFailure(versionArgs, version));
   } else {
     const value = version.stdout.trim();
-    if (value !== CLI_EXPECTED) {
+    if (!cliAtLeastMinimum(value)) {
       diagnostics.push(
-        `${CLI} --version reported "${value}"; the copied schema is validated against exactly ${CLI_EXPECTED}`,
+        `${CLI} --version reported "${value}"; the copied schema is validated against ${CLI_MINIMUM_TEXT} or newer`,
       );
     }
   }

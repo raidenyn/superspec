@@ -9,7 +9,7 @@ The review lines and the stop record. A planning review writes the review lines 
 
 ## Review lines
 
-- `Re-check: holds`, `Re-check: holds (apply)` or `Re-check: switched (<criterion>)`, written by every Re-check. `<criterion>` is the criterion's name without its parenthesis, e.g. `switched (Small work)`.
+- `Re-check: holds`, `Re-check: holds (apply)` or `Re-check: switched (<criterion>)`, written by every Re-check. `<criterion>` is the criterion's name without its parenthesis, e.g. `switched (Reversible)`.
 - `Batched review: <rounds> rounds, <outcome>`, written when the Batched review ends.
 - `Catch-up review: pending`, written by a Re-check that switches or on the owner's later request, then `Catch-up review: <rounds> rounds, <outcome>` when the catch-up review ends.
 

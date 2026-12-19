@@ -860,3 +860,35 @@ test('a tick without its evidence reference keeps check 2 open and blocks the ga
 test('an owner follow-up after finalize drops the pending line it answers', () => {
   assert.match(prose(body('entry-recovery')), /drops? the pending line/);
 });
+
+// ---- Minors worked after the final review ----
+
+test('the guard states every caller, including entry recovery', () => {
+  assert.match(prose(body('review-guard')), /when entry recovery calls it/);
+});
+
+test('review records name only criteria that exist', () => {
+  const records = prose(body('records'));
+  const criteria = prose(body('mode-criteria'));
+  const named = /switched \(([^)]+)\)/.exec(records.replace(/<criterion>/g, ''));
+  assert.ok(named, 'an example criterion');
+  assert.ok(criteria.includes(named[1] ?? ''), `${named[1]} is a criterion`);
+});
+
+test('a recorded tasks-only is rechecked against the opt-in at every entry check', () => {
+  assert.match(prose(body('work-decisions')), /recorded `tasks-only`\*{0,2} is checked against the opt-in row at every entry check/);
+});
+
+test('the plan step decides a pending Planning line before writing', () => {
+  const text = prose(body('plan-instruction'));
+  assert.match(text, /Decide a pending `Planning:` line first/);
+  assert.ok(text.search(/Decide a pending/) < text.search(/Write the plan by/));
+});
+
+test('entry recovery stays reachable from the entry check and the guard stays callable from it', () => {
+  assert.equal(kindTo('entry-check', 'entry-recovery'), 'conditional');
+  assert.equal(kindTo('entry-recovery', 'review-guard'), 'conditional');
+  assert.equal(kindTo('entry-recovery', 'revision'), 'conditional');
+  assert.equal(kindTo('entry-recovery', 'brainstorm-outcome'), 'conditional');
+  assert.match(prose(body('entry-check')), /apply and when resuming a change, also follow the \[fuller check\]/i);
+});
